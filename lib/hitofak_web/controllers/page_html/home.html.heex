@@ -2,7 +2,7 @@
   <div id="manga-home" class="min-h-screen bg-stone-50 text-zinc-950">
     <header class="sticky top-0 z-30 border-b border-zinc-200 bg-white/95 shadow-sm backdrop-blur">
       <nav class="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        <a href={~p"/"} class="flex items-center gap-3" aria-label="HitoFak">
+        <a href={~p"/"} class="flex items-center gap-3" aria-label={gettext("HitoFak")}>
           <span class="grid size-9 place-items-center rounded-md bg-zinc-950 text-lg font-black text-white">
             H
           </span>
@@ -15,7 +15,7 @@
             href={~p"/admin"}
             class="inline-flex h-10 items-center gap-2 rounded-md border border-zinc-300 bg-white px-4 text-sm font-semibold text-zinc-800 shadow-sm transition hover:border-zinc-400 hover:bg-zinc-100"
           >
-            <.icon name="hero-cog-6-tooth" class="size-4" /> Admin
+            <.icon name="hero-cog-6-tooth" class="size-4" /> {gettext("Admin")}
           </a>
         </div>
       </nav>
@@ -24,14 +24,16 @@
     <main>
       <section class="border-b border-zinc-200 bg-white">
         <div class="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-10 sm:px-6 lg:px-8">
-          <p class="text-sm font-semibold text-emerald-700">Biblioteca publica</p>
+          <p class="text-sm font-semibold text-emerald-700">{gettext("Public library")}</p>
           <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
             <div class="max-w-3xl">
               <h1 class="text-4xl font-bold leading-tight text-zinc-950 sm:text-5xl">
-                Explora los mangas disponibles.
+                {gettext("Explore available mangas.")}
               </h1>
               <p class="mt-4 text-base leading-7 text-zinc-600">
-                Encuentra mangas por titulo, artistas, circulo y etiquetas desde una vista simple y directa.
+                {gettext(
+                  "Find mangas by title, artists, circle, and tags from a simple, direct view."
+                )}
               </p>
             </div>
 
@@ -40,7 +42,7 @@
               class="inline-flex w-fit items-center gap-2 rounded-md border border-zinc-200 bg-stone-50 px-4 py-3 text-sm font-semibold text-zinc-700"
             >
               <.icon name="hero-book-open" class="size-5 text-emerald-700" />
-              {length(@mangas)} mangas
+              {ngettext("1 manga", "%{count} mangas", length(@mangas))}
             </div>
           </div>
         </div>
@@ -56,17 +58,19 @@
               <.icon name="hero-book-open" class="size-7" />
             </div>
             <h2 class="mt-5 text-2xl font-bold text-zinc-950">
-              Todavia no hay mangas publicados
+              {gettext("No mangas have been published yet")}
             </h2>
             <p class="mt-2 max-w-md text-sm leading-6 text-zinc-600">
-              Cuando cargues mangas desde el panel de administracion, apareceran aqui para lectura y exploracion.
+              {gettext(
+                "When you upload mangas from the admin panel, they will appear here for reading and browsing."
+              )}
             </p>
             <a
               id="empty-admin-link"
               href={~p"/admin"}
               class="mt-6 inline-flex h-10 items-center gap-2 rounded-md bg-zinc-950 px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-zinc-800"
             >
-              <.icon name="hero-plus" class="size-4" /> Ir al admin
+              <.icon name="hero-plus" class="size-4" /> {gettext("Go to admin")}
             </a>
           </div>
         <% else %>
@@ -80,7 +84,7 @@
                 <%= if manga.files != [] do %>
                   <img
                     src={Enum.at(manga.files, 0)}
-                    alt={"Portada de #{manga.title}"}
+                    alt={gettext("Cover for %{title}", title: manga.title)}
                     class="h-full w-full object-cover transition duration-300 group-hover:scale-105"
                   />
                 <% else %>
@@ -96,7 +100,7 @@
                     {manga.title}
                   </h2>
                   <span class="shrink-0 rounded-md bg-emerald-50 px-2 py-1 text-xs font-semibold text-emerald-700">
-                    {manga.language || "N/D"}
+                    {manga.language || gettext("N/A")}
                   </span>
                 </div>
 
@@ -107,13 +111,13 @@
                     <% manga.circle not in [nil, ""] -> %>
                       {manga.circle}
                     <% true -> %>
-                      Autor desconocido
+                      {gettext("Unknown author")}
                   <% end %>
                 </p>
 
                 <div class="mt-4 flex flex-wrap gap-2">
                   <span class="rounded-md border border-zinc-200 px-2 py-1 text-xs font-medium text-zinc-600">
-                    {length(manga.files)} paginas
+                    {ngettext("1 page", "%{count} pages", length(manga.files))}
                   </span>
                   <span
                     :if={manga.type not in [nil, ""]}

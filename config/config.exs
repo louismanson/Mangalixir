@@ -12,6 +12,8 @@ config :hitofak,
   ecto_repos: [HitoFak.Repo],
   generators: [timestamp_type: :utc_datetime]
 
+config :gettext, :default_locale, "en"
+
 # Configure the endpoint
 config :hitofak, HitoFakWeb.Endpoint,
   url: [host: "localhost"],

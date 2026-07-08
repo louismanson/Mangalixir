@@ -2,7 +2,7 @@
   <div id="admin-home" class="min-h-screen bg-zinc-50 text-zinc-950">
     <header class="sticky top-0 z-30 border-b border-purple-950/20 bg-purple-700 text-white shadow-sm">
       <nav class="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        <a href={~p"/admin"} class="flex items-center gap-3" aria-label="HitoFak admin">
+        <a href={~p"/admin"} class="flex items-center gap-3" aria-label={gettext("HitoFak admin")}>
           <span class="grid size-9 place-items-center rounded-md bg-white text-lg font-black text-purple-700">
             H
           </span>
@@ -14,19 +14,19 @@
             href={~p"/admin"}
             class="rounded-md px-3 py-2 text-sm font-medium text-white hover:bg-white/10"
           >
-            Biblioteca
+            {gettext("Library")}
           </a>
           <a
             href={~p"/admin"}
             class="rounded-md px-3 py-2 text-sm font-medium text-purple-100 hover:bg-white/10 hover:text-white"
           >
-            Subir manga
+            {gettext("Upload manga")}
           </a>
           <a
             href={~p"/"}
             class="rounded-md px-3 py-2 text-sm font-medium text-purple-100 hover:bg-white/10 hover:text-white"
           >
-            Explorar
+            {gettext("Explore")}
           </a>
         </div>
 
@@ -34,7 +34,7 @@
           href={~p"/admin"}
           class="inline-flex h-10 items-center rounded-md bg-white px-4 text-sm font-semibold text-purple-700 shadow-sm hover:bg-purple-50"
         >
-          Nuevo manga
+          {gettext("New manga")}
         </a>
       </nav>
     </header>
@@ -44,34 +44,36 @@
         <div class="mx-auto grid max-w-7xl gap-8 px-4 py-12 sm:px-6 lg:grid-cols-[1fr_360px] lg:px-8 lg:py-16">
           <div class="max-w-3xl">
             <p class="text-sm font-semibold uppercase tracking-wide text-purple-700">
-              Biblioteca digital
+              {gettext("Digital library")}
             </p>
             <h1 class="mt-3 text-4xl font-bold leading-tight text-zinc-950 sm:text-5xl">
-              Sube, organiza y visualiza tus mangas desde HitoFak.
+              {gettext("Upload, organize, and view your mangas from HitoFak.")}
             </h1>
             <p class="mt-4 max-w-2xl text-base leading-7 text-zinc-600">
-              Este sera el punto de partida para administrar mangas, capitulos y paginas dentro de la app.
+              {gettext(
+                "This will be the starting point for managing mangas, chapters, and pages inside the app."
+              )}
             </p>
           </div>
 
           <div class="rounded-lg border border-zinc-200 bg-zinc-50 p-5">
             <div class="flex items-center justify-between">
-              <h2 class="text-sm font-semibold text-zinc-900">Estado inicial</h2>
+              <h2 class="text-sm font-semibold text-zinc-900">{gettext("Initial state")}</h2>
               <span class="rounded-md bg-purple-100 px-2 py-1 text-xs font-semibold text-purple-700">
-                MVP
+                {gettext("MVP")}
               </span>
             </div>
             <dl class="mt-5 grid grid-cols-3 gap-3 text-center">
               <div class="rounded-md bg-white p-3 shadow-xs">
-                <dt class="text-xs text-zinc-500">Mangas</dt>
+                <dt class="text-xs text-zinc-500">{gettext("Mangas")}</dt>
                 <dd class="mt-1 text-2xl font-bold text-zinc-950">0</dd>
               </div>
               <div class="rounded-md bg-white p-3 shadow-xs">
-                <dt class="text-xs text-zinc-500">Capitulos</dt>
+                <dt class="text-xs text-zinc-500">{gettext("Chapters")}</dt>
                 <dd class="mt-1 text-2xl font-bold text-zinc-950">0</dd>
               </div>
               <div class="rounded-md bg-white p-3 shadow-xs">
-                <dt class="text-xs text-zinc-500">Paginas</dt>
+                <dt class="text-xs text-zinc-500">{gettext("Pages")}</dt>
                 <dd class="mt-1 text-2xl font-bold text-zinc-950">0</dd>
               </div>
             </dl>
@@ -82,11 +84,13 @@
       <section class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
         <div class="flex flex-col gap-3 border-b border-zinc-200 pb-5 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h2 class="text-2xl font-bold text-zinc-950">Mangas recientes</h2>
-            <p class="mt-1 text-sm text-zinc-600">Aun no hay mangas cargados en la biblioteca.</p>
+            <h2 class="text-2xl font-bold text-zinc-950">{gettext("Recent mangas")}</h2>
+            <p class="mt-1 text-sm text-zinc-600">
+              {gettext("There are no mangas loaded in the library yet.")}
+            </p>
           </div>
           <button class="h-10 rounded-md border border-purple-200 px-4 text-sm font-semibold text-purple-700 hover:bg-purple-50">
-            Preparar subida
+            {gettext("Prepare upload")}
           </button>
         </div>
 
@@ -94,26 +98,30 @@
           <article class="rounded-lg border border-dashed border-zinc-300 bg-white p-5">
             <div class="aspect-[3/4] rounded-md border border-dashed border-purple-200 bg-purple-50">
             </div>
-            <h3 class="mt-4 text-sm font-semibold text-zinc-950">Primer manga</h3>
-            <p class="mt-1 text-sm text-zinc-500">Espacio reservado para la portada.</p>
+            <h3 class="mt-4 text-sm font-semibold text-zinc-950">{gettext("First manga")}</h3>
+            <p class="mt-1 text-sm text-zinc-500">{gettext("Reserved space for the cover.")}</p>
           </article>
           <article class="rounded-lg border border-dashed border-zinc-300 bg-white p-5">
             <div class="aspect-[3/4] rounded-md border border-dashed border-teal-200 bg-teal-50">
             </div>
-            <h3 class="mt-4 text-sm font-semibold text-zinc-950">Capitulos</h3>
-            <p class="mt-1 text-sm text-zinc-500">Aqui vivira el progreso de lectura.</p>
+            <h3 class="mt-4 text-sm font-semibold text-zinc-950">{gettext("Chapters")}</h3>
+            <p class="mt-1 text-sm text-zinc-500">
+              {gettext("Reading progress will live here.")}
+            </p>
           </article>
           <article class="rounded-lg border border-dashed border-zinc-300 bg-white p-5">
             <div class="aspect-[3/4] rounded-md border border-dashed border-amber-200 bg-amber-50">
             </div>
-            <h3 class="mt-4 text-sm font-semibold text-zinc-950">Paginas</h3>
-            <p class="mt-1 text-sm text-zinc-500">Lista para el visor del manga.</p>
+            <h3 class="mt-4 text-sm font-semibold text-zinc-950">{gettext("Pages")}</h3>
+            <p class="mt-1 text-sm text-zinc-500">{gettext("Ready for the manga reader.")}</p>
           </article>
           <article class="rounded-lg border border-dashed border-zinc-300 bg-white p-5">
             <div class="aspect-[3/4] rounded-md border border-dashed border-rose-200 bg-rose-50">
             </div>
-            <h3 class="mt-4 text-sm font-semibold text-zinc-950">Colecciones</h3>
-            <p class="mt-1 text-sm text-zinc-500">Base para organizar la biblioteca.</p>
+            <h3 class="mt-4 text-sm font-semibold text-zinc-950">{gettext("Collections")}</h3>
+            <p class="mt-1 text-sm text-zinc-500">
+              {gettext("Foundation for organizing the library.")}
+            </p>
           </article>
         </div>
       </section>
