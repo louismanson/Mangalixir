@@ -18,11 +18,13 @@ defmodule HitoFakWeb.Router do
     pipe_through :browser
 
     get "/", PageController, :home
+    get "/tags", PageController, :tags
     get "/mangas/:id", PageController, :show_manga
     get "/mangas/:id/pages/:page", PageController, :show_manga_page
     get "/admin", PageController, :admin
     get "/admin/manga-fields", PageController, :manga_fields
     post "/admin/manga-fields", PageController, :create_manga_field
+    delete "/admin/manga-fields/:id", PageController, :delete_manga_field
     get "/admin/mangas/new", PageController, :new_manga
     post "/admin/mangas", PageController, :create_manga
     get "/admin/mangas/:id/edit", PageController, :edit_manga

@@ -39,6 +39,32 @@ defmodule HitoFakWeb.PageControllerTest do
     assert html |> LazyHTML.query_by_id("empty-manga-list") |> Enum.count() == 0
   end
 
+  test "GET /tags renders the created tags empty state", %{conn: conn} do
+    conn = get(conn, ~p"/tags")
+    html = html_response(conn, 200) |> LazyHTML.from_fragment()
+
+    assert html |> LazyHTML.query_by_id("tags-page") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("empty-tags-list") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("empty-tags-admin-link") |> Enum.count() == 1
+  end
+
+  test "GET /tags renders created tags with manga usage counts", %{conn: conn} do
+    manga_field_fixture(%{kind: "tag", name: "action"})
+    manga_field_fixture(%{kind: "tag", name: "drama"})
+    manga_fixture(%{tags: ["action"]})
+    manga_fixture(%{title: "Soft Rain", tags: ["action"]})
+
+    conn = get(conn, ~p"/tags")
+    html = html_response(conn, 200) |> LazyHTML.from_fragment()
+
+    assert html |> LazyHTML.query_by_id("tags-page") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("tags-count") |> text_content() == "2 tags"
+    assert html |> LazyHTML.query_by_id("tags-list") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("tag-action") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("tag-drama") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("empty-tags-list") |> Enum.count() == 0
+  end
+
   test "GET /mangas/:id renders manga details and pages", %{conn: conn} do
     manga =
       manga_fixture(%{
@@ -190,7 +216,7 @@ defmodule HitoFakWeb.PageControllerTest do
   end
 
   test "GET /admin/manga-fields renders catalog management", %{conn: conn} do
-    manga_field_fixture(%{kind: "language", name: "spanish"})
+    field = manga_field_fixture(%{kind: "language", name: "spanish"})
 
     conn = get(conn, ~p"/admin/manga-fields")
     html = html_response(conn, 200) |> LazyHTML.from_fragment()
@@ -198,6 +224,12 @@ defmodule HitoFakWeb.PageControllerTest do
     assert html |> LazyHTML.query_by_id("manga-fields-page") |> Enum.count() == 1
     assert html |> LazyHTML.query_by_id("manga-field-form") |> Enum.count() == 1
     assert html |> LazyHTML.query_by_id("manga-field-list-language") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("manga-field-#{field.id}") |> Enum.count() == 1
+
+    assert html |> LazyHTML.query_by_id("delete-manga-field-form-#{field.id}") |> Enum.count() ==
+             1
+
+    assert html |> LazyHTML.query_by_id("delete-manga-field-#{field.id}") |> Enum.count() == 1
 
     assert html
            |> LazyHTML.query("#back-to-admin-from-fields-link[href='/admin']")
@@ -213,6 +245,15 @@ defmodule HitoFakWeb.PageControllerTest do
     assert redirected_to(conn) == ~p"/admin/manga-fields"
     assert [field] = MangaFields.list_manga_fields("series")
     assert field.name == "Original"
+  end
+
+  test "DELETE /admin/manga-fields/:id deletes a selectable field", %{conn: conn} do
+    field = manga_field_fixture(%{kind: "tag", name: "adventure"})
+
+    conn = delete(conn, ~p"/admin/manga-fields/#{field}")
+
+    assert redirected_to(conn) == ~p"/admin/manga-fields"
+    assert MangaFields.list_manga_fields("tag") == []
   end
 
   test "GET /admin renders loaded mangas", %{conn: conn} do

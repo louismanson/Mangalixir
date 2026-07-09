@@ -66,7 +66,21 @@ defmodule HitoFakWeb.PageHTML do
   def manga_kind_label("series"), do: "Series"
   def manga_kind_label(kind), do: kind
 
+  def tag_dom_id(name) when is_binary(name) do
+    slug =
+      name
+      |> String.downcase()
+      |> String.replace(~r/[^a-z0-9_-]+/u, "-")
+      |> String.trim("-")
+
+    if slug == "", do: "tag", else: "tag-#{slug}"
+  end
+
   def delete_manga_form do
     Phoenix.Component.to_form(%{}, as: :delete_manga)
+  end
+
+  def delete_manga_field_form do
+    Phoenix.Component.to_form(%{}, as: :delete_manga_field)
   end
 end

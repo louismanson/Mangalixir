@@ -11,6 +11,13 @@
 
         <div class="flex items-center gap-2">
           <a
+            id="tags-link"
+            href={~p"/tags"}
+            class="inline-flex h-10 items-center gap-2 rounded-md border border-zinc-300 bg-white px-4 text-sm font-semibold text-zinc-800 shadow-sm transition hover:border-zinc-400 hover:bg-zinc-100"
+          >
+            <.icon name="hero-tag" class="size-4" /> {gettext("Tags")}
+          </a>
+          <a
             id="admin-link"
             href={~p"/admin"}
             class="inline-flex h-10 items-center gap-2 rounded-md border border-zinc-300 bg-white px-4 text-sm font-semibold text-zinc-800 shadow-sm transition hover:border-zinc-400 hover:bg-zinc-100"
