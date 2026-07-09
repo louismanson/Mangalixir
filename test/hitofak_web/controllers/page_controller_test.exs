@@ -39,6 +39,32 @@ defmodule HitoFakWeb.PageControllerTest do
     assert html |> LazyHTML.query_by_id("empty-manga-list") |> Enum.count() == 0
   end
 
+  test "GET /tags renders the created tags empty state", %{conn: conn} do
+    conn = get(conn, ~p"/tags")
+    html = html_response(conn, 200) |> LazyHTML.from_fragment()
+
+    assert html |> LazyHTML.query_by_id("tags-page") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("empty-tags-list") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("empty-tags-admin-link") |> Enum.count() == 1
+  end
+
+  test "GET /tags renders created tags with manga usage counts", %{conn: conn} do
+    manga_field_fixture(%{kind: "tag", name: "action"})
+    manga_field_fixture(%{kind: "tag", name: "drama"})
+    manga_fixture(%{tags: ["action"]})
+    manga_fixture(%{title: "Soft Rain", tags: ["action"]})
+
+    conn = get(conn, ~p"/tags")
+    html = html_response(conn, 200) |> LazyHTML.from_fragment()
+
+    assert html |> LazyHTML.query_by_id("tags-page") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("tags-count") |> text_content() == "2 tags"
+    assert html |> LazyHTML.query_by_id("tags-list") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("tag-action") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("tag-drama") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("empty-tags-list") |> Enum.count() == 0
+  end
+
   test "GET /mangas/:id renders manga details and pages", %{conn: conn} do
     manga =
       manga_fixture(%{

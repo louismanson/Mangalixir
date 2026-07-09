@@ -16,6 +16,22 @@ defmodule HitoFakWeb.PageController do
     render(conn, :home, mangas: mangas)
   end
 
+  def tags(conn, _params) do
+    tag_usage_counts =
+      Mangas.list_mangas()
+      |> Enum.flat_map(& &1.tags)
+      |> Enum.frequencies()
+
+    tags =
+      "tag"
+      |> MangaFields.list_manga_fields()
+      |> Enum.map(fn tag ->
+        %{name: tag.name, manga_count: Map.get(tag_usage_counts, tag.name, 0)}
+      end)
+
+    render(conn, :tags, tags: tags)
+  end
+
   def show_manga(conn, %{"id" => id} = params) do
     manga = Mangas.get_manga!(id)
     gallery_page_number = gallery_page_number(params["page"], manga.files)
