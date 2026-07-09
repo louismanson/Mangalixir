@@ -10,7 +10,8 @@ import Config
 config :hitofak,
   namespace: HitoFak,
   ecto_repos: [HitoFak.Repo],
-  generators: [timestamp_type: :utc_datetime]
+  generators: [timestamp_type: :utc_datetime],
+  upload_max_bytes: 2_000_000_000
 
 config :gettext, :default_locale, "en"
 

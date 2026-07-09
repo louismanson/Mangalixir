@@ -7,4 +7,39 @@ defmodule HitoFakWeb.PageHTML do
   use HitoFakWeb, :html
 
   embed_templates "page_html/*"
+
+  def collection_field_value(value) when is_list(value) do
+    Enum.join(value, "\n")
+  end
+
+  def collection_field_value(value) when is_binary(value), do: value
+
+  def collection_field_value(_value), do: ""
+
+  def manga_input_class do
+    "h-11 w-full rounded-md border border-zinc-300 bg-white px-3 text-sm text-zinc-950 shadow-sm outline-none transition placeholder:text-zinc-400 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20"
+  end
+
+  def manga_textarea_class do
+    "min-h-24 w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm leading-6 text-zinc-950 shadow-sm outline-none transition placeholder:text-zinc-400 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20"
+  end
+
+  def manga_input_error_class do
+    "border-rose-500 focus:border-rose-500 focus:ring-rose-500/20"
+  end
+
+  def manga_field_options(manga_fields, kind) do
+    manga_fields
+    |> Map.get(kind, [])
+    |> Enum.map(&{&1.name, &1.name})
+  end
+
+  def manga_kind_label("artist"), do: "Artists"
+  def manga_kind_label("tag"), do: "Tags"
+  def manga_kind_label("circle"), do: "Circles"
+  def manga_kind_label("type"), do: "Types"
+  def manga_kind_label("language"), do: "Languages"
+  def manga_kind_label("character"), do: "Characters"
+  def manga_kind_label("series"), do: "Series"
+  def manga_kind_label(kind), do: kind
 end

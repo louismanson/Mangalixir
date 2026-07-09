@@ -1,7 +1,23 @@
 defmodule HitoFakWeb.PageControllerTest do
   use HitoFakWeb.ConnCase
 
+  alias HitoFak.MangaFields
   alias HitoFak.Mangas
+
+  setup do
+    upload_dir =
+      System.tmp_dir!()
+      |> Path.join("hitofak-test-uploads-#{System.unique_integer([:positive])}")
+
+    Application.put_env(:hitofak, :manga_upload_dir, upload_dir)
+
+    on_exit(fn ->
+      Application.delete_env(:hitofak, :manga_upload_dir)
+      File.rm_rf!(upload_dir)
+    end)
+
+    :ok
+  end
 
   test "GET / renders the public manga list empty state", %{conn: conn} do
     conn = get(conn, ~p"/")
@@ -27,6 +43,103 @@ defmodule HitoFakWeb.PageControllerTest do
     html = html_response(conn, 200) |> LazyHTML.from_fragment()
 
     assert html |> LazyHTML.query_by_id("admin-home") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("new-manga-link") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("manga-form") |> Enum.count() == 0
+  end
+
+  test "GET /admin/mangas/new renders the manga form", %{conn: conn} do
+    manga_field_fixture(%{kind: "artist", name: "Mina Fox"})
+
+    conn = get(conn, ~p"/admin/mangas/new")
+    html = html_response(conn, 200) |> LazyHTML.from_fragment()
+
+    assert html |> LazyHTML.query_by_id("new-manga-page") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("manga-form") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("manga-page-files") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("back-to-admin-link") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("manage-manga-fields-link") |> Enum.count() == 1
+  end
+
+  test "GET /admin/manga-fields renders catalog management", %{conn: conn} do
+    manga_field_fixture(%{kind: "language", name: "spanish"})
+
+    conn = get(conn, ~p"/admin/manga-fields")
+    html = html_response(conn, 200) |> LazyHTML.from_fragment()
+
+    assert html |> LazyHTML.query_by_id("manga-fields-page") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("manga-field-form") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("manga-field-list-language") |> Enum.count() == 1
+  end
+
+  test "POST /admin/manga-fields creates a selectable field", %{conn: conn} do
+    conn =
+      post(conn, ~p"/admin/manga-fields", %{
+        "manga_field" => %{"kind" => "series", "name" => "Original"}
+      })
+
+    assert redirected_to(conn) == ~p"/admin/manga-fields"
+    assert [field] = MangaFields.list_manga_fields("series")
+    assert field.name == "Original"
+  end
+
+  test "GET /admin keeps the static admin panel when mangas exist", %{conn: conn} do
+    manga = manga_fixture()
+
+    conn = get(conn, ~p"/admin")
+    html = html_response(conn, 200) |> LazyHTML.from_fragment()
+
+    assert html |> LazyHTML.query_by_id("admin-home") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("admin-manga-#{manga.id}") |> Enum.count() == 0
+  end
+
+  test "POST /admin/mangas creates a manga from the admin form", %{conn: conn} do
+    page_uploads = [
+      page_upload_fixture("02.png"),
+      page_upload_fixture("01.png")
+    ]
+
+    conn =
+      post(conn, ~p"/admin/mangas", %{
+        "manga" => %{
+          "title" => "Neon Tide",
+          "artists" => ["Mina Fox", "Sol River"],
+          "description" => "A compact test manga.",
+          "circle" => "Wave Room",
+          "tags" => ["cyberpunk", "adventure"],
+          "type" => "manga",
+          "language" => "spanish",
+          "page_files" => page_uploads,
+          "parodys" => ["Original"],
+          "characters" => ["Lua", "Kai"]
+        }
+      })
+
+    assert redirected_to(conn) == ~p"/admin"
+    assert [manga] = Mangas.list_mangas()
+    assert manga.title == "Neon Tide"
+    assert manga.artists == ["Mina Fox", "Sol River"]
+    assert manga.tags == ["cyberpunk", "adventure"]
+    assert length(manga.files) == 2
+    assert Enum.at(manga.files, 0) =~ ~r|/uploads/mangas/\d+/0001\.png$|
+    assert Enum.at(manga.files, 1) =~ ~r|/uploads/mangas/\d+/0002\.png$|
+    assert manga.characters == ["Lua", "Kai"]
+  end
+
+  test "POST /admin/mangas renders errors when the manga is invalid", %{conn: conn} do
+    conn =
+      post(conn, ~p"/admin/mangas", %{
+        "manga" => %{
+          "title" => "",
+          "artists" => "Mina Fox",
+          "files" => "/uploads/neon-1.jpg"
+        }
+      })
+
+    html = html_response(conn, 422) |> LazyHTML.from_fragment()
+
+    assert html |> LazyHTML.query_by_id("new-manga-page") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("manga-form") |> Enum.count() == 1
+    assert Mangas.list_mangas() == []
   end
 
   defp manga_fixture(attrs \\ %{}) do
@@ -47,5 +160,25 @@ defmodule HitoFakWeb.PageControllerTest do
     {:ok, manga} = Mangas.create_manga(attrs)
 
     manga
+  end
+
+  defp manga_field_fixture(attrs) do
+    {:ok, field} = MangaFields.create_manga_field(attrs)
+
+    field
+  end
+
+  defp page_upload_fixture(filename) do
+    path =
+      System.tmp_dir!()
+      |> Path.join("hitofak-page-#{System.unique_integer([:positive])}-#{filename}")
+
+    File.write!(path, "image")
+
+    %Plug.Upload{
+      path: path,
+      filename: filename,
+      content_type: "image/png"
+    }
   end
 end

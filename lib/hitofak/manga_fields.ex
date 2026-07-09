@@ -1,0 +1,39 @@
+defmodule HitoFak.MangaFields do
+  @moduledoc """
+  Catalog values used when loading mangas.
+  """
+
+  import Ecto.Query, warn: false
+
+  alias HitoFak.MangaFields.MangaField
+  alias HitoFak.Repo
+
+  def kinds, do: MangaField.kinds()
+
+  def list_manga_fields do
+    MangaField
+    |> order_by([field], asc: field.kind, asc: field.name)
+    |> Repo.all()
+  end
+
+  def list_manga_fields(kind) when is_binary(kind) do
+    MangaField
+    |> where([field], field.kind == ^kind)
+    |> order_by([field], asc: field.name)
+    |> Repo.all()
+  end
+
+  def grouped_manga_fields do
+    Enum.into(kinds(), %{}, fn kind -> {kind, list_manga_fields(kind)} end)
+  end
+
+  def create_manga_field(attrs \\ %{}) do
+    %MangaField{}
+    |> MangaField.changeset(attrs)
+    |> Repo.insert()
+  end
+
+  def change_manga_field(%MangaField{} = manga_field, attrs \\ %{}) do
+    MangaField.changeset(manga_field, attrs)
+  end
+end
