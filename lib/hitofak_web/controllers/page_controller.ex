@@ -14,6 +14,36 @@ defmodule HitoFakWeb.PageController do
     render(conn, :home, mangas: mangas)
   end
 
+  def show_manga(conn, %{"id" => id}) do
+    manga = Mangas.get_manga!(id)
+
+    render(conn, :show_manga, manga: manga)
+  end
+
+  def show_manga_page(conn, %{"id" => id, "page" => page}) do
+    manga = Mangas.get_manga!(id)
+    page_count = length(manga.files)
+
+    with {page_number, ""} <- Integer.parse(page),
+         true <- page_count > 0,
+         true <- page_number >= 1 and page_number <= page_count,
+         page_file when is_binary(page_file) <- Enum.at(manga.files, page_number - 1) do
+      render(conn, :show_manga_page,
+        manga: manga,
+        page_file: page_file,
+        page_number: page_number,
+        page_count: page_count,
+        previous_page: previous_page(page_number),
+        next_page: next_page(page_number, page_count)
+      )
+    else
+      _invalid_page ->
+        conn
+        |> put_flash(:error, gettext("That page is not available."))
+        |> redirect(to: ~p"/mangas/#{manga}")
+    end
+  end
+
   def admin(conn, _params) do
     render(conn, :admin)
   end
@@ -72,6 +102,12 @@ defmodule HitoFakWeb.PageController do
       kinds: MangaFields.kinds()
     )
   end
+
+  defp previous_page(1), do: nil
+  defp previous_page(page_number), do: page_number - 1
+
+  defp next_page(page_number, page_count) when page_number == page_count, do: nil
+  defp next_page(page_number, _page_count), do: page_number + 1
 
   defp normalize_manga_params(params) do
     params =

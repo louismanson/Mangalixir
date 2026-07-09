@@ -16,6 +16,29 @@ defmodule HitoFakWeb.PageHTML do
 
   def collection_field_value(_value), do: ""
 
+  def manga_collection_text(value) when is_list(value) and value != [] do
+    value
+    |> Enum.map(&manga_text/1)
+    |> Enum.join(", ")
+  end
+
+  def manga_collection_text(_value), do: gettext("N/A")
+
+  def manga_text(value) when is_binary(value) and value != "" do
+    case String.trim(value) do
+      "" ->
+        gettext("N/A")
+
+      trimmed_value ->
+        trimmed_value
+        |> String.split(~r/\s+/, trim: true)
+        |> Enum.map(&String.capitalize/1)
+        |> Enum.join(" ")
+    end
+  end
+
+  def manga_text(_value), do: gettext("N/A")
+
   def manga_input_class do
     "h-11 w-full rounded-md border border-zinc-300 bg-white px-3 text-sm text-zinc-950 shadow-sm outline-none transition placeholder:text-zinc-400 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20"
   end
