@@ -4,6 +4,21 @@ defmodule HitoFakWeb.PageControllerTest do
   alias HitoFak.MangaFields
   alias HitoFak.Mangas
 
+  setup do
+    upload_dir =
+      System.tmp_dir!()
+      |> Path.join("hitofak-test-uploads-#{System.unique_integer([:positive])}")
+
+    Application.put_env(:hitofak, :manga_upload_dir, upload_dir)
+
+    on_exit(fn ->
+      Application.delete_env(:hitofak, :manga_upload_dir)
+      File.rm_rf!(upload_dir)
+    end)
+
+    :ok
+  end
+
   test "GET / renders the public manga list empty state", %{conn: conn} do
     conn = get(conn, ~p"/")
     html = html_response(conn, 200) |> LazyHTML.from_fragment()
@@ -40,6 +55,7 @@ defmodule HitoFakWeb.PageControllerTest do
 
     assert html |> LazyHTML.query_by_id("new-manga-page") |> Enum.count() == 1
     assert html |> LazyHTML.query_by_id("manga-form") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("manga-page-files") |> Enum.count() == 1
     assert html |> LazyHTML.query_by_id("back-to-admin-link") |> Enum.count() == 1
     assert html |> LazyHTML.query_by_id("manage-manga-fields-link") |> Enum.count() == 1
   end
@@ -77,6 +93,11 @@ defmodule HitoFakWeb.PageControllerTest do
   end
 
   test "POST /admin/mangas creates a manga from the admin form", %{conn: conn} do
+    page_uploads = [
+      page_upload_fixture("02.png"),
+      page_upload_fixture("01.png")
+    ]
+
     conn =
       post(conn, ~p"/admin/mangas", %{
         "manga" => %{
@@ -87,7 +108,7 @@ defmodule HitoFakWeb.PageControllerTest do
           "tags" => ["cyberpunk", "adventure"],
           "type" => "manga",
           "language" => "spanish",
-          "files" => "/uploads/neon-1.jpg\n/uploads/neon-2.jpg",
+          "page_files" => page_uploads,
           "parodys" => ["Original"],
           "characters" => ["Lua", "Kai"]
         }
@@ -98,7 +119,9 @@ defmodule HitoFakWeb.PageControllerTest do
     assert manga.title == "Neon Tide"
     assert manga.artists == ["Mina Fox", "Sol River"]
     assert manga.tags == ["cyberpunk", "adventure"]
-    assert manga.files == ["/uploads/neon-1.jpg", "/uploads/neon-2.jpg"]
+    assert length(manga.files) == 2
+    assert Enum.at(manga.files, 0) =~ ~r|/uploads/mangas/\d+/0001\.png$|
+    assert Enum.at(manga.files, 1) =~ ~r|/uploads/mangas/\d+/0002\.png$|
     assert manga.characters == ["Lua", "Kai"]
   end
 
@@ -143,5 +166,19 @@ defmodule HitoFakWeb.PageControllerTest do
     {:ok, field} = MangaFields.create_manga_field(attrs)
 
     field
+  end
+
+  defp page_upload_fixture(filename) do
+    path =
+      System.tmp_dir!()
+      |> Path.join("hitofak-page-#{System.unique_integer([:positive])}-#{filename}")
+
+    File.write!(path, "image")
+
+    %Plug.Upload{
+      path: path,
+      filename: filename,
+      content_type: "image/png"
+    }
   end
 end
