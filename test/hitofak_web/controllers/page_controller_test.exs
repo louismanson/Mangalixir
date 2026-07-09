@@ -35,7 +35,102 @@ defmodule HitoFakWeb.PageControllerTest do
     html = html_response(conn, 200) |> LazyHTML.from_fragment()
 
     assert html |> LazyHTML.query_by_id("manga-#{manga.id}") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("manga-link-#{manga.id}") |> Enum.count() == 1
     assert html |> LazyHTML.query_by_id("empty-manga-list") |> Enum.count() == 0
+  end
+
+  test "GET /mangas/:id renders manga details and pages", %{conn: conn} do
+    manga =
+      manga_fixture(%{
+        title: "dawn runner",
+        artists: ["akira lane"],
+        circle: "moon press",
+        tags: ["action adventure"],
+        type: "manga",
+        language: "english",
+        parodys: ["original work"],
+        characters: ["mika chan"],
+        files: ["/uploads/page-1.jpg", "/uploads/page-2.jpg"]
+      })
+
+    conn = get(conn, ~p"/mangas/#{manga}")
+    html = html_response(conn, 200) |> LazyHTML.from_fragment()
+
+    assert html |> LazyHTML.query_by_id("manga-show") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("manga-title") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("manga-title") |> text_content() == "Dawn Runner"
+    assert html |> LazyHTML.query_by_id("manga-type") |> text_content() == "Manga"
+    assert html |> LazyHTML.query_by_id("manga-language") |> text_content() == "English"
+    assert html |> LazyHTML.query_by_id("manga-info") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("manga-tags") |> Enum.count() == 1
+    assert html |> LazyHTML.query("#manga-info #manga-tags") |> Enum.count() == 1
+    assert html |> LazyHTML.query("#manga-tags span") |> text_content() == "action adventure"
+    assert html |> LazyHTML.query_by_id("manga-cover-link") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("manga-page-1") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("manga-page-2") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("manga-page-link-1") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("manga-page-link-2") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("back-to-library-link") |> Enum.count() == 1
+  end
+
+  test "GET /mangas/:id renders an empty page state when the manga has no files", %{conn: conn} do
+    manga = manga_fixture(%{files: []})
+
+    conn = get(conn, ~p"/mangas/#{manga}")
+    html = html_response(conn, 200) |> LazyHTML.from_fragment()
+
+    assert html |> LazyHTML.query_by_id("manga-show") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("manga-no-pages") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("manga-pages") |> Enum.count() == 0
+  end
+
+  test "GET /mangas/:id/pages/:page renders the reader with next and previous links", %{
+    conn: conn
+  } do
+    manga =
+      manga_fixture(%{
+        files: ["/uploads/page-1.jpg", "/uploads/page-2.jpg", "/uploads/page-3.jpg"]
+      })
+
+    conn = get(conn, ~p"/mangas/#{manga}/pages/2")
+    html = html_response(conn, 200) |> LazyHTML.from_fragment()
+
+    assert html |> LazyHTML.query_by_id("manga-reader") |> Enum.count() == 1
+
+    assert html
+           |> LazyHTML.filter("#manga-reader[data-next-page-url][data-previous-page-url]")
+           |> Enum.count() == 1
+
+    assert html |> LazyHTML.query_by_id("reader-page-image") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("reader-previous-link") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("reader-next-link") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("reader-back-link") |> Enum.count() == 1
+  end
+
+  test "GET /mangas/:id/pages/:page disables previous and next at the edges", %{conn: conn} do
+    manga = manga_fixture(%{files: ["/uploads/page-1.jpg", "/uploads/page-2.jpg"]})
+
+    first_page = get(conn, ~p"/mangas/#{manga}/pages/1")
+    first_page_html = html_response(first_page, 200) |> LazyHTML.from_fragment()
+
+    assert first_page_html |> LazyHTML.query_by_id("reader-previous-disabled") |> Enum.count() ==
+             1
+
+    assert first_page_html |> LazyHTML.query_by_id("reader-next-link") |> Enum.count() == 1
+
+    last_page = get(conn, ~p"/mangas/#{manga}/pages/2")
+    last_page_html = html_response(last_page, 200) |> LazyHTML.from_fragment()
+
+    assert last_page_html |> LazyHTML.query_by_id("reader-previous-link") |> Enum.count() == 1
+    assert last_page_html |> LazyHTML.query_by_id("reader-next-disabled") |> Enum.count() == 1
+  end
+
+  test "GET /mangas/:id/pages/:page redirects when the page is not available", %{conn: conn} do
+    manga = manga_fixture(%{files: ["/uploads/page-1.jpg"]})
+
+    conn = get(conn, ~p"/mangas/#{manga}/pages/9")
+
+    assert redirected_to(conn) == ~p"/mangas/#{manga}"
   end
 
   test "GET /admin renders the admin home", %{conn: conn} do
@@ -166,6 +261,12 @@ defmodule HitoFakWeb.PageControllerTest do
     {:ok, field} = MangaFields.create_manga_field(attrs)
 
     field
+  end
+
+  defp text_content(lazy_html) do
+    lazy_html
+    |> LazyHTML.text()
+    |> String.trim()
   end
 
   defp page_upload_fixture(filename) do
