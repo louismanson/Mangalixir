@@ -45,11 +45,25 @@ defmodule HitoFakWeb.PageController do
   end
 
   def admin(conn, _params) do
-    render(conn, :admin)
+    mangas = Mangas.list_mangas()
+
+    render(conn, :admin,
+      mangas: mangas,
+      manga_count: length(mangas),
+      page_count: Enum.reduce(mangas, 0, fn manga, total -> total + length(manga.files) end),
+      tag_count: mangas |> Enum.flat_map(& &1.tags) |> Enum.uniq() |> length()
+    )
   end
 
   def new_manga(conn, _params) do
-    render_manga_form(conn, Mangas.change_manga(%Manga{}))
+    render_manga_form(conn, Mangas.change_manga(%Manga{}),
+      page_title: gettext("New manga"),
+      page_description:
+        gettext("Load the manga metadata and select the folder that contains its image pages."),
+      form_action: ~p"/admin/mangas",
+      form_method: "post",
+      submit_label: gettext("Load manga")
+    )
   end
 
   def manga_fields(conn, _params) do
@@ -80,16 +94,83 @@ defmodule HitoFakWeb.PageController do
       {:error, changeset} ->
         conn
         |> put_flash(:error, gettext("Please review the manga details."))
-        |> render_manga_form(changeset, :unprocessable_entity)
+        |> render_manga_form(
+          changeset,
+          status: :unprocessable_entity,
+          page_title: gettext("New manga"),
+          page_description:
+            gettext(
+              "Load the manga metadata and select the folder that contains its image pages."
+            ),
+          form_action: ~p"/admin/mangas",
+          form_method: "post",
+          submit_label: gettext("Load manga")
+        )
     end
   end
 
-  defp render_manga_form(conn, changeset, status \\ :ok) do
+  def edit_manga(conn, %{"id" => id}) do
+    manga = Mangas.get_manga!(id)
+
+    render_manga_form(conn, Mangas.change_manga(manga),
+      manga: manga,
+      page_title: gettext("Edit manga"),
+      page_description:
+        gettext("Update metadata or replace the current image pages with a new folder."),
+      form_action: ~p"/admin/mangas/#{manga}",
+      form_method: "put",
+      submit_label: gettext("Save changes")
+    )
+  end
+
+  def update_manga(conn, %{"id" => id, "manga" => manga_params}) do
+    manga = Mangas.get_manga!(id)
+
+    case Mangas.update_manga(manga, normalize_manga_params(manga_params, manga.files)) do
+      {:ok, _manga} ->
+        conn
+        |> put_flash(:info, gettext("Manga updated successfully."))
+        |> redirect(to: ~p"/admin")
+
+      {:error, changeset} ->
+        conn
+        |> put_flash(:error, gettext("Please review the manga details."))
+        |> render_manga_form(changeset,
+          status: :unprocessable_entity,
+          manga: manga,
+          page_title: gettext("Edit manga"),
+          page_description:
+            gettext("Update metadata or replace the current image pages with a new folder."),
+          form_action: ~p"/admin/mangas/#{manga}",
+          form_method: "put",
+          submit_label: gettext("Save changes")
+        )
+    end
+  end
+
+  def delete_manga(conn, %{"id" => id}) do
+    manga = Mangas.get_manga!(id)
+    {:ok, _manga} = Mangas.delete_manga(manga)
+
+    conn
+    |> put_flash(:info, gettext("Manga deleted successfully."))
+    |> redirect(to: ~p"/admin")
+  end
+
+  defp render_manga_form(conn, changeset, opts) do
+    status = Keyword.get(opts, :status, :ok)
+
     conn
     |> put_status(status)
     |> render(:new_manga,
       form: to_form(changeset),
-      manga_fields: MangaFields.grouped_manga_fields()
+      manga_fields: MangaFields.grouped_manga_fields(),
+      manga: Keyword.get(opts, :manga),
+      page_title: Keyword.fetch!(opts, :page_title),
+      page_description: Keyword.fetch!(opts, :page_description),
+      form_action: Keyword.fetch!(opts, :form_action),
+      form_method: Keyword.fetch!(opts, :form_method),
+      submit_label: Keyword.fetch!(opts, :submit_label)
     )
   end
 
@@ -109,10 +190,12 @@ defmodule HitoFakWeb.PageController do
   defp next_page(page_number, page_count) when page_number == page_count, do: nil
   defp next_page(page_number, _page_count), do: page_number + 1
 
-  defp normalize_manga_params(params) do
+  defp normalize_manga_params(params, existing_files \\ nil) do
+    uploaded_files = store_page_uploads(params["page_files"])
+
     params =
       params
-      |> Map.put("files", store_page_uploads(params["page_files"]))
+      |> put_manga_files(uploaded_files, existing_files)
       |> Map.delete("page_files")
 
     Enum.reduce(~w(artists tags files parodys characters), params, fn key, normalized_params ->
@@ -143,6 +226,14 @@ defmodule HitoFakWeb.PageController do
   end
 
   defp store_page_uploads(upload), do: store_page_uploads([upload])
+
+  defp put_manga_files(params, [], existing_files) when is_list(existing_files) do
+    Map.put(params, "files", existing_files)
+  end
+
+  defp put_manga_files(params, uploaded_files, _existing_files) do
+    Map.put(params, "files", uploaded_files)
+  end
 
   defp store_page_upload({%Plug.Upload{} = upload, index}, manga_dir) do
     filename = page_filename(upload.filename, index)
