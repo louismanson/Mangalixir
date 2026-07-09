@@ -65,4 +65,8 @@ defmodule HitoFakWeb.PageHTML do
   def manga_kind_label("character"), do: "Characters"
   def manga_kind_label("series"), do: "Series"
   def manga_kind_label(kind), do: kind
+
+  def delete_manga_form do
+    Phoenix.Component.to_form(%{}, as: :delete_manga)
+  end
 end

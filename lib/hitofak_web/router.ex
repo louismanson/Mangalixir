@@ -25,6 +25,10 @@ defmodule HitoFakWeb.Router do
     post "/admin/manga-fields", PageController, :create_manga_field
     get "/admin/mangas/new", PageController, :new_manga
     post "/admin/mangas", PageController, :create_manga
+    get "/admin/mangas/:id/edit", PageController, :edit_manga
+    put "/admin/mangas/:id", PageController, :update_manga
+    patch "/admin/mangas/:id", PageController, :update_manga
+    delete "/admin/mangas/:id", PageController, :delete_manga
   end
 
   # Other scopes may use custom stacks.

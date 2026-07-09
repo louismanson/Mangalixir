@@ -139,6 +139,9 @@ defmodule HitoFakWeb.PageControllerTest do
 
     assert html |> LazyHTML.query_by_id("admin-home") |> Enum.count() == 1
     assert html |> LazyHTML.query_by_id("new-manga-link") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("manage-manga-fields-admin-link") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("admin-empty-manga-list") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("admin-manga-list") |> Enum.count() == 0
     assert html |> LazyHTML.query_by_id("manga-form") |> Enum.count() == 0
   end
 
@@ -164,6 +167,10 @@ defmodule HitoFakWeb.PageControllerTest do
     assert html |> LazyHTML.query_by_id("manga-fields-page") |> Enum.count() == 1
     assert html |> LazyHTML.query_by_id("manga-field-form") |> Enum.count() == 1
     assert html |> LazyHTML.query_by_id("manga-field-list-language") |> Enum.count() == 1
+
+    assert html
+           |> LazyHTML.query("#back-to-admin-from-fields-link[href='/admin']")
+           |> Enum.count() == 1
   end
 
   test "POST /admin/manga-fields creates a selectable field", %{conn: conn} do
@@ -177,14 +184,73 @@ defmodule HitoFakWeb.PageControllerTest do
     assert field.name == "Original"
   end
 
-  test "GET /admin keeps the static admin panel when mangas exist", %{conn: conn} do
+  test "GET /admin renders loaded mangas", %{conn: conn} do
     manga = manga_fixture()
 
     conn = get(conn, ~p"/admin")
     html = html_response(conn, 200) |> LazyHTML.from_fragment()
 
     assert html |> LazyHTML.query_by_id("admin-home") |> Enum.count() == 1
-    assert html |> LazyHTML.query_by_id("admin-manga-#{manga.id}") |> Enum.count() == 0
+    assert html |> LazyHTML.query_by_id("admin-manga-count") |> text_content() == "1"
+    assert html |> LazyHTML.query_by_id("admin-page-count") |> text_content() == "1"
+    assert html |> LazyHTML.query_by_id("admin-tag-count") |> text_content() == "1"
+    assert html |> LazyHTML.query_by_id("admin-empty-manga-list") |> Enum.count() == 0
+    assert html |> LazyHTML.query_by_id("admin-manga-list") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("admin-manga-#{manga.id}") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("admin-manga-link-#{manga.id}") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("admin-edit-manga-#{manga.id}") |> Enum.count() == 1
+
+    assert html |> LazyHTML.query_by_id("admin-delete-manga-form-#{manga.id}") |> Enum.count() ==
+             1
+
+    assert html |> LazyHTML.query_by_id("admin-delete-manga-#{manga.id}") |> Enum.count() == 1
+  end
+
+  test "GET /admin/mangas/:id/edit renders the manga edit form", %{conn: conn} do
+    manga = manga_fixture()
+
+    conn = get(conn, ~p"/admin/mangas/#{manga}/edit")
+    html = html_response(conn, 200) |> LazyHTML.from_fragment()
+
+    assert html |> LazyHTML.query_by_id("new-manga-page") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("manga-form") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("manga-title") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("submit-manga") |> Enum.count() == 1
+  end
+
+  test "PUT /admin/mangas/:id updates a manga without replacing existing pages", %{conn: conn} do
+    manga = manga_fixture(%{files: ["/uploads/original-page-1.jpg"]})
+
+    conn =
+      put(conn, ~p"/admin/mangas/#{manga}", %{
+        "manga" => %{
+          "title" => "Updated Dawn",
+          "artists" => ["Nora Ink"],
+          "description" => "Updated.",
+          "circle" => "Moon Press",
+          "tags" => ["drama"],
+          "type" => "doujinshi",
+          "language" => "spanish",
+          "parodys" => ["Original"],
+          "characters" => ["Mika"]
+        }
+      })
+
+    assert redirected_to(conn) == ~p"/admin"
+
+    updated_manga = Mangas.get_manga!(manga.id)
+    assert updated_manga.title == "Updated Dawn"
+    assert updated_manga.artists == ["Nora Ink"]
+    assert updated_manga.files == ["/uploads/original-page-1.jpg"]
+  end
+
+  test "DELETE /admin/mangas/:id deletes a manga", %{conn: conn} do
+    manga = manga_fixture()
+
+    conn = delete(conn, ~p"/admin/mangas/#{manga}")
+
+    assert redirected_to(conn) == ~p"/admin"
+    assert Mangas.list_mangas() == []
   end
 
   test "POST /admin/mangas creates a manga from the admin form", %{conn: conn} do
