@@ -73,6 +73,37 @@ defmodule HitoFakWeb.PageControllerTest do
     assert html |> LazyHTML.query_by_id("back-to-library-link") |> Enum.count() == 1
   end
 
+  test "GET /mangas/:id paginates the manga gallery in groups of 40 pages", %{conn: conn} do
+    manga =
+      manga_fixture(%{
+        files: Enum.map(1..41, &"/uploads/page-#{&1}.jpg")
+      })
+
+    first_page = get(conn, ~p"/mangas/#{manga}")
+    first_page_html = html_response(first_page, 200) |> LazyHTML.from_fragment()
+
+    assert first_page_html |> LazyHTML.query("#manga-pages figure") |> Enum.count() == 40
+    assert first_page_html |> LazyHTML.query_by_id("manga-page-1") |> Enum.count() == 1
+    assert first_page_html |> LazyHTML.query_by_id("manga-page-40") |> Enum.count() == 1
+    assert first_page_html |> LazyHTML.query_by_id("manga-page-41") |> Enum.count() == 0
+    assert first_page_html |> LazyHTML.query_by_id("manga-page-pagination") |> Enum.count() == 1
+    assert first_page_html |> LazyHTML.query_by_id("manga-page-next") |> Enum.count() == 1
+
+    assert first_page_html |> LazyHTML.query_by_id("manga-page-prev-disabled") |> Enum.count() ==
+             1
+
+    second_page = get(conn, ~p"/mangas/#{manga}?page=2")
+    second_page_html = html_response(second_page, 200) |> LazyHTML.from_fragment()
+
+    assert second_page_html |> LazyHTML.query("#manga-pages figure") |> Enum.count() == 1
+    assert second_page_html |> LazyHTML.query_by_id("manga-page-1") |> Enum.count() == 0
+    assert second_page_html |> LazyHTML.query_by_id("manga-page-41") |> Enum.count() == 1
+    assert second_page_html |> LazyHTML.query_by_id("manga-page-prev") |> Enum.count() == 1
+
+    assert second_page_html |> LazyHTML.query_by_id("manga-page-next-disabled") |> Enum.count() ==
+             1
+  end
+
   test "GET /mangas/:id renders an empty page state when the manga has no files", %{conn: conn} do
     manga = manga_fixture(%{files: []})
 

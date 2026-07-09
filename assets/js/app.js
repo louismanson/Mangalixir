@@ -57,6 +57,21 @@ const initMangaReaderKeyboard = () => {
   })
 }
 
+const initMangaReaderPageClick = () => {
+  const reader = document.getElementById("manga-reader")
+  const pageImage = document.getElementById("reader-page-image")
+
+  if (!reader || !pageImage) return
+
+  pageImage.addEventListener("click", () => {
+    const targetUrl = reader.dataset.nextPageUrl
+
+    if (!targetUrl) return
+
+    window.location.assign(targetUrl)
+  })
+}
+
 const csrfToken = document.querySelector("meta[name='csrf-token']").getAttribute("content")
 const liveSocket = new LiveSocket("/live", Socket, {
   longPollFallbackMs: 2500,
@@ -71,6 +86,7 @@ window.addEventListener("phx:page-loading-stop", _info => topbar.hide())
 window.addEventListener("DOMContentLoaded", () => {
   initSearchableMultiselects()
   initMangaReaderKeyboard()
+  initMangaReaderPageClick()
 })
 
 // connect if there are any LiveViews on the page
