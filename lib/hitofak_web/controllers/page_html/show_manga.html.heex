@@ -159,6 +159,15 @@
           <div>
             <p class="text-sm font-semibold text-emerald-700">{gettext("Manga details")}</p>
             <h2 class="mt-2 text-2xl font-bold text-zinc-950">{gettext("Pages")}</h2>
+            <p
+              :if={@manga.files != []}
+              id="manga-gallery-page-status"
+              class="mt-2 text-sm text-zinc-600"
+            >
+              {gettext("Showing up to %{count} pages per section",
+                count: @manga_gallery_page_size
+              )}
+            </p>
           </div>
         </div>
 
@@ -178,31 +187,101 @@
         <div
           :if={@manga.files != []}
           id="manga-pages"
-          class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3"
+          class="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6"
         >
           <figure
-            :for={{file, index} <- Enum.with_index(@manga.files, 1)}
+            :for={{file, index} <- @manga_gallery_files}
             id={"manga-page-#{index}"}
-            class="overflow-hidden rounded-lg border border-zinc-200 bg-white shadow-sm"
+            class="overflow-hidden rounded-md border border-zinc-200 bg-white shadow-sm"
           >
             <a
               id={"manga-page-link-#{index}"}
               href={~p"/mangas/#{@manga}/pages/#{index}"}
               class="group block focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
             >
-              <img
-                src={file}
-                alt={gettext("Page %{number} of %{title}", number: index, title: @manga.title)}
-                class="w-full bg-zinc-100 object-contain transition duration-300 group-hover:scale-[1.01]"
-                loading="lazy"
-              />
-              <figcaption class="flex items-center justify-between border-t border-zinc-200 px-4 py-3 text-sm font-semibold text-zinc-700">
+              <div class="aspect-[3/4] bg-zinc-100">
+                <img
+                  src={file}
+                  alt={gettext("Page %{number} of %{title}", number: index, title: @manga.title)}
+                  class="h-full w-full object-contain transition duration-300 group-hover:scale-[1.015]"
+                  loading="lazy"
+                />
+              </div>
+              <figcaption class="flex items-center justify-between border-t border-zinc-200 px-3 py-2 text-xs font-semibold text-zinc-700">
                 {gettext("Page %{number}", number: index)}
-                <.icon name="hero-arrows-pointing-out" class="size-4 text-emerald-700" />
+                <.icon name="hero-arrows-pointing-out" class="size-3.5 text-emerald-700" />
               </figcaption>
             </a>
           </figure>
         </div>
+
+        <nav
+          :if={@manga.files != [] and @manga_gallery_page_count > 1}
+          id="manga-page-pagination"
+          class="mt-8 flex flex-wrap items-center justify-center gap-2"
+          aria-label={gettext("Manga page sections")}
+        >
+          <%= if @manga_gallery_previous_page do %>
+            <a
+              id="manga-page-prev"
+              href={
+                if @manga_gallery_previous_page == 1,
+                  do: ~p"/mangas/#{@manga}",
+                  else: ~p"/mangas/#{@manga}?page=#{@manga_gallery_previous_page}"
+              }
+              class="inline-flex h-10 items-center gap-2 rounded-md border border-zinc-300 bg-white px-3 text-sm font-semibold text-zinc-800 shadow-sm transition hover:border-zinc-400 hover:bg-zinc-100"
+            >
+              <.icon name="hero-chevron-left" class="size-4" />
+              {gettext("Previous")}
+            </a>
+          <% else %>
+            <span
+              id="manga-page-prev-disabled"
+              class="inline-flex h-10 items-center gap-2 rounded-md border border-zinc-200 bg-zinc-100 px-3 text-sm font-semibold text-zinc-400"
+            >
+              <.icon name="hero-chevron-left" class="size-4" />
+              {gettext("Previous")}
+            </span>
+          <% end %>
+
+          <a
+            :for={page <- 1..@manga_gallery_page_count}
+            id={"manga-page-section-#{page}"}
+            href={
+              if page == 1, do: ~p"/mangas/#{@manga}", else: ~p"/mangas/#{@manga}?page=#{page}"
+            }
+            class={[
+              "inline-flex size-10 items-center justify-center rounded-md text-sm font-bold shadow-sm transition",
+              if(page == @manga_gallery_page_number,
+                do: "bg-zinc-950 text-white ring-1 ring-zinc-950",
+                else:
+                  "border border-zinc-300 bg-white text-zinc-800 hover:border-zinc-400 hover:bg-zinc-100"
+              )
+            ]}
+            aria-current={if page == @manga_gallery_page_number, do: "page"}
+          >
+            {page}
+          </a>
+
+          <%= if @manga_gallery_next_page do %>
+            <a
+              id="manga-page-next"
+              href={~p"/mangas/#{@manga}?page=#{@manga_gallery_next_page}"}
+              class="inline-flex h-10 items-center gap-2 rounded-md border border-zinc-300 bg-white px-3 text-sm font-semibold text-zinc-800 shadow-sm transition hover:border-zinc-400 hover:bg-zinc-100"
+            >
+              {gettext("Next")}
+              <.icon name="hero-chevron-right" class="size-4" />
+            </a>
+          <% else %>
+            <span
+              id="manga-page-next-disabled"
+              class="inline-flex h-10 items-center gap-2 rounded-md border border-zinc-200 bg-zinc-100 px-3 text-sm font-semibold text-zinc-400"
+            >
+              {gettext("Next")}
+              <.icon name="hero-chevron-right" class="size-4" />
+            </span>
+          <% end %>
+        </nav>
       </section>
     </main>
   </div>

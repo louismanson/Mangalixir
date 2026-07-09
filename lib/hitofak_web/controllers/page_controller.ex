@@ -8,16 +8,28 @@ defmodule HitoFakWeb.PageController do
 
   import Phoenix.Component, only: [to_form: 1]
 
+  @manga_gallery_page_size 40
+
   def home(conn, _params) do
     mangas = Mangas.list_mangas()
 
     render(conn, :home, mangas: mangas)
   end
 
-  def show_manga(conn, %{"id" => id}) do
+  def show_manga(conn, %{"id" => id} = params) do
     manga = Mangas.get_manga!(id)
+    gallery_page_number = gallery_page_number(params["page"], manga.files)
+    gallery_page_count = gallery_page_count(manga.files)
 
-    render(conn, :show_manga, manga: manga)
+    render(conn, :show_manga,
+      manga: manga,
+      manga_gallery_page_size: @manga_gallery_page_size,
+      manga_gallery_page_number: gallery_page_number,
+      manga_gallery_page_count: gallery_page_count,
+      manga_gallery_previous_page: previous_page(gallery_page_number),
+      manga_gallery_next_page: next_gallery_page(gallery_page_number, gallery_page_count),
+      manga_gallery_files: gallery_files(manga.files, gallery_page_number)
+    )
   end
 
   def show_manga_page(conn, %{"id" => id, "page" => page}) do
@@ -268,6 +280,40 @@ defmodule HitoFakWeb.PageController do
 
     "#{String.pad_leading(Integer.to_string(index), 4, "0")}#{extension}"
   end
+
+  defp gallery_page_number(page, files) do
+    page_count = gallery_page_count(files)
+
+    case Integer.parse(to_string(page || "1")) do
+      {page_number, ""} when page_number >= 1 ->
+        min(page_number, page_count)
+
+      _invalid_page ->
+        1
+    end
+  end
+
+  defp gallery_page_count([]), do: 1
+
+  defp gallery_page_count(files) do
+    page_count = length(files)
+
+    div(page_count + @manga_gallery_page_size - 1, @manga_gallery_page_size)
+  end
+
+  defp gallery_files(files, page_number) do
+    offset = (page_number - 1) * @manga_gallery_page_size
+
+    files
+    |> Enum.with_index(1)
+    |> Enum.slice(offset, @manga_gallery_page_size)
+  end
+
+  defp next_gallery_page(page_number, page_count) when page_number < page_count do
+    page_number + 1
+  end
+
+  defp next_gallery_page(_page_number, _page_count), do: nil
 
   defp image_upload?(%Plug.Upload{} = upload) do
     image_content_type?(upload.content_type) or image_extension?(upload.filename)
