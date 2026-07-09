@@ -79,4 +79,8 @@ defmodule HitoFakWeb.PageHTML do
   def delete_manga_form do
     Phoenix.Component.to_form(%{}, as: :delete_manga)
   end
+
+  def delete_manga_field_form do
+    Phoenix.Component.to_form(%{}, as: :delete_manga_field)
+  end
 end

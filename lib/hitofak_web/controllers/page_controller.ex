@@ -112,6 +112,15 @@ defmodule HitoFakWeb.PageController do
     end
   end
 
+  def delete_manga_field(conn, %{"id" => id}) do
+    manga_field = MangaFields.get_manga_field!(id)
+    {:ok, _manga_field} = MangaFields.delete_manga_field(manga_field)
+
+    conn
+    |> put_flash(:info, gettext("Field deleted successfully."))
+    |> redirect(to: ~p"/admin/manga-fields")
+  end
+
   def create_manga(conn, %{"manga" => manga_params}) do
     case Mangas.create_manga(normalize_manga_params(manga_params)) do
       {:ok, _manga} ->

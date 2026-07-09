@@ -83,19 +83,39 @@
           >
             <h2 class="text-base font-bold text-zinc-950">{manga_kind_label(kind)}</h2>
 
-            <div class="mt-4 flex flex-wrap gap-2">
+            <div class="mt-4 grid gap-2">
               <span
                 :if={Enum.filter(@fields, &(&1.kind == kind)) == []}
                 class="text-sm text-zinc-500"
               >
                 {gettext("No values yet")}
               </span>
-              <span
+              <div
                 :for={field <- Enum.filter(@fields, &(&1.kind == kind))}
-                class="rounded-md bg-purple-50 px-2 py-1 text-xs font-semibold text-purple-700"
+                id={"manga-field-#{field.id}"}
+                class="flex min-h-10 items-center justify-between gap-3 rounded-md border border-purple-100 bg-purple-50 px-3 py-2"
               >
-                {field.name}
-              </span>
+                <span class="min-w-0 break-words text-sm font-semibold text-purple-800">
+                  {field.name}
+                </span>
+                <.form
+                  for={delete_manga_field_form()}
+                  id={"delete-manga-field-form-#{field.id}"}
+                  action={~p"/admin/manga-fields/#{field}"}
+                  method="delete"
+                >
+                  <button
+                    id={"delete-manga-field-#{field.id}"}
+                    type="submit"
+                    data-confirm={gettext("Delete this field from the catalog?")}
+                    class="inline-flex size-8 shrink-0 items-center justify-center rounded-md border border-rose-200 bg-white text-rose-700 transition hover:bg-rose-50 focus:outline-none focus:ring-2 focus:ring-rose-500 focus:ring-offset-2"
+                    title={gettext("Delete field")}
+                    aria-label={gettext("Delete %{name}", name: field.name)}
+                  >
+                    <.icon name="hero-trash" class="size-4" />
+                  </button>
+                </.form>
+              </div>
             </div>
           </article>
         </section>

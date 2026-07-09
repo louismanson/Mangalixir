@@ -24,6 +24,7 @@ defmodule HitoFakWeb.Router do
     get "/admin", PageController, :admin
     get "/admin/manga-fields", PageController, :manga_fields
     post "/admin/manga-fields", PageController, :create_manga_field
+    delete "/admin/manga-fields/:id", PageController, :delete_manga_field
     get "/admin/mangas/new", PageController, :new_manga
     post "/admin/mangas", PageController, :create_manga
     get "/admin/mangas/:id/edit", PageController, :edit_manga

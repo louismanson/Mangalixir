@@ -27,10 +27,18 @@ defmodule HitoFak.MangaFields do
     Enum.into(kinds(), %{}, fn kind -> {kind, list_manga_fields(kind)} end)
   end
 
+  def get_manga_field!(id) do
+    Repo.get!(MangaField, id)
+  end
+
   def create_manga_field(attrs \\ %{}) do
     %MangaField{}
     |> MangaField.changeset(attrs)
     |> Repo.insert()
+  end
+
+  def delete_manga_field(%MangaField{} = manga_field) do
+    Repo.delete(manga_field)
   end
 
   def change_manga_field(%MangaField{} = manga_field, attrs \\ %{}) do
