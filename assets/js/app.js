@@ -23,6 +23,7 @@ import "phoenix_html"
 import {Socket} from "phoenix"
 import {LiveSocket} from "phoenix_live_view"
 import {hooks as colocatedHooks} from "phoenix-colocated/hitofak"
+import {initMangaFolderMetadata} from "./manga_folder_metadata"
 import {initSearchableMultiselects} from "./searchable_multiselect"
 import topbar from "../vendor/topbar"
 
@@ -108,6 +109,7 @@ window.addEventListener("DOMContentLoaded", () => {
   initMangaReaderKeyboard()
   initMangaReaderPageClick()
   initMangaFieldGenderControl()
+  initMangaFolderMetadata()
 })
 
 // connect if there are any LiveViews on the page
