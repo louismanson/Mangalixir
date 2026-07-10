@@ -27,8 +27,17 @@ defmodule HitoFakWeb.PageControllerTest do
 
     assert html |> LazyHTML.query_by_id("manga-home") |> Enum.count() == 1
     assert html |> LazyHTML.query_by_id("empty-manga-list") |> Enum.count() == 1
-    assert html |> LazyHTML.query_by_id("admin-link") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("admin-link") |> Enum.count() == 0
+    assert html |> LazyHTML.query_by_id("empty-admin-link") |> Enum.count() == 0
     assert html |> LazyHTML.query_by_id("auth-nav") |> Enum.count() == 0
+  end
+
+  test "GET / shows admin links only for admins", %{admin_conn: conn} do
+    conn = get(conn, ~p"/")
+    html = html_response(conn, 200) |> LazyHTML.from_fragment()
+
+    assert html |> LazyHTML.query_by_id("admin-link") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("empty-admin-link") |> Enum.count() == 1
   end
 
   test "GET / renders mangas from the database", %{conn: conn} do
