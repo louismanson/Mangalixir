@@ -204,7 +204,7 @@ function initSelect(select) {
     }
   })
 
-  select.addEventListener("hitofak:select-values", event => {
+  select.addEventListener("mangalixir:select-values", event => {
     const values = Array.isArray(event.detail?.values) ? event.detail.values : []
 
     values.forEach(({value, label}) => {

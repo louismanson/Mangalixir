@@ -1,1 +1,1 @@
-HitoFak.Seeds.seed!()
+Mangalixir.Seeds.seed!()

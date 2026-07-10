@@ -1,4 +1,4 @@
-defmodule HitoFakWeb.ConnCase do
+defmodule MangalixirWeb.ConnCase do
   @moduledoc """
   This module defines the test case to be used by
   tests that require setting up a connection.
@@ -11,7 +11,7 @@ defmodule HitoFakWeb.ConnCase do
   we enable the SQL sandbox, so changes done to the database
   are reverted at the end of every test. If you are using
   PostgreSQL, you can even run database tests asynchronously
-  by setting `use HitoFakWeb.ConnCase, async: true`, although
+  by setting `use MangalixirWeb.ConnCase, async: true`, although
   this option is not recommended for other databases.
   """
 
@@ -20,19 +20,19 @@ defmodule HitoFakWeb.ConnCase do
   using do
     quote do
       # The default endpoint for testing
-      @endpoint HitoFakWeb.Endpoint
+      @endpoint MangalixirWeb.Endpoint
 
-      use HitoFakWeb, :verified_routes
+      use MangalixirWeb, :verified_routes
 
       # Import conveniences for testing with connections
       import Plug.Conn
       import Phoenix.ConnTest
-      import HitoFakWeb.ConnCase
+      import MangalixirWeb.ConnCase
     end
   end
 
   setup tags do
-    HitoFak.DataCase.setup_sandbox(tags)
+    Mangalixir.DataCase.setup_sandbox(tags)
     {:ok, conn: Phoenix.ConnTest.build_conn()}
   end
 
@@ -45,8 +45,8 @@ defmodule HitoFakWeb.ConnCase do
   test context.
   """
   def register_and_log_in_user(%{conn: conn} = context) do
-    user = HitoFak.AccountsFixtures.user_fixture()
-    scope = HitoFak.Accounts.Scope.for_user(user)
+    user = Mangalixir.AccountsFixtures.user_fixture()
+    scope = Mangalixir.Accounts.Scope.for_user(user)
 
     opts =
       context
@@ -62,7 +62,7 @@ defmodule HitoFakWeb.ConnCase do
   It returns an updated `conn`.
   """
   def log_in_user(conn, user, opts \\ []) do
-    token = HitoFak.Accounts.generate_user_session_token(user)
+    token = Mangalixir.Accounts.generate_user_session_token(user)
 
     maybe_set_token_authenticated_at(token, opts[:token_authenticated_at])
 
@@ -74,6 +74,6 @@ defmodule HitoFakWeb.ConnCase do
   defp maybe_set_token_authenticated_at(_token, nil), do: nil
 
   defp maybe_set_token_authenticated_at(token, authenticated_at) do
-    HitoFak.AccountsFixtures.override_token_authenticated_at(token, authenticated_at)
+    Mangalixir.AccountsFixtures.override_token_authenticated_at(token, authenticated_at)
   end
 end

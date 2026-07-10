@@ -1,2 +1,2 @@
 ExUnit.start()
-Ecto.Adapters.SQL.Sandbox.mode(HitoFak.Repo, :manual)
+Ecto.Adapters.SQL.Sandbox.mode(Mangalixir.Repo, :manual)
