@@ -9,9 +9,9 @@ defmodule Mangalixir.Seeds do
   Seeds are idempotent, so running them multiple times will not duplicate rows.
   """
 
+  alias Mangalixir.Accounts.User
   alias Mangalixir.MangaFields.MangaField
   alias Mangalixir.Repo
-  alias Mangalixir.Accounts.User
 
   @artists []
 

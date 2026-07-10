@@ -1,9 +1,9 @@
 defmodule MangalixirWeb.PageController do
   use MangalixirWeb, :controller
 
-  alias Mangalixir.MangaImports
   alias Mangalixir.MangaFields
   alias Mangalixir.MangaFields.MangaField
+  alias Mangalixir.MangaImports
   alias Mangalixir.Mangas
   alias Mangalixir.Mangas.Manga
 

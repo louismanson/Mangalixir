@@ -47,16 +47,24 @@ defmodule Mangalixir.MangaFields do
         {:ok, manga_field}
 
       nil ->
-        case Repo.insert(changeset) do
-          {:ok, manga_field} ->
-            {:ok, manga_field}
+        insert_manga_field(changeset, kind, name)
+    end
+  end
 
-          {:error, changeset} ->
-            case Repo.get_by(MangaField, kind: kind, name: name) do
-              %MangaField{} = manga_field -> {:ok, manga_field}
-              nil -> {:error, changeset}
-            end
-        end
+  defp insert_manga_field(changeset, kind, name) do
+    case Repo.insert(changeset) do
+      {:ok, manga_field} ->
+        {:ok, manga_field}
+
+      {:error, changeset} ->
+        find_manga_field_after_insert_error(changeset, kind, name)
+    end
+  end
+
+  defp find_manga_field_after_insert_error(changeset, kind, name) do
+    case Repo.get_by(MangaField, kind: kind, name: name) do
+      %MangaField{} = manga_field -> {:ok, manga_field}
+      nil -> {:error, changeset}
     end
   end
 

@@ -1,4 +1,8 @@
 defmodule MangalixirWeb.UserAuth do
+  @moduledoc """
+  Plugs and helpers for user authentication.
+  """
+
   use MangalixirWeb, :verified_routes
 
   import Plug.Conn
