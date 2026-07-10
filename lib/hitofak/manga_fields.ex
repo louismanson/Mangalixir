@@ -37,6 +37,29 @@ defmodule HitoFak.MangaFields do
     |> Repo.insert()
   end
 
+  def get_or_create_manga_field(attrs \\ %{}) do
+    changeset = MangaField.changeset(%MangaField{}, attrs)
+    kind = Ecto.Changeset.get_field(changeset, :kind)
+    name = Ecto.Changeset.get_field(changeset, :name)
+
+    case Repo.get_by(MangaField, kind: kind, name: name) do
+      %MangaField{} = manga_field ->
+        {:ok, manga_field}
+
+      nil ->
+        case Repo.insert(changeset) do
+          {:ok, manga_field} ->
+            {:ok, manga_field}
+
+          {:error, changeset} ->
+            case Repo.get_by(MangaField, kind: kind, name: name) do
+              %MangaField{} = manga_field -> {:ok, manga_field}
+              nil -> {:error, changeset}
+            end
+        end
+    end
+  end
+
   def delete_manga_field(%MangaField{} = manga_field) do
     Repo.delete(manga_field)
   end

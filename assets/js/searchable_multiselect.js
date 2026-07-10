@@ -62,6 +62,15 @@ function findOption(select, value) {
   return allOptions(select).find(option => option.value === value)
 }
 
+function addOption(select, value, label) {
+  if (findOption(select, value)) return
+
+  const option = document.createElement("option")
+  option.value = value
+  option.textContent = label
+  select.append(option)
+}
+
 function initSelect(select) {
   if (select.dataset.searchableMultiselectReady === "true") {
     return
@@ -193,6 +202,20 @@ function initSelect(select) {
     if (event.key === "Escape") {
       closeDropdown()
     }
+  })
+
+  select.addEventListener("hitofak:select-values", event => {
+    const values = Array.isArray(event.detail?.values) ? event.detail.values : []
+
+    values.forEach(({value, label}) => {
+      if (!value) return
+
+      addOption(select, value, label || value)
+      selected.add(value)
+    })
+
+    syncSelected(select, selected)
+    render()
   })
 
   document.addEventListener("click", event => {
