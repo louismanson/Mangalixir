@@ -44,13 +44,13 @@ defmodule HitoFak.Seeds do
 
   @languages [
     "english",
-    "Español"
+    "español"
   ]
 
   @characters []
 
   @series [
-    "Original"
+    "original"
   ]
 
   @manga_fields %{
