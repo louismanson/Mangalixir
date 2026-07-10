@@ -23,6 +23,15 @@
           >
             {gettext("Explore")}
           </a>
+          <.link
+            id="admin-log-out-link"
+            href={~p"/users/log-out"}
+            method="delete"
+            class="inline-flex h-10 items-center gap-2 rounded-md bg-white/10 px-3 text-sm font-semibold text-white transition hover:bg-white/15"
+          >
+            <.icon name="hero-arrow-left-start-on-rectangle" class="size-4" />
+            <span class="hidden sm:inline">{gettext("Log out")}</span>
+          </.link>
         </div>
       </nav>
     </header>

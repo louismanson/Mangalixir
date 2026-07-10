@@ -7,6 +7,19 @@
 # General application configuration
 import Config
 
+config :hitofak, :scopes,
+  user: [
+    default: true,
+    module: HitoFak.Accounts.Scope,
+    assign_key: :current_scope,
+    access_path: [:user, :id],
+    schema_key: :user_id,
+    schema_type: :id,
+    schema_table: :users,
+    test_data_fixture: HitoFak.AccountsFixtures,
+    test_setup_helper: :register_and_log_in_user
+  ]
+
 config :hitofak,
   namespace: HitoFak,
   ecto_repos: [HitoFak.Repo],

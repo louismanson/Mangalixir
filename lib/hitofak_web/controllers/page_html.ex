@@ -84,6 +84,9 @@ defmodule HitoFakWeb.PageHTML do
 
   def tag_gender_symbol_class(_gender), do: "align-baseline font-black text-current"
 
+  def admin_scope?(%{user: %{role: :admin}}), do: true
+  def admin_scope?(_scope), do: false
+
   def manga_kind_label("artist"), do: "Artists"
   def manga_kind_label("tag"), do: "Tags"
   def manga_kind_label("circle"), do: "Circles"

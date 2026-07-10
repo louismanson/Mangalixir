@@ -9,13 +9,24 @@
           <span class="text-lg font-semibold">HitoFak</span>
         </a>
 
-        <a
-          id="back-to-admin-from-fields-link"
-          href={~p"/admin"}
-          class="inline-flex h-10 items-center gap-2 rounded-md bg-white/10 px-4 text-sm font-semibold text-white transition hover:bg-white/15"
-        >
-          <.icon name="hero-arrow-left" class="size-4" /> {gettext("Panel")}
-        </a>
+        <div class="flex items-center gap-2">
+          <a
+            id="back-to-admin-from-fields-link"
+            href={~p"/admin"}
+            class="inline-flex h-10 items-center gap-2 rounded-md bg-white/10 px-4 text-sm font-semibold text-white transition hover:bg-white/15"
+          >
+            <.icon name="hero-arrow-left" class="size-4" /> {gettext("Panel")}
+          </a>
+          <.link
+            id="admin-log-out-link"
+            href={~p"/users/log-out"}
+            method="delete"
+            class="inline-flex h-10 items-center gap-2 rounded-md bg-white/10 px-3 text-sm font-semibold text-white transition hover:bg-white/15"
+          >
+            <.icon name="hero-arrow-left-start-on-rectangle" class="size-4" />
+            <span class="hidden sm:inline">{gettext("Log out")}</span>
+          </.link>
+        </div>
       </nav>
     </header>
 

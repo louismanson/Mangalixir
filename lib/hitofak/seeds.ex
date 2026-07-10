@@ -11,6 +11,7 @@ defmodule HitoFak.Seeds do
 
   alias HitoFak.MangaFields.MangaField
   alias HitoFak.Repo
+  alias HitoFak.Accounts.User
 
   @artists []
 
@@ -64,7 +65,26 @@ defmodule HitoFak.Seeds do
   }
 
   def seed! do
-    %{manga_fields: seed_manga_fields!()}
+    %{
+      manga_fields: seed_manga_fields!(),
+      admin_user: seed_admin_user!()
+    }
+  end
+
+  def seed_admin_user! do
+    with email when is_binary(email) <- System.get_env("HITOFAK_ADMIN_EMAIL"),
+         password when is_binary(password) <- System.get_env("HITOFAK_ADMIN_PASSWORD") do
+      now = DateTime.utc_now(:second)
+      user = Repo.get_by(User, email: email) || %User{}
+
+      user
+      |> User.email_changeset(%{email: email}, validate_unique: is_nil(user.id))
+      |> Ecto.Changeset.change(role: :admin, confirmed_at: now)
+      |> User.password_changeset(%{password: password})
+      |> Repo.insert_or_update!()
+    else
+      _missing_admin_config -> nil
+    end
   end
 
   def seed_manga_fields! do
