@@ -14,16 +14,24 @@ defmodule HitoFak.Seeds do
 
   @artists []
 
-  @tags [
-    "action",
-    "adventure",
-    "comedy",
-    "drama",
-    "fantasy",
-    "romance",
-    "sci-fi",
-    "slice of life"
-  ]
+  @tags %{
+    general: [
+      "action",
+      "adventure",
+      "comedy",
+      "drama",
+      "fantasy",
+      "romance",
+      "sci-fi",
+      "slice of life"
+    ],
+    female: [
+      "glasses"
+    ],
+    male: [
+      "glasses"
+    ]
+  }
 
   @circles []
 
@@ -83,7 +91,8 @@ defmodule HitoFak.Seeds do
         raise ArgumentError, "unknown manga field kind #{inspect(kind)}"
       end
 
-      names
+      kind
+      |> manga_field_names(names)
       |> normalize_names()
       |> Enum.map(fn name ->
         %{
@@ -98,8 +107,21 @@ defmodule HitoFak.Seeds do
 
   defp normalize_names(names) do
     names
-    |> Enum.map(&String.trim/1)
+    |> Enum.map(&MangaField.normalize_name/1)
     |> Enum.reject(&(&1 == ""))
     |> Enum.uniq_by(&String.downcase/1)
   end
+
+  defp manga_field_names("tag", tags) when is_map(tags) do
+    tags
+    |> Enum.flat_map(fn
+      {:general, names} ->
+        names
+
+      {group, names} ->
+        Enum.map(names, &"#{group}:#{&1}")
+    end)
+  end
+
+  defp manga_field_names(_kind, names), do: names
 end

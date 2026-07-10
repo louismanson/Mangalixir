@@ -64,6 +64,29 @@
               maxlength="120"
               required
             />
+            <div
+              id="manga-field-gender-wrapper"
+              class={[
+                "grid gap-2",
+                @form[:kind].value != "tag" && "hidden"
+              ]}
+              data-manga-field-gender-wrapper
+            >
+              <.input
+                name="manga_field[gender]"
+                id="manga-field-gender"
+                type="select"
+                label={gettext("Gender")}
+                value=""
+                prompt={gettext("General tag")}
+                options={[
+                  {gettext("Female"), "female"},
+                  {gettext("Male"), "male"}
+                ]}
+                class={manga_input_class()}
+                error_class={manga_input_error_class()}
+              />
+            </div>
           </div>
 
           <button
@@ -96,7 +119,19 @@
                 class="flex min-h-10 items-center justify-between gap-3 rounded-md border border-purple-100 bg-purple-50 px-3 py-2"
               >
                 <span class="min-w-0 break-words text-sm font-semibold text-purple-800">
-                  {field.name}
+                  {if kind == "tag", do: tag_label(field.name), else: manga_text(field.name)}
+                  <span
+                    :if={kind == "tag" and tag_gender(field.name)}
+                    id={"manga-field-gender-icon-#{field.id}"}
+                    class={[
+                      "text-sm leading-none",
+                      tag_gender_symbol_class(tag_gender(field.name))
+                    ]}
+                    title={tag_gender_label(tag_gender(field.name))}
+                    aria-label={tag_gender_label(tag_gender(field.name))}
+                  >
+                    {tag_gender_icon(tag_gender(field.name))}
+                  </span>
                 </span>
                 <.form
                   for={delete_manga_field_form()}
@@ -110,7 +145,15 @@
                     data-confirm={gettext("Delete this field from the catalog?")}
                     class="inline-flex size-8 shrink-0 items-center justify-center rounded-md border border-rose-200 bg-white text-rose-700 transition hover:bg-rose-50 focus:outline-none focus:ring-2 focus:ring-rose-500 focus:ring-offset-2"
                     title={gettext("Delete field")}
-                    aria-label={gettext("Delete %{name}", name: field.name)}
+                    aria-label={
+                      gettext("Delete %{name}",
+                        name:
+                          if(kind == "tag",
+                            do: tag_label(field.name),
+                            else: manga_text(field.name)
+                          )
+                      )
+                    }
                   >
                     <.icon name="hero-trash" class="size-4" />
                   </button>

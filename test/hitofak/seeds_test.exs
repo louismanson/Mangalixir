@@ -11,8 +11,10 @@ defmodule HitoFak.SeedsTest do
       assert summary.manga_fields.requested > 0
       assert summary.manga_fields.inserted == summary.manga_fields.requested
       assert MangaFields.list_manga_fields("tag") |> Enum.any?(&(&1.name == "action"))
+      assert MangaFields.list_manga_fields("tag") |> Enum.any?(&(&1.name == "female:glasses"))
+      assert MangaFields.list_manga_fields("tag") |> Enum.any?(&(&1.name == "slice_of_life"))
       assert MangaFields.list_manga_fields("type") |> Enum.any?(&(&1.name == "manga"))
-      assert MangaFields.list_manga_fields("language") |> Enum.any?(&(&1.name == "spanish"))
+      assert MangaFields.list_manga_fields("language") |> Enum.any?(&(&1.name == "español"))
     end
 
     test "does not duplicate manga fields when run repeatedly" do
