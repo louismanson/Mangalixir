@@ -14,7 +14,7 @@ defmodule MangalixirWeb.PageController do
   def home(conn, _params) do
     mangas = Mangas.list_mangas()
 
-    render(conn, :home, mangas: mangas)
+    render(conn, :home, mangas: mangas, selected_tag: nil)
   end
 
   def tags(conn, _params) do
@@ -31,6 +31,12 @@ defmodule MangalixirWeb.PageController do
       end)
 
     render(conn, :tags, tags: tags)
+  end
+
+  def tag(conn, %{"tag_name" => tag_name}) do
+    mangas = Mangas.list_mangas_by_tag(tag_name)
+
+    render(conn, :home, mangas: mangas, selected_tag: tag_name)
   end
 
   def show_manga(conn, %{"id" => id} = params) do

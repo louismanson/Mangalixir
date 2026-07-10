@@ -27,6 +27,7 @@ defmodule MangalixirWeb.Router do
 
     get "/", PageController, :home
     get "/tags", PageController, :tags
+    get "/tags/:tag_name", PageController, :tag
     get "/mangas/:id", PageController, :show_manga
     get "/mangas/:id/pages/:page", PageController, :show_manga_page
   end
