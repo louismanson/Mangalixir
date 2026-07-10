@@ -15,6 +15,13 @@ defmodule Mangalixir.Mangas do
     |> Repo.all()
   end
 
+  def list_mangas_by_tag(tag) when is_binary(tag) do
+    Manga
+    |> where([manga], ^tag in manga.tags)
+    |> order_by([manga], desc: manga.inserted_at)
+    |> Repo.all()
+  end
+
   def get_manga!(id) do
     Repo.get!(Manga, id)
   end
