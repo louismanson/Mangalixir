@@ -1,6 +1,8 @@
 defmodule HitoFakWeb.Router do
   use HitoFakWeb, :router
 
+  import HitoFakWeb.UserAuth
+
   pipeline :browser do
     plug :accepts, ["html"]
     plug :fetch_session
@@ -8,6 +10,7 @@ defmodule HitoFakWeb.Router do
     plug :put_root_layout, html: {HitoFakWeb.Layouts, :root}
     plug :protect_from_forgery
     plug :put_secure_browser_headers
+    plug :fetch_current_scope_for_user
   end
 
   pipeline :api do
@@ -21,16 +24,21 @@ defmodule HitoFakWeb.Router do
     get "/tags", PageController, :tags
     get "/mangas/:id", PageController, :show_manga
     get "/mangas/:id/pages/:page", PageController, :show_manga_page
-    get "/admin", PageController, :admin
-    get "/admin/manga-fields", PageController, :manga_fields
-    post "/admin/manga-fields", PageController, :create_manga_field
-    delete "/admin/manga-fields/:id", PageController, :delete_manga_field
-    get "/admin/mangas/new", PageController, :new_manga
-    post "/admin/mangas", PageController, :create_manga
-    get "/admin/mangas/:id/edit", PageController, :edit_manga
-    put "/admin/mangas/:id", PageController, :update_manga
-    patch "/admin/mangas/:id", PageController, :update_manga
-    delete "/admin/mangas/:id", PageController, :delete_manga
+  end
+
+  scope "/admin", HitoFakWeb do
+    pipe_through [:browser, :require_authenticated_user, :require_admin_user]
+
+    get "/", PageController, :admin
+    get "/manga-fields", PageController, :manga_fields
+    post "/manga-fields", PageController, :create_manga_field
+    delete "/manga-fields/:id", PageController, :delete_manga_field
+    get "/mangas/new", PageController, :new_manga
+    post "/mangas", PageController, :create_manga
+    get "/mangas/:id/edit", PageController, :edit_manga
+    put "/mangas/:id", PageController, :update_manga
+    patch "/mangas/:id", PageController, :update_manga
+    delete "/mangas/:id", PageController, :delete_manga
   end
 
   # Other scopes may use custom stacks.
@@ -53,5 +61,31 @@ defmodule HitoFakWeb.Router do
       live_dashboard "/dashboard", metrics: HitoFakWeb.Telemetry
       forward "/mailbox", Plug.Swoosh.MailboxPreview
     end
+  end
+
+  ## Authentication routes
+
+  scope "/", HitoFakWeb do
+    pipe_through [:browser, :redirect_if_user_is_authenticated]
+
+    get "/users/register", UserRegistrationController, :new
+    post "/users/register", UserRegistrationController, :create
+  end
+
+  scope "/", HitoFakWeb do
+    pipe_through [:browser, :require_authenticated_user]
+
+    get "/users/settings", UserSettingsController, :edit
+    put "/users/settings", UserSettingsController, :update
+    get "/users/settings/confirm-email/:token", UserSettingsController, :confirm_email
+  end
+
+  scope "/", HitoFakWeb do
+    pipe_through [:browser]
+
+    get "/users/log-in", UserSessionController, :new
+    get "/users/log-in/:token", UserSessionController, :confirm
+    post "/users/log-in", UserSessionController, :create
+    delete "/users/log-out", UserSessionController, :delete
   end
 end

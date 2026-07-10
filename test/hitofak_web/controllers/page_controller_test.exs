@@ -4,6 +4,8 @@ defmodule HitoFakWeb.PageControllerTest do
   alias HitoFak.MangaFields
   alias HitoFak.Mangas
 
+  import HitoFak.AccountsFixtures
+
   setup do
     upload_dir =
       System.tmp_dir!()
@@ -16,7 +18,7 @@ defmodule HitoFakWeb.PageControllerTest do
       File.rm_rf!(upload_dir)
     end)
 
-    :ok
+    {:ok, admin_conn: log_in_user(Phoenix.ConnTest.build_conn(), admin_user_fixture())}
   end
 
   test "GET / renders the public manga list empty state", %{conn: conn} do
@@ -26,6 +28,7 @@ defmodule HitoFakWeb.PageControllerTest do
     assert html |> LazyHTML.query_by_id("manga-home") |> Enum.count() == 1
     assert html |> LazyHTML.query_by_id("empty-manga-list") |> Enum.count() == 1
     assert html |> LazyHTML.query_by_id("admin-link") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("auth-nav") |> Enum.count() == 0
   end
 
   test "GET / renders mangas from the database", %{conn: conn} do
@@ -218,19 +221,36 @@ defmodule HitoFakWeb.PageControllerTest do
     assert redirected_to(conn) == ~p"/mangas/#{manga}"
   end
 
-  test "GET /admin renders the admin home", %{conn: conn} do
+  test "GET /admin redirects anonymous users to log in", %{conn: conn} do
+    conn = get(conn, ~p"/admin")
+
+    assert redirected_to(conn) == ~p"/users/log-in"
+  end
+
+  test "GET /admin redirects non-admin users home", %{conn: conn} do
+    conn =
+      conn
+      |> log_in_user(user_fixture())
+      |> get(~p"/admin")
+
+    assert redirected_to(conn) == ~p"/"
+  end
+
+  test "GET /admin renders the admin home", %{admin_conn: conn} do
     conn = get(conn, ~p"/admin")
     html = html_response(conn, 200) |> LazyHTML.from_fragment()
 
     assert html |> LazyHTML.query_by_id("admin-home") |> Enum.count() == 1
     assert html |> LazyHTML.query_by_id("new-manga-link") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("admin-settings-link") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("admin-log-out-link") |> Enum.count() == 1
     assert html |> LazyHTML.query_by_id("manage-manga-fields-admin-link") |> Enum.count() == 1
     assert html |> LazyHTML.query_by_id("admin-empty-manga-list") |> Enum.count() == 1
     assert html |> LazyHTML.query_by_id("admin-manga-list") |> Enum.count() == 0
     assert html |> LazyHTML.query_by_id("manga-form") |> Enum.count() == 0
   end
 
-  test "GET /admin/mangas/new renders the manga form", %{conn: conn} do
+  test "GET /admin/mangas/new renders the manga form", %{admin_conn: conn} do
     manga_field_fixture(%{kind: "artist", name: "Mina Fox"})
 
     conn = get(conn, ~p"/admin/mangas/new")
@@ -243,7 +263,7 @@ defmodule HitoFakWeb.PageControllerTest do
     assert html |> LazyHTML.query_by_id("manage-manga-fields-link") |> Enum.count() == 1
   end
 
-  test "GET /admin/manga-fields renders catalog management", %{conn: conn} do
+  test "GET /admin/manga-fields renders catalog management", %{admin_conn: conn} do
     field = manga_field_fixture(%{kind: "language", name: "spanish_language"})
 
     conn = get(conn, ~p"/admin/manga-fields")
@@ -270,7 +290,7 @@ defmodule HitoFakWeb.PageControllerTest do
            |> Enum.count() == 1
   end
 
-  test "GET /admin/manga-fields shows gender icons for gendered tags", %{conn: conn} do
+  test "GET /admin/manga-fields shows gender icons for gendered tags", %{admin_conn: conn} do
     field = manga_field_fixture(%{kind: "tag", name: "male:big_glasses"})
 
     conn = get(conn, ~p"/admin/manga-fields")
@@ -286,7 +306,7 @@ defmodule HitoFakWeb.PageControllerTest do
     refute html |> LazyHTML.query_by_id("manga-field-#{field.id}") |> text_content() =~ "_"
   end
 
-  test "POST /admin/manga-fields creates a selectable field", %{conn: conn} do
+  test "POST /admin/manga-fields creates a selectable field", %{admin_conn: conn} do
     conn =
       post(conn, ~p"/admin/manga-fields", %{
         "manga_field" => %{"kind" => "series", "name" => "Original"}
@@ -297,7 +317,7 @@ defmodule HitoFakWeb.PageControllerTest do
     assert field.name == "original"
   end
 
-  test "POST /admin/manga-fields prefixes tags with the selected gender", %{conn: conn} do
+  test "POST /admin/manga-fields prefixes tags with the selected gender", %{admin_conn: conn} do
     conn =
       post(conn, ~p"/admin/manga-fields", %{
         "manga_field" => %{"kind" => "tag", "gender" => "female", "name" => "Big Glasses"}
@@ -308,7 +328,7 @@ defmodule HitoFakWeb.PageControllerTest do
     assert field.name == "female:big_glasses"
   end
 
-  test "POST /admin/manga-fields creates general tags without gender prefix", %{conn: conn} do
+  test "POST /admin/manga-fields creates general tags without gender prefix", %{admin_conn: conn} do
     conn =
       post(conn, ~p"/admin/manga-fields", %{
         "manga_field" => %{"kind" => "tag", "gender" => "", "name" => "adventure"}
@@ -319,7 +339,7 @@ defmodule HitoFakWeb.PageControllerTest do
     assert field.name == "adventure"
   end
 
-  test "DELETE /admin/manga-fields/:id deletes a selectable field", %{conn: conn} do
+  test "DELETE /admin/manga-fields/:id deletes a selectable field", %{admin_conn: conn} do
     field = manga_field_fixture(%{kind: "tag", name: "adventure"})
 
     conn = delete(conn, ~p"/admin/manga-fields/#{field}")
@@ -328,7 +348,7 @@ defmodule HitoFakWeb.PageControllerTest do
     assert MangaFields.list_manga_fields("tag") == []
   end
 
-  test "GET /admin renders loaded mangas", %{conn: conn} do
+  test "GET /admin renders loaded mangas", %{admin_conn: conn} do
     manga = manga_fixture()
 
     conn = get(conn, ~p"/admin")
@@ -350,7 +370,7 @@ defmodule HitoFakWeb.PageControllerTest do
     assert html |> LazyHTML.query_by_id("admin-delete-manga-#{manga.id}") |> Enum.count() == 1
   end
 
-  test "GET /admin/mangas/:id/edit renders the manga edit form", %{conn: conn} do
+  test "GET /admin/mangas/:id/edit renders the manga edit form", %{admin_conn: conn} do
     manga = manga_fixture()
 
     conn = get(conn, ~p"/admin/mangas/#{manga}/edit")
@@ -362,7 +382,9 @@ defmodule HitoFakWeb.PageControllerTest do
     assert html |> LazyHTML.query_by_id("submit-manga") |> Enum.count() == 1
   end
 
-  test "PUT /admin/mangas/:id updates a manga without replacing existing pages", %{conn: conn} do
+  test "PUT /admin/mangas/:id updates a manga without replacing existing pages", %{
+    admin_conn: conn
+  } do
     manga = manga_fixture(%{files: ["/uploads/original-page-1.jpg"]})
 
     conn =
@@ -388,7 +410,7 @@ defmodule HitoFakWeb.PageControllerTest do
     assert updated_manga.files == ["/uploads/original-page-1.jpg"]
   end
 
-  test "DELETE /admin/mangas/:id deletes a manga", %{conn: conn} do
+  test "DELETE /admin/mangas/:id deletes a manga", %{admin_conn: conn} do
     manga = manga_fixture()
 
     conn = delete(conn, ~p"/admin/mangas/#{manga}")
@@ -397,7 +419,7 @@ defmodule HitoFakWeb.PageControllerTest do
     assert Mangas.list_mangas() == []
   end
 
-  test "POST /admin/mangas creates a manga from the admin form", %{conn: conn} do
+  test "POST /admin/mangas creates a manga from the admin form", %{admin_conn: conn} do
     page_uploads = [
       page_upload_fixture("02.png"),
       page_upload_fixture("01.png")
@@ -430,7 +452,7 @@ defmodule HitoFakWeb.PageControllerTest do
     assert manga.characters == ["Lua", "Kai"]
   end
 
-  test "POST /admin/mangas renders errors when the manga is invalid", %{conn: conn} do
+  test "POST /admin/mangas renders errors when the manga is invalid", %{admin_conn: conn} do
     conn =
       post(conn, ~p"/admin/mangas", %{
         "manga" => %{

@@ -36,13 +36,31 @@
           </a>
         </div>
 
-        <a
-          id="new-manga-link"
-          href={~p"/admin/mangas/new"}
-          class="inline-flex h-10 items-center rounded-md bg-white px-4 text-sm font-semibold text-purple-700 shadow-sm hover:bg-purple-50"
-        >
-          {gettext("New manga")}
-        </a>
+        <div class="flex items-center gap-2">
+          <.link
+            id="admin-settings-link"
+            href={~p"/users/settings"}
+            class="hidden h-10 items-center gap-2 rounded-md bg-white/10 px-3 text-sm font-semibold text-white transition hover:bg-white/15 sm:inline-flex"
+          >
+            <.icon name="hero-user-circle" class="size-4" /> {gettext("Settings")}
+          </.link>
+          <.link
+            id="admin-log-out-link"
+            href={~p"/users/log-out"}
+            method="delete"
+            class="inline-flex h-10 items-center gap-2 rounded-md bg-white/10 px-3 text-sm font-semibold text-white transition hover:bg-white/15"
+          >
+            <.icon name="hero-arrow-left-start-on-rectangle" class="size-4" />
+            <span class="hidden sm:inline">{gettext("Log out")}</span>
+          </.link>
+          <a
+            id="new-manga-link"
+            href={~p"/admin/mangas/new"}
+            class="inline-flex h-10 items-center rounded-md bg-white px-4 text-sm font-semibold text-purple-700 shadow-sm hover:bg-purple-50"
+          >
+            {gettext("New manga")}
+          </a>
+        </div>
       </nav>
     </header>
 
