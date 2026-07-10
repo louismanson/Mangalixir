@@ -9,7 +9,12 @@ defmodule MangalixirWeb.Router do
     plug :fetch_live_flash
     plug :put_root_layout, html: {MangalixirWeb.Layouts, :root}
     plug :protect_from_forgery
-    plug :put_secure_browser_headers
+
+    plug :put_secure_browser_headers, %{
+      "content-security-policy" =>
+        "default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' ws: wss:"
+    }
+
     plug :fetch_current_scope_for_user
   end
 

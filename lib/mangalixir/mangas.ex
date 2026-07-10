@@ -5,6 +5,7 @@ defmodule Mangalixir.Mangas do
 
   import Ecto.Query, warn: false
 
+  alias Ecto.Adapters.SQL
   alias Mangalixir.Mangas.Manga
   alias Mangalixir.Repo
 
@@ -51,7 +52,7 @@ defmodule Mangalixir.Mangas do
   defp manga_with_imported_id(attrs), do: {%Manga{}, attrs}
 
   defp sync_manga_id_sequence(id) do
-    Ecto.Adapters.SQL.query!(
+    SQL.query!(
       Repo,
       """
       SELECT setval(

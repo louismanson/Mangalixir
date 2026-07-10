@@ -17,6 +17,9 @@ defmodule MangalixirWeb.ConnCase do
 
   use ExUnit.CaseTemplate
 
+  alias Mangalixir.Accounts.Scope
+  alias Mangalixir.AccountsFixtures
+
   using do
     quote do
       # The default endpoint for testing
@@ -45,8 +48,8 @@ defmodule MangalixirWeb.ConnCase do
   test context.
   """
   def register_and_log_in_user(%{conn: conn} = context) do
-    user = Mangalixir.AccountsFixtures.user_fixture()
-    scope = Mangalixir.Accounts.Scope.for_user(user)
+    user = AccountsFixtures.user_fixture()
+    scope = Scope.for_user(user)
 
     opts =
       context

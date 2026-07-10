@@ -1,8 +1,12 @@
 defmodule Mangalixir.Accounts.UserNotifier do
+  @moduledoc """
+  Delivers account-related emails.
+  """
+
   import Swoosh.Email
 
-  alias Mangalixir.Mailer
   alias Mangalixir.Accounts.User
+  alias Mangalixir.Mailer
 
   # Delivers the email using the application mailer.
   defp deliver(recipient, subject, body) do

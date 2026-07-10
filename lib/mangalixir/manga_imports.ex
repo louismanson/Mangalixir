@@ -102,7 +102,9 @@ defmodule Mangalixir.MangaImports do
 
   defp manga_info_metadata(_uploads), do: %{}
 
-  defp info_upload_text(%Plug.Upload{filename: filename, path: path}) when is_binary(filename) do
+  # sobelow_skip ["Traversal"]
+  defp info_upload_text(%Plug.Upload{filename: filename, path: path})
+       when is_binary(filename) and is_binary(path) do
     basename =
       filename
       |> String.split(~r/[\/\\]/u, trim: true)
@@ -303,6 +305,7 @@ defmodule Mangalixir.MangaImports do
 
   defp store_page_uploads(nil, _manga_id), do: []
 
+  # sobelow_skip ["Traversal"]
   defp store_page_uploads(uploads, manga_id) when is_list(uploads) do
     image_uploads =
       uploads
@@ -325,10 +328,12 @@ defmodule Mangalixir.MangaImports do
 
   defp store_page_uploads(upload, manga_id), do: store_page_uploads([upload], manga_id)
 
-  defp store_page_upload({%Plug.Upload{} = upload, index}, manga_dir) do
+  # sobelow_skip ["Traversal"]
+  defp store_page_upload({%Plug.Upload{path: path} = upload, index}, manga_dir)
+       when is_binary(path) do
     filename = page_filename(upload.filename, index)
 
-    File.cp!(upload.path, Path.join(manga_dir, filename))
+    File.cp!(path, Path.join(manga_dir, filename))
 
     "/uploads/mangas/#{Path.basename(manga_dir)}/#{filename}"
   end

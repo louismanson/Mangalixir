@@ -6,7 +6,7 @@ defmodule Mangalixir.Accounts do
   import Ecto.Query, warn: false
   alias Mangalixir.Repo
 
-  alias Mangalixir.Accounts.{User, UserToken, UserNotifier}
+  alias Mangalixir.Accounts.{User, UserNotifier, UserToken}
 
   defdelegate authorize(action, user, params), to: Mangalixir.Accounts.Policy
 

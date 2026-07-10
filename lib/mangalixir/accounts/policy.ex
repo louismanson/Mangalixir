@@ -1,4 +1,8 @@
 defmodule Mangalixir.Accounts.Policy do
+  @moduledoc """
+  Authorization rules for account-owned actions.
+  """
+
   @behaviour Bodyguard.Policy
 
   alias Mangalixir.Accounts.User

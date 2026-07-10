@@ -17,9 +17,7 @@ defmodule MangalixirWeb.PageHTML do
   def collection_field_value(_value), do: ""
 
   def manga_collection_text(value) when is_list(value) and value != [] do
-    value
-    |> Enum.map(&manga_text/1)
-    |> Enum.join(", ")
+    Enum.map_join(value, ", ", &manga_text/1)
   end
 
   def manga_collection_text(_value), do: gettext("N/A")
@@ -33,8 +31,7 @@ defmodule MangalixirWeb.PageHTML do
         trimmed_value
         |> String.replace("_", " ")
         |> String.split(~r/\s+/, trim: true)
-        |> Enum.map(&String.capitalize/1)
-        |> Enum.join(" ")
+        |> Enum.map_join(" ", &String.capitalize/1)
     end
   end
 
