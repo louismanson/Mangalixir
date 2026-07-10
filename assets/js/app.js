@@ -72,6 +72,26 @@ const initMangaReaderPageClick = () => {
   })
 }
 
+const initMangaFieldGenderControl = () => {
+  const kindSelect = document.getElementById("manga-field-kind")
+  const genderWrapper = document.querySelector("[data-manga-field-gender-wrapper]")
+  const genderSelect = document.getElementById("manga-field-gender")
+
+  if (!kindSelect || !genderWrapper || !genderSelect) return
+
+  const syncGenderVisibility = () => {
+    const isTag = kindSelect.value === "tag"
+
+    genderWrapper.classList.toggle("hidden", !isTag)
+    genderSelect.disabled = !isTag
+
+    if (!isTag) genderSelect.value = ""
+  }
+
+  kindSelect.addEventListener("change", syncGenderVisibility)
+  syncGenderVisibility()
+}
+
 const csrfToken = document.querySelector("meta[name='csrf-token']").getAttribute("content")
 const liveSocket = new LiveSocket("/live", Socket, {
   longPollFallbackMs: 2500,
@@ -87,6 +107,7 @@ window.addEventListener("DOMContentLoaded", () => {
   initSearchableMultiselects()
   initMangaReaderKeyboard()
   initMangaReaderPageClick()
+  initMangaFieldGenderControl()
 })
 
 // connect if there are any LiveViews on the page

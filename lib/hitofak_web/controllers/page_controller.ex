@@ -99,7 +99,7 @@ defmodule HitoFakWeb.PageController do
   end
 
   def create_manga_field(conn, %{"manga_field" => manga_field_params}) do
-    case MangaFields.create_manga_field(manga_field_params) do
+    case MangaFields.create_manga_field(normalize_manga_field_params(manga_field_params)) do
       {:ok, _manga_field} ->
         conn
         |> put_flash(:info, gettext("Field created successfully."))
@@ -226,6 +226,27 @@ defmodule HitoFakWeb.PageController do
 
   defp next_page(page_number, page_count) when page_number == page_count, do: nil
   defp next_page(page_number, _page_count), do: page_number + 1
+
+  defp normalize_manga_field_params(%{"kind" => "tag", "gender" => gender} = params)
+       when gender in ["female", "male"] do
+    name = tag_base_name(params["name"])
+
+    params
+    |> Map.put("name", if(name == "", do: "", else: "#{gender}:#{name}"))
+    |> Map.delete("gender")
+  end
+
+  defp normalize_manga_field_params(params), do: Map.delete(params, "gender")
+
+  defp tag_base_name(name) when is_binary(name) do
+    name
+    |> String.trim()
+    |> String.split(":", parts: 2)
+    |> List.last()
+    |> String.trim()
+  end
+
+  defp tag_base_name(_name), do: ""
 
   defp normalize_manga_params(params, existing_files \\ nil) do
     uploaded_files = store_page_uploads(params["page_files"])

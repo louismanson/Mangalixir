@@ -65,6 +65,34 @@ defmodule HitoFakWeb.PageControllerTest do
     assert html |> LazyHTML.query_by_id("empty-tags-list") |> Enum.count() == 0
   end
 
+  test "GET /tags formats tag labels for display", %{conn: conn} do
+    manga_field_fixture(%{kind: "tag", name: "female:big_glasses"})
+
+    conn = get(conn, ~p"/tags")
+    html = html_response(conn, 200) |> LazyHTML.from_fragment()
+
+    assert html |> LazyHTML.query_by_id("tag-female-big_glasses") |> text_content() =~
+             "Big Glasses"
+
+    assert html |> LazyHTML.query_by_id("tag-female-big_glasses-gender-icon") |> text_content() =~
+             "♀"
+
+    refute html |> LazyHTML.query_by_id("tag-female-big_glasses") |> text_content() =~ "female:"
+    refute html |> LazyHTML.query_by_id("tag-female-big_glasses") |> text_content() =~ "_"
+  end
+
+  test "GET /mangas/:id formats tag labels for display", %{conn: conn} do
+    manga = manga_fixture(%{tags: ["female:big_glasses"]})
+
+    conn = get(conn, ~p"/mangas/#{manga}")
+    html = html_response(conn, 200) |> LazyHTML.from_fragment()
+
+    assert html |> LazyHTML.query("#manga-tags span") |> text_content() =~ "Big Glasses"
+    assert html |> LazyHTML.query("#manga-tags span") |> text_content() =~ "♀"
+    refute html |> LazyHTML.query("#manga-tags span") |> text_content() =~ "female:"
+    refute html |> LazyHTML.query("#manga-tags span") |> text_content() =~ "_"
+  end
+
   test "GET /mangas/:id renders manga details and pages", %{conn: conn} do
     manga =
       manga_fixture(%{
@@ -90,7 +118,7 @@ defmodule HitoFakWeb.PageControllerTest do
     assert html |> LazyHTML.query_by_id("manga-info") |> Enum.count() == 1
     assert html |> LazyHTML.query_by_id("manga-tags") |> Enum.count() == 1
     assert html |> LazyHTML.query("#manga-info #manga-tags") |> Enum.count() == 1
-    assert html |> LazyHTML.query("#manga-tags span") |> text_content() == "action adventure"
+    assert html |> LazyHTML.query("#manga-tags span") |> text_content() == "Action Adventure"
     assert html |> LazyHTML.query_by_id("manga-cover-link") |> Enum.count() == 1
     assert html |> LazyHTML.query_by_id("manga-page-1") |> Enum.count() == 1
     assert html |> LazyHTML.query_by_id("manga-page-2") |> Enum.count() == 1
@@ -216,15 +244,21 @@ defmodule HitoFakWeb.PageControllerTest do
   end
 
   test "GET /admin/manga-fields renders catalog management", %{conn: conn} do
-    field = manga_field_fixture(%{kind: "language", name: "spanish"})
+    field = manga_field_fixture(%{kind: "language", name: "spanish_language"})
 
     conn = get(conn, ~p"/admin/manga-fields")
     html = html_response(conn, 200) |> LazyHTML.from_fragment()
 
     assert html |> LazyHTML.query_by_id("manga-fields-page") |> Enum.count() == 1
     assert html |> LazyHTML.query_by_id("manga-field-form") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("manga-field-gender") |> Enum.count() == 1
     assert html |> LazyHTML.query_by_id("manga-field-list-language") |> Enum.count() == 1
     assert html |> LazyHTML.query_by_id("manga-field-#{field.id}") |> Enum.count() == 1
+
+    assert html |> LazyHTML.query_by_id("manga-field-#{field.id}") |> text_content() =~
+             "Spanish Language"
+
+    refute html |> LazyHTML.query_by_id("manga-field-#{field.id}") |> text_content() =~ "_"
 
     assert html |> LazyHTML.query_by_id("delete-manga-field-form-#{field.id}") |> Enum.count() ==
              1
@@ -236,6 +270,22 @@ defmodule HitoFakWeb.PageControllerTest do
            |> Enum.count() == 1
   end
 
+  test "GET /admin/manga-fields shows gender icons for gendered tags", %{conn: conn} do
+    field = manga_field_fixture(%{kind: "tag", name: "male:big_glasses"})
+
+    conn = get(conn, ~p"/admin/manga-fields")
+    html = html_response(conn, 200) |> LazyHTML.from_fragment()
+
+    assert html |> LazyHTML.query_by_id("manga-field-#{field.id}") |> text_content() =~
+             "Big Glasses"
+
+    assert html |> LazyHTML.query_by_id("manga-field-gender-icon-#{field.id}") |> text_content() =~
+             "♂"
+
+    refute html |> LazyHTML.query_by_id("manga-field-#{field.id}") |> text_content() =~ "male:"
+    refute html |> LazyHTML.query_by_id("manga-field-#{field.id}") |> text_content() =~ "_"
+  end
+
   test "POST /admin/manga-fields creates a selectable field", %{conn: conn} do
     conn =
       post(conn, ~p"/admin/manga-fields", %{
@@ -244,7 +294,29 @@ defmodule HitoFakWeb.PageControllerTest do
 
     assert redirected_to(conn) == ~p"/admin/manga-fields"
     assert [field] = MangaFields.list_manga_fields("series")
-    assert field.name == "Original"
+    assert field.name == "original"
+  end
+
+  test "POST /admin/manga-fields prefixes tags with the selected gender", %{conn: conn} do
+    conn =
+      post(conn, ~p"/admin/manga-fields", %{
+        "manga_field" => %{"kind" => "tag", "gender" => "female", "name" => "Big Glasses"}
+      })
+
+    assert redirected_to(conn) == ~p"/admin/manga-fields"
+    assert [field] = MangaFields.list_manga_fields("tag")
+    assert field.name == "female:big_glasses"
+  end
+
+  test "POST /admin/manga-fields creates general tags without gender prefix", %{conn: conn} do
+    conn =
+      post(conn, ~p"/admin/manga-fields", %{
+        "manga_field" => %{"kind" => "tag", "gender" => "", "name" => "adventure"}
+      })
+
+    assert redirected_to(conn) == ~p"/admin/manga-fields"
+    assert [field] = MangaFields.list_manga_fields("tag")
+    assert field.name == "adventure"
   end
 
   test "DELETE /admin/manga-fields/:id deletes a selectable field", %{conn: conn} do

@@ -31,6 +31,7 @@ defmodule HitoFakWeb.PageHTML do
 
       trimmed_value ->
         trimmed_value
+        |> String.replace("_", " ")
         |> String.split(~r/\s+/, trim: true)
         |> Enum.map(&String.capitalize/1)
         |> Enum.join(" ")
@@ -54,8 +55,34 @@ defmodule HitoFakWeb.PageHTML do
   def manga_field_options(manga_fields, kind) do
     manga_fields
     |> Map.get(kind, [])
-    |> Enum.map(&{&1.name, &1.name})
+    |> Enum.map(&{manga_field_option_label(kind, &1.name), &1.name})
   end
+
+  def manga_field_option_label("tag", name), do: tag_label(name)
+  def manga_field_option_label(_kind, name), do: manga_text(name)
+
+  def tag_label(name) when is_binary(name) do
+    name
+    |> String.split(":", parts: 2)
+    |> List.last()
+    |> manga_text()
+  end
+
+  def tag_label(name), do: name
+
+  def tag_gender("female:" <> _name), do: "female"
+  def tag_gender("male:" <> _name), do: "male"
+  def tag_gender(_name), do: nil
+
+  def tag_gender_icon("female"), do: "♀"
+  def tag_gender_icon("male"), do: "♂"
+  def tag_gender_icon(_gender), do: nil
+
+  def tag_gender_label("female"), do: gettext("Female")
+  def tag_gender_label("male"), do: gettext("Male")
+  def tag_gender_label(_gender), do: gettext("General")
+
+  def tag_gender_symbol_class(_gender), do: "align-baseline font-black text-current"
 
   def manga_kind_label("artist"), do: "Artists"
   def manga_kind_label("tag"), do: "Tags"

@@ -18,13 +18,20 @@ defmodule HitoFak.MangaFields.MangaField do
   def changeset(manga_field, attrs) do
     manga_field
     |> cast(attrs, [:kind, :name])
-    |> update_change(:name, &trim_name/1)
+    |> update_change(:name, &normalize_name/1)
     |> validate_required([:kind, :name])
     |> validate_inclusion(:kind, @kinds)
     |> validate_length(:name, max: 120)
     |> unique_constraint([:kind, :name])
   end
 
-  defp trim_name(name) when is_binary(name), do: String.trim(name)
-  defp trim_name(name), do: name
+  def normalize_name(name) when is_binary(name) do
+    name
+    |> String.trim()
+    |> String.downcase()
+    |> String.replace(~r/\s*:\s*/u, ":")
+    |> String.replace(~r/\s+/u, "_")
+  end
+
+  def normalize_name(name), do: name
 end
