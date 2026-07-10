@@ -143,7 +143,7 @@ const setMultiSelectIfBlank = (select, values, kind) => {
   }
 
   select.dispatchEvent(
-    new CustomEvent("hitofak:select-values", {
+    new CustomEvent("mangalixir:select-values", {
       bubbles: true,
       detail: {
         values: values.map(value => ({

@@ -1,4 +1,4 @@
-defmodule HitoFak.DataCase do
+defmodule Mangalixir.DataCase do
   @moduledoc """
   This module defines the setup for tests requiring
   access to the application's data layer.
@@ -10,7 +10,7 @@ defmodule HitoFak.DataCase do
   we enable the SQL sandbox, so changes done to the database
   are reverted at the end of every test. If you are using
   PostgreSQL, you can even run database tests asynchronously
-  by setting `use HitoFak.DataCase, async: true`, although
+  by setting `use Mangalixir.DataCase, async: true`, although
   this option is not recommended for other databases.
   """
 
@@ -18,17 +18,17 @@ defmodule HitoFak.DataCase do
 
   using do
     quote do
-      alias HitoFak.Repo
+      alias Mangalixir.Repo
 
       import Ecto
       import Ecto.Changeset
       import Ecto.Query
-      import HitoFak.DataCase
+      import Mangalixir.DataCase
     end
   end
 
   setup tags do
-    HitoFak.DataCase.setup_sandbox(tags)
+    Mangalixir.DataCase.setup_sandbox(tags)
     :ok
   end
 
@@ -36,7 +36,7 @@ defmodule HitoFak.DataCase do
   Sets up the sandbox based on the test tags.
   """
   def setup_sandbox(tags) do
-    pid = Ecto.Adapters.SQL.Sandbox.start_owner!(HitoFak.Repo, shared: not tags[:async])
+    pid = Ecto.Adapters.SQL.Sandbox.start_owner!(Mangalixir.Repo, shared: not tags[:async])
     on_exit(fn -> Ecto.Adapters.SQL.Sandbox.stop_owner(pid) end)
   end
 

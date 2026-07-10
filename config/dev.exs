@@ -1,11 +1,11 @@
 import Config
 
 # Configure your database
-config :hitofak, HitoFak.Repo,
+config :mangalixir, Mangalixir.Repo,
   username: "postgres",
   password: "postgres",
   hostname: "localhost",
-  database: "hitofak_dev",
+  database: "mangalixir_dev",
   stacktrace: true,
   show_sensitive_data_on_connection_error: true,
   pool_size: 10
@@ -16,7 +16,7 @@ config :hitofak, HitoFak.Repo,
 # The watchers configuration can be used to run external
 # watchers to your application. For example, we can use it
 # to bundle .js and .css sources.
-config :hitofak, HitoFakWeb.Endpoint,
+config :mangalixir, MangalixirWeb.Endpoint,
   # Binding to loopback ipv4 address prevents access from other machines.
   # Change to `ip: {0, 0, 0, 0}` to allow access from other machines.
   http: [ip: {127, 0, 0, 1}],
@@ -25,8 +25,8 @@ config :hitofak, HitoFakWeb.Endpoint,
   debug_errors: true,
   secret_key_base: "M0ltwM3Sy0DN2V1egt4T/Ok3qgJD+38vyzerCQ6VOc7/J/UmAFXoqXyU2qCoF7Ze",
   watchers: [
-    esbuild: {Esbuild, :install_and_run, [:hitofak, ~w(--sourcemap=inline --watch)]},
-    tailwind: {Tailwind, :install_and_run, [:hitofak, ~w(--watch)]}
+    esbuild: {Esbuild, :install_and_run, [:mangalixir, ~w(--sourcemap=inline --watch)]},
+    tailwind: {Tailwind, :install_and_run, [:mangalixir, ~w(--watch)]}
   ]
 
 # ## SSL Support
@@ -53,7 +53,7 @@ config :hitofak, HitoFakWeb.Endpoint,
 # different ports.
 
 # Reload browser tabs when matching files change.
-config :hitofak, HitoFakWeb.Endpoint,
+config :mangalixir, MangalixirWeb.Endpoint,
   live_reload: [
     web_console_logger: true,
     patterns: [
@@ -62,13 +62,13 @@ config :hitofak, HitoFakWeb.Endpoint,
       # Gettext translations
       ~r"priv/gettext/.*\.po$",
       # Router, Controllers, LiveViews and LiveComponents
-      ~r"lib/hitofak_web/router\.ex$",
-      ~r"lib/hitofak_web/(controllers|live|components)/.*\.(ex|heex)$"
+      ~r"lib/mangalixir_web/router\.ex$",
+      ~r"lib/mangalixir_web/(controllers|live|components)/.*\.(ex|heex)$"
     ]
   ]
 
 # Enable dev routes for dashboard and mailbox
-config :hitofak, dev_routes: true
+config :mangalixir, dev_routes: true
 
 # Do not include metadata nor timestamps in development logs
 config :logger, :default_formatter, format: "[$level] $message\n"

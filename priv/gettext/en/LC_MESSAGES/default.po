@@ -11,209 +11,209 @@ msgstr ""
 "Language: en\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: lib/hitofak_web/controllers/page_html/home.html.heex:43
+#: lib/mangalixir_web/controllers/page_html/home.html.heex:43
 #, elixir-autogen, elixir-format
 msgid "1 manga"
 msgid_plural "%{count} mangas"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/hitofak_web/controllers/page_html/home.html.heex:116
+#: lib/mangalixir_web/controllers/page_html/home.html.heex:116
 #, elixir-autogen, elixir-format
 msgid "1 page"
 msgid_plural "%{count} pages"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/hitofak_web/components/core_components.ex:368
+#: lib/mangalixir_web/components/core_components.ex:368
 #, elixir-autogen, elixir-format
 msgid "Actions"
 msgstr ""
 
-#: lib/hitofak_web/controllers/page_html/home.html.heex:18
+#: lib/mangalixir_web/controllers/page_html/home.html.heex:18
 #, elixir-autogen, elixir-format
 msgid "Admin"
 msgstr ""
 
-#: lib/hitofak_web/components/layouts.ex:67
-#: lib/hitofak_web/components/layouts.ex:79
+#: lib/mangalixir_web/components/layouts.ex:67
+#: lib/mangalixir_web/components/layouts.ex:79
 #, elixir-autogen, elixir-format
 msgid "Attempting to reconnect"
 msgstr ""
 
-#: lib/hitofak_web/controllers/page_html/admin.html.heex:70
-#: lib/hitofak_web/controllers/page_html/admin.html.heex:105
+#: lib/mangalixir_web/controllers/page_html/admin.html.heex:70
+#: lib/mangalixir_web/controllers/page_html/admin.html.heex:105
 #, elixir-autogen, elixir-format
 msgid "Chapters"
 msgstr ""
 
-#: lib/hitofak_web/controllers/page_html/admin.html.heex:117
+#: lib/mangalixir_web/controllers/page_html/admin.html.heex:117
 #, elixir-autogen, elixir-format
 msgid "Collections"
 msgstr ""
 
-#: lib/hitofak_web/controllers/page_html/home.html.heex:83
+#: lib/mangalixir_web/controllers/page_html/home.html.heex:83
 #, elixir-autogen, elixir-format
 msgid "Cover for %{title}"
 msgstr ""
 
-#: lib/hitofak_web/controllers/page_html/admin.html.heex:47
+#: lib/mangalixir_web/controllers/page_html/admin.html.heex:47
 #, elixir-autogen, elixir-format
 msgid "Digital library"
 msgstr ""
 
-#: lib/hitofak_web/controllers/page_html/admin.html.heex:29
+#: lib/mangalixir_web/controllers/page_html/admin.html.heex:29
 #, elixir-autogen, elixir-format
 msgid "Explore"
 msgstr ""
 
-#: lib/hitofak_web/controllers/page_html/home.html.heex:31
+#: lib/mangalixir_web/controllers/page_html/home.html.heex:31
 #, elixir-autogen, elixir-format
 msgid "Explore available mangas."
 msgstr ""
 
-#: lib/hitofak_web/controllers/page_html/home.html.heex:34
+#: lib/mangalixir_web/controllers/page_html/home.html.heex:34
 #, elixir-autogen, elixir-format
 msgid "Find mangas by title, artists, circle, and tags from a simple, direct view."
 msgstr ""
 
-#: lib/hitofak_web/controllers/page_html/admin.html.heex:99
+#: lib/mangalixir_web/controllers/page_html/admin.html.heex:99
 #, elixir-autogen, elixir-format
 msgid "First manga"
 msgstr ""
 
-#: lib/hitofak_web/controllers/page_html/admin.html.heex:118
+#: lib/mangalixir_web/controllers/page_html/admin.html.heex:118
 #, elixir-autogen, elixir-format
 msgid "Foundation for organizing the library."
 msgstr ""
 
-#: lib/hitofak_web/controllers/page_html/home.html.heex:69
+#: lib/mangalixir_web/controllers/page_html/home.html.heex:69
 #, elixir-autogen, elixir-format
 msgid "Go to admin"
 msgstr ""
 
-#: lib/hitofak_web/controllers/page_html/home.html.heex:5
+#: lib/mangalixir_web/controllers/page_html/home.html.heex:5
 #, elixir-autogen, elixir-format
-msgid "HitoFak"
+msgid "Mangalixir"
 msgstr ""
 
-#: lib/hitofak_web/controllers/page_html/admin.html.heex:5
+#: lib/mangalixir_web/controllers/page_html/admin.html.heex:5
 #, elixir-autogen, elixir-format
-msgid "HitoFak admin"
+msgid "Mangalixir admin"
 msgstr ""
 
-#: lib/hitofak_web/controllers/page_html/admin.html.heex:59
+#: lib/mangalixir_web/controllers/page_html/admin.html.heex:59
 #, elixir-autogen, elixir-format
 msgid "Initial state"
 msgstr ""
 
-#: lib/hitofak_web/controllers/page_html/admin.html.heex:17
+#: lib/mangalixir_web/controllers/page_html/admin.html.heex:17
 #, elixir-autogen, elixir-format
 msgid "Library"
 msgstr ""
 
-#: lib/hitofak_web/controllers/page_html/admin.html.heex:61
+#: lib/mangalixir_web/controllers/page_html/admin.html.heex:61
 #, elixir-autogen, elixir-format
 msgid "MVP"
 msgstr ""
 
-#: lib/hitofak_web/controllers/page_html/admin.html.heex:66
+#: lib/mangalixir_web/controllers/page_html/admin.html.heex:66
 #, elixir-autogen, elixir-format
 msgid "Mangas"
 msgstr ""
 
-#: lib/hitofak_web/controllers/page_html/home.html.heex:99
+#: lib/mangalixir_web/controllers/page_html/home.html.heex:99
 #, elixir-autogen, elixir-format
 msgid "N/A"
 msgstr ""
 
-#: lib/hitofak_web/controllers/page_html/admin.html.heex:37
+#: lib/mangalixir_web/controllers/page_html/admin.html.heex:37
 #, elixir-autogen, elixir-format
 msgid "New manga"
 msgstr ""
 
-#: lib/hitofak_web/controllers/page_html/home.html.heex:59
+#: lib/mangalixir_web/controllers/page_html/home.html.heex:59
 #, elixir-autogen, elixir-format
 msgid "No mangas have been published yet"
 msgstr ""
 
-#: lib/hitofak_web/controllers/page_html/admin.html.heex:74
-#: lib/hitofak_web/controllers/page_html/admin.html.heex:111
+#: lib/mangalixir_web/controllers/page_html/admin.html.heex:74
+#: lib/mangalixir_web/controllers/page_html/admin.html.heex:111
 #, elixir-autogen, elixir-format
 msgid "Pages"
 msgstr ""
 
-#: lib/hitofak_web/controllers/page_html/admin.html.heex:91
+#: lib/mangalixir_web/controllers/page_html/admin.html.heex:91
 #, elixir-autogen, elixir-format
 msgid "Prepare upload"
 msgstr ""
 
-#: lib/hitofak_web/controllers/page_html/home.html.heex:27
+#: lib/mangalixir_web/controllers/page_html/home.html.heex:27
 #, elixir-autogen, elixir-format
 msgid "Public library"
 msgstr ""
 
-#: lib/hitofak_web/controllers/page_html/admin.html.heex:106
+#: lib/mangalixir_web/controllers/page_html/admin.html.heex:106
 #, elixir-autogen, elixir-format
 msgid "Reading progress will live here."
 msgstr ""
 
-#: lib/hitofak_web/controllers/page_html/admin.html.heex:112
+#: lib/mangalixir_web/controllers/page_html/admin.html.heex:112
 #, elixir-autogen, elixir-format
 msgid "Ready for the manga reader."
 msgstr ""
 
-#: lib/hitofak_web/controllers/page_html/admin.html.heex:85
+#: lib/mangalixir_web/controllers/page_html/admin.html.heex:85
 #, elixir-autogen, elixir-format
 msgid "Recent mangas"
 msgstr ""
 
-#: lib/hitofak_web/controllers/page_html/admin.html.heex:100
+#: lib/mangalixir_web/controllers/page_html/admin.html.heex:100
 #, elixir-autogen, elixir-format
 msgid "Reserved space for the cover."
 msgstr ""
 
-#: lib/hitofak_web/components/layouts.ex:74
+#: lib/mangalixir_web/components/layouts.ex:74
 #, elixir-autogen, elixir-format
 msgid "Something went wrong!"
 msgstr ""
 
-#: lib/hitofak_web/controllers/page_html/admin.html.heex:87
+#: lib/mangalixir_web/controllers/page_html/admin.html.heex:87
 #, elixir-autogen, elixir-format
 msgid "There are no mangas loaded in the library yet."
 msgstr ""
 
-#: lib/hitofak_web/controllers/page_html/admin.html.heex:53
+#: lib/mangalixir_web/controllers/page_html/admin.html.heex:53
 #, elixir-autogen, elixir-format
 msgid "This will be the starting point for managing mangas, chapters, and pages inside the app."
 msgstr ""
 
-#: lib/hitofak_web/controllers/page_html/home.html.heex:110
+#: lib/mangalixir_web/controllers/page_html/home.html.heex:110
 #, elixir-autogen, elixir-format
 msgid "Unknown author"
 msgstr ""
 
-#: lib/hitofak_web/controllers/page_html/admin.html.heex:23
+#: lib/mangalixir_web/controllers/page_html/admin.html.heex:23
 #, elixir-autogen, elixir-format
 msgid "Upload manga"
 msgstr ""
 
-#: lib/hitofak_web/controllers/page_html/admin.html.heex:50
+#: lib/mangalixir_web/controllers/page_html/admin.html.heex:50
 #, elixir-autogen, elixir-format
-msgid "Upload, organize, and view your mangas from HitoFak."
+msgid "Upload, organize, and view your mangas from Mangalixir."
 msgstr ""
 
-#: lib/hitofak_web/components/layouts.ex:62
+#: lib/mangalixir_web/components/layouts.ex:62
 #, elixir-autogen, elixir-format
 msgid "We can't find the internet"
 msgstr ""
 
-#: lib/hitofak_web/controllers/page_html/home.html.heex:62
+#: lib/mangalixir_web/controllers/page_html/home.html.heex:62
 #, elixir-autogen, elixir-format
 msgid "When you upload mangas from the admin panel, they will appear here for reading and browsing."
 msgstr ""
 
-#: lib/hitofak_web/components/core_components.ex:74
+#: lib/mangalixir_web/components/core_components.ex:74
 #, elixir-autogen, elixir-format
 msgid "close"
 msgstr ""

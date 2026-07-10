@@ -1,9 +1,9 @@
-defmodule HitoFak.MixProject do
+defmodule Mangalixir.MixProject do
   use Mix.Project
 
   def project do
     [
-      app: :hitofak,
+      app: :mangalixir,
       version: "0.1.0",
       elixir: "~> 1.18",
       elixirc_paths: elixirc_paths(Mix.env()),
@@ -20,7 +20,7 @@ defmodule HitoFak.MixProject do
   # Type `mix help compile.app` for more information.
   def application do
     [
-      mod: {HitoFak.Application, []},
+      mod: {Mangalixir.Application, []},
       extra_applications: [:logger, :runtime_tools]
     ]
   end
@@ -84,10 +84,10 @@ defmodule HitoFak.MixProject do
       "ecto.reset": ["ecto.drop", "ecto.setup"],
       test: ["ecto.create --quiet", "ecto.migrate --quiet", "test"],
       "assets.setup": ["tailwind.install --if-missing", "esbuild.install --if-missing"],
-      "assets.build": ["compile", "tailwind hitofak", "esbuild hitofak"],
+      "assets.build": ["compile", "tailwind mangalixir", "esbuild mangalixir"],
       "assets.deploy": [
-        "tailwind hitofak --minify",
-        "esbuild hitofak --minify",
+        "tailwind mangalixir --minify",
+        "esbuild mangalixir --minify",
         "phx.digest"
       ],
       precommit: ["compile --warnings-as-errors", "deps.unlock --unused", "format", "test"]

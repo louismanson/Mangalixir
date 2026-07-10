@@ -1,4 +1,4 @@
-defmodule HitoFak.Repo.Migrations.CreateUsersAuthTables do
+defmodule Mangalixir.Repo.Migrations.CreateUsersAuthTables do
   use Ecto.Migration
 
   def change do

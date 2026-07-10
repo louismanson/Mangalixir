@@ -1,4 +1,4 @@
-# HitoFak
+# Mangalixir
 
 To start your Phoenix server:
 

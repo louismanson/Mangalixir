@@ -1,4 +1,4 @@
-defmodule HitoFak.Repo.Migrations.CreateMangaFields do
+defmodule Mangalixir.Repo.Migrations.CreateMangaFields do
   use Ecto.Migration
 
   def change do
