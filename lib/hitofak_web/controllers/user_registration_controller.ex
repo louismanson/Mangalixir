@@ -4,9 +4,11 @@ defmodule HitoFakWeb.UserRegistrationController do
   alias HitoFak.Accounts
   alias HitoFak.Accounts.User
 
+  import Phoenix.Component, only: [to_form: 2]
+
   def new(conn, _params) do
     changeset = Accounts.change_user_email(%User{})
-    render(conn, :new, changeset: changeset)
+    render(conn, :new, form: to_form(changeset, as: :user))
   end
 
   def create(conn, %{"user" => user_params}) do
@@ -26,7 +28,7 @@ defmodule HitoFakWeb.UserRegistrationController do
         |> redirect(to: ~p"/users/log-in")
 
       {:error, %Ecto.Changeset{} = changeset} ->
-        render(conn, :new, changeset: changeset)
+        render(conn, :new, form: to_form(changeset, as: :user))
     end
   end
 end
