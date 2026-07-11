@@ -11,10 +11,16 @@ defmodule MangalixirWeb.PageController do
 
   @manga_gallery_page_size 40
 
-  def home(conn, _params) do
-    mangas = Mangas.list_mangas()
+  def home(conn, params) do
+    search_query = manga_search_query(params)
+    mangas = Mangas.search_mangas(search_query)
 
-    render(conn, :home, mangas: mangas, selected_tag: nil)
+    render(conn, :home,
+      mangas: mangas,
+      selected_tag: nil,
+      search_query: search_query,
+      manga_field_suggestions: manga_field_suggestions()
+    )
   end
 
   def tags(conn, _params) do
@@ -36,7 +42,12 @@ defmodule MangalixirWeb.PageController do
   def tag(conn, %{"tag_name" => tag_name}) do
     mangas = Mangas.list_mangas_by_tag(tag_name)
 
-    render(conn, :home, mangas: mangas, selected_tag: tag_name)
+    render(conn, :home,
+      mangas: mangas,
+      selected_tag: tag_name,
+      search_query: "",
+      manga_field_suggestions: []
+    )
   end
 
   def show_manga(conn, %{"id" => id} = params) do
@@ -257,6 +268,51 @@ defmodule MangalixirWeb.PageController do
       submit_label: Keyword.fetch!(opts, :submit_label)
     )
   end
+
+  defp manga_search_query(%{"q" => query}) when is_binary(query) do
+    query
+    |> String.trim()
+    |> String.replace(~r/\s+/, " ")
+  end
+
+  defp manga_search_query(_params), do: ""
+
+  defp manga_field_suggestions do
+    MangaFields.list_manga_fields()
+    |> Enum.map(fn manga_field ->
+      %{
+        value: manga_field.name,
+        label: manga_field_suggestion_label(manga_field),
+        kind: manga_field_kind_label(manga_field.kind)
+      }
+    end)
+  end
+
+  defp manga_field_suggestion_label(%{kind: "tag", name: "female:" <> name}) do
+    gettext("Female: %{name}", name: manga_field_name_label(name))
+  end
+
+  defp manga_field_suggestion_label(%{kind: "tag", name: "male:" <> name}) do
+    gettext("Male: %{name}", name: manga_field_name_label(name))
+  end
+
+  defp manga_field_suggestion_label(%{name: name}), do: manga_field_name_label(name)
+
+  defp manga_field_name_label(name) do
+    name
+    |> String.replace("_", " ")
+    |> String.split(~r/\s+/, trim: true)
+    |> Enum.map_join(" ", &String.capitalize/1)
+  end
+
+  defp manga_field_kind_label("artist"), do: gettext("Artist")
+  defp manga_field_kind_label("tag"), do: gettext("Tag")
+  defp manga_field_kind_label("circle"), do: gettext("Circle")
+  defp manga_field_kind_label("type"), do: gettext("Type")
+  defp manga_field_kind_label("language"), do: gettext("Language")
+  defp manga_field_kind_label("character"), do: gettext("Character")
+  defp manga_field_kind_label("series"), do: gettext("Series")
+  defp manga_field_kind_label(kind), do: kind
 
   defp render_manga_fields(conn, changeset, status \\ :ok) do
     conn

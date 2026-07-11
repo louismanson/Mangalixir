@@ -52,9 +52,15 @@
                 <%= if @selected_tag do %>
                   {gettext("Browse mangas that include this tag.")}
                 <% else %>
-                  {gettext(
-                    "Find mangas by title, artists, circle, and tags from a simple, direct view."
-                  )}
+                  <%= if @search_query != "" do %>
+                    {gettext(
+                      "Review mangas that match your search across titles, artists, circles, tags, and metadata."
+                    )}
+                  <% else %>
+                    {gettext(
+                      "Find mangas by title, artists, circle, and tags from a simple, direct view."
+                    )}
+                  <% end %>
                 <% end %>
               </p>
             </div>
@@ -67,6 +73,14 @@
               {ngettext("1 manga", "%{count} mangas", length(@mangas))}
             </div>
           </div>
+
+          <.manga_search
+            :if={!@selected_tag}
+            query={@search_query}
+            result_count={length(@mangas)}
+            searching={@search_query != ""}
+            suggestions={@manga_field_suggestions}
+          />
         </div>
       </section>
 
@@ -80,15 +94,31 @@
               <.icon name="hero-book-open" class="size-7" />
             </div>
             <h2 class="mt-5 text-2xl font-bold text-zinc-950">
-              {gettext("No mangas have been published yet")}
+              <%= if @search_query != "" do %>
+                {gettext("No mangas match your search")}
+              <% else %>
+                {gettext("No mangas have been published yet")}
+              <% end %>
             </h2>
             <p class="mt-2 max-w-md text-sm leading-6 text-zinc-600">
-              {gettext(
-                "When you upload mangas from the admin panel, they will appear here for reading and browsing."
-              )}
+              <%= if @search_query != "" do %>
+                {gettext("Try another title, artist, circle, tag, or metadata term.")}
+              <% else %>
+                {gettext(
+                  "When you upload mangas from the admin panel, they will appear here for reading and browsing."
+                )}
+              <% end %>
             </p>
             <a
-              :if={admin_scope?(@current_scope)}
+              :if={@search_query != ""}
+              id="empty-search-clear-link"
+              href={~p"/"}
+              class="mt-6 inline-flex h-10 items-center gap-2 rounded-md border border-zinc-300 bg-white px-4 text-sm font-semibold text-zinc-800 shadow-sm transition hover:border-zinc-400 hover:bg-zinc-100"
+            >
+              <.icon name="hero-x-mark" class="size-4" /> {gettext("Clear search")}
+            </a>
+            <a
+              :if={@search_query == "" && admin_scope?(@current_scope)}
               id="empty-admin-link"
               href={~p"/admin"}
               class="mt-6 inline-flex h-10 items-center gap-2 rounded-md bg-zinc-950 px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-zinc-800"

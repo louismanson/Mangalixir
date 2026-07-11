@@ -86,6 +86,7 @@ defmodule MangalixirWeb do
       import Phoenix.HTML
       # Core UI components
       import MangalixirWeb.CoreComponents
+      import MangalixirWeb.MangaComponents
 
       # Common modules used in templates
       alias MangalixirWeb.Layouts
