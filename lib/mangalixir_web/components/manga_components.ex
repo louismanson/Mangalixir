@@ -12,11 +12,14 @@ defmodule MangalixirWeb.MangaComponents do
   attr :query, :string, default: ""
   attr :result_count, :integer, required: true
   attr :searching, :boolean, default: false
+  attr :suggestions, :list, default: []
 
   def manga_search(assigns) do
     ~H"""
     <div
       id="manga-search-panel"
+      data-manga-search-autocomplete
+      data-manga-search-suggestions={Jason.encode!(@suggestions)}
       class="rounded-lg border border-zinc-200 bg-white p-3 shadow-sm transition hover:border-emerald-200 hover:shadow-md sm:p-4"
     >
       <.form
@@ -37,8 +40,18 @@ defmodule MangalixirWeb.MangaComponents do
             value={@query}
             placeholder={gettext("Search by title, artist, circle, tag...")}
             autocomplete="off"
+            data-manga-search-input
+            aria-controls="manga-search-options"
             class="h-11 w-full rounded-md border border-zinc-300 bg-stone-50 py-2 pl-10 pr-3 text-sm font-medium text-zinc-950 shadow-sm outline-none transition placeholder:text-zinc-400 focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-500/20"
           />
+          <div
+            id="manga-search-options"
+            data-manga-search-options
+            role="listbox"
+            hidden
+            class="absolute left-0 right-0 z-40 mt-1 max-h-72 overflow-y-auto rounded-md border border-zinc-200 bg-white p-1 shadow-lg"
+          >
+          </div>
         </div>
 
         <div class="flex gap-2 sm:pt-0">

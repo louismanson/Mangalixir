@@ -74,6 +74,36 @@ defmodule MangalixirWeb.PageControllerTest do
     assert html |> LazyHTML.query_by_id("empty-manga-list") |> Enum.count() == 0
   end
 
+  test "GET / exposes manga field suggestions for search autocomplete", %{conn: conn} do
+    manga_field_fixture(%{kind: "tag", name: "female:big_glasses"})
+    manga_field_fixture(%{kind: "artist", name: "Mina Cloud"})
+
+    conn = get(conn, ~p"/")
+    html = html_response(conn, 200) |> LazyHTML.from_fragment()
+
+    assert html
+           |> LazyHTML.query("#manga-search-panel[data-manga-search-autocomplete]")
+           |> Enum.count() == 1
+
+    assert html
+           |> LazyHTML.query("#manga-search-input[data-manga-search-input]")
+           |> Enum.count() == 1
+
+    assert html
+           |> LazyHTML.query("#manga-search-options[data-manga-search-options]")
+           |> Enum.count() == 1
+
+    suggestions =
+      html
+      |> LazyHTML.query_by_id("manga-search-panel")
+      |> LazyHTML.attribute("data-manga-search-suggestions")
+      |> List.first()
+      |> Jason.decode!()
+
+    assert %{"value" => "female:big_glasses", "label" => "Female: Big Glasses", "kind" => "Tag"} in suggestions
+    assert %{"value" => "mina_cloud", "label" => "Mina Cloud", "kind" => "Artist"} in suggestions
+  end
+
   test "GET / combines multiple manga field terms", %{conn: conn} do
     matching_manga =
       manga_fixture(%{
