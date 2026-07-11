@@ -74,6 +74,26 @@ defmodule MangalixirWeb.PageControllerTest do
     assert html |> LazyHTML.query_by_id("empty-manga-list") |> Enum.count() == 0
   end
 
+  test "GET / combines multiple manga field terms", %{conn: conn} do
+    matching_manga =
+      manga_fixture(%{
+        title: "Shared Glasses",
+        tags: ["female:glasses", "male:glasses"]
+      })
+
+    missing_tag_manga =
+      manga_fixture(%{
+        title: "Single Glasses",
+        tags: ["female:glasses"]
+      })
+
+    conn = get(conn, ~p"/?q=female:glasses male:glasses")
+    html = html_response(conn, 200) |> LazyHTML.from_fragment()
+
+    assert html |> LazyHTML.query_by_id("manga-#{matching_manga.id}") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("manga-#{missing_tag_manga.id}") |> Enum.count() == 0
+  end
+
   test "GET / renders a search empty state", %{conn: conn} do
     manga = manga_fixture(%{title: "Rain Letter"})
 

@@ -63,6 +63,26 @@ defmodule Mangalixir.MangasTest do
       refute other_manga in Mangas.search_mangas("mina")
     end
 
+    test "search_mangas/1 combines multiple manga field terms" do
+      matching_manga =
+        manga_fixture(%{
+          title: "Shared Glasses",
+          tags: ["female:glasses", "male:glasses"]
+        })
+
+      manga_fixture(%{
+        title: "Single Glasses",
+        tags: ["female:glasses"]
+      })
+
+      manga_fixture(%{
+        title: "Other Field",
+        tags: ["male:glasses"]
+      })
+
+      assert Mangas.search_mangas("female:glasses male:glasses") == [matching_manga]
+    end
+
     test "search_mangas/1 returns all mangas for a blank query" do
       manga = manga_fixture()
 

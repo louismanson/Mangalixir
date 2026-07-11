@@ -19,15 +19,13 @@ defmodule Mangalixir.Mangas do
   end
 
   def search_mangas(query) when is_binary(query) do
-    normalized_query = normalize_search_query(query)
+    search_terms = search_terms(query)
 
-    if normalized_query == "" do
+    if search_terms == [] do
       list_mangas()
     else
-      like_query = "%#{escape_like(normalized_query)}%"
-
       Manga
-      |> where(^search_filter(like_query))
+      |> where(^search_filter(search_terms))
       |> order_by([manga], desc: manga.inserted_at)
       |> Repo.all()
     end
@@ -107,21 +105,46 @@ defmodule Mangalixir.Mangas do
     Manga.changeset(manga, attrs)
   end
 
-  defp normalize_search_query(query) do
+  defp search_terms(query) do
     query
     |> String.trim()
     |> String.replace(~r/\s+/, " ")
+    |> String.split(" ", trim: true)
   end
 
   defp escape_like(query) do
     String.replace(query, ~r/([%_\\])/, "\\\\\\1")
   end
 
-  defp search_filter(like_query) do
+  defp search_filter(search_terms) do
+    Enum.reduce(search_terms, dynamic(true), fn search_term, filter ->
+      dynamic([manga], ^filter and ^search_term_filter(search_term))
+    end)
+  end
+
+  defp search_term_filter(search_term) do
+    if String.contains?(search_term, ":") do
+      exact_array_search_filter(search_term)
+    else
+      fuzzy_search_filter(search_term)
+    end
+  end
+
+  defp exact_array_search_filter(search_term) do
+    Enum.reduce(@search_array_fields, dynamic(false), &exact_array_field(&2, &1, search_term))
+  end
+
+  defp fuzzy_search_filter(search_term) do
+    like_query = "%#{escape_like(search_term)}%"
+
     @search_text_fields
     |> Enum.reduce(dynamic(false), &search_text_field(&2, &1, like_query))
     |> then(fn filter ->
-      Enum.reduce(@search_array_fields, filter, &search_array_field(&2, &1, like_query))
+      Enum.reduce(
+        @search_array_fields,
+        filter,
+        &search_array_field(&2, &1, search_term, like_query)
+      )
     end)
   end
 
@@ -129,10 +152,15 @@ defmodule Mangalixir.Mangas do
     dynamic([manga], ^filter or ilike(field(manga, ^field_name), ^like_query))
   end
 
-  defp search_array_field(filter, field_name, like_query) do
+  defp exact_array_field(filter, field_name, search_term) do
+    dynamic([manga], ^filter or fragment("? = ANY(?)", ^search_term, field(manga, ^field_name)))
+  end
+
+  defp search_array_field(filter, field_name, search_term, like_query) do
     dynamic(
       [manga],
       ^filter or
+        fragment("? = ANY(?)", ^search_term, field(manga, ^field_name)) or
         fragment("array_to_string(?, ' ') ILIKE ?", field(manga, ^field_name), ^like_query)
     )
   end
