@@ -159,7 +159,7 @@
                 <div :if={manga.tags != []} class="mt-3 flex flex-wrap gap-2">
                   <a
                     :for={tag <- Enum.take(manga.tags, 3)}
-                    href={~p"/tags/#{tag}"}
+                    href={tag_path(tag)}
                     class="rounded-md bg-stone-100 px-2 py-1 text-xs font-medium text-zinc-700 transition hover:bg-emerald-50 hover:text-emerald-800"
                   >
                     {tag_label(tag)}

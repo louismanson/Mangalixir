@@ -81,6 +81,10 @@ defmodule MangalixirWeb.PageHTML do
 
   def tag_gender_symbol_class(_gender), do: "align-baseline font-black text-current"
 
+  def tag_path(name) when is_binary(name) do
+    "/tags/" <> URI.encode(name, &URI.char_unreserved?/1)
+  end
+
   def admin_scope?(%{user: %{role: :admin}}), do: true
   def admin_scope?(_scope), do: false
 
