@@ -11,10 +11,11 @@ defmodule MangalixirWeb.PageController do
 
   @manga_gallery_page_size 40
 
-  def home(conn, _params) do
-    mangas = Mangas.list_mangas()
+  def home(conn, params) do
+    search_query = manga_search_query(params)
+    mangas = Mangas.search_mangas(search_query)
 
-    render(conn, :home, mangas: mangas, selected_tag: nil)
+    render(conn, :home, mangas: mangas, selected_tag: nil, search_query: search_query)
   end
 
   def tags(conn, _params) do
@@ -36,7 +37,7 @@ defmodule MangalixirWeb.PageController do
   def tag(conn, %{"tag_name" => tag_name}) do
     mangas = Mangas.list_mangas_by_tag(tag_name)
 
-    render(conn, :home, mangas: mangas, selected_tag: tag_name)
+    render(conn, :home, mangas: mangas, selected_tag: tag_name, search_query: "")
   end
 
   def show_manga(conn, %{"id" => id} = params) do
@@ -257,6 +258,14 @@ defmodule MangalixirWeb.PageController do
       submit_label: Keyword.fetch!(opts, :submit_label)
     )
   end
+
+  defp manga_search_query(%{"q" => query}) when is_binary(query) do
+    query
+    |> String.trim()
+    |> String.replace(~r/\s+/, " ")
+  end
+
+  defp manga_search_query(_params), do: ""
 
   defp render_manga_fields(conn, changeset, status \\ :ok) do
     conn

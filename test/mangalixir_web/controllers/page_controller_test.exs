@@ -26,6 +26,9 @@ defmodule MangalixirWeb.PageControllerTest do
     html = html_response(conn, 200) |> LazyHTML.from_fragment()
 
     assert html |> LazyHTML.query_by_id("manga-home") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("manga-search-panel") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("manga-search-form") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("manga-search-input") |> Enum.count() == 1
     assert html |> LazyHTML.query_by_id("empty-manga-list") |> Enum.count() == 1
     assert html |> LazyHTML.query_by_id("admin-link") |> Enum.count() == 0
     assert html |> LazyHTML.query_by_id("empty-admin-link") |> Enum.count() == 0
@@ -49,6 +52,39 @@ defmodule MangalixirWeb.PageControllerTest do
     assert html |> LazyHTML.query_by_id("manga-#{manga.id}") |> Enum.count() == 1
     assert html |> LazyHTML.query_by_id("manga-link-#{manga.id}") |> Enum.count() == 1
     assert html |> LazyHTML.query_by_id("empty-manga-list") |> Enum.count() == 0
+  end
+
+  test "GET / searches mangas by query", %{conn: conn} do
+    matching_manga =
+      manga_fixture(%{
+        title: "Rain Letter",
+        artists: ["Mina Cloud"],
+        tags: ["romance"]
+      })
+
+    other_manga = manga_fixture(%{title: "Stone Road", artists: ["Nora Lane"], tags: ["action"]})
+
+    conn = get(conn, ~p"/?q=mina")
+    html = html_response(conn, 200) |> LazyHTML.from_fragment()
+
+    assert html |> LazyHTML.query_by_id("manga-search-panel") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("manga-search-clear") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("manga-#{matching_manga.id}") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("manga-#{other_manga.id}") |> Enum.count() == 0
+    assert html |> LazyHTML.query_by_id("empty-manga-list") |> Enum.count() == 0
+  end
+
+  test "GET / renders a search empty state", %{conn: conn} do
+    manga = manga_fixture(%{title: "Rain Letter"})
+
+    conn = get(conn, ~p"/?q=missing")
+    html = html_response(conn, 200) |> LazyHTML.from_fragment()
+
+    assert html |> LazyHTML.query_by_id("manga-search-panel") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("manga-#{manga.id}") |> Enum.count() == 0
+    assert html |> LazyHTML.query_by_id("empty-manga-list") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("empty-search-clear-link") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("empty-admin-link") |> Enum.count() == 0
   end
 
   test "GET /tags renders the created tags empty state", %{conn: conn} do

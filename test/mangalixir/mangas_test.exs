@@ -39,6 +39,36 @@ defmodule Mangalixir.MangasTest do
       assert Mangas.list_mangas() == [manga]
     end
 
+    test "search_mangas/1 returns mangas matching searchable metadata" do
+      matching_manga =
+        manga_fixture(%{
+          title: "Silent Harbor",
+          artists: ["Mina Ink"],
+          circle: "Blue Studio",
+          tags: ["ocean"],
+          parodys: ["Original"],
+          characters: ["Lia"]
+        })
+
+      other_manga =
+        manga_fixture(%{
+          title: "Desert Lights",
+          artists: ["Nora Lane"],
+          circle: "Sun Press",
+          tags: ["drama"]
+        })
+
+      assert Mangas.search_mangas("blue studio") == [matching_manga]
+      assert Mangas.search_mangas("ocean") == [matching_manga]
+      refute other_manga in Mangas.search_mangas("mina")
+    end
+
+    test "search_mangas/1 returns all mangas for a blank query" do
+      manga = manga_fixture()
+
+      assert Mangas.search_mangas("   ") == [manga]
+    end
+
     test "get_manga!/1 returns the manga with ordered files" do
       manga = manga_fixture(%{files: ["/images/1.jpg", "/images/2.jpg"]})
 
