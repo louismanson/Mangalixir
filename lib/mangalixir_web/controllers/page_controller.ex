@@ -17,10 +17,6 @@ defmodule MangalixirWeb.PageController do
     render(conn, :home, mangas: mangas, selected_tag: nil)
   end
 
-  def tags(conn, %{"tag" => tag_name}) do
-    tag(conn, %{"tag_name" => tag_name})
-  end
-
   def tags(conn, _params) do
     tag_usage_counts =
       Mangas.list_mangas()

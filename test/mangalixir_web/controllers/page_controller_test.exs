@@ -74,8 +74,8 @@ defmodule MangalixirWeb.PageControllerTest do
     assert html |> LazyHTML.query_by_id("tags-list") |> Enum.count() == 1
     assert html |> LazyHTML.query_by_id("tag-action") |> Enum.count() == 1
     assert html |> LazyHTML.query_by_id("tag-drama") |> Enum.count() == 1
-    assert html |> LazyHTML.query("#tag-action[href='/tags?tag=action']") |> Enum.count() == 1
-    assert html |> LazyHTML.query("#tag-drama[href='/tags?tag=drama']") |> Enum.count() == 1
+    assert html |> LazyHTML.query("#tag-action[href='/tags/action']") |> Enum.count() == 1
+    assert html |> LazyHTML.query("#tag-drama[href='/tags/drama']") |> Enum.count() == 1
     assert html |> LazyHTML.query_by_id("empty-tags-list") |> Enum.count() == 0
   end
 
@@ -86,7 +86,7 @@ defmodule MangalixirWeb.PageControllerTest do
     html = html_response(conn, 200) |> LazyHTML.from_fragment()
 
     assert html
-           |> LazyHTML.query("#tag-female-big_glasses[href='/tags?tag=female%3Abig_glasses']")
+           |> LazyHTML.query("#tag-female-big_glasses[href='/tags/female%3Abig_glasses']")
            |> Enum.count() == 1
   end
 
@@ -102,11 +102,11 @@ defmodule MangalixirWeb.PageControllerTest do
     assert html |> LazyHTML.query_by_id("manga-#{other_manga.id}") |> Enum.count() == 0
   end
 
-  test "GET /tags?tag=tag_name renders mangas filtered by compound tag", %{conn: conn} do
+  test "GET /tags/:tag_name renders mangas filtered by compound tag", %{conn: conn} do
     tagged_manga = manga_fixture(%{title: "Tagged Story", tags: ["female:big_glasses"]})
     other_manga = manga_fixture(%{title: "Other Story", tags: ["drama"]})
 
-    conn = get(conn, ~p"/tags?tag=female%3Abig_glasses")
+    conn = get(conn, "/tags/female%3Abig_glasses")
     html = html_response(conn, 200) |> LazyHTML.from_fragment()
 
     assert html |> LazyHTML.query_by_id("manga-home") |> Enum.count() == 1
@@ -170,7 +170,7 @@ defmodule MangalixirWeb.PageControllerTest do
     assert html |> LazyHTML.query("#manga-tags span") |> text_content() == "Action Adventure"
 
     assert html
-           |> LazyHTML.query("#manga-tags a[href='/tags?tag=action+adventure']")
+           |> LazyHTML.query("#manga-tags a[href='/tags/action%20adventure']")
            |> Enum.count() == 1
 
     assert html |> LazyHTML.query_by_id("manga-cover-link") |> Enum.count() == 1
