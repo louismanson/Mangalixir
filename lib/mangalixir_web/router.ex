@@ -26,6 +26,18 @@ defmodule MangalixirWeb.Router do
     pipe_through :browser
 
     get "/", PageController, :home
+    get "/artists", PageController, :artists
+    get "/artists/:artist_name", PageController, :artist
+    get "/circles", PageController, :circles
+    get "/circles/:circle_name", PageController, :circle
+    get "/types", PageController, :types
+    get "/types/:type_name", PageController, :type
+    get "/languages", PageController, :languages
+    get "/languages/:language_name", PageController, :language
+    get "/characters", PageController, :characters
+    get "/characters/:character_name", PageController, :character
+    get "/series", PageController, :series
+    get "/series/:series_name", PageController, :series_show
     get "/tags", PageController, :tags
     get "/tags/:tag_name", PageController, :tag
     get "/mangas/:id", PageController, :show_manga

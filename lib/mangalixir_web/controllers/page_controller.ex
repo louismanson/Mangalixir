@@ -17,38 +17,48 @@ defmodule MangalixirWeb.PageController do
 
     render(conn, :home,
       mangas: mangas,
-      selected_tag: nil,
+      selected_field_kind: nil,
+      selected_field_value: nil,
       search_query: search_query,
       manga_field_suggestions: manga_field_suggestions()
     )
   end
 
   def tags(conn, _params) do
-    tag_usage_counts =
-      Mangas.list_mangas()
-      |> Enum.flat_map(& &1.tags)
-      |> Enum.frequencies()
-
-    tags =
-      "tag"
-      |> MangaFields.list_manga_fields()
-      |> Enum.map(fn tag ->
-        %{name: tag.name, manga_count: Map.get(tag_usage_counts, tag.name, 0)}
-      end)
-
-    render(conn, :tags, tags: tags)
+    render_manga_field_values(conn, "tag")
   end
 
   def tag(conn, %{"tag_name" => tag_name}) do
-    mangas = Mangas.list_mangas_by_tag(tag_name)
-
-    render(conn, :home,
-      mangas: mangas,
-      selected_tag: tag_name,
-      search_query: "",
-      manga_field_suggestions: []
-    )
+    render_mangas_by_field(conn, "tag", tag_name)
   end
+
+  def artists(conn, _params), do: render_manga_field_values(conn, "artist")
+
+  def artist(conn, %{"artist_name" => artist_name}),
+    do: render_mangas_by_field(conn, "artist", artist_name)
+
+  def circles(conn, _params), do: render_manga_field_values(conn, "circle")
+
+  def circle(conn, %{"circle_name" => circle_name}),
+    do: render_mangas_by_field(conn, "circle", circle_name)
+
+  def types(conn, _params), do: render_manga_field_values(conn, "type")
+  def type(conn, %{"type_name" => type_name}), do: render_mangas_by_field(conn, "type", type_name)
+
+  def languages(conn, _params), do: render_manga_field_values(conn, "language")
+
+  def language(conn, %{"language_name" => language_name}),
+    do: render_mangas_by_field(conn, "language", language_name)
+
+  def characters(conn, _params), do: render_manga_field_values(conn, "character")
+
+  def character(conn, %{"character_name" => character_name}),
+    do: render_mangas_by_field(conn, "character", character_name)
+
+  def series(conn, _params), do: render_manga_field_values(conn, "series")
+
+  def series_show(conn, %{"series_name" => series_name}),
+    do: render_mangas_by_field(conn, "series", series_name)
 
   def show_manga(conn, %{"id" => id} = params) do
     manga = Mangas.get_manga!(id)
@@ -323,6 +333,45 @@ defmodule MangalixirWeb.PageController do
       kinds: MangaFields.kinds()
     )
   end
+
+  defp render_manga_field_values(conn, kind) do
+    usage_counts =
+      Mangas.list_mangas()
+      |> Enum.flat_map(&manga_field_values(&1, kind))
+      |> Enum.frequencies()
+
+    fields =
+      kind
+      |> MangaFields.list_manga_fields()
+      |> Enum.map(fn field ->
+        %{name: field.name, manga_count: Map.get(usage_counts, field.name, 0)}
+      end)
+
+    render(conn, :manga_field_values, field_kind: kind, fields: fields)
+  end
+
+  defp render_mangas_by_field(conn, kind, value) do
+    mangas = Mangas.list_mangas_by_field(kind, value)
+
+    render(conn, :home,
+      mangas: mangas,
+      selected_field_kind: kind,
+      selected_field_value: value,
+      search_query: "",
+      manga_field_suggestions: []
+    )
+  end
+
+  defp manga_field_values(manga, "artist"), do: manga.artists
+  defp manga_field_values(manga, "tag"), do: manga.tags
+  defp manga_field_values(manga, "circle"), do: present_text_value(manga.circle)
+  defp manga_field_values(manga, "type"), do: present_text_value(manga.type)
+  defp manga_field_values(manga, "language"), do: present_text_value(manga.language)
+  defp manga_field_values(manga, "character"), do: manga.characters
+  defp manga_field_values(manga, "series"), do: manga.parodys
+
+  defp present_text_value(value) when value in [nil, ""], do: []
+  defp present_text_value(value), do: [value]
 
   defp previous_page(1), do: nil
   defp previous_page(page_number), do: page_number - 1

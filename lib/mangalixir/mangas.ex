@@ -34,8 +34,47 @@ defmodule Mangalixir.Mangas do
   def search_mangas(_query), do: list_mangas()
 
   def list_mangas_by_tag(tag) when is_binary(tag) do
+    list_mangas_by_field("tag", tag)
+  end
+
+  def list_mangas_by_field("artist", value) when is_binary(value) do
+    list_mangas_by_array_field(:artists, value)
+  end
+
+  def list_mangas_by_field("tag", value) when is_binary(value) do
+    list_mangas_by_array_field(:tags, value)
+  end
+
+  def list_mangas_by_field("circle", value) when is_binary(value) do
+    list_mangas_by_text_field(:circle, value)
+  end
+
+  def list_mangas_by_field("type", value) when is_binary(value) do
+    list_mangas_by_text_field(:type, value)
+  end
+
+  def list_mangas_by_field("language", value) when is_binary(value) do
+    list_mangas_by_text_field(:language, value)
+  end
+
+  def list_mangas_by_field("character", value) when is_binary(value) do
+    list_mangas_by_array_field(:characters, value)
+  end
+
+  def list_mangas_by_field("series", value) when is_binary(value) do
+    list_mangas_by_array_field(:parodys, value)
+  end
+
+  defp list_mangas_by_array_field(field_name, value) do
     Manga
-    |> where([manga], ^tag in manga.tags)
+    |> where([manga], ^value in field(manga, ^field_name))
+    |> order_by([manga], desc: manga.inserted_at)
+    |> Repo.all()
+  end
+
+  defp list_mangas_by_text_field(field_name, value) do
+    Manga
+    |> where([manga], field(manga, ^field_name) == ^value)
     |> order_by([manga], desc: manga.inserted_at)
     |> Repo.all()
   end
