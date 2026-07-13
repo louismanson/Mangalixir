@@ -58,6 +58,9 @@ defmodule MangalixirWeb.PageHTML do
   def manga_field_option_label("tag", name), do: tag_label(name)
   def manga_field_option_label(_kind, name), do: manga_text(name)
 
+  def manga_field_value_label("tag", name), do: tag_label(name)
+  def manga_field_value_label(_kind, name), do: manga_text(name)
+
   def tag_label(name) when is_binary(name) do
     name
     |> String.split(":", parts: 2)
@@ -82,7 +85,19 @@ defmodule MangalixirWeb.PageHTML do
   def tag_gender_symbol_class(_gender), do: "align-baseline font-black text-current"
 
   def tag_path(name) when is_binary(name) do
-    "/tags/" <> URI.encode(name, &URI.char_unreserved?/1)
+    manga_field_value_path("tag", name)
+  end
+
+  def manga_field_index_path("artist"), do: ~p"/artists"
+  def manga_field_index_path("tag"), do: ~p"/tags"
+  def manga_field_index_path("circle"), do: ~p"/circles"
+  def manga_field_index_path("type"), do: ~p"/types"
+  def manga_field_index_path("language"), do: ~p"/languages"
+  def manga_field_index_path("character"), do: ~p"/characters"
+  def manga_field_index_path("series"), do: ~p"/series"
+
+  def manga_field_value_path(kind, name) when is_binary(name) do
+    manga_field_index_path(kind) <> "/" <> URI.encode(name, &URI.char_unreserved?/1)
   end
 
   def admin_scope?(%{user: %{role: :admin}}), do: true
@@ -97,15 +112,129 @@ defmodule MangalixirWeb.PageHTML do
   def manga_kind_label("series"), do: "Series"
   def manga_kind_label(kind), do: kind
 
+  def manga_kind_singular_label("artist"), do: gettext("artist")
+  def manga_kind_singular_label("tag"), do: gettext("tag")
+  def manga_kind_singular_label("circle"), do: gettext("circle")
+  def manga_kind_singular_label("type"), do: gettext("type")
+  def manga_kind_singular_label("language"), do: gettext("language")
+  def manga_kind_singular_label("character"), do: gettext("character")
+  def manga_kind_singular_label("series"), do: gettext("series")
+  def manga_kind_singular_label(kind), do: kind
+
+  def manga_kind_collection_title("artist"), do: gettext("Created artists")
+  def manga_kind_collection_title("tag"), do: gettext("Created tags")
+  def manga_kind_collection_title("circle"), do: gettext("Created circles")
+  def manga_kind_collection_title("type"), do: gettext("Created types")
+  def manga_kind_collection_title("language"), do: gettext("Created languages")
+  def manga_kind_collection_title("character"), do: gettext("Created characters")
+  def manga_kind_collection_title("series"), do: gettext("Created series")
+  def manga_kind_collection_title(kind), do: manga_kind_label(kind)
+
+  def manga_kind_collection_description("tag") do
+    gettext("Review the tag catalog used to organize the manga library.")
+  end
+
+  def manga_kind_collection_description(kind) do
+    gettext("Review the %{kind} catalog used to organize the manga library.",
+      kind: manga_kind_singular_label(kind)
+    )
+  end
+
+  def manga_kind_empty_title("artist"), do: gettext("No artists have been created yet")
+  def manga_kind_empty_title("tag"), do: gettext("No tags have been created yet")
+  def manga_kind_empty_title("circle"), do: gettext("No circles have been created yet")
+  def manga_kind_empty_title("type"), do: gettext("No types have been created yet")
+  def manga_kind_empty_title("language"), do: gettext("No languages have been created yet")
+  def manga_kind_empty_title("character"), do: gettext("No characters have been created yet")
+  def manga_kind_empty_title("series"), do: gettext("No series have been created yet")
+
+  def manga_kind_empty_title(kind),
+    do: gettext("No %{kind} values have been created yet", kind: kind)
+
+  def manga_kind_empty_description(kind) do
+    gettext("Create %{kind} fields from the admin catalog to make them available here.",
+      kind: manga_kind_singular_label(kind)
+    )
+  end
+
+  def manga_kind_create_label("artist"), do: gettext("Create artists")
+  def manga_kind_create_label("tag"), do: gettext("Create tags")
+  def manga_kind_create_label("circle"), do: gettext("Create circles")
+  def manga_kind_create_label("type"), do: gettext("Create types")
+  def manga_kind_create_label("language"), do: gettext("Create languages")
+  def manga_kind_create_label("character"), do: gettext("Create characters")
+  def manga_kind_create_label("series"), do: gettext("Create series")
+  def manga_kind_create_label(kind), do: gettext("Create %{kind}", kind: kind)
+
+  def manga_kind_count_label("artist", count), do: ngettext("1 artist", "%{count} artists", count)
+  def manga_kind_count_label("tag", count), do: ngettext("1 tag", "%{count} tags", count)
+  def manga_kind_count_label("circle", count), do: ngettext("1 circle", "%{count} circles", count)
+  def manga_kind_count_label("type", count), do: ngettext("1 type", "%{count} types", count)
+
+  def manga_kind_count_label("language", count),
+    do: ngettext("1 language", "%{count} languages", count)
+
+  def manga_kind_count_label("character", count),
+    do: ngettext("1 character", "%{count} characters", count)
+
+  def manga_kind_count_label("series", count), do: ngettext("1 series", "%{count} series", count)
+
+  def manga_kind_count_label(_kind, count),
+    do: ngettext("1 value", "%{count} values", count)
+
+  def manga_kind_icon("artist"), do: "hero-user"
+  def manga_kind_icon("tag"), do: "hero-tag"
+  def manga_kind_icon("circle"), do: "hero-users"
+  def manga_kind_icon("type"), do: "hero-rectangle-stack"
+  def manga_kind_icon("language"), do: "hero-language"
+  def manga_kind_icon("character"), do: "hero-sparkles"
+  def manga_kind_icon("series"), do: "hero-film"
+  def manga_kind_icon(_kind), do: "hero-bookmark"
+
+  def manga_kind_page_dom_id(kind), do: "#{manga_kind_route_prefix(kind)}-page"
+  def manga_kind_count_dom_id(kind), do: "#{manga_kind_route_prefix(kind)}-count"
+  def manga_kind_list_dom_id(kind), do: "#{manga_kind_route_prefix(kind)}-list"
+  def manga_kind_empty_dom_id(kind), do: "empty-#{manga_kind_route_prefix(kind)}-list"
+  def manga_kind_empty_admin_dom_id(kind), do: "empty-#{manga_kind_route_prefix(kind)}-admin-link"
+
+  def manga_kind_back_dom_id("tag"), do: "back-to-library-from-tags-link"
+
+  def manga_kind_back_dom_id(kind),
+    do: "back-to-library-from-#{manga_kind_route_prefix(kind)}-link"
+
   def tag_dom_id(name) when is_binary(name) do
+    manga_field_dom_id("tag", name)
+  end
+
+  def manga_field_dom_id(kind, name) when is_binary(name) do
     slug =
       name
       |> String.downcase()
       |> String.replace(~r/[^a-z0-9_-]+/u, "-")
       |> String.trim("-")
 
-    if slug == "", do: "tag", else: "tag-#{slug}"
+    dom_prefix = manga_kind_dom_prefix(kind)
+
+    if slug == "", do: dom_prefix, else: "#{dom_prefix}-#{slug}"
   end
+
+  defp manga_kind_dom_prefix("artist"), do: "artist"
+  defp manga_kind_dom_prefix("tag"), do: "tag"
+  defp manga_kind_dom_prefix("circle"), do: "circle"
+  defp manga_kind_dom_prefix("type"), do: "type"
+  defp manga_kind_dom_prefix("language"), do: "language"
+  defp manga_kind_dom_prefix("character"), do: "character"
+  defp manga_kind_dom_prefix("series"), do: "series"
+  defp manga_kind_dom_prefix(kind), do: kind
+
+  defp manga_kind_route_prefix("artist"), do: "artists"
+  defp manga_kind_route_prefix("tag"), do: "tags"
+  defp manga_kind_route_prefix("circle"), do: "circles"
+  defp manga_kind_route_prefix("type"), do: "types"
+  defp manga_kind_route_prefix("language"), do: "languages"
+  defp manga_kind_route_prefix("character"), do: "characters"
+  defp manga_kind_route_prefix("series"), do: "series"
+  defp manga_kind_route_prefix(kind), do: kind
 
   def delete_manga_form do
     Phoenix.Component.to_form(%{}, as: :delete_manga)

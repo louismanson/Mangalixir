@@ -64,14 +64,26 @@
                 id="manga-type"
                 class="rounded-md bg-emerald-50 px-3 py-1 text-sm font-semibold text-emerald-700"
               >
-                {manga_text(@manga.type)}
+                <a href={manga_field_value_path("type", @manga.type)}>
+                  {manga_text(@manga.type)}
+                </a>
               </span>
-              <span
-                id="manga-language"
-                class="rounded-md border border-zinc-200 bg-stone-50 px-3 py-1 text-sm font-semibold text-zinc-700"
-              >
-                {manga_text(@manga.language)}
-              </span>
+              <%= if @manga.language in [nil, ""] do %>
+                <span
+                  id="manga-language"
+                  class="rounded-md border border-zinc-200 bg-stone-50 px-3 py-1 text-sm font-semibold text-zinc-700"
+                >
+                  {manga_text(@manga.language)}
+                </span>
+              <% else %>
+                <a
+                  id="manga-language"
+                  href={manga_field_value_path("language", @manga.language)}
+                  class="rounded-md border border-zinc-200 bg-stone-50 px-3 py-1 text-sm font-semibold text-zinc-700 transition hover:bg-emerald-50 hover:text-emerald-800"
+                >
+                  {manga_text(@manga.language)}
+                </a>
+              <% end %>
               <span
                 id="manga-page-count"
                 class="rounded-md border border-zinc-200 bg-stone-50 px-3 py-1 text-sm font-semibold text-zinc-700"
@@ -100,8 +112,18 @@
                 <dt class="text-xs font-semibold uppercase tracking-wide text-zinc-500">
                   {gettext("Artists")}
                 </dt>
-                <dd class="mt-2 text-sm font-semibold leading-6 text-zinc-900">
-                  {manga_collection_text(@manga.artists)}
+                <dd class="mt-2 flex flex-wrap gap-2 text-sm font-semibold leading-6 text-zinc-900">
+                  <%= if @manga.artists == [] do %>
+                    {gettext("N/A")}
+                  <% else %>
+                    <a
+                      :for={artist <- @manga.artists}
+                      href={manga_field_value_path("artist", artist)}
+                      class="rounded-md bg-white px-2.5 py-1 text-sm font-medium text-zinc-700 shadow-sm ring-1 ring-zinc-200 transition hover:bg-emerald-50 hover:text-emerald-800 hover:ring-emerald-200"
+                    >
+                      {manga_text(artist)}
+                    </a>
+                  <% end %>
                 </dd>
               </div>
 
@@ -110,7 +132,16 @@
                   {gettext("Circle")}
                 </dt>
                 <dd class="mt-2 text-sm font-semibold leading-6 text-zinc-900">
-                  {manga_text(@manga.circle)}
+                  <%= if @manga.circle in [nil, ""] do %>
+                    {gettext("N/A")}
+                  <% else %>
+                    <a
+                      href={manga_field_value_path("circle", @manga.circle)}
+                      class="rounded-md bg-white px-2.5 py-1 text-sm font-medium text-zinc-700 shadow-sm ring-1 ring-zinc-200 transition hover:bg-emerald-50 hover:text-emerald-800 hover:ring-emerald-200"
+                    >
+                      {manga_text(@manga.circle)}
+                    </a>
+                  <% end %>
                 </dd>
               </div>
 
@@ -118,8 +149,18 @@
                 <dt class="text-xs font-semibold uppercase tracking-wide text-zinc-500">
                   {gettext("Parodies")}
                 </dt>
-                <dd class="mt-2 text-sm font-semibold leading-6 text-zinc-900">
-                  {manga_collection_text(@manga.parodys)}
+                <dd class="mt-2 flex flex-wrap gap-2 text-sm font-semibold leading-6 text-zinc-900">
+                  <%= if @manga.parodys == [] do %>
+                    {gettext("N/A")}
+                  <% else %>
+                    <a
+                      :for={series <- @manga.parodys}
+                      href={manga_field_value_path("series", series)}
+                      class="rounded-md bg-white px-2.5 py-1 text-sm font-medium text-zinc-700 shadow-sm ring-1 ring-zinc-200 transition hover:bg-emerald-50 hover:text-emerald-800 hover:ring-emerald-200"
+                    >
+                      {manga_text(series)}
+                    </a>
+                  <% end %>
                 </dd>
               </div>
 
@@ -127,8 +168,18 @@
                 <dt class="text-xs font-semibold uppercase tracking-wide text-zinc-500">
                   {gettext("Characters")}
                 </dt>
-                <dd class="mt-2 text-sm font-semibold leading-6 text-zinc-900">
-                  {manga_collection_text(@manga.characters)}
+                <dd class="mt-2 flex flex-wrap gap-2 text-sm font-semibold leading-6 text-zinc-900">
+                  <%= if @manga.characters == [] do %>
+                    {gettext("N/A")}
+                  <% else %>
+                    <a
+                      :for={character <- @manga.characters}
+                      href={manga_field_value_path("character", character)}
+                      class="rounded-md bg-white px-2.5 py-1 text-sm font-medium text-zinc-700 shadow-sm ring-1 ring-zinc-200 transition hover:bg-emerald-50 hover:text-emerald-800 hover:ring-emerald-200"
+                    >
+                      {manga_text(character)}
+                    </a>
+                  <% end %>
                 </dd>
               </div>
 

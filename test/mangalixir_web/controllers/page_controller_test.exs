@@ -143,6 +143,14 @@ defmodule MangalixirWeb.PageControllerTest do
 
     assert html |> LazyHTML.query_by_id("tags-page") |> Enum.count() == 1
     assert html |> LazyHTML.query_by_id("empty-tags-list") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("empty-tags-admin-link") |> Enum.count() == 0
+  end
+
+  test "GET /tags shows the empty state create link only for admins", %{admin_conn: conn} do
+    conn = get(conn, ~p"/tags")
+    html = html_response(conn, 200) |> LazyHTML.from_fragment()
+
+    assert html |> LazyHTML.query_by_id("empty-tags-list") |> Enum.count() == 1
     assert html |> LazyHTML.query_by_id("empty-tags-admin-link") |> Enum.count() == 1
   end
 
@@ -214,6 +222,63 @@ defmodule MangalixirWeb.PageControllerTest do
 
     refute html |> LazyHTML.query_by_id("tag-female-big_glasses") |> text_content() =~ "female:"
     refute html |> LazyHTML.query_by_id("tag-female-big_glasses") |> text_content() =~ "_"
+  end
+
+  test "GET /artists renders created artists with manga usage counts", %{conn: conn} do
+    manga_field_fixture(%{kind: "artist", name: "akira_lane"})
+    manga_field_fixture(%{kind: "artist", name: "mina_fox"})
+    manga_fixture(%{artists: ["akira_lane"]})
+    manga_fixture(%{title: "Second Dawn", artists: ["akira_lane"]})
+
+    conn = get(conn, ~p"/artists")
+    html = html_response(conn, 200) |> LazyHTML.from_fragment()
+
+    assert html |> LazyHTML.query_by_id("artists-page") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("artists-count") |> text_content() == "2 artists"
+    assert html |> LazyHTML.query_by_id("artists-list") |> Enum.count() == 1
+
+    assert html
+           |> LazyHTML.query("#artist-akira_lane[href='/artists/akira_lane']")
+           |> Enum.count() == 1
+
+    assert html |> LazyHTML.query("#artist-akira_lane") |> text_content() =~ "Used in 2 mangas"
+
+    assert html |> LazyHTML.query("#artist-mina_fox[href='/artists/mina_fox']") |> Enum.count() ==
+             1
+  end
+
+  test "GET /artists/:artist_name renders mangas filtered by artist", %{conn: conn} do
+    artist_manga = manga_fixture(%{title: "Artist Story", artists: ["akira_lane"]})
+    other_manga = manga_fixture(%{title: "Other Story", artists: ["mina_fox"]})
+
+    conn = get(conn, ~p"/artists/akira_lane")
+    html = html_response(conn, 200) |> LazyHTML.from_fragment()
+
+    assert html |> LazyHTML.query_by_id("manga-home") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("manga-#{artist_manga.id}") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("manga-#{other_manga.id}") |> Enum.count() == 0
+  end
+
+  test "GET /circles/:circle_name renders mangas filtered by circle", %{conn: conn} do
+    circle_manga = manga_fixture(%{title: "Circle Story", circle: "moon_press"})
+    other_manga = manga_fixture(%{title: "Other Story", circle: "sun_room"})
+
+    conn = get(conn, ~p"/circles/moon_press")
+    html = html_response(conn, 200) |> LazyHTML.from_fragment()
+
+    assert html |> LazyHTML.query_by_id("manga-#{circle_manga.id}") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("manga-#{other_manga.id}") |> Enum.count() == 0
+  end
+
+  test "GET /series/:series_name renders mangas filtered by parody series", %{conn: conn} do
+    series_manga = manga_fixture(%{title: "Series Story", parodys: ["original_work"]})
+    other_manga = manga_fixture(%{title: "Other Story", parodys: ["moon_drift"]})
+
+    conn = get(conn, ~p"/series/original_work")
+    html = html_response(conn, 200) |> LazyHTML.from_fragment()
+
+    assert html |> LazyHTML.query_by_id("manga-#{series_manga.id}") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("manga-#{other_manga.id}") |> Enum.count() == 0
   end
 
   test "GET /mangas/:id formats tag labels for display", %{conn: conn} do
