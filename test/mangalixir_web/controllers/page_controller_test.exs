@@ -473,6 +473,10 @@ defmodule MangalixirWeb.PageControllerTest do
     assert html |> LazyHTML.query_by_id("import-mangas-page") |> Enum.count() == 1
     assert html |> LazyHTML.query_by_id("bulk-manga-import-form") |> Enum.count() == 1
     assert html |> LazyHTML.query_by_id("bulk-manga-page-files") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("bulk-manga-import-status") |> Enum.count() == 1
+
+    assert html |> LazyHTML.query("[data-bulk-manga-import-form]") |> Enum.count() == 1
+    assert html |> LazyHTML.query("[data-bulk-manga-import-submit]") |> Enum.count() == 1
     assert html |> LazyHTML.query_by_id("back-to-admin-from-import-link") |> Enum.count() == 1
   end
 

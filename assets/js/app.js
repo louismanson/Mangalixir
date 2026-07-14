@@ -94,6 +94,45 @@ const initMangaFieldGenderControl = () => {
   syncGenderVisibility()
 }
 
+const initBulkMangaImportForm = () => {
+  const form = document.querySelector("[data-bulk-manga-import-form]")
+  if (!form) return
+
+  const input = form.querySelector("[data-bulk-manga-import-input]")
+  const submitButton = form.querySelector("[data-bulk-manga-import-submit]")
+  const status = form.querySelector("[data-bulk-manga-import-status]")
+  const cancelLink = document.getElementById("cancel-bulk-manga-import")
+
+  form.addEventListener("submit", () => {
+    if (input && input.files.length === 0) return
+    if (!submitButton) return
+
+    submitButton.disabled = true
+    submitButton.dataset.originalLabel = submitButton.textContent.trim()
+    submitButton.classList.add("cursor-not-allowed", "opacity-75")
+    submitButton.replaceChildren()
+
+    const spinner = document.createElement("span")
+    spinner.className = "size-4 animate-spin rounded-full border-2 border-white/40 border-t-white"
+
+    const label = document.createElement("span")
+    label.textContent = submitButton.dataset.loadingLabel || "Importing..."
+
+    submitButton.append(spinner, label)
+
+    if (input) {
+      input.setAttribute("aria-disabled", "true")
+      input.classList.add("pointer-events-none", "opacity-70")
+    }
+    if (status) status.classList.replace("hidden", "flex")
+
+    if (cancelLink) {
+      cancelLink.setAttribute("aria-disabled", "true")
+      cancelLink.classList.add("pointer-events-none", "opacity-50")
+    }
+  })
+}
+
 const csrfToken = document.querySelector("meta[name='csrf-token']").getAttribute("content")
 const liveSocket = new LiveSocket("/live", Socket, {
   longPollFallbackMs: 2500,
@@ -112,6 +151,7 @@ window.addEventListener("DOMContentLoaded", () => {
   initMangaFieldGenderControl()
   initMangaFolderMetadata()
   initMangaSearchAutocomplete()
+  initBulkMangaImportForm()
 })
 
 // connect if there are any LiveViews on the page

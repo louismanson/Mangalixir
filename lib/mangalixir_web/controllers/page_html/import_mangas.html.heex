@@ -55,6 +55,7 @@
         action={~p"/admin/mangas/import"}
         method="post"
         multipart
+        data-bulk-manga-import-form
         class="rounded-lg border border-zinc-200 bg-white p-5 shadow-sm sm:p-6"
       >
         <div class="rounded-lg border border-dashed border-purple-200 bg-purple-50/50 p-5">
@@ -67,6 +68,7 @@
             multiple
             webkitdirectory
             directory
+            data-bulk-manga-import-input
             class="block w-full cursor-pointer rounded-md border border-purple-200 bg-white text-sm text-zinc-700 shadow-sm file:mr-4 file:h-11 file:border-0 file:bg-purple-700 file:px-4 file:text-sm file:font-semibold file:text-white hover:file:bg-purple-800"
             error_class={manga_input_error_class()}
           />
@@ -75,6 +77,17 @@
               "The selected parent folder should contain one folder per manga, for example [Artist] Title (123)/01.png."
             )}
           </p>
+          <div
+            id="bulk-manga-import-status"
+            data-bulk-manga-import-status
+            role="status"
+            aria-live="polite"
+            class="mt-4 hidden items-center gap-3 rounded-md border border-purple-200 bg-white px-4 py-3 text-sm font-semibold text-purple-800 shadow-sm"
+          >
+            <span class="size-4 animate-spin rounded-full border-2 border-purple-200 border-t-purple-700">
+            </span>
+            <span>{gettext("Importing mangas. Keep this page open.")}</span>
+          </div>
         </div>
 
         <div class="mt-6 flex flex-col-reverse gap-3 border-t border-zinc-200 pt-5 sm:flex-row sm:items-center sm:justify-end">
@@ -88,6 +101,8 @@
           <button
             id="submit-bulk-manga-import"
             type="submit"
+            data-bulk-manga-import-submit
+            data-loading-label={gettext("Importing...")}
             class="inline-flex h-11 items-center justify-center gap-2 rounded-md bg-purple-700 px-5 text-sm font-semibold text-white shadow-sm transition hover:bg-purple-800 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2"
           >
             <.icon name="hero-arrow-up-tray" class="size-4" /> {gettext("Import mangas")}
