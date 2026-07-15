@@ -94,6 +94,50 @@ const initMangaFieldGenderControl = () => {
   syncGenderVisibility()
 }
 
+const applySubmittingFormState = form => {
+  const inputs = Array.from(form.querySelectorAll("[data-submitting-form-input]"))
+  const submitButton = form.querySelector("[data-submitting-form-submit]")
+  const status = form.querySelector("[data-submitting-form-status]")
+  const cancelLink = form.querySelector("[data-submitting-form-cancel]")
+
+  if (!submitButton) return
+
+  submitButton.disabled = true
+  submitButton.dataset.originalLabel = submitButton.textContent.trim()
+  submitButton.classList.add("cursor-not-allowed", "opacity-75")
+  submitButton.replaceChildren()
+
+  const spinner = document.createElement("span")
+  spinner.className = "size-4 animate-spin rounded-full border-2 border-white/40 border-t-white"
+
+  const label = document.createElement("span")
+  label.textContent = submitButton.dataset.loadingLabel || "Saving..."
+
+  submitButton.append(spinner, label)
+
+  inputs.forEach(input => {
+    if (input.type === "file") {
+      input.setAttribute("aria-disabled", "true")
+      input.classList.add("pointer-events-none", "opacity-70")
+    } else {
+      input.disabled = true
+    }
+  })
+
+  if (status) status.classList.replace("hidden", "flex")
+
+  if (cancelLink) {
+    cancelLink.setAttribute("aria-disabled", "true")
+    cancelLink.classList.add("pointer-events-none", "opacity-50")
+  }
+}
+
+const initSubmittingForms = () => {
+  document.querySelectorAll("[data-submitting-form]").forEach(form => {
+    form.addEventListener("submit", () => applySubmittingFormState(form))
+  })
+}
+
 const csrfToken = document.querySelector("meta[name='csrf-token']").getAttribute("content")
 const liveSocket = new LiveSocket("/live", Socket, {
   longPollFallbackMs: 2500,
@@ -112,6 +156,7 @@ window.addEventListener("DOMContentLoaded", () => {
   initMangaFieldGenderControl()
   initMangaFolderMetadata()
   initMangaSearchAutocomplete()
+  initSubmittingForms()
 })
 
 // connect if there are any LiveViews on the page

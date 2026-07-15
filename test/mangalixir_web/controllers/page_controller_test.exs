@@ -444,6 +444,7 @@ defmodule MangalixirWeb.PageControllerTest do
 
     assert html |> LazyHTML.query_by_id("admin-home") |> Enum.count() == 1
     assert html |> LazyHTML.query_by_id("new-manga-link") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("bulk-import-link") |> Enum.count() == 1
     assert html |> LazyHTML.query_by_id("admin-settings-link") |> Enum.count() == 1
     assert html |> LazyHTML.query_by_id("admin-log-out-link") |> Enum.count() == 1
     assert html |> LazyHTML.query_by_id("manage-manga-fields-admin-link") |> Enum.count() == 1
@@ -461,8 +462,33 @@ defmodule MangalixirWeb.PageControllerTest do
     assert html |> LazyHTML.query_by_id("new-manga-page") |> Enum.count() == 1
     assert html |> LazyHTML.query_by_id("manga-form") |> Enum.count() == 1
     assert html |> LazyHTML.query_by_id("manga-page-files") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("manga-submit-status") |> Enum.count() == 1
+
+    assert html |> LazyHTML.query("#manga-form[data-submitting-form]") |> Enum.count() == 1
+
+    assert html |> LazyHTML.query("#submit-manga[data-submitting-form-submit]") |> Enum.count() ==
+             1
+
     assert html |> LazyHTML.query_by_id("back-to-admin-link") |> Enum.count() == 1
     assert html |> LazyHTML.query_by_id("manage-manga-fields-link") |> Enum.count() == 1
+  end
+
+  test "GET /admin/mangas/import renders the bulk manga import form", %{admin_conn: conn} do
+    conn = get(conn, ~p"/admin/mangas/import")
+    html = html_response(conn, 200) |> LazyHTML.from_fragment()
+
+    assert html |> LazyHTML.query_by_id("import-mangas-page") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("bulk-manga-import-form") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("bulk-manga-page-files") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("bulk-manga-import-status") |> Enum.count() == 1
+
+    assert html |> LazyHTML.query("[data-bulk-manga-import-form]") |> Enum.count() == 1
+    assert html |> LazyHTML.query("[data-bulk-manga-import-submit]") |> Enum.count() == 1
+
+    assert html |> LazyHTML.query("#bulk-manga-import-form[data-submitting-form]") |> Enum.count() ==
+             1
+
+    assert html |> LazyHTML.query_by_id("back-to-admin-from-import-link") |> Enum.count() == 1
   end
 
   test "GET /admin/manga-fields renders catalog management", %{admin_conn: conn} do
@@ -842,6 +868,81 @@ defmodule MangalixirWeb.PageControllerTest do
 
     assert length(manga.files) == 1
     assert Enum.at(manga.files, 0) == "/uploads/mangas/1234/0001.png"
+  end
+
+  test "POST /admin/mangas/import creates mangas from child folders", %{admin_conn: conn} do
+    conn =
+      post(conn, ~p"/admin/mangas/import", %{
+        "manga_import" => %{
+          "page_files" => [
+            page_upload_fixture("bulk-02.png", "Library/[Mina Fox] Neon Tide (123)/02.png"),
+            page_upload_fixture("bulk-01.png", "Library/[Mina Fox] Neon Tide (123)/01.png"),
+            page_upload_fixture("bulk-03.png", "Library/[Sol River] Moon Drift (456)/01.png")
+          ]
+        }
+      })
+
+    assert redirected_to(conn) == ~p"/admin"
+
+    mangas = Mangas.list_mangas() |> Enum.sort_by(& &1.title)
+
+    assert Enum.map(mangas, & &1.title) == ["Moon Drift", "Neon Tide"]
+
+    neon_tide = Enum.find(mangas, &(&1.title == "Neon Tide"))
+    moon_drift = Enum.find(mangas, &(&1.title == "Moon Drift"))
+
+    assert neon_tide.id == 123
+    assert neon_tide.artists == ["mina_fox"]
+    assert neon_tide.files == ["/uploads/mangas/123/0001.png", "/uploads/mangas/123/0002.png"]
+
+    assert moon_drift.id == 456
+    assert moon_drift.artists == ["sol_river"]
+    assert moon_drift.files == ["/uploads/mangas/456/0001.png"]
+  end
+
+  test "POST /admin/mangas/import uses folder names when metadata is missing", %{
+    admin_conn: conn
+  } do
+    conn =
+      post(conn, ~p"/admin/mangas/import", %{
+        "manga_import" => %{
+          "page_files" => [
+            page_upload_fixture("valid-01.png", "Library/[Mina Fox] Neon Tide (123)/01.png"),
+            page_upload_fixture("invalid-01.png", "Library/Loose Images/01.png")
+          ]
+        }
+      })
+
+    assert redirected_to(conn) == ~p"/admin"
+
+    mangas = Mangas.list_mangas() |> Enum.sort_by(& &1.title)
+
+    assert Enum.map(mangas, & &1.title) == ["Loose Images", "Neon Tide"]
+
+    loose_images = Enum.find(mangas, &(&1.title == "Loose Images"))
+    neon_tide = Enum.find(mangas, &(&1.title == "Neon Tide"))
+
+    assert loose_images.files == ["/uploads/mangas/#{loose_images.id}/0001.png"]
+    assert neon_tide.files == ["/uploads/mangas/123/0001.png"]
+  end
+
+  test "POST /admin/mangas/import ignores files in the parent folder root", %{
+    admin_conn: conn
+  } do
+    conn =
+      post(conn, ~p"/admin/mangas/import", %{
+        "manga_import" => %{
+          "page_files" => [
+            page_upload_fixture("parent-cover.png", "Library/cover.png"),
+            page_upload_fixture("valid-01.png", "Library/[Mina Fox] Neon Tide (123)/01.png")
+          ]
+        }
+      })
+
+    assert redirected_to(conn) == ~p"/admin"
+    assert [manga] = Mangas.list_mangas()
+    assert manga.title == "Neon Tide"
+    assert manga.files == ["/uploads/mangas/123/0001.png"]
   end
 
   test "POST /admin/mangas renders errors when the manga is invalid", %{admin_conn: conn} do

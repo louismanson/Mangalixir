@@ -122,6 +122,10 @@ defmodule MangalixirWeb.PageController do
     )
   end
 
+  def import_mangas_new(conn, _params) do
+    render(conn, :import_mangas)
+  end
+
   def manga_fields(conn, _params) do
     render_manga_fields(conn, MangaFields.change_manga_field(%MangaField{}))
   end
@@ -194,6 +198,50 @@ defmodule MangalixirWeb.PageController do
           submit_label: gettext("Load manga")
         )
     end
+  end
+
+  def import_mangas(conn, %{"manga_import" => %{"page_files" => page_uploads}}) do
+    case MangaImports.import_many_page_uploads(page_uploads) do
+      %{imported_count: 0} ->
+        conn
+        |> put_flash(:error, gettext("Select a folder that contains manga folders."))
+        |> put_status(:unprocessable_entity)
+        |> render(:import_mangas)
+
+      %{imported_count: imported_count, skipped_count: 0} ->
+        conn
+        |> put_flash(
+          :info,
+          ngettext(
+            "1 manga imported successfully.",
+            "%{count} mangas imported successfully.",
+            imported_count,
+            count: imported_count
+          )
+        )
+        |> redirect(to: ~p"/admin")
+
+      %{imported_count: imported_count, skipped_count: skipped_count} ->
+        conn
+        |> put_flash(
+          :info,
+          ngettext(
+            "1 manga imported successfully. %{skipped_count} folder skipped.",
+            "%{count} mangas imported successfully. %{skipped_count} folders skipped.",
+            imported_count,
+            count: imported_count,
+            skipped_count: skipped_count
+          )
+        )
+        |> redirect(to: ~p"/admin")
+    end
+  end
+
+  def import_mangas(conn, _params) do
+    conn
+    |> put_flash(:error, gettext("Select a folder that contains manga folders."))
+    |> put_status(:unprocessable_entity)
+    |> render(:import_mangas)
   end
 
   def edit_manga(conn, %{"id" => id}) do

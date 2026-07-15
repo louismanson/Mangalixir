@@ -76,6 +76,33 @@ defmodule Mangalixir.MangaImports do
     end
   end
 
+  def import_many_page_uploads(uploads) do
+    uploads
+    |> grouped_manga_uploads()
+    |> Enum.reduce(%{imported_count: 0, skipped_count: 0}, &import_manga_upload_group/2)
+  end
+
+  defp import_manga_upload_group({folder_name, uploads}, import_summary) do
+    manga_params =
+      %{
+        "title" => "",
+        "artists" => [],
+        "tags" => [],
+        "characters" => [],
+        "parodys" => [],
+        "page_files" => uploads
+      }
+      |> apply_metadata()
+      |> put_if_present_and_blank("title", folder_name)
+
+    with {:ok, manga} <- Mangas.create_manga(normalize_params(manga_params)),
+         {:ok, _manga} <- persist_page_uploads(manga, uploads) do
+      Map.update!(import_summary, :imported_count, &(&1 + 1))
+    else
+      {:error, _changeset} -> Map.update!(import_summary, :skipped_count, &(&1 + 1))
+    end
+  end
+
   defp get_or_create_manga_field_values(values, kind) do
     values
     |> Enum.reduce([], fn value, field_values ->
@@ -223,14 +250,67 @@ defmodule Mangalixir.MangaImports do
 
   defp upload_folder_name(%Plug.Upload{filename: filename}) when is_binary(filename) do
     filename
-    |> String.split(~r/[\/\\]/u, trim: true)
+    |> upload_path_segments()
+    |> Enum.find(fn segment -> parse_manga_folder_name(segment) != %{} end)
     |> case do
+      nil -> fallback_upload_folder_name(filename)
+      folder -> folder
+    end
+  end
+
+  defp upload_folder_name(_upload), do: nil
+
+  defp fallback_upload_folder_name(filename) do
+    filename
+    |> upload_path_segments()
+    |> case do
+      [_parent, folder, _file | _rest] -> folder
       [folder, _file | _rest] -> folder
       _filename_only -> nil
     end
   end
 
-  defp upload_folder_name(_upload), do: nil
+  defp grouped_manga_uploads(uploads) when is_list(uploads) do
+    upload_depth = bulk_upload_depth(uploads)
+
+    uploads
+    |> Enum.group_by(&bulk_upload_folder_name(&1, upload_depth))
+    |> Map.delete(nil)
+    |> Map.to_list()
+  end
+
+  defp grouped_manga_uploads(%Plug.Upload{} = upload), do: grouped_manga_uploads([upload])
+
+  defp grouped_manga_uploads(_uploads), do: []
+
+  defp bulk_upload_folder_name(%Plug.Upload{filename: filename}, upload_depth)
+       when is_binary(filename) do
+    filename
+    |> upload_path_segments()
+    |> case do
+      [_parent, folder, _file | _rest] when upload_depth == :nested -> folder
+      [folder, _file | _rest] when upload_depth == :flat -> folder
+      _upload_without_manga_folder -> nil
+    end
+  end
+
+  defp bulk_upload_folder_name(_upload, _upload_depth), do: nil
+
+  defp bulk_upload_depth(uploads) do
+    if Enum.any?(uploads, &(upload_path_depth(&1) >= 3)), do: :nested, else: :flat
+  end
+
+  defp upload_path_depth(%Plug.Upload{filename: filename}) when is_binary(filename) do
+    filename
+    |> upload_path_segments()
+    |> length()
+  end
+
+  defp upload_path_depth(_upload), do: 0
+
+  defp upload_path_segments(filename) do
+    String.split(filename, ~r/[\/\\]/u, trim: true)
+  end
 
   defp parse_manga_folder_name(folder_name) when is_binary(folder_name) do
     case Regex.named_captures(
