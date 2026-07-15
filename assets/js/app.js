@@ -94,42 +94,47 @@ const initMangaFieldGenderControl = () => {
   syncGenderVisibility()
 }
 
-const initBulkMangaImportForm = () => {
-  const form = document.querySelector("[data-bulk-manga-import-form]")
-  if (!form) return
+const applySubmittingFormState = form => {
+  const inputs = Array.from(form.querySelectorAll("[data-submitting-form-input]"))
+  const submitButton = form.querySelector("[data-submitting-form-submit]")
+  const status = form.querySelector("[data-submitting-form-status]")
+  const cancelLink = form.querySelector("[data-submitting-form-cancel]")
 
-  const input = form.querySelector("[data-bulk-manga-import-input]")
-  const submitButton = form.querySelector("[data-bulk-manga-import-submit]")
-  const status = form.querySelector("[data-bulk-manga-import-status]")
-  const cancelLink = document.getElementById("cancel-bulk-manga-import")
+  if (!submitButton) return
 
-  form.addEventListener("submit", () => {
-    if (input && input.files.length === 0) return
-    if (!submitButton) return
+  submitButton.disabled = true
+  submitButton.dataset.originalLabel = submitButton.textContent.trim()
+  submitButton.classList.add("cursor-not-allowed", "opacity-75")
+  submitButton.replaceChildren()
 
-    submitButton.disabled = true
-    submitButton.dataset.originalLabel = submitButton.textContent.trim()
-    submitButton.classList.add("cursor-not-allowed", "opacity-75")
-    submitButton.replaceChildren()
+  const spinner = document.createElement("span")
+  spinner.className = "size-4 animate-spin rounded-full border-2 border-white/40 border-t-white"
 
-    const spinner = document.createElement("span")
-    spinner.className = "size-4 animate-spin rounded-full border-2 border-white/40 border-t-white"
+  const label = document.createElement("span")
+  label.textContent = submitButton.dataset.loadingLabel || "Saving..."
 
-    const label = document.createElement("span")
-    label.textContent = submitButton.dataset.loadingLabel || "Importing..."
+  submitButton.append(spinner, label)
 
-    submitButton.append(spinner, label)
-
-    if (input) {
+  inputs.forEach(input => {
+    if (input.type === "file") {
       input.setAttribute("aria-disabled", "true")
       input.classList.add("pointer-events-none", "opacity-70")
+    } else {
+      input.disabled = true
     }
-    if (status) status.classList.replace("hidden", "flex")
+  })
 
-    if (cancelLink) {
-      cancelLink.setAttribute("aria-disabled", "true")
-      cancelLink.classList.add("pointer-events-none", "opacity-50")
-    }
+  if (status) status.classList.replace("hidden", "flex")
+
+  if (cancelLink) {
+    cancelLink.setAttribute("aria-disabled", "true")
+    cancelLink.classList.add("pointer-events-none", "opacity-50")
+  }
+}
+
+const initSubmittingForms = () => {
+  document.querySelectorAll("[data-submitting-form]").forEach(form => {
+    form.addEventListener("submit", () => applySubmittingFormState(form))
   })
 }
 
@@ -151,7 +156,7 @@ window.addEventListener("DOMContentLoaded", () => {
   initMangaFieldGenderControl()
   initMangaFolderMetadata()
   initMangaSearchAutocomplete()
-  initBulkMangaImportForm()
+  initSubmittingForms()
 })
 
 // connect if there are any LiveViews on the page

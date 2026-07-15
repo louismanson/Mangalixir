@@ -462,6 +462,13 @@ defmodule MangalixirWeb.PageControllerTest do
     assert html |> LazyHTML.query_by_id("new-manga-page") |> Enum.count() == 1
     assert html |> LazyHTML.query_by_id("manga-form") |> Enum.count() == 1
     assert html |> LazyHTML.query_by_id("manga-page-files") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("manga-submit-status") |> Enum.count() == 1
+
+    assert html |> LazyHTML.query("#manga-form[data-submitting-form]") |> Enum.count() == 1
+
+    assert html |> LazyHTML.query("#submit-manga[data-submitting-form-submit]") |> Enum.count() ==
+             1
+
     assert html |> LazyHTML.query_by_id("back-to-admin-link") |> Enum.count() == 1
     assert html |> LazyHTML.query_by_id("manage-manga-fields-link") |> Enum.count() == 1
   end
@@ -477,6 +484,10 @@ defmodule MangalixirWeb.PageControllerTest do
 
     assert html |> LazyHTML.query("[data-bulk-manga-import-form]") |> Enum.count() == 1
     assert html |> LazyHTML.query("[data-bulk-manga-import-submit]") |> Enum.count() == 1
+
+    assert html |> LazyHTML.query("#bulk-manga-import-form[data-submitting-form]") |> Enum.count() ==
+             1
+
     assert html |> LazyHTML.query_by_id("back-to-admin-from-import-link") |> Enum.count() == 1
   end
 
