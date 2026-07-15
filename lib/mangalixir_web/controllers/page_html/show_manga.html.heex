@@ -90,6 +90,18 @@
               >
                 {ngettext("1 page", "%{count} pages", length(@manga.files))}
               </span>
+              <span
+                id="manga-finished-status"
+                class={[
+                  "rounded-md border px-3 py-1 text-sm font-semibold",
+                  if(@manga.finished,
+                    do: "border-emerald-200 bg-emerald-50 text-emerald-700",
+                    else: "border-amber-200 bg-amber-50 text-amber-700"
+                  )
+                ]}
+              >
+                {if @manga.finished, do: gettext("Finished"), else: gettext("Ongoing")}
+              </span>
             </div>
 
             <h1
@@ -98,6 +110,14 @@
             >
               {manga_text(@manga.title)}
             </h1>
+
+            <p
+              :if={@manga.alternative_title not in [nil, ""]}
+              id="manga-alternative-title"
+              class="mt-3 text-lg font-semibold leading-7 text-zinc-600"
+            >
+              {manga_text(@manga.alternative_title)}
+            </p>
 
             <p
               :if={@manga.description not in [nil, ""]}
@@ -129,6 +149,25 @@
 
               <div class="rounded-lg border border-zinc-200 bg-stone-50 p-4">
                 <dt class="text-xs font-semibold uppercase tracking-wide text-zinc-500">
+                  {gettext("Parodies")}
+                </dt>
+                <dd class="mt-2 flex flex-wrap gap-2 text-sm font-semibold leading-6 text-zinc-900">
+                  <%= if @manga.parodys == [] do %>
+                    {gettext("N/A")}
+                  <% else %>
+                    <a
+                      :for={parody <- @manga.parodys}
+                      href={parody_path(parody)}
+                      class="rounded-md bg-white px-2.5 py-1 text-sm font-medium text-zinc-700 shadow-sm ring-1 ring-zinc-200 transition hover:bg-emerald-50 hover:text-emerald-800 hover:ring-emerald-200"
+                    >
+                      {manga_text(parody)}
+                    </a>
+                  <% end %>
+                </dd>
+              </div>
+
+              <div class="rounded-lg border border-zinc-200 bg-stone-50 p-4">
+                <dt class="text-xs font-semibold uppercase tracking-wide text-zinc-500">
                   {gettext("Circle")}
                 </dt>
                 <dd class="mt-2 text-sm font-semibold leading-6 text-zinc-900">
@@ -147,18 +186,18 @@
 
               <div class="rounded-lg border border-zinc-200 bg-stone-50 p-4">
                 <dt class="text-xs font-semibold uppercase tracking-wide text-zinc-500">
-                  {gettext("Parodies")}
+                  {gettext("Series")}
                 </dt>
                 <dd class="mt-2 flex flex-wrap gap-2 text-sm font-semibold leading-6 text-zinc-900">
-                  <%= if @manga.parodys == [] do %>
+                  <%= if is_nil(@manga.series) do %>
                     {gettext("N/A")}
                   <% else %>
                     <a
-                      :for={series <- @manga.parodys}
-                      href={manga_field_value_path("series", series)}
+                      id="manga-series-link"
+                      href={manga_field_value_path("series", @manga.series.name)}
                       class="rounded-md bg-white px-2.5 py-1 text-sm font-medium text-zinc-700 shadow-sm ring-1 ring-zinc-200 transition hover:bg-emerald-50 hover:text-emerald-800 hover:ring-emerald-200"
                     >
-                      {manga_text(series)}
+                      {manga_text(@manga.series.name)}
                     </a>
                   <% end %>
                 </dd>

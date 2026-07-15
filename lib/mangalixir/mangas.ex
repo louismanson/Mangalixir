@@ -7,16 +7,53 @@ defmodule Mangalixir.Mangas do
 
   alias Ecto.Adapters.SQL
   alias Mangalixir.Mangas.Manga
+  alias Mangalixir.Mangas.Series
   alias Mangalixir.Repo
 
-  @search_text_fields [:title, :circle, :description, :type, :language]
+  @search_text_fields [:title, :alternative_title, :circle, :description, :type, :language]
   @search_array_fields [:artists, :tags, :parodys, :characters]
 
   def list_mangas do
     Manga
+    |> preload(:series)
     |> order_by([manga], desc: manga.inserted_at)
     |> Repo.all()
   end
+
+  def list_series do
+    Series
+    |> order_by([series], asc: series.name)
+    |> Repo.all()
+  end
+
+  def get_series_by_name!(name) when is_binary(name) do
+    Series
+    |> where([series], series.name == ^Series.normalize_name(name))
+    |> preload(
+      mangas: ^from(manga in Manga, order_by: [asc: manga.inserted_at], preload: [:series])
+    )
+    |> Repo.one!()
+  end
+
+  def get_or_create_series(name) when is_binary(name) do
+    name = Series.normalize_name(name)
+
+    case Repo.get_by(Series, name: name) do
+      %Series{} = series ->
+        {:ok, series}
+
+      nil ->
+        %Series{}
+        |> Series.changeset(%{name: name})
+        |> Repo.insert()
+        |> case do
+          {:ok, series} -> {:ok, series}
+          {:error, _changeset} -> find_series_after_insert_error(name)
+        end
+    end
+  end
+
+  def get_or_create_series(_name), do: {:error, :invalid_series}
 
   def search_mangas(query) when is_binary(query) do
     search_terms = search_terms(query)
@@ -25,6 +62,7 @@ defmodule Mangalixir.Mangas do
       list_mangas()
     else
       Manga
+      |> preload(:series)
       |> where(^search_filter(search_terms))
       |> order_by([manga], desc: manga.inserted_at)
       |> Repo.all()
@@ -61,12 +99,18 @@ defmodule Mangalixir.Mangas do
     list_mangas_by_array_field(:characters, value)
   end
 
-  def list_mangas_by_field("series", value) when is_binary(value) do
+  def list_mangas_by_field("parody", value) when is_binary(value) do
     list_mangas_by_array_field(:parodys, value)
+  end
+
+  def list_mangas_by_field("series", value) when is_binary(value) do
+    series = get_series_by_name!(value)
+    series.mangas
   end
 
   defp list_mangas_by_array_field(field_name, value) do
     Manga
+    |> preload(:series)
     |> where([manga], ^value in field(manga, ^field_name))
     |> order_by([manga], desc: manga.inserted_at)
     |> Repo.all()
@@ -74,13 +118,16 @@ defmodule Mangalixir.Mangas do
 
   defp list_mangas_by_text_field(field_name, value) do
     Manga
+    |> preload(:series)
     |> where([manga], field(manga, ^field_name) == ^value)
     |> order_by([manga], desc: manga.inserted_at)
     |> Repo.all()
   end
 
   def get_manga!(id) do
-    Repo.get!(Manga, id)
+    Manga
+    |> preload(:series)
+    |> Repo.get!(id)
   end
 
   def create_manga(attrs \\ %{}) do
@@ -142,6 +189,13 @@ defmodule Mangalixir.Mangas do
 
   def change_manga(%Manga{} = manga, attrs \\ %{}) do
     Manga.changeset(manga, attrs)
+  end
+
+  defp find_series_after_insert_error(name) do
+    case Repo.get_by(Series, name: name) do
+      %Series{} = series -> {:ok, series}
+      nil -> {:error, :invalid_series}
+    end
   end
 
   defp search_terms(query) do

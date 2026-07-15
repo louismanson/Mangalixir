@@ -24,7 +24,7 @@ defmodule Mangalixir.MangaImports do
 
       type_values = metadata |> Map.get(:types, []) |> get_or_create_manga_field_values("type")
 
-      series_values =
+      parody_values =
         metadata
         |> Map.get(:series, [])
         |> get_or_create_manga_field_values("series")
@@ -44,13 +44,15 @@ defmodule Mangalixir.MangaImports do
       params
       |> put_imported_id(metadata[:id])
       |> put_if_present_and_blank("title", metadata[:title])
+      |> put_if_present_and_blank("alternative_title", metadata[:alternative_title])
       |> put_collection_if_blank("artists", artist_values)
       |> put_single_value_if_blank("circle", circle_values)
       |> put_single_value_if_blank("type", type_values)
-      |> put_collection_if_blank("parodys", series_values)
+      |> put_collection_if_blank("parodys", parody_values)
       |> put_collection_if_blank("characters", character_values)
       |> put_collection_if_blank("tags", tag_values)
       |> put_single_value_if_blank("language", language_values)
+      |> put_finished_if_blank(metadata[:finished])
     end
   end
 
@@ -64,8 +66,12 @@ defmodule Mangalixir.MangaImports do
 
     params = Map.delete(params, "page_files")
 
-    Enum.reduce(~w(artists tags files parodys characters), params, fn key, normalized_params ->
-      Map.update(normalized_params, key, [], &split_collection/1)
+    params
+    |> normalize_series_id()
+    |> then(fn params ->
+      Enum.reduce(~w(artists tags files parodys characters), params, fn key, normalized_params ->
+        Map.update(normalized_params, key, [], &split_collection/1)
+      end)
     end)
   end
 
@@ -86,10 +92,12 @@ defmodule Mangalixir.MangaImports do
     manga_params =
       %{
         "title" => "",
+        "alternative_title" => "",
         "artists" => [],
         "tags" => [],
         "characters" => [],
         "parodys" => [],
+        "series_id" => "",
         "page_files" => uploads
       }
       |> apply_metadata()
@@ -175,6 +183,16 @@ defmodule Mangalixir.MangaImports do
     if usable_metadata_value?(value), do: Map.put(metadata, :title, value), else: metadata
   end
 
+  defp put_manga_info_value(metadata, "alternative title", value) do
+    if usable_metadata_value?(value),
+      do: Map.put(metadata, :alternative_title, value),
+      else: metadata
+  end
+
+  defp put_manga_info_value(metadata, "alternative_title", value) do
+    put_manga_info_value(metadata, "alternative title", value)
+  end
+
   defp put_manga_info_value(metadata, "artists", value) do
     put_manga_info_list(metadata, :artists, value)
   end
@@ -201,6 +219,13 @@ defmodule Mangalixir.MangaImports do
 
   defp put_manga_info_value(metadata, "language", value) do
     put_manga_info_list(metadata, :language, value)
+  end
+
+  defp put_manga_info_value(metadata, "finished", value) do
+    case parse_metadata_boolean(value) do
+      boolean when is_boolean(boolean) -> Map.put(metadata, :finished, boolean)
+      nil -> metadata
+    end
   end
 
   defp put_manga_info_value(metadata, _key, _value), do: metadata
@@ -343,6 +368,21 @@ defmodule Mangalixir.MangaImports do
 
   defp parse_metadata_id(_value), do: nil
 
+  defp parse_metadata_boolean(value) when is_binary(value) do
+    case value |> String.trim() |> String.downcase() do
+      value when value in ["true", "yes", "y", "1", "finished", "complete", "completed"] ->
+        true
+
+      value when value in ["false", "no", "n", "0", "unfinished", "incomplete", "ongoing"] ->
+        false
+
+      _unknown ->
+        nil
+    end
+  end
+
+  defp parse_metadata_boolean(_value), do: nil
+
   defp put_imported_id(params, id) when is_integer(id) and id > 0 do
     Map.put(params, :id, id)
   end
@@ -363,6 +403,14 @@ defmodule Mangalixir.MangaImports do
 
   defp put_collection_if_blank(params, key, values) do
     if blank_param?(Map.get(params, key)), do: Map.put(params, key, values), else: params
+  end
+
+  defp put_finished_if_blank(params, nil), do: params
+
+  defp put_finished_if_blank(params, finished) when is_boolean(finished) do
+    if blank_param?(Map.get(params, "finished")),
+      do: Map.put(params, "finished", finished),
+      else: params
   end
 
   defp put_single_value_if_blank(params, key, [value | _values]) do
@@ -477,4 +525,15 @@ defmodule Mangalixir.MangaImports do
   defp split_collection(_value) do
     []
   end
+
+  defp normalize_series_id(%{"series_id" => ""} = params), do: Map.put(params, "series_id", nil)
+
+  defp normalize_series_id(%{"series_id" => series_id} = params) when is_binary(series_id) do
+    case Integer.parse(series_id) do
+      {id, ""} when id > 0 -> Map.put(params, "series_id", id)
+      _invalid_id -> Map.put(params, "series_id", nil)
+    end
+  end
+
+  defp normalize_series_id(params), do: params
 end

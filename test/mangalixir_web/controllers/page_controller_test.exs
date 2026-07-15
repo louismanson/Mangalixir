@@ -259,6 +259,47 @@ defmodule MangalixirWeb.PageControllerTest do
     assert html |> LazyHTML.query_by_id("manga-#{other_manga.id}") |> Enum.count() == 0
   end
 
+  test "GET /series renders created series with manga usage counts", %{conn: conn} do
+    {:ok, series} = Mangas.get_or_create_series("Moon Saga")
+    manga_fixture(%{series_id: series.id})
+    manga_fixture(%{title: "Moon Saga 2", series_id: series.id})
+
+    conn = get(conn, ~p"/series")
+    html = html_response(conn, 200) |> LazyHTML.from_fragment()
+
+    assert html |> LazyHTML.query_by_id("series-page") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("series-count") |> text_content() == "1 series"
+
+    assert html |> LazyHTML.query("#series-moon_saga[href='/series/moon_saga']") |> Enum.count() ==
+             1
+
+    assert html |> LazyHTML.query("#series-moon_saga") |> text_content() =~ "Used in 2 mangas"
+  end
+
+  test "GET /series/:series_name renders mangas filtered by series", %{conn: conn} do
+    {:ok, series} = Mangas.get_or_create_series("Moon Saga")
+    series_manga = manga_fixture(%{title: "Series Story", series_id: series.id})
+    other_manga = manga_fixture(%{title: "Other Story"})
+
+    conn = get(conn, ~p"/series/moon_saga")
+    html = html_response(conn, 200) |> LazyHTML.from_fragment()
+
+    assert html |> LazyHTML.query_by_id("manga-home") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("manga-#{series_manga.id}") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("manga-#{other_manga.id}") |> Enum.count() == 0
+  end
+
+  test "GET /mangas/:id shows the manga series link", %{conn: conn} do
+    {:ok, series} = Mangas.get_or_create_series("Moon Saga")
+    manga = manga_fixture(%{series_id: series.id})
+
+    conn = get(conn, ~p"/mangas/#{manga}")
+    html = html_response(conn, 200) |> LazyHTML.from_fragment()
+
+    assert html |> LazyHTML.query("#manga-series-link[href='/series/moon_saga']") |> Enum.count() ==
+             1
+  end
+
   test "GET /circles/:circle_name renders mangas filtered by circle", %{conn: conn} do
     circle_manga = manga_fixture(%{title: "Circle Story", circle: "moon_press"})
     other_manga = manga_fixture(%{title: "Other Story", circle: "sun_room"})
@@ -270,14 +311,28 @@ defmodule MangalixirWeb.PageControllerTest do
     assert html |> LazyHTML.query_by_id("manga-#{other_manga.id}") |> Enum.count() == 0
   end
 
-  test "GET /series/:series_name renders mangas filtered by parody series", %{conn: conn} do
-    series_manga = manga_fixture(%{title: "Series Story", parodys: ["original_work"]})
-    other_manga = manga_fixture(%{title: "Other Story", parodys: ["moon_drift"]})
+  test "GET /series/:series_name ignores mangas from other series", %{conn: conn} do
+    {:ok, series} = Mangas.get_or_create_series("Original Work")
+    {:ok, other_series} = Mangas.get_or_create_series("Moon Drift")
+    series_manga = manga_fixture(%{title: "Series Story", series_id: series.id})
+    other_manga = manga_fixture(%{title: "Other Story", series_id: other_series.id})
 
     conn = get(conn, ~p"/series/original_work")
     html = html_response(conn, 200) |> LazyHTML.from_fragment()
 
     assert html |> LazyHTML.query_by_id("manga-#{series_manga.id}") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("manga-#{other_manga.id}") |> Enum.count() == 0
+  end
+
+  test "GET /parodies/:parody_name renders mangas filtered by parody", %{conn: conn} do
+    parody_manga = manga_fixture(%{title: "Parody Story", parodys: ["original_work"]})
+    other_manga = manga_fixture(%{title: "Other Story", parodys: ["moon_drift"]})
+
+    conn = get(conn, ~p"/parodies/original_work")
+    html = html_response(conn, 200) |> LazyHTML.from_fragment()
+
+    assert html |> LazyHTML.query_by_id("manga-home") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("manga-#{parody_manga.id}") |> Enum.count() == 1
     assert html |> LazyHTML.query_by_id("manga-#{other_manga.id}") |> Enum.count() == 0
   end
 
@@ -297,6 +352,7 @@ defmodule MangalixirWeb.PageControllerTest do
     manga =
       manga_fixture(%{
         title: "dawn runner",
+        alternative_title: "sunrise runner",
         artists: ["akira lane"],
         circle: "moon press",
         tags: ["action adventure"],
@@ -304,7 +360,8 @@ defmodule MangalixirWeb.PageControllerTest do
         language: "english",
         parodys: ["original work"],
         characters: ["mika chan"],
-        files: ["/uploads/page-1.jpg", "/uploads/page-2.jpg"]
+        files: ["/uploads/page-1.jpg", "/uploads/page-2.jpg"],
+        finished: true
       })
 
     conn = get(conn, ~p"/mangas/#{manga}")
@@ -313,6 +370,11 @@ defmodule MangalixirWeb.PageControllerTest do
     assert html |> LazyHTML.query_by_id("manga-show") |> Enum.count() == 1
     assert html |> LazyHTML.query_by_id("manga-title") |> Enum.count() == 1
     assert html |> LazyHTML.query_by_id("manga-title") |> text_content() == "Dawn Runner"
+
+    assert html |> LazyHTML.query_by_id("manga-alternative-title") |> text_content() ==
+             "Sunrise Runner"
+
+    assert html |> LazyHTML.query_by_id("manga-finished-status") |> text_content() == "Finished"
     assert html |> LazyHTML.query_by_id("manga-type") |> text_content() == "Manga"
     assert html |> LazyHTML.query_by_id("manga-language") |> text_content() == "English"
     assert html |> LazyHTML.query_by_id("manga-info") |> Enum.count() == 1
@@ -322,6 +384,10 @@ defmodule MangalixirWeb.PageControllerTest do
 
     assert html
            |> LazyHTML.query("#manga-tags a[href='/tags/action%20adventure']")
+           |> Enum.count() == 1
+
+    assert html
+           |> LazyHTML.query("#manga-info a[href='/parodies/original%20work']")
            |> Enum.count() == 1
 
     assert html |> LazyHTML.query_by_id("manga-cover-link") |> Enum.count() == 1
@@ -607,6 +673,10 @@ defmodule MangalixirWeb.PageControllerTest do
     assert html |> LazyHTML.query_by_id("new-manga-page") |> Enum.count() == 1
     assert html |> LazyHTML.query_by_id("manga-form") |> Enum.count() == 1
     assert html |> LazyHTML.query_by_id("manga-title") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("manga-alternative-title") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("manga-series") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("manga-parodys") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("manga-finished") |> Enum.count() == 1
     assert html |> LazyHTML.query_by_id("submit-manga") |> Enum.count() == 1
   end
 
@@ -619,6 +689,7 @@ defmodule MangalixirWeb.PageControllerTest do
       put(conn, ~p"/admin/mangas/#{manga}", %{
         "manga" => %{
           "title" => "Updated Dawn",
+          "alternative_title" => "Updated Sunrise",
           "artists" => ["Nora Ink"],
           "description" => "Updated.",
           "circle" => "Moon Press",
@@ -626,7 +697,8 @@ defmodule MangalixirWeb.PageControllerTest do
           "type" => "doujinshi",
           "language" => "spanish",
           "parodys" => ["Original"],
-          "characters" => ["Mika"]
+          "characters" => ["Mika"],
+          "finished" => "true"
         }
       })
 
@@ -634,8 +706,10 @@ defmodule MangalixirWeb.PageControllerTest do
 
     updated_manga = Mangas.get_manga!(manga.id)
     assert updated_manga.title == "Updated Dawn"
+    assert updated_manga.alternative_title == "Updated Sunrise"
     assert updated_manga.artists == ["Nora Ink"]
     assert updated_manga.files == ["/uploads/original-page-1.jpg"]
+    assert updated_manga.finished == true
   end
 
   test "PUT /admin/mangas/:id stores replacement pages under the manga id", %{
@@ -684,6 +758,7 @@ defmodule MangalixirWeb.PageControllerTest do
       post(conn, ~p"/admin/mangas", %{
         "manga" => %{
           "title" => "Neon Tide",
+          "alternative_title" => "Electric Tide",
           "artists" => ["Mina Fox", "Sol River"],
           "description" => "A compact test manga.",
           "circle" => "Wave Room",
@@ -692,19 +767,22 @@ defmodule MangalixirWeb.PageControllerTest do
           "language" => "spanish",
           "page_files" => page_uploads,
           "parodys" => ["Original"],
-          "characters" => ["Lua", "Kai"]
+          "characters" => ["Lua", "Kai"],
+          "finished" => "true"
         }
       })
 
     assert redirected_to(conn) == ~p"/admin"
     assert [manga] = Mangas.list_mangas()
     assert manga.title == "Neon Tide"
+    assert manga.alternative_title == "Electric Tide"
     assert manga.artists == ["Mina Fox", "Sol River"]
     assert manga.tags == ["cyberpunk", "adventure"]
     assert length(manga.files) == 2
     assert Enum.at(manga.files, 0) == "/uploads/mangas/#{manga.id}/0001.png"
     assert Enum.at(manga.files, 1) == "/uploads/mangas/#{manga.id}/0002.png"
     assert manga.characters == ["Lua", "Kai"]
+    assert manga.finished == true
   end
 
   test "POST /admin/mangas infers title and artist field from structured folder names", %{
@@ -795,25 +873,30 @@ defmodule MangalixirWeb.PageControllerTest do
 
     Title: Nanatsu
 
+    Alternative Title: Seven
+
     Artists: Kuro
 
     Groups: N/A
 
     Types: manga
 
-    Series: N/A
+    Series: original work
 
     Characters: N/A
 
     Tags: female:yuri, male:glasses, male:masked face, digital
 
     Language: English
+
+    Finished: yes
     """
 
     conn =
       post(conn, ~p"/admin/mangas", %{
         "manga" => %{
           "title" => "",
+          "alternative_title" => "",
           "artists" => [],
           "tags" => [],
           "characters" => [],
@@ -839,7 +922,8 @@ defmodule MangalixirWeb.PageControllerTest do
     assert language_field.name == "english"
 
     assert MangaFields.list_manga_fields("circle") == []
-    assert MangaFields.list_manga_fields("series") == []
+    assert [series_field] = MangaFields.list_manga_fields("series")
+    assert series_field.name == "original_work"
     assert MangaFields.list_manga_fields("character") == []
 
     assert MangaFields.list_manga_fields("tag") |> Enum.map(& &1.name) == [
@@ -852,12 +936,14 @@ defmodule MangalixirWeb.PageControllerTest do
     assert [manga] = Mangas.list_mangas()
     assert manga.id == 1234
     assert manga.title == "Nanatsu"
+    assert manga.alternative_title == "Seven"
     assert manga.artists == ["kuro"]
     assert manga.circle == nil
     assert manga.type == "manga"
     assert manga.language == "english"
-    assert manga.parodys == []
+    assert manga.parodys == ["original_work"]
     assert manga.characters == []
+    assert manga.finished == true
 
     assert manga.tags == [
              "female:yuri",
@@ -979,7 +1065,7 @@ defmodule MangalixirWeb.PageControllerTest do
 
     {:ok, manga} = Mangas.create_manga(attrs)
 
-    manga
+    Mangas.get_manga!(manga.id)
   end
 
   defp manga_field_fixture(attrs) do

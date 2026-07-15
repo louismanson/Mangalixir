@@ -36,6 +36,8 @@ defmodule MangalixirWeb.Router do
     get "/languages/:language_name", PageController, :language
     get "/characters", PageController, :characters
     get "/characters/:character_name", PageController, :character
+    get "/parodies", PageController, :parodies
+    get "/parodies/:parody_name", PageController, :parody
     get "/series", PageController, :series
     get "/series/:series_name", PageController, :series_show
     get "/tags", PageController, :tags

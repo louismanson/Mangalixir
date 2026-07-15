@@ -55,10 +55,15 @@ defmodule MangalixirWeb.PageController do
   def character(conn, %{"character_name" => character_name}),
     do: render_mangas_by_field(conn, "character", character_name)
 
-  def series(conn, _params), do: render_manga_field_values(conn, "series")
+  def series(conn, _params), do: render_series(conn)
 
   def series_show(conn, %{"series_name" => series_name}),
     do: render_mangas_by_field(conn, "series", series_name)
+
+  def parodies(conn, _params), do: render_manga_field_values(conn, "parody")
+
+  def parody(conn, %{"parody_name" => parody_name}),
+    do: render_mangas_by_field(conn, "parody", parody_name)
 
   def show_manga(conn, %{"id" => id} = params) do
     manga = Mangas.get_manga!(id)
@@ -131,6 +136,8 @@ defmodule MangalixirWeb.PageController do
   end
 
   def create_manga_field(conn, %{"manga_field" => manga_field_params}) do
+    create_series_from_manga_field_params(manga_field_params)
+
     case MangaFields.create_manga_field(normalize_manga_field_params(manga_field_params)) do
       {:ok, _manga_field} ->
         conn
@@ -318,6 +325,7 @@ defmodule MangalixirWeb.PageController do
     |> render(:new_manga,
       form: to_form(changeset),
       manga_fields: MangaFields.grouped_manga_fields(),
+      series: Mangas.list_series(),
       manga: Keyword.get(opts, :manga),
       page_title: Keyword.fetch!(opts, :page_title),
       page_description: Keyword.fetch!(opts, :page_description),
@@ -390,12 +398,26 @@ defmodule MangalixirWeb.PageController do
 
     fields =
       kind
+      |> manga_field_catalog_kind()
       |> MangaFields.list_manga_fields()
       |> Enum.map(fn field ->
         %{name: field.name, manga_count: Map.get(usage_counts, field.name, 0)}
       end)
 
     render(conn, :manga_field_values, field_kind: kind, fields: fields)
+  end
+
+  defp render_series(conn) do
+    fields =
+      Mangas.list_series()
+      |> Enum.map(fn series ->
+        %{
+          name: series.name,
+          manga_count: length(Mangas.list_mangas_by_field("series", series.name))
+        }
+      end)
+
+    render(conn, :manga_field_values, field_kind: "series", fields: fields)
   end
 
   defp render_mangas_by_field(conn, kind, value) do
@@ -416,7 +438,12 @@ defmodule MangalixirWeb.PageController do
   defp manga_field_values(manga, "type"), do: present_text_value(manga.type)
   defp manga_field_values(manga, "language"), do: present_text_value(manga.language)
   defp manga_field_values(manga, "character"), do: manga.characters
-  defp manga_field_values(manga, "series"), do: manga.parodys
+  defp manga_field_values(%{series: %{name: name}}, "series"), do: [name]
+  defp manga_field_values(_manga, "series"), do: []
+  defp manga_field_values(manga, "parody"), do: manga.parodys
+
+  defp manga_field_catalog_kind("parody"), do: "series"
+  defp manga_field_catalog_kind(kind), do: kind
 
   defp present_text_value(value) when value in [nil, ""], do: []
   defp present_text_value(value), do: [value]
@@ -437,6 +464,12 @@ defmodule MangalixirWeb.PageController do
   end
 
   defp normalize_manga_field_params(params), do: Map.delete(params, "gender")
+
+  defp create_series_from_manga_field_params(%{"kind" => "series", "name" => name}) do
+    Mangas.get_or_create_series(name)
+  end
+
+  defp create_series_from_manga_field_params(_params), do: :ok
 
   defp tag_base_name(name) when is_binary(name) do
     name

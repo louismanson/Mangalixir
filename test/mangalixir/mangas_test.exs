@@ -3,10 +3,12 @@ defmodule Mangalixir.MangasTest do
 
   alias Mangalixir.Mangas
   alias Mangalixir.Mangas.Manga
+  alias Mangalixir.Mangas.Series
 
   describe "mangas" do
     @valid_attrs %{
       title: "Dawn Runner",
+      alternative_title: "Morning Runner",
       artists: ["Akira Lane"],
       description: "A short manga.",
       circle: "Moon Press",
@@ -15,11 +17,13 @@ defmodule Mangalixir.MangasTest do
       language: "english",
       files: ["/uploads/page-1.jpg", "/uploads/page-2.jpg"],
       parodys: ["Original"],
-      characters: ["Mika"]
+      characters: ["Mika"],
+      finished: true
     }
 
     @update_attrs %{
       title: "Night Runner",
+      alternative_title: "Evening Runner",
       artists: ["Nora Ink"],
       description: "Updated.",
       circle: "Sun Press",
@@ -28,7 +32,8 @@ defmodule Mangalixir.MangasTest do
       language: "spanish",
       files: ["/uploads/updated-page-1.jpg"],
       parodys: ["Another Story"],
-      characters: ["Ren"]
+      characters: ["Ren"],
+      finished: false
     }
 
     @invalid_attrs %{title: nil}
@@ -99,8 +104,11 @@ defmodule Mangalixir.MangasTest do
     end
 
     test "create_manga/1 with valid data creates a manga" do
+      {:ok, series} = Mangas.get_or_create_series("Original")
+
       assert {:ok, %Manga{} = manga} = Mangas.create_manga(@valid_attrs)
       assert manga.title == "Dawn Runner"
+      assert manga.alternative_title == "Morning Runner"
       assert manga.artists == ["Akira Lane"]
       assert manga.description == "A short manga."
       assert manga.circle == "Moon Press"
@@ -110,6 +118,39 @@ defmodule Mangalixir.MangasTest do
       assert manga.files == ["/uploads/page-1.jpg", "/uploads/page-2.jpg"]
       assert manga.parodys == ["Original"]
       assert manga.characters == ["Mika"]
+      assert manga.finished == true
+
+      assert {:ok, %Manga{} = manga} =
+               @valid_attrs
+               |> Map.put(:title, "Series Story")
+               |> Map.put(:series_id, series.id)
+               |> Mangas.create_manga()
+
+      assert manga.series_id == series.id
+    end
+
+    test "list_series/0 returns series ordered by name" do
+      {:ok, later_series} = Mangas.get_or_create_series("zeta_story")
+      {:ok, first_series} = Mangas.get_or_create_series("alpha_story")
+
+      assert Mangas.list_series() == [first_series, later_series]
+    end
+
+    test "list_mangas_by_field/2 returns mangas that belong to a series" do
+      {:ok, series} = Mangas.get_or_create_series("Original")
+      series_manga = manga_fixture(%{title: "Series Chapter", series_id: series.id})
+      other_manga = manga_fixture(%{title: "Loose Chapter"})
+
+      assert Mangas.list_mangas_by_field("series", "original") == [series_manga]
+      refute other_manga in Mangas.list_mangas_by_field("series", "original")
+    end
+
+    test "get_or_create_series/1 normalizes and reuses names" do
+      assert {:ok, %Series{} = series} = Mangas.get_or_create_series("Original Story")
+      assert {:ok, %Series{} = same_series} = Mangas.get_or_create_series("original_story")
+
+      assert series.id == same_series.id
+      assert series.name == "original_story"
     end
 
     test "create_manga/1 uses a positive imported id when available" do
@@ -156,6 +197,7 @@ defmodule Mangalixir.MangasTest do
 
       assert {:ok, %Manga{} = manga} = Mangas.update_manga(manga, @update_attrs)
       assert manga.title == "Night Runner"
+      assert manga.alternative_title == "Evening Runner"
       assert manga.artists == ["Nora Ink"]
       assert manga.description == "Updated."
       assert manga.circle == "Sun Press"
@@ -165,6 +207,7 @@ defmodule Mangalixir.MangasTest do
       assert manga.files == ["/uploads/updated-page-1.jpg"]
       assert manga.parodys == ["Another Story"]
       assert manga.characters == ["Ren"]
+      assert manga.finished == false
     end
 
     test "delete_manga/1 deletes the manga" do
@@ -185,6 +228,7 @@ defmodule Mangalixir.MangasTest do
     attrs =
       Enum.into(attrs, %{
         title: "Dawn Runner",
+        alternative_title: "Morning Runner",
         artists: ["Akira Lane"],
         description: "A short manga.",
         circle: "Moon Press",
@@ -193,11 +237,12 @@ defmodule Mangalixir.MangasTest do
         language: "english",
         files: ["/uploads/page-1.jpg"],
         parodys: ["Original"],
-        characters: ["Mika"]
+        characters: ["Mika"],
+        finished: true
       })
 
     {:ok, manga} = Mangas.create_manga(attrs)
 
-    manga
+    Mangas.get_manga!(manga.id)
   end
 end

@@ -84,6 +84,15 @@
             />
 
             <.input
+              field={@form[:alternative_title]}
+              id="manga-alternative-title"
+              label={gettext("Alternative title")}
+              class={manga_input_class()}
+              error_class={manga_input_error_class()}
+              maxlength="160"
+            />
+
+            <.input
               field={@form[:description]}
               id="manga-description"
               type="textarea"
@@ -204,15 +213,33 @@
             />
 
             <.input
+              field={@form[:series_id]}
+              id="manga-series"
+              type="select"
+              label={gettext("Series")}
+              prompt={gettext("Select a series")}
+              options={series_options(@series)}
+              class={manga_input_class()}
+              error_class={manga_input_error_class()}
+            />
+
+            <.input
               field={@form[:parodys]}
               id="manga-parodys"
               type="select"
-              label={gettext("Series")}
+              label={gettext("Parodies")}
               options={manga_field_options(@manga_fields, "series")}
               multiple
               data-searchable-multiselect="true"
               class={manga_textarea_class()}
               error_class={manga_input_error_class()}
+            />
+
+            <.input
+              field={@form[:finished]}
+              id="manga-finished"
+              type="checkbox"
+              label={gettext("Finished")}
             />
           </div>
         </div>
