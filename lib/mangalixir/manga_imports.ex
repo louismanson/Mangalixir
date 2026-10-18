@@ -68,6 +68,8 @@ defmodule Mangalixir.MangaImports do
 
     params
     |> normalize_series_id()
+    |> normalize_chapter_number()
+    |> default_chapter_title()
     |> then(fn params ->
       Enum.reduce(~w(artists tags files parodys characters), params, fn key, normalized_params ->
         Map.update(normalized_params, key, [], &split_collection/1)
@@ -536,4 +538,67 @@ defmodule Mangalixir.MangaImports do
   end
 
   defp normalize_series_id(params), do: params
+
+  defp normalize_chapter_number(%{"chapter_number" => ""} = params) do
+    Map.put(params, "chapter_number", nil)
+  end
+
+  defp normalize_chapter_number(%{"chapter_number" => val} = params) when is_binary(val) do
+    case Decimal.parse(String.trim(val)) do
+      {num, ""} -> Map.put(params, "chapter_number", num)
+      _invalid -> Map.put(params, "chapter_number", nil)
+    end
+  end
+
+  defp normalize_chapter_number(%{"chapter_number" => val} = params) when is_integer(val) do
+    Map.put(params, "chapter_number", Decimal.new(val))
+  end
+
+  defp normalize_chapter_number(%{"chapter_number" => %Decimal{}} = params), do: params
+
+  defp normalize_chapter_number(params) do
+    case Map.get(params, "series_id") do
+      id when is_integer(id) and id > 0 ->
+        title = Map.get(params, "title", "")
+
+        case parse_chapter_number(title) do
+          %Decimal{} = chapter_num -> Map.put(params, "chapter_number", chapter_num)
+          nil -> params
+        end
+
+      _no_series ->
+        params
+    end
+  end
+
+  def parse_chapter_number(text) when is_binary(text) do
+    case Regex.run(~r/(?:cap(?:[íi]tulo)?|ch(?:apter)?\.?)\s*(\d+(?:\.\d+)?)/iu, text) do
+      [_, num] ->
+        parse_decimal(num)
+
+      nil ->
+        case Regex.run(~r/^\s*(\d+(?:\.\d+)?)\s*$/u, text) do
+          [_, num] -> parse_decimal(num)
+          nil -> nil
+        end
+    end
+  end
+
+  def parse_chapter_number(_), do: nil
+
+  defp parse_decimal(str) do
+    case Decimal.parse(str) do
+      {dec, ""} -> dec
+      _ -> nil
+    end
+  end
+
+  defp default_chapter_title(%{"title" => title} = params) when title in ["", nil] do
+    case Map.get(params, "chapter_number") do
+      %Decimal{} = num -> Map.put(params, "title", "Capítulo #{num}")
+      _ -> params
+    end
+  end
+
+  defp default_chapter_title(params), do: params
 end

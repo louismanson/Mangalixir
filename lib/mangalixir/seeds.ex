@@ -72,8 +72,8 @@ defmodule Mangalixir.Seeds do
   end
 
   def seed_admin_user! do
-    with email when is_binary(email) <- System.get_env("HITOFAK_ADMIN_EMAIL"),
-         password when is_binary(password) <- System.get_env("HITOFAK_ADMIN_PASSWORD") do
+    with email when is_binary(email) <- System.get_env("MANGALIXIR_ADMIN_EMAIL"),
+         password when is_binary(password) <- System.get_env("MANGALIXIR_ADMIN_PASSWORD") do
       now = DateTime.utc_now(:second)
       user = Repo.get_by(User, email: email) || %User{}
 

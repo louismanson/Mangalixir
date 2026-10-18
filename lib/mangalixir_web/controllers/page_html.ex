@@ -56,8 +56,56 @@ defmodule MangalixirWeb.PageHTML do
   end
 
   def series_options(series) do
-    Enum.map(series, &{manga_text(&1.name), &1.id})
+    Enum.map(series, &{series_title(&1), &1.id})
   end
+
+  def series_title(%{display_title: display_title})
+      when is_binary(display_title) and display_title != "" do
+    display_title
+  end
+
+  def series_title(%{name: name}), do: manga_text(name)
+  def series_title(_), do: ""
+
+  def series_cover(%{cover: cover}) when is_binary(cover) and cover != "", do: cover
+
+  def series_cover(%{mangas: mangas}) when is_list(mangas) do
+    Enum.find_value(mangas, fn manga ->
+      case manga.files do
+        [first_file | _] -> first_file
+        _ -> nil
+      end
+    end)
+  end
+
+  def series_cover(_), do: nil
+
+  def series_status_label("finished"), do: gettext("Finished")
+  def series_status_label(_), do: gettext("Ongoing")
+
+  alias Mangalixir.Mangas.Manga
+
+  def original_chapter?(manga), do: Manga.original_chapter?(manga)
+  def parody?(manga), do: Manga.parody?(manga)
+  def standalone_original?(manga), do: Manga.standalone_original?(manga)
+
+  def chapter_badge_label(%{chapter_number: chapter_number}) when not is_nil(chapter_number) do
+    gettext("Chapter %{num}", num: chapter_number)
+  end
+
+  def chapter_badge_label(_), do: gettext("Chapter")
+
+  def chapter_label(%{chapter_number: chapter_number, title: title})
+      when not is_nil(chapter_number) do
+    if title in [nil, "", "Capítulo #{chapter_number}", "Chapter #{chapter_number}"] do
+      gettext("Chapter %{number}", number: chapter_number)
+    else
+      "#{gettext("Chapter %{number}", number: chapter_number)} - #{manga_text(title)}"
+    end
+  end
+
+  def chapter_label(%{title: title}), do: manga_text(title)
+  def chapter_label(_), do: ""
 
   def manga_field_option_label("tag", name), do: tag_label(name)
   def manga_field_option_label(_kind, name), do: manga_text(name)

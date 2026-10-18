@@ -13,10 +13,16 @@ defmodule MangalixirWeb.PageController do
 
   def home(conn, params) do
     search_query = manga_search_query(params)
-    mangas = Mangas.search_mangas(search_query)
+    mangas = Mangas.search_mangas(search_query, standalone_only: true)
+    series_list = Mangas.search_series(search_query)
 
     render(conn, :home,
       mangas: mangas,
+      series_list: series_list,
+      current_series: nil,
+      original_chapters: [],
+      parodies: [],
+      view_mode: :default,
       selected_field_kind: nil,
       selected_field_value: nil,
       search_query: search_query,
@@ -57,8 +63,31 @@ defmodule MangalixirWeb.PageController do
 
   def series(conn, _params), do: render_series(conn)
 
-  def series_show(conn, %{"series_name" => series_name}),
-    do: render_mangas_by_field(conn, "series", series_name)
+  def series_show(conn, %{"series_name" => series_name} = params) do
+    series = Mangas.get_series_by_name!(series_name)
+    parodies = Mangas.list_parodies_for_series(series)
+    original_chapters = series.mangas
+    view_mode = if params["view"] == "original", do: :original_chapters, else: :parodies
+
+    mangas =
+      case view_mode do
+        :original_chapters -> original_chapters
+        :parodies -> parodies
+      end
+
+    render(conn, :home,
+      mangas: mangas,
+      series_list: [],
+      current_series: series,
+      original_chapters: original_chapters,
+      parodies: parodies,
+      view_mode: view_mode,
+      selected_field_kind: "series",
+      selected_field_value: series_name,
+      search_query: "",
+      manga_field_suggestions: []
+    )
+  end
 
   def parodies(conn, _params), do: render_manga_field_values(conn, "parody")
 
@@ -69,9 +98,14 @@ defmodule MangalixirWeb.PageController do
     manga = Mangas.get_manga!(id)
     gallery_page_number = gallery_page_number(params["page"], manga.files)
     gallery_page_count = gallery_page_count(manga.files)
+    {prev_chapter, next_chapter} = Mangas.get_adjacent_chapters(manga)
+    original_series = Mangas.get_original_series_for_manga(manga)
 
     render(conn, :show_manga,
       manga: manga,
+      prev_chapter: prev_chapter,
+      next_chapter: next_chapter,
+      original_series: original_series,
       manga_gallery_page_size: @manga_gallery_page_size,
       manga_gallery_page_number: gallery_page_number,
       manga_gallery_page_count: gallery_page_count,
@@ -84,6 +118,7 @@ defmodule MangalixirWeb.PageController do
   def show_manga_page(conn, %{"id" => id, "page" => page}) do
     manga = Mangas.get_manga!(id)
     page_count = length(manga.files)
+    {prev_chapter, next_chapter} = Mangas.get_adjacent_chapters(manga)
 
     with {page_number, ""} <- Integer.parse(page),
          true <- page_count > 0,
@@ -94,6 +129,8 @@ defmodule MangalixirWeb.PageController do
         page_file: page_file,
         page_number: page_number,
         page_count: page_count,
+        prev_chapter: prev_chapter,
+        next_chapter: next_chapter,
         previous_page: previous_page(page_number),
         next_page: next_page(page_number, page_count)
       )
@@ -409,11 +446,12 @@ defmodule MangalixirWeb.PageController do
 
   defp render_series(conn) do
     fields =
-      Mangas.list_series()
+      Mangas.list_series_with_counts()
       |> Enum.map(fn series ->
         %{
           name: series.name,
-          manga_count: length(Mangas.list_mangas_by_field("series", series.name))
+          manga_count: length(series.mangas),
+          cover: series.cover
         }
       end)
 
@@ -425,6 +463,11 @@ defmodule MangalixirWeb.PageController do
 
     render(conn, :home,
       mangas: mangas,
+      series_list: [],
+      current_series: nil,
+      original_chapters: [],
+      parodies: [],
+      view_mode: :default,
       selected_field_kind: kind,
       selected_field_value: value,
       search_query: "",

@@ -26,16 +26,120 @@ defmodule Mangalixir.Mangas do
     |> Repo.all()
   end
 
+  def list_series_with_counts do
+    Series
+    |> order_by([series], asc: series.name)
+    |> preload(
+      mangas:
+        ^from(manga in Manga,
+          order_by: [asc: manga.chapter_number, asc: manga.inserted_at],
+          preload: [:series]
+        )
+    )
+    |> Repo.all()
+  end
+
   def get_series_by_name!(name) when is_binary(name) do
     Series
     |> where([series], series.name == ^Series.normalize_name(name))
     |> preload(
-      mangas: ^from(manga in Manga, order_by: [asc: manga.inserted_at], preload: [:series])
+      mangas:
+        ^from(manga in Manga,
+          order_by: [asc: manga.chapter_number, asc: manga.inserted_at],
+          preload: [:series]
+        )
     )
     |> Repo.one!()
   end
 
-  def get_or_create_series(name) when is_binary(name) do
+  def list_chapters_for_series(series_id) when is_integer(series_id) do
+    Manga
+    |> where([manga], manga.series_id == ^series_id)
+    |> order_by([manga], asc: manga.chapter_number, asc: manga.inserted_at)
+    |> preload(:series)
+    |> Repo.all()
+  end
+
+  def list_chapters_for_series(%Series{id: id}), do: list_chapters_for_series(id)
+
+  def list_parodies_for_series(%Series{} = series) do
+    terms = series_parody_search_terms(series)
+
+    Manga
+    |> where([manga], is_nil(manga.series_id))
+    |> where(^parody_series_match_filter(terms))
+    |> order_by([manga], desc: manga.inserted_at)
+    |> preload(:series)
+    |> Repo.all()
+  end
+
+  def list_parodies_for_series(name) when is_binary(name) do
+    case Repo.get_by(Series, name: Series.normalize_name(name)) do
+      %Series{} = series -> list_parodies_for_series(series)
+      nil -> list_parodies_for_series(%Series{name: name})
+    end
+  end
+
+  defp series_parody_search_terms(%Series{name: name, display_title: display_title}) do
+    normalized_title = if display_title, do: Series.normalize_name(display_title), else: nil
+
+    [name, Series.normalize_name(name), display_title, normalized_title]
+    |> Enum.reject(&(&1 in [nil, ""]))
+    |> Enum.uniq()
+  end
+
+  defp parody_series_match_filter(terms) do
+    Enum.reduce(terms, dynamic(false), fn term, dynamic_filter ->
+      like_query = "%#{escape_like(term)}%"
+
+      dynamic(
+        [manga],
+        ^dynamic_filter or
+          fragment("? = ANY(?)", ^term, manga.parodys) or
+          fragment("array_to_string(?, ' ') ILIKE ?", manga.parodys, ^like_query)
+      )
+    end)
+  end
+
+  def original_chapter?(manga), do: Manga.original_chapter?(manga)
+  def parody?(manga), do: Manga.parody?(manga)
+  def standalone_original?(manga), do: Manga.standalone_original?(manga)
+
+  def get_adjacent_chapters(%Manga{series_id: series_id} = current_manga)
+      when not is_nil(series_id) do
+    chapters = list_chapters_for_series(series_id)
+    find_adjacent_chapters(chapters, current_manga.id)
+  end
+
+  def get_adjacent_chapters(_manga), do: {nil, nil}
+
+  defp find_adjacent_chapters(chapters, current_id) do
+    case Enum.find_index(chapters, &(&1.id == current_id)) do
+      nil ->
+        {nil, nil}
+
+      0 ->
+        {nil, Enum.at(chapters, 1)}
+
+      index ->
+        {Enum.at(chapters, index - 1), Enum.at(chapters, index + 1)}
+    end
+  end
+
+  def get_original_series_for_manga(%Manga{parodys: parodys})
+      when is_list(parodys) and parodys != [] do
+    normalized_names = Enum.map(parodys, &Series.normalize_name/1)
+
+    Series
+    |> where([series], series.name in ^normalized_names or series.name in ^parodys)
+    |> Repo.all()
+  end
+
+  def get_original_series_for_manga(_manga), do: []
+
+  def get_or_create_series(name, attrs \\ %{})
+
+  def get_or_create_series(name, attrs) when is_binary(name) and is_map(attrs) do
     name = Series.normalize_name(name)
 
     case Repo.get_by(Series, name: name) do
@@ -44,7 +148,7 @@ defmodule Mangalixir.Mangas do
 
       nil ->
         %Series{}
-        |> Series.changeset(%{name: name})
+        |> Series.changeset(Map.put(attrs, :name, name))
         |> Repo.insert()
         |> case do
           {:ok, series} -> {:ok, series}
@@ -53,15 +157,34 @@ defmodule Mangalixir.Mangas do
     end
   end
 
-  def get_or_create_series(_name), do: {:error, :invalid_series}
+  def get_or_create_series(_name, _attrs), do: {:error, :invalid_series}
 
-  def search_mangas(query) when is_binary(query) do
+  def update_series(%Series{} = series, attrs) do
+    series
+    |> Series.changeset(attrs)
+    |> Repo.update()
+  end
+
+  def search_mangas(query, opts \\ [])
+
+  def search_mangas(query, opts) when is_binary(query) and is_list(opts) do
     search_terms = search_terms(query)
+    standalone_only? = Keyword.get(opts, :standalone_only, false)
+
+    base_query =
+      if standalone_only? do
+        from(manga in Manga, where: is_nil(manga.series_id))
+      else
+        Manga
+      end
 
     if search_terms == [] do
-      list_mangas()
+      base_query
+      |> preload(:series)
+      |> order_by([manga], desc: manga.inserted_at)
+      |> Repo.all()
     else
-      Manga
+      base_query
       |> preload(:series)
       |> where(^search_filter(search_terms))
       |> order_by([manga], desc: manga.inserted_at)
@@ -69,7 +192,38 @@ defmodule Mangalixir.Mangas do
     end
   end
 
-  def search_mangas(_query), do: list_mangas()
+  def search_mangas(_query, opts), do: search_mangas("", opts)
+
+  def search_series(query) when is_binary(query) do
+    trimmed = String.trim(query)
+
+    if trimmed == "" do
+      list_series_with_counts()
+    else
+      like = "%#{escape_like(trimmed)}%"
+      normalized = Series.normalize_name(trimmed)
+
+      Series
+      |> where(
+        [series],
+        ilike(series.name, ^like) or
+          ilike(series.display_title, ^like) or
+          ilike(series.author, ^like) or
+          series.name == ^normalized
+      )
+      |> order_by([series], asc: series.name)
+      |> preload(
+        mangas:
+          ^from(manga in Manga,
+            order_by: [asc: manga.chapter_number, asc: manga.inserted_at],
+            preload: [:series]
+          )
+      )
+      |> Repo.all()
+    end
+  end
+
+  def search_series(_query), do: list_series_with_counts()
 
   def list_mangas_by_tag(tag) when is_binary(tag) do
     list_mangas_by_field("tag", tag)

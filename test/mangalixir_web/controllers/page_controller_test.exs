@@ -260,7 +260,7 @@ defmodule MangalixirWeb.PageControllerTest do
   end
 
   test "GET /series renders created series with manga usage counts", %{conn: conn} do
-    {:ok, series} = Mangas.get_or_create_series("Moon Saga")
+    {:ok, series} = Mangas.get_or_create_series("Moon Saga", %{cover: "/uploads/series/moon.jpg"})
     manga_fixture(%{series_id: series.id})
     manga_fixture(%{title: "Moon Saga 2", series_id: series.id})
 
@@ -274,19 +274,54 @@ defmodule MangalixirWeb.PageControllerTest do
              1
 
     assert html |> LazyHTML.query("#series-moon_saga") |> text_content() =~ "Used in 2 mangas"
+
+    assert html
+           |> LazyHTML.query("#series-moon_saga img[src='/uploads/series/moon.jpg']")
+           |> Enum.count() == 1
   end
 
-  test "GET /series/:series_name renders mangas filtered by series", %{conn: conn} do
+  test "GET /series does not use manga covers as series covers", %{conn: conn} do
     {:ok, series} = Mangas.get_or_create_series("Moon Saga")
-    series_manga = manga_fixture(%{title: "Series Story", series_id: series.id})
+    manga_fixture(%{series_id: series.id, files: ["/uploads/manga-cover.jpg"]})
+
+    conn = get(conn, ~p"/series")
+    html = html_response(conn, 200) |> LazyHTML.from_fragment()
+
+    assert html |> LazyHTML.query_by_id("series-moon_saga") |> Enum.count() == 1
+    assert html |> LazyHTML.query("#series-moon_saga img") |> Enum.count() == 0
+  end
+
+  test "GET /series/:series_name defaults to showing parodies and allows toggling to original chapters",
+       %{conn: conn} do
+    {:ok, series} = Mangas.get_or_create_series("Moon Saga")
+
+    series_chapter =
+      manga_fixture(%{
+        title: "Series Story",
+        series_id: series.id,
+        chapter_number: Decimal.new("1")
+      })
+
+    parody_manga = manga_fixture(%{title: "Moon Parody", parodys: ["moon_saga"], series_id: nil})
     other_manga = manga_fixture(%{title: "Other Story"})
 
+    # Default view shows parodies
     conn = get(conn, ~p"/series/moon_saga")
     html = html_response(conn, 200) |> LazyHTML.from_fragment()
 
     assert html |> LazyHTML.query_by_id("manga-home") |> Enum.count() == 1
-    assert html |> LazyHTML.query_by_id("manga-#{series_manga.id}") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("manga-#{parody_manga.id}") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("manga-#{series_chapter.id}") |> Enum.count() == 0
     assert html |> LazyHTML.query_by_id("manga-#{other_manga.id}") |> Enum.count() == 0
+
+    # ?view=original shows original chapters
+    conn_original = get(conn, ~p"/series/moon_saga?view=original")
+    html_original = html_response(conn_original, 200) |> LazyHTML.from_fragment()
+
+    assert html_original |> LazyHTML.query_by_id("manga-#{series_chapter.id}") |> Enum.count() ==
+             1
+
+    assert html_original |> LazyHTML.query_by_id("manga-#{parody_manga.id}") |> Enum.count() == 0
   end
 
   test "GET /mangas/:id shows the manga series link", %{conn: conn} do
@@ -314,10 +349,22 @@ defmodule MangalixirWeb.PageControllerTest do
   test "GET /series/:series_name ignores mangas from other series", %{conn: conn} do
     {:ok, series} = Mangas.get_or_create_series("Original Work")
     {:ok, other_series} = Mangas.get_or_create_series("Moon Drift")
-    series_manga = manga_fixture(%{title: "Series Story", series_id: series.id})
-    other_manga = manga_fixture(%{title: "Other Story", series_id: other_series.id})
 
-    conn = get(conn, ~p"/series/original_work")
+    series_manga =
+      manga_fixture(%{
+        title: "Series Story",
+        series_id: series.id,
+        chapter_number: Decimal.new("1")
+      })
+
+    other_manga =
+      manga_fixture(%{
+        title: "Other Story",
+        series_id: other_series.id,
+        chapter_number: Decimal.new("1")
+      })
+
+    conn = get(conn, ~p"/series/original_work?view=original")
     html = html_response(conn, 200) |> LazyHTML.from_fragment()
 
     assert html |> LazyHTML.query_by_id("manga-#{series_manga.id}") |> Enum.count() == 1
@@ -1046,6 +1093,268 @@ defmodule MangalixirWeb.PageControllerTest do
     assert html |> LazyHTML.query_by_id("new-manga-page") |> Enum.count() == 1
     assert html |> LazyHTML.query_by_id("manga-form") |> Enum.count() == 1
     assert Mangas.list_mangas() == []
+  end
+
+  test "GET / renders series cards and excludes series chapters from standalone list", %{
+    conn: conn
+  } do
+    {:ok, series} =
+      Mangas.get_or_create_series("Bocchi the Rock", %{
+        display_title: "Bocchi the Rock!",
+        author: "Aki Hamazi"
+      })
+
+    chapter1 =
+      manga_fixture(%{
+        title: "Chapter 1",
+        series_id: series.id,
+        chapter_number: Decimal.new("1")
+      })
+
+    chapter2 =
+      manga_fixture(%{
+        title: "Chapter 2",
+        series_id: series.id,
+        chapter_number: Decimal.new("2")
+      })
+
+    standalone = manga_fixture(%{title: "Standalone Story", series_id: nil})
+
+    conn = get(conn, ~p"/")
+    html = html_response(conn, 200) |> LazyHTML.from_fragment()
+
+    # The series appears as a card
+    assert html |> LazyHTML.query_by_id("series-card-#{series.id}") |> Enum.count() == 1
+
+    assert html |> LazyHTML.query("#series-card-#{series.id}") |> text_content() =~
+             "Bocchi the Rock!"
+
+    assert html |> LazyHTML.query("#series-card-#{series.id}") |> text_content() =~ "Aki Hamazi"
+
+    # The standalone manga appears in manga-list
+    assert html |> LazyHTML.query_by_id("manga-#{standalone.id}") |> Enum.count() == 1
+
+    # The individual chapters do NOT appear as standalone cards in the home grid
+    assert html |> LazyHTML.query_by_id("manga-#{chapter1.id}") |> Enum.count() == 0
+    assert html |> LazyHTML.query_by_id("manga-#{chapter2.id}") |> Enum.count() == 0
+  end
+
+  test "GET /series/:series_name shows original series header and parodies list, with link to original chapters",
+       %{
+         conn: conn
+       } do
+    {:ok, series} =
+      Mangas.get_or_create_series("Frieren", %{
+        display_title: "Sousou no Frieren",
+        author: "Kanehito Yamada"
+      })
+
+    chapter1 =
+      manga_fixture(%{
+        title: "The Journey Begins",
+        series_id: series.id,
+        chapter_number: Decimal.new("1")
+      })
+
+    parody =
+      manga_fixture(%{
+        title: "Frieren x Fern Fun",
+        parodys: ["frieren"],
+        series_id: nil
+      })
+
+    # Default view: header represents original series, list shows parodies
+    conn = get(conn, ~p"/series/frieren")
+    html = html_response(conn, 200) |> LazyHTML.from_fragment()
+
+    # Series header banner is shown representing original manga
+    assert html |> LazyHTML.query_by_id("current-series-header") |> Enum.count() == 1
+
+    assert html |> LazyHTML.query_by_id("current-series-header") |> text_content() =~
+             "Sousou no Frieren"
+
+    assert html |> LazyHTML.query_by_id("current-series-header") |> text_content() =~
+             "Kanehito Yamada"
+
+    assert html |> LazyHTML.query_by_id("series-original-chapters-count") |> text_content() =~
+             "1 original chapter"
+
+    assert html |> LazyHTML.query_by_id("series-view-original-chapters-link") |> Enum.count() == 1
+
+    # Default list shows parodies
+    assert html |> LazyHTML.query_by_id("manga-#{parody.id}") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("manga-#{chapter1.id}") |> Enum.count() == 0
+
+    # Toggled view with ?view=original shows original chapters
+    conn_orig = get(conn, ~p"/series/frieren?view=original")
+    html_orig = html_response(conn_orig, 200) |> LazyHTML.from_fragment()
+
+    assert html_orig |> LazyHTML.query_by_id("current-series-header") |> Enum.count() == 1
+    assert html_orig |> LazyHTML.query_by_id("series-view-parodies-link") |> Enum.count() == 1
+    assert html_orig |> LazyHTML.query_by_id("manga-#{chapter1.id}") |> Enum.count() == 1
+    assert html_orig |> LazyHTML.query_by_id("manga-#{parody.id}") |> Enum.count() == 0
+  end
+
+  test "GET /mangas/:id for a chapter shows series navigation and chapter badge", %{conn: conn} do
+    {:ok, series} = Mangas.get_or_create_series("Chainsaw Man")
+
+    ch1 =
+      manga_fixture(%{
+        title: "Chapter 1",
+        series_id: series.id,
+        chapter_number: Decimal.new("1")
+      })
+
+    ch2 =
+      manga_fixture(%{
+        title: "Chapter 2",
+        series_id: series.id,
+        chapter_number: Decimal.new("2")
+      })
+
+    conn = get(conn, ~p"/mangas/#{ch1}")
+    html = html_response(conn, 200) |> LazyHTML.from_fragment()
+
+    assert html |> LazyHTML.query_by_id("manga-series-banner") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("manga-chapter-badge") |> text_content() =~ "Chapter 1"
+    assert html |> LazyHTML.query_by_id("next-chapter-link") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("prev-chapter-link") |> Enum.count() == 0
+
+    conn2 = get(conn, ~p"/mangas/#{ch2}")
+    html2 = html_response(conn2, 200) |> LazyHTML.from_fragment()
+    assert html2 |> LazyHTML.query_by_id("prev-chapter-link") |> Enum.count() == 1
+  end
+
+  test "GET /mangas/:id for a parody shows link to original series on server", %{conn: conn} do
+    {:ok, series} =
+      Mangas.get_or_create_series("Evangelion", %{display_title: "Neon Genesis Evangelion"})
+
+    parody =
+      manga_fixture(%{
+        title: "Eva Parody",
+        parodys: ["evangelion"],
+        series_id: nil
+      })
+
+    conn = get(conn, ~p"/mangas/#{parody}")
+    html = html_response(conn, 200) |> LazyHTML.from_fragment()
+
+    assert html |> LazyHTML.query_by_id("original-series-link-#{series.id}") |> Enum.count() == 1
+
+    assert html
+           |> LazyHTML.query("#original-series-link-#{series.id}[href='/series/evangelion']")
+           |> Enum.count() == 1
+  end
+
+  test "GET /mangas/:id for a parody does not show series navigation or adjacent chapter links",
+       %{
+         conn: conn
+       } do
+    parody =
+      manga_fixture(%{
+        title: "Standalone Parody",
+        parodys: ["frieren"],
+        series_id: nil
+      })
+
+    conn = get(conn, ~p"/mangas/#{parody}")
+    html = html_response(conn, 200) |> LazyHTML.from_fragment()
+
+    assert html |> LazyHTML.query_by_id("manga-parody-badge") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("manga-series-banner") |> Enum.count() == 0
+    assert html |> LazyHTML.query_by_id("next-chapter-link") |> Enum.count() == 0
+    assert html |> LazyHTML.query_by_id("prev-chapter-link") |> Enum.count() == 0
+  end
+
+  test "GET /mangas/:id for a standalone manga does not show series navigation or adjacent chapter links",
+       %{
+         conn: conn
+       } do
+    standalone =
+      manga_fixture(%{
+        title: "Original Standalone Work",
+        parodys: ["original"],
+        series_id: nil
+      })
+
+    conn = get(conn, ~p"/mangas/#{standalone}")
+    html = html_response(conn, 200) |> LazyHTML.from_fragment()
+
+    assert html |> LazyHTML.query_by_id("manga-standalone-badge") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("manga-series-banner") |> Enum.count() == 0
+    assert html |> LazyHTML.query_by_id("next-chapter-link") |> Enum.count() == 0
+    assert html |> LazyHTML.query_by_id("prev-chapter-link") |> Enum.count() == 0
+  end
+
+  test "GET /series/:series_name when no parodies exist renders empty parodies state with CTA to original chapters",
+       %{
+         conn: conn
+       } do
+    {:ok, series} = Mangas.get_or_create_series("Solo Leveling")
+
+    _ch1 =
+      manga_fixture(%{
+        title: "Chapter 1",
+        series_id: series.id,
+        chapter_number: Decimal.new("1")
+      })
+
+    conn = get(conn, ~p"/series/solo_leveling")
+    html = html_response(conn, 200) |> LazyHTML.from_fragment()
+
+    assert html |> LazyHTML.query_by_id("current-series-header") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("empty-series-parodies") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("empty-parodies-view-original-link") |> Enum.count() == 1
+  end
+
+  test "GET /mangas/:id/pages/:page shows next chapter link on last page only for original chapters",
+       %{
+         conn: conn
+       } do
+    {:ok, series} = Mangas.get_or_create_series("Bleach")
+
+    ch1 =
+      manga_fixture(%{
+        title: "Death & Strawberry",
+        series_id: series.id,
+        chapter_number: Decimal.new("1"),
+        files: ["/uploads/ch1-p1.jpg", "/uploads/ch1-p2.jpg"]
+      })
+
+    ch2 =
+      manga_fixture(%{
+        title: "Starter",
+        series_id: series.id,
+        chapter_number: Decimal.new("2"),
+        files: ["/uploads/ch2-p1.jpg"]
+      })
+
+    parody =
+      manga_fixture(%{
+        title: "Bleach Parody",
+        parodys: ["bleach"],
+        series_id: nil,
+        files: ["/uploads/parody-p1.jpg", "/uploads/parody-p2.jpg"]
+      })
+
+    # Page 1 of ch1 does not show next chapter link
+    conn_p1 = get(conn, ~p"/mangas/#{ch1}/pages/1")
+    html_p1 = html_response(conn_p1, 200) |> LazyHTML.from_fragment()
+    assert html_p1 |> LazyHTML.query_by_id("reader-next-chapter-link") |> Enum.count() == 0
+
+    # Page 2 (last page) of ch1 shows next chapter link pointing to ch2
+    conn_p2 = get(conn, ~p"/mangas/#{ch1}/pages/2")
+    html_p2 = html_response(conn_p2, 200) |> LazyHTML.from_fragment()
+    assert html_p2 |> LazyHTML.query_by_id("reader-next-chapter-link") |> Enum.count() == 1
+
+    assert html_p2
+           |> LazyHTML.query("#reader-next-chapter-link[href='/mangas/#{ch2.id}/pages/1']")
+           |> Enum.count() == 1
+
+    # Last page of a parody never shows next chapter link
+    conn_parody = get(conn, ~p"/mangas/#{parody}/pages/2")
+    html_parody = html_response(conn_parody, 200) |> LazyHTML.from_fragment()
+    assert html_parody |> LazyHTML.query_by_id("reader-next-chapter-link") |> Enum.count() == 0
   end
 
   defp manga_fixture(attrs \\ %{}) do

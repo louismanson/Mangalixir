@@ -224,6 +224,17 @@
             />
 
             <.input
+              field={@form[:chapter_number]}
+              id="manga-chapter-number"
+              type="number"
+              step="0.1"
+              label={gettext("Chapter number")}
+              placeholder={gettext("e.g. 1, 2, 10.5")}
+              class={manga_input_class()}
+              error_class={manga_input_error_class()}
+            />
+
+            <.input
               field={@form[:parodys]}
               id="manga-parodys"
               type="select"

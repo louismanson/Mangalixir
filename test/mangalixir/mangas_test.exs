@@ -153,6 +153,13 @@ defmodule Mangalixir.MangasTest do
       assert series.name == "original_story"
     end
 
+    test "get_or_create_series/2 stores a series cover" do
+      assert {:ok, %Series{} = series} =
+               Mangas.get_or_create_series("Original Story", %{cover: "/uploads/series/cover.jpg"})
+
+      assert series.cover == "/uploads/series/cover.jpg"
+    end
+
     test "create_manga/1 uses a positive imported id when available" do
       assert {:ok, %Manga{} = manga} = Mangas.create_manga(Map.put(@valid_attrs, :id, 777))
 
@@ -221,6 +228,170 @@ defmodule Mangalixir.MangasTest do
       manga = manga_fixture()
 
       assert %Ecto.Changeset{} = Mangas.change_manga(manga)
+    end
+
+    test "create_manga/1 with chapter_number persists numeric chapter" do
+      {:ok, series} = Mangas.get_or_create_series("Bocchi the Rock")
+
+      manga =
+        manga_fixture(%{
+          title: "Chapter 1",
+          series_id: series.id,
+          chapter_number: Decimal.new("1.0")
+        })
+
+      assert manga.chapter_number == Decimal.new("1.0")
+      assert manga.series_id == series.id
+    end
+
+    test "list_chapters_for_series/1 returns chapters ordered numerically" do
+      {:ok, series} = Mangas.get_or_create_series("One Piece")
+
+      ch10 =
+        manga_fixture(%{
+          title: "Chapter 10",
+          series_id: series.id,
+          chapter_number: Decimal.new("10.0")
+        })
+
+      ch1 =
+        manga_fixture(%{
+          title: "Chapter 1",
+          series_id: series.id,
+          chapter_number: Decimal.new("1.0")
+        })
+
+      ch2 =
+        manga_fixture(%{
+          title: "Chapter 2",
+          series_id: series.id,
+          chapter_number: Decimal.new("2.0")
+        })
+
+      ch10_5 =
+        manga_fixture(%{
+          title: "Chapter 10.5",
+          series_id: series.id,
+          chapter_number: Decimal.new("10.5")
+        })
+
+      chapters = Mangas.list_chapters_for_series(series.id)
+      assert Enum.map(chapters, & &1.id) == [ch1.id, ch2.id, ch10.id, ch10_5.id]
+    end
+
+    test "get_adjacent_chapters/1 returns previous and next chapter in series" do
+      {:ok, series} = Mangas.get_or_create_series("Chainsaw Man")
+
+      ch1 =
+        manga_fixture(%{
+          title: "Chapter 1",
+          series_id: series.id,
+          chapter_number: Decimal.new("1")
+        })
+
+      ch2 =
+        manga_fixture(%{
+          title: "Chapter 2",
+          series_id: series.id,
+          chapter_number: Decimal.new("2")
+        })
+
+      ch3 =
+        manga_fixture(%{
+          title: "Chapter 3",
+          series_id: series.id,
+          chapter_number: Decimal.new("3")
+        })
+
+      assert Mangas.get_adjacent_chapters(ch1) == {nil, ch2}
+      assert Mangas.get_adjacent_chapters(ch2) == {ch1, ch3}
+      assert Mangas.get_adjacent_chapters(ch3) == {ch2, nil}
+
+      standalone = manga_fixture(%{title: "Standalone"})
+      assert Mangas.get_adjacent_chapters(standalone) == {nil, nil}
+    end
+
+    test "list_parodies_for_series/1 finds standalone mangas parodying the series" do
+      {:ok, series} = Mangas.get_or_create_series("Frieren")
+
+      parody1 =
+        manga_fixture(%{
+          title: "Frieren Doujin 1",
+          parodys: ["frieren"],
+          series_id: nil
+        })
+
+      parody2 =
+        manga_fixture(%{
+          title: "Frieren Doujin 2",
+          parodys: ["Frieren"],
+          series_id: nil
+        })
+
+      other =
+        manga_fixture(%{
+          title: "Naruto Doujin",
+          parodys: ["naruto"],
+          series_id: nil
+        })
+
+      # Official chapter of the series should NOT be returned as a parody
+      _chapter =
+        manga_fixture(%{
+          title: "Frieren Official Ch 1",
+          series_id: series.id,
+          chapter_number: Decimal.new("1")
+        })
+
+      parodies = Mangas.list_parodies_for_series(series)
+      parody_ids = Enum.map(parodies, & &1.id)
+
+      assert parody1.id in parody_ids
+      assert parody2.id in parody_ids
+      refute other.id in parody_ids
+    end
+
+    test "get_original_series_for_manga/1 returns matching series in database" do
+      {:ok, series} = Mangas.get_or_create_series("Evangelion")
+
+      parody =
+        manga_fixture(%{
+          title: "Eva Fan Comic",
+          parodys: ["evangelion", "other_unhosted_series"]
+        })
+
+      assert [matched_series] = Mangas.get_original_series_for_manga(parody)
+      assert matched_series.id == series.id
+    end
+
+    test "search_mangas with standalone_only: true excludes series chapters" do
+      {:ok, series} = Mangas.get_or_create_series("Bleach")
+
+      standalone = manga_fixture(%{title: "Bleach Doujin", series_id: nil})
+
+      _chapter =
+        manga_fixture(%{
+          title: "Bleach Chapter 1",
+          series_id: series.id,
+          chapter_number: Decimal.new("1")
+        })
+
+      results = Mangas.search_mangas("bleach", standalone_only: true)
+      assert results == [standalone]
+    end
+
+    test "series schema stores display_title, author, and status" do
+      {:ok, series} =
+        Mangas.get_or_create_series("Spy Family", %{
+          display_title: "Spy x Family",
+          author: "Tatsuya Endo",
+          status: "ongoing"
+        })
+
+      assert series.name == "spy_family"
+      assert series.display_title == "Spy x Family"
+      assert series.author == "Tatsuya Endo"
+      assert series.status == "ongoing"
     end
   end
 
