@@ -1,0 +1,65 @@
+defmodule Mangalixir.Mangas.OriginalSeries do
+  @moduledoc """
+  A base original work (e.g. Naruto) whose official chapters are uploaded as
+  mangas. Mangas that parody it list its `name` in `Manga.series`.
+  """
+  use Ecto.Schema
+
+  import Ecto.Changeset
+
+  alias Mangalixir.MangaFields.MangaField
+  alias Mangalixir.Mangas.Manga
+
+  @statuses ["ongoing", "finished"]
+  @timestamps_opts [type: :utc_datetime]
+
+  schema "original_series" do
+    field :name, :string
+    field :display_title, :string
+    field :author, :string
+    field :status, :string, default: "ongoing"
+    field :description, :string
+    field :cover, :string
+
+    field :chapter_count, :integer, virtual: true, default: 0
+    field :parody_count, :integer, virtual: true, default: 0
+
+    has_many :chapters, Manga
+
+    timestamps()
+  end
+
+  def statuses, do: @statuses
+
+  def changeset(original_series, attrs) do
+    original_series
+    |> cast(attrs, [:name, :display_title, :author, :status, :description, :cover])
+    |> update_change(:name, &normalize_name/1)
+    |> validate_required([:name, :status])
+    |> validate_length(:name, max: 120)
+    |> validate_length(:display_title, max: 160)
+    |> validate_length(:author, max: 120)
+    |> validate_inclusion(:status, @statuses)
+    |> maybe_put_default_display_title()
+    |> unique_constraint(:name)
+  end
+
+  defp maybe_put_default_display_title(changeset) do
+    case {get_field(changeset, :display_title), get_field(changeset, :name)} do
+      {display_title, name} when display_title in [nil, ""] and is_binary(name) ->
+        put_change(changeset, :display_title, default_display_title(name))
+
+      _display_title_present_or_no_name ->
+        changeset
+    end
+  end
+
+  defp default_display_title(name) do
+    name
+    |> String.replace("_", " ")
+    |> String.split(~r/\s+/, trim: true)
+    |> Enum.map_join(" ", &String.capitalize/1)
+  end
+
+  def normalize_name(name), do: MangaField.normalize_name(name)
+end

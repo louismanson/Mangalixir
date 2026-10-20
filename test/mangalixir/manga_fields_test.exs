@@ -17,11 +17,18 @@ defmodule Mangalixir.MangaFieldsTest do
     test "stores field names in lowercase with underscores" do
       assert {:ok, field} =
                MangaFields.create_manga_field(%{
-                 kind: "series",
-                 name: "Original Work"
+                 kind: "character",
+                 name: "Chizuru Ichinose"
                })
 
-      assert field.name == "original_work"
+      assert field.name == "chizuru_ichinose"
+    end
+
+    test "series are not a manga field kind" do
+      assert {:error, changeset} =
+               MangaFields.create_manga_field(%{kind: "series", name: "Naruto"})
+
+      assert "is invalid" in errors_on(changeset).kind
     end
   end
 end

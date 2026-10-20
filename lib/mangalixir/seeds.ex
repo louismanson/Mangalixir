@@ -50,18 +50,13 @@ defmodule Mangalixir.Seeds do
 
   @characters []
 
-  @series [
-    "original"
-  ]
-
   @manga_fields %{
     "artist" => @artists,
     "tag" => @tags,
     "circle" => @circles,
     "type" => @types,
     "language" => @languages,
-    "character" => @characters,
-    "series" => @series
+    "character" => @characters
   }
 
   def seed! do
@@ -107,11 +102,8 @@ defmodule Mangalixir.Seeds do
 
     @manga_fields
     |> Enum.flat_map(fn {kind, names} ->
-      if kind not in valid_kinds do
-        raise ArgumentError, "unknown manga field kind #{inspect(kind)}"
-      end
-
       kind
+      |> ensure_valid_kind!(valid_kinds)
       |> manga_field_names(names)
       |> normalize_names()
       |> Enum.map(fn name ->
@@ -124,6 +116,17 @@ defmodule Mangalixir.Seeds do
       end)
     end)
   end
+
+  defp ensure_valid_kind!(kind, valid_kinds) do
+    valid_kinds
+    |> Enum.member?(kind)
+    |> valid_kind!(kind)
+  end
+
+  defp valid_kind!(true = _valid?, kind), do: kind
+
+  defp valid_kind!(false = _valid?, kind),
+    do: raise(ArgumentError, "unknown manga field kind #{inspect(kind)}")
 
   defp normalize_names(names) do
     names

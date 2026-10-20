@@ -55,22 +55,39 @@ defmodule MangalixirWeb.PageHTML do
     |> Enum.map(&{manga_field_option_label(kind, &1.name), &1.name})
   end
 
-  def series_options(series) do
-    Enum.map(series, &{series_title(&1), &1.id})
+  def original_series_options(original_series) do
+    Enum.map(original_series, &{original_series_title(&1), &1.id})
   end
 
-  def series_title(%{display_title: display_title})
+  @doc """
+  Options for the parodied "Series" select: original series, names already used
+  by other mangas, and the values currently selected in the form.
+  """
+  def series_options(original_series, series_names, selected) do
+    original_series_options = Enum.map(original_series, &{original_series_title(&1), &1.name})
+    known_names = MapSet.new(original_series_options, &elem(&1, 1))
+
+    extra_options =
+      (series_names ++ List.wrap(selected))
+      |> Enum.reject(&(&1 in [nil, ""] or MapSet.member?(known_names, &1)))
+      |> Enum.uniq()
+      |> Enum.map(&{manga_text(&1), &1})
+
+    Enum.sort_by(original_series_options ++ extra_options, &String.downcase(elem(&1, 0)))
+  end
+
+  def original_series_title(%{display_title: display_title})
       when is_binary(display_title) and display_title != "" do
     display_title
   end
 
-  def series_title(%{name: name}), do: manga_text(name)
-  def series_title(_), do: ""
+  def original_series_title(%{name: name}), do: manga_text(name)
+  def original_series_title(_), do: ""
 
-  def series_cover(%{cover: cover}) when is_binary(cover) and cover != "", do: cover
+  def original_series_cover(%{cover: cover}) when is_binary(cover) and cover != "", do: cover
 
-  def series_cover(%{mangas: mangas}) when is_list(mangas) do
-    Enum.find_value(mangas, fn manga ->
+  def original_series_cover(%{chapters: chapters}) when is_list(chapters) do
+    Enum.find_value(chapters, fn manga ->
       case manga.files do
         [first_file | _] -> first_file
         _ -> nil
@@ -78,16 +95,15 @@ defmodule MangalixirWeb.PageHTML do
     end)
   end
 
-  def series_cover(_), do: nil
+  def original_series_cover(_), do: nil
 
-  def series_status_label("finished"), do: gettext("Finished")
-  def series_status_label(_), do: gettext("Ongoing")
+  def original_series_status_label("finished"), do: gettext("Finished")
+  def original_series_status_label(_), do: gettext("Ongoing")
 
   alias Mangalixir.Mangas.Manga
 
   def original_chapter?(manga), do: Manga.original_chapter?(manga)
   def parody?(manga), do: Manga.parody?(manga)
-  def standalone_original?(manga), do: Manga.standalone_original?(manga)
 
   def chapter_badge_label(%{chapter_number: chapter_number}) when not is_nil(chapter_number) do
     gettext("Chapter %{num}", num: chapter_number)
@@ -97,15 +113,24 @@ defmodule MangalixirWeb.PageHTML do
 
   def chapter_label(%{chapter_number: chapter_number, title: title})
       when not is_nil(chapter_number) do
-    if title in [nil, "", "Capítulo #{chapter_number}", "Chapter #{chapter_number}"] do
-      gettext("Chapter %{number}", number: chapter_number)
-    else
-      "#{gettext("Chapter %{number}", number: chapter_number)} - #{manga_text(title)}"
-    end
+    title
+    |> default_chapter_title?(chapter_number)
+    |> chapter_label_text(chapter_number, title)
   end
 
   def chapter_label(%{title: title}), do: manga_text(title)
   def chapter_label(_), do: ""
+
+  defp default_chapter_title?(title, _chapter_number) when title in [nil, ""], do: true
+
+  defp default_chapter_title?(title, chapter_number),
+    do: title in ["Capítulo #{chapter_number}", "Chapter #{chapter_number}"]
+
+  defp chapter_label_text(true = _default_title?, chapter_number, _title),
+    do: gettext("Chapter %{number}", number: chapter_number)
+
+  defp chapter_label_text(false = _default_title?, chapter_number, title),
+    do: "#{gettext("Chapter %{number}", number: chapter_number)} - #{manga_text(title)}"
 
   def manga_field_option_label("tag", name), do: tag_label(name)
   def manga_field_option_label(_kind, name), do: manga_text(name)
@@ -140,18 +165,18 @@ defmodule MangalixirWeb.PageHTML do
     manga_field_value_path("tag", name)
   end
 
-  def parody_path(name) when is_binary(name) do
-    manga_field_value_path("parody", name)
+  def series_path(name) when is_binary(name) do
+    manga_field_value_path("series", name)
   end
 
   def manga_field_index_path("artist"), do: ~p"/artists"
-  def manga_field_index_path("parody"), do: ~p"/parodies"
   def manga_field_index_path("tag"), do: ~p"/tags"
   def manga_field_index_path("circle"), do: ~p"/circles"
   def manga_field_index_path("type"), do: ~p"/types"
   def manga_field_index_path("language"), do: ~p"/languages"
   def manga_field_index_path("character"), do: ~p"/characters"
   def manga_field_index_path("series"), do: ~p"/series"
+  def manga_field_index_path("original_series"), do: ~p"/original-series"
 
   def manga_field_value_path(kind, name) when is_binary(name) do
     manga_field_index_path(kind) <> "/" <> URI.encode(name, &URI.char_unreserved?/1)
@@ -161,33 +186,33 @@ defmodule MangalixirWeb.PageHTML do
   def admin_scope?(_scope), do: false
 
   def manga_kind_label("artist"), do: "Artists"
-  def manga_kind_label("parody"), do: "Parodies"
   def manga_kind_label("tag"), do: "Tags"
   def manga_kind_label("circle"), do: "Circles"
   def manga_kind_label("type"), do: "Types"
   def manga_kind_label("language"), do: "Languages"
   def manga_kind_label("character"), do: "Characters"
   def manga_kind_label("series"), do: "Series"
+  def manga_kind_label("original_series"), do: "Original series"
   def manga_kind_label(kind), do: kind
 
   def manga_kind_singular_label("artist"), do: gettext("artist")
-  def manga_kind_singular_label("parody"), do: gettext("parody")
   def manga_kind_singular_label("tag"), do: gettext("tag")
   def manga_kind_singular_label("circle"), do: gettext("circle")
   def manga_kind_singular_label("type"), do: gettext("type")
   def manga_kind_singular_label("language"), do: gettext("language")
   def manga_kind_singular_label("character"), do: gettext("character")
   def manga_kind_singular_label("series"), do: gettext("series")
+  def manga_kind_singular_label("original_series"), do: gettext("original series")
   def manga_kind_singular_label(kind), do: kind
 
   def manga_kind_collection_title("artist"), do: gettext("Created artists")
-  def manga_kind_collection_title("parody"), do: gettext("Created parodies")
   def manga_kind_collection_title("tag"), do: gettext("Created tags")
   def manga_kind_collection_title("circle"), do: gettext("Created circles")
   def manga_kind_collection_title("type"), do: gettext("Created types")
   def manga_kind_collection_title("language"), do: gettext("Created languages")
   def manga_kind_collection_title("character"), do: gettext("Created characters")
-  def manga_kind_collection_title("series"), do: gettext("Created series")
+  def manga_kind_collection_title("series"), do: gettext("Series")
+  def manga_kind_collection_title("original_series"), do: gettext("Original series")
   def manga_kind_collection_title(kind), do: manga_kind_label(kind)
 
   def manga_kind_collection_description("tag") do
@@ -201,13 +226,15 @@ defmodule MangalixirWeb.PageHTML do
   end
 
   def manga_kind_empty_title("artist"), do: gettext("No artists have been created yet")
-  def manga_kind_empty_title("parody"), do: gettext("No parodies have been created yet")
   def manga_kind_empty_title("tag"), do: gettext("No tags have been created yet")
   def manga_kind_empty_title("circle"), do: gettext("No circles have been created yet")
   def manga_kind_empty_title("type"), do: gettext("No types have been created yet")
   def manga_kind_empty_title("language"), do: gettext("No languages have been created yet")
   def manga_kind_empty_title("character"), do: gettext("No characters have been created yet")
   def manga_kind_empty_title("series"), do: gettext("No series have been created yet")
+
+  def manga_kind_empty_title("original_series"),
+    do: gettext("No original series have been created yet")
 
   def manga_kind_empty_title(kind),
     do: gettext("No %{kind} values have been created yet", kind: kind)
@@ -219,19 +246,16 @@ defmodule MangalixirWeb.PageHTML do
   end
 
   def manga_kind_create_label("artist"), do: gettext("Create artists")
-  def manga_kind_create_label("parody"), do: gettext("Create parodies")
   def manga_kind_create_label("tag"), do: gettext("Create tags")
   def manga_kind_create_label("circle"), do: gettext("Create circles")
   def manga_kind_create_label("type"), do: gettext("Create types")
   def manga_kind_create_label("language"), do: gettext("Create languages")
   def manga_kind_create_label("character"), do: gettext("Create characters")
   def manga_kind_create_label("series"), do: gettext("Create series")
+  def manga_kind_create_label("original_series"), do: gettext("Create original series")
   def manga_kind_create_label(kind), do: gettext("Create %{kind}", kind: kind)
 
   def manga_kind_count_label("artist", count), do: ngettext("1 artist", "%{count} artists", count)
-
-  def manga_kind_count_label("parody", count),
-    do: ngettext("1 parody", "%{count} parodies", count)
 
   def manga_kind_count_label("tag", count), do: ngettext("1 tag", "%{count} tags", count)
   def manga_kind_count_label("circle", count), do: ngettext("1 circle", "%{count} circles", count)
@@ -245,17 +269,20 @@ defmodule MangalixirWeb.PageHTML do
 
   def manga_kind_count_label("series", count), do: ngettext("1 series", "%{count} series", count)
 
+  def manga_kind_count_label("original_series", count),
+    do: ngettext("1 original series", "%{count} original series", count)
+
   def manga_kind_count_label(_kind, count),
     do: ngettext("1 value", "%{count} values", count)
 
   def manga_kind_icon("artist"), do: "hero-user"
-  def manga_kind_icon("parody"), do: "hero-film"
   def manga_kind_icon("tag"), do: "hero-tag"
   def manga_kind_icon("circle"), do: "hero-users"
   def manga_kind_icon("type"), do: "hero-rectangle-stack"
   def manga_kind_icon("language"), do: "hero-language"
   def manga_kind_icon("character"), do: "hero-sparkles"
   def manga_kind_icon("series"), do: "hero-film"
+  def manga_kind_icon("original_series"), do: "hero-book-open"
   def manga_kind_icon(_kind), do: "hero-bookmark"
 
   def manga_kind_page_dom_id(kind), do: "#{manga_kind_route_prefix(kind)}-page"
@@ -274,36 +301,102 @@ defmodule MangalixirWeb.PageHTML do
   end
 
   def manga_field_dom_id(kind, name) when is_binary(name) do
-    slug =
-      name
-      |> String.downcase()
-      |> String.replace(~r/[^a-z0-9_-]+/u, "-")
-      |> String.trim("-")
-
-    dom_prefix = manga_kind_dom_prefix(kind)
-
-    if slug == "", do: dom_prefix, else: "#{dom_prefix}-#{slug}"
+    name
+    |> String.downcase()
+    |> String.replace(~r/[^a-z0-9_-]+/u, "-")
+    |> String.trim("-")
+    |> prefixed_dom_id(manga_kind_dom_prefix(kind))
   end
 
+  defp prefixed_dom_id("", dom_prefix), do: dom_prefix
+  defp prefixed_dom_id(slug, dom_prefix), do: "#{dom_prefix}-#{slug}"
+
   defp manga_kind_dom_prefix("artist"), do: "artist"
-  defp manga_kind_dom_prefix("parody"), do: "parody"
   defp manga_kind_dom_prefix("tag"), do: "tag"
   defp manga_kind_dom_prefix("circle"), do: "circle"
   defp manga_kind_dom_prefix("type"), do: "type"
   defp manga_kind_dom_prefix("language"), do: "language"
   defp manga_kind_dom_prefix("character"), do: "character"
   defp manga_kind_dom_prefix("series"), do: "series"
+  defp manga_kind_dom_prefix("original_series"), do: "original-series"
   defp manga_kind_dom_prefix(kind), do: kind
 
   defp manga_kind_route_prefix("artist"), do: "artists"
-  defp manga_kind_route_prefix("parody"), do: "parodies"
   defp manga_kind_route_prefix("tag"), do: "tags"
   defp manga_kind_route_prefix("circle"), do: "circles"
   defp manga_kind_route_prefix("type"), do: "types"
   defp manga_kind_route_prefix("language"), do: "languages"
   defp manga_kind_route_prefix("character"), do: "characters"
   defp manga_kind_route_prefix("series"), do: "series"
+  defp manga_kind_route_prefix("original_series"), do: "original-series"
   defp manga_kind_route_prefix(kind), do: kind
+
+  attr :form, Phoenix.HTML.Form, required: true
+  attr :statuses, :list, required: true
+
+  def original_series_form_fields(assigns) do
+    ~H"""
+    <div class="grid gap-4">
+      <.input
+        field={@form[:name]}
+        id="original-series-name"
+        label={gettext("Name")}
+        placeholder={gettext("e.g. Kanojo Okarishimasu")}
+        class={manga_input_class()}
+        error_class={manga_input_error_class()}
+        maxlength="120"
+        required
+      />
+      <p class="-mt-2 text-xs leading-5 text-zinc-500">
+        {gettext(
+          "Parodies are linked by this name, exactly as it appears in the Series field of info.txt."
+        )}
+      </p>
+      <.input
+        field={@form[:display_title]}
+        id="original-series-display-title"
+        label={gettext("Display title")}
+        class={manga_input_class()}
+        error_class={manga_input_error_class()}
+        maxlength="160"
+      />
+      <.input
+        field={@form[:author]}
+        id="original-series-author"
+        label={gettext("Author")}
+        class={manga_input_class()}
+        error_class={manga_input_error_class()}
+        maxlength="120"
+      />
+      <.input
+        field={@form[:status]}
+        id="original-series-status"
+        type="select"
+        label={gettext("Status")}
+        options={Enum.map(@statuses, &{original_series_status_label(&1), &1})}
+        class={manga_input_class()}
+        error_class={manga_input_error_class()}
+      />
+      <.input
+        field={@form[:cover]}
+        id="original-series-cover"
+        label={gettext("Cover URL")}
+        placeholder="/uploads/series/cover.jpg"
+        class={manga_input_class()}
+        error_class={manga_input_error_class()}
+      />
+      <.input
+        field={@form[:description]}
+        id="original-series-description"
+        type="textarea"
+        label={gettext("Description")}
+        class={manga_textarea_class()}
+        error_class={manga_input_error_class()}
+        rows="4"
+      />
+    </div>
+    """
+  end
 
   def delete_manga_form do
     Phoenix.Component.to_form(%{}, as: :delete_manga)

@@ -36,10 +36,10 @@ defmodule MangalixirWeb.Router do
     get "/languages/:language_name", PageController, :language
     get "/characters", PageController, :characters
     get "/characters/:character_name", PageController, :character
-    get "/parodies", PageController, :parodies
-    get "/parodies/:parody_name", PageController, :parody
     get "/series", PageController, :series
-    get "/series/:series_name", PageController, :series_show
+    get "/series/:series_name", PageController, :series_mangas
+    get "/original-series", PageController, :original_series
+    get "/original-series/:original_series_name", PageController, :original_series_show
     get "/tags", PageController, :tags
     get "/tags/:tag_name", PageController, :tag
     get "/mangas/:id", PageController, :show_manga
@@ -53,6 +53,10 @@ defmodule MangalixirWeb.Router do
     get "/manga-fields", PageController, :manga_fields
     post "/manga-fields", PageController, :create_manga_field
     delete "/manga-fields/:id", PageController, :delete_manga_field
+    get "/original-series", PageController, :admin_original_series
+    post "/original-series", PageController, :create_original_series
+    get "/original-series/:id/edit", PageController, :edit_original_series
+    put "/original-series/:id", PageController, :update_original_series
     get "/mangas/new", PageController, :new_manga
     post "/mangas", PageController, :create_manga
     get "/mangas/import", PageController, :import_mangas_new

@@ -38,3 +38,7 @@ hitofak-*.tar
 npm-debug.log
 /assets/node_modules/
 
+# macOS Finder metadata files.
+.DS_Store
+
+.taste-skill/

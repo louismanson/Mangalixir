@@ -2,19 +2,6 @@ defmodule Mangalixir.Repo.Migrations.CreateMangas do
   use Ecto.Migration
 
   def change do
-    create table(:series) do
-      add :name, :string, null: false
-      add :display_title, :string
-      add :author, :string
-      add :status, :string, default: "ongoing"
-      add :description, :text
-      add :cover, :string
-
-      timestamps(type: :utc_datetime)
-    end
-
-    create unique_index(:series, [:name])
-
     create table(:mangas) do
       add :title, :string, null: false
       add :alternative_title, :string
@@ -25,16 +12,26 @@ defmodule Mangalixir.Repo.Migrations.CreateMangas do
       add :type, :string
       add :language, :string
       add :files, {:array, :string}, null: false, default: []
-      add :parodys, {:array, :string}, null: false, default: []
+      add :series, {:array, :string}, null: false, default: []
       add :characters, {:array, :string}, null: false, default: []
       add :finished, :boolean, null: false, default: false
+      add :original_series_id, references(:original_series, on_delete: :restrict)
       add :chapter_number, :decimal, precision: 6, scale: 1
-      add :series_id, references(:series, on_delete: :nilify_all)
 
       timestamps(type: :utc_datetime)
     end
 
-    create index(:mangas, [:series_id, :chapter_number])
-    create index(:mangas, [:parodys], using: :gin)
+    create index(:mangas, [:original_series_id, :chapter_number])
+    create index(:mangas, [:series], using: :gin)
+
+    create unique_index(
+             :mangas,
+             [:original_series_id, :chapter_number, "coalesce(language, '')"],
+             name: :mangas_original_series_chapter_language_index
+           )
+
+    create constraint(:mangas, :chapter_number_requires_original_series,
+             check: "chapter_number IS NULL OR original_series_id IS NOT NULL"
+           )
   end
 end

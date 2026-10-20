@@ -6,6 +6,7 @@ defmodule MangalixirWeb.PageController do
   alias Mangalixir.MangaImports
   alias Mangalixir.Mangas
   alias Mangalixir.Mangas.Manga
+  alias Mangalixir.Mangas.OriginalSeries
 
   import Phoenix.Component, only: [to_form: 1]
 
@@ -14,14 +15,12 @@ defmodule MangalixirWeb.PageController do
   def home(conn, params) do
     search_query = manga_search_query(params)
     mangas = Mangas.search_mangas(search_query, standalone_only: true)
-    series_list = Mangas.search_series(search_query)
+    original_series_list = Mangas.search_original_series(search_query)
 
     render(conn, :home,
       mangas: mangas,
-      series_list: series_list,
-      current_series: nil,
-      original_chapters: [],
-      parodies: [],
+      original_series_list: original_series_list,
+      current_original_series: nil,
       view_mode: :default,
       selected_field_kind: nil,
       selected_field_value: nil,
@@ -61,38 +60,57 @@ defmodule MangalixirWeb.PageController do
   def character(conn, %{"character_name" => character_name}),
     do: render_mangas_by_field(conn, "character", character_name)
 
-  def series(conn, _params), do: render_series(conn)
+  def series(conn, _params) do
+    fields =
+      Mangas.list_series_names_with_counts()
+      |> Enum.map(&Map.take(&1, [:name, :manga_count]))
 
-  def series_show(conn, %{"series_name" => series_name} = params) do
-    series = Mangas.get_series_by_name!(series_name)
-    parodies = Mangas.list_parodies_for_series(series)
-    original_chapters = series.mangas
-    view_mode = if params["view"] == "original", do: :original_chapters, else: :parodies
+    render(conn, :manga_field_values, field_kind: "series", fields: fields)
+  end
 
-    mangas =
-      case view_mode do
-        :original_chapters -> original_chapters
-        :parodies -> parodies
-      end
+  def series_mangas(conn, %{"series_name" => series_name}) do
+    series_name
+    |> Mangas.get_original_series_by_name()
+    |> render_series_mangas(conn, series_name)
+  end
+
+  defp render_series_mangas(%OriginalSeries{name: name}, conn, _series_name),
+    do: redirect(conn, to: ~p"/original-series/#{name}?view=parodies")
+
+  defp render_series_mangas(nil, conn, series_name),
+    do: render_mangas_by_field(conn, "series", series_name)
+
+  def original_series(conn, _params) do
+    fields =
+      Mangas.list_original_series_with_counts()
+      |> Enum.map(&%{name: &1.name, manga_count: &1.chapter_count, cover: &1.cover})
+
+    render(conn, :manga_field_values, field_kind: "original_series", fields: fields)
+  end
+
+  def original_series_show(conn, %{"original_series_name" => name} = params) do
+    original_series = Mangas.get_original_series_by_name!(name)
+    view_mode = original_series_view_mode(params["view"])
 
     render(conn, :home,
-      mangas: mangas,
-      series_list: [],
-      current_series: series,
-      original_chapters: original_chapters,
-      parodies: parodies,
+      mangas: original_series_mangas(original_series, view_mode),
+      original_series_list: [],
+      current_original_series: original_series,
       view_mode: view_mode,
-      selected_field_kind: "series",
-      selected_field_value: series_name,
+      selected_field_kind: "original_series",
+      selected_field_value: name,
       search_query: "",
       manga_field_suggestions: []
     )
   end
 
-  def parodies(conn, _params), do: render_manga_field_values(conn, "parody")
+  defp original_series_view_mode("parodies"), do: :parodies
+  defp original_series_view_mode(_view), do: :original_chapters
 
-  def parody(conn, %{"parody_name" => parody_name}),
-    do: render_mangas_by_field(conn, "parody", parody_name)
+  defp original_series_mangas(original_series, :original_chapters), do: original_series.chapters
+
+  defp original_series_mangas(original_series, :parodies),
+    do: Mangas.list_parodies_for_original_series(original_series)
 
   def show_manga(conn, %{"id" => id} = params) do
     manga = Mangas.get_manga!(id)
@@ -165,7 +183,7 @@ defmodule MangalixirWeb.PageController do
   end
 
   def import_mangas_new(conn, _params) do
-    render(conn, :import_mangas)
+    render_import_mangas(conn)
   end
 
   def manga_fields(conn, _params) do
@@ -173,8 +191,6 @@ defmodule MangalixirWeb.PageController do
   end
 
   def create_manga_field(conn, %{"manga_field" => manga_field_params}) do
-    create_series_from_manga_field_params(manga_field_params)
-
     case MangaFields.create_manga_field(normalize_manga_field_params(manga_field_params)) do
       {:ok, _manga_field} ->
         conn
@@ -244,13 +260,13 @@ defmodule MangalixirWeb.PageController do
     end
   end
 
-  def import_mangas(conn, %{"manga_import" => %{"page_files" => page_uploads}}) do
-    case MangaImports.import_many_page_uploads(page_uploads) do
+  def import_mangas(conn, %{"manga_import" => %{"page_files" => page_uploads} = import_params}) do
+    case MangaImports.import_many_page_uploads(page_uploads, import_params["original_series_id"]) do
       %{imported_count: 0} ->
         conn
         |> put_flash(:error, gettext("Select a folder that contains manga folders."))
         |> put_status(:unprocessable_entity)
-        |> render(:import_mangas)
+        |> render_import_mangas()
 
       %{imported_count: imported_count, skipped_count: 0} ->
         conn
@@ -285,7 +301,68 @@ defmodule MangalixirWeb.PageController do
     conn
     |> put_flash(:error, gettext("Select a folder that contains manga folders."))
     |> put_status(:unprocessable_entity)
-    |> render(:import_mangas)
+    |> render_import_mangas()
+  end
+
+  def admin_original_series(conn, _params) do
+    render_admin_original_series(conn, Mangas.change_original_series(%OriginalSeries{}))
+  end
+
+  def create_original_series(conn, %{"original_series" => original_series_params}) do
+    case Mangas.create_original_series(original_series_params) do
+      {:ok, _original_series} ->
+        conn
+        |> put_flash(:info, gettext("Original series created successfully."))
+        |> redirect(to: ~p"/admin/original-series")
+
+      {:error, changeset} ->
+        conn
+        |> put_flash(:error, gettext("Please review the original series details."))
+        |> render_admin_original_series(changeset, :unprocessable_entity)
+    end
+  end
+
+  def edit_original_series(conn, %{"id" => id}) do
+    original_series = Mangas.get_original_series!(id)
+
+    render(conn, :edit_original_series,
+      original_series: original_series,
+      form: to_form(Mangas.change_original_series(original_series))
+    )
+  end
+
+  def update_original_series(conn, %{"id" => id, "original_series" => original_series_params}) do
+    original_series = Mangas.get_original_series!(id)
+
+    case Mangas.update_original_series(original_series, original_series_params) do
+      {:ok, _original_series} ->
+        conn
+        |> put_flash(:info, gettext("Original series updated successfully."))
+        |> redirect(to: ~p"/admin/original-series")
+
+      {:error, changeset} ->
+        conn
+        |> put_flash(:error, gettext("Please review the original series details."))
+        |> put_status(:unprocessable_entity)
+        |> render(:edit_original_series,
+          original_series: original_series,
+          form: to_form(changeset)
+        )
+    end
+  end
+
+  defp render_admin_original_series(conn, changeset, status \\ :ok) do
+    conn
+    |> put_status(status)
+    |> render(:admin_original_series,
+      form: to_form(changeset),
+      original_series_list: Mangas.list_original_series_with_counts(),
+      statuses: OriginalSeries.statuses()
+    )
+  end
+
+  defp render_import_mangas(conn) do
+    render(conn, :import_mangas, original_series: Mangas.list_original_series())
   end
 
   def edit_manga(conn, %{"id" => id}) do
@@ -362,7 +439,8 @@ defmodule MangalixirWeb.PageController do
     |> render(:new_manga,
       form: to_form(changeset),
       manga_fields: MangaFields.grouped_manga_fields(),
-      series: Mangas.list_series(),
+      original_series: Mangas.list_original_series(),
+      series_names: Enum.map(Mangas.list_series_names_with_counts(), & &1.name),
       manga: Keyword.get(opts, :manga),
       page_title: Keyword.fetch!(opts, :page_title),
       page_description: Keyword.fetch!(opts, :page_description),
@@ -414,7 +492,6 @@ defmodule MangalixirWeb.PageController do
   defp manga_field_kind_label("type"), do: gettext("Type")
   defp manga_field_kind_label("language"), do: gettext("Language")
   defp manga_field_kind_label("character"), do: gettext("Character")
-  defp manga_field_kind_label("series"), do: gettext("Series")
   defp manga_field_kind_label(kind), do: kind
 
   defp render_manga_fields(conn, changeset, status \\ :ok) do
@@ -435,7 +512,6 @@ defmodule MangalixirWeb.PageController do
 
     fields =
       kind
-      |> manga_field_catalog_kind()
       |> MangaFields.list_manga_fields()
       |> Enum.map(fn field ->
         %{name: field.name, manga_count: Map.get(usage_counts, field.name, 0)}
@@ -444,29 +520,13 @@ defmodule MangalixirWeb.PageController do
     render(conn, :manga_field_values, field_kind: kind, fields: fields)
   end
 
-  defp render_series(conn) do
-    fields =
-      Mangas.list_series_with_counts()
-      |> Enum.map(fn series ->
-        %{
-          name: series.name,
-          manga_count: length(series.mangas),
-          cover: series.cover
-        }
-      end)
-
-    render(conn, :manga_field_values, field_kind: "series", fields: fields)
-  end
-
   defp render_mangas_by_field(conn, kind, value) do
     mangas = Mangas.list_mangas_by_field(kind, value)
 
     render(conn, :home,
       mangas: mangas,
-      series_list: [],
-      current_series: nil,
-      original_chapters: [],
-      parodies: [],
+      original_series_list: [],
+      current_original_series: nil,
       view_mode: :default,
       selected_field_kind: kind,
       selected_field_value: value,
@@ -481,12 +541,6 @@ defmodule MangalixirWeb.PageController do
   defp manga_field_values(manga, "type"), do: present_text_value(manga.type)
   defp manga_field_values(manga, "language"), do: present_text_value(manga.language)
   defp manga_field_values(manga, "character"), do: manga.characters
-  defp manga_field_values(%{series: %{name: name}}, "series"), do: [name]
-  defp manga_field_values(_manga, "series"), do: []
-  defp manga_field_values(manga, "parody"), do: manga.parodys
-
-  defp manga_field_catalog_kind("parody"), do: "series"
-  defp manga_field_catalog_kind(kind), do: kind
 
   defp present_text_value(value) when value in [nil, ""], do: []
   defp present_text_value(value), do: [value]
@@ -499,20 +553,12 @@ defmodule MangalixirWeb.PageController do
 
   defp normalize_manga_field_params(%{"kind" => "tag", "gender" => gender} = params)
        when gender in ["female", "male"] do
-    name = tag_base_name(params["name"])
-
     params
-    |> Map.put("name", if(name == "", do: "", else: "#{gender}:#{name}"))
+    |> Map.put("name", params["name"] |> tag_base_name() |> gendered_tag_name(gender))
     |> Map.delete("gender")
   end
 
   defp normalize_manga_field_params(params), do: Map.delete(params, "gender")
-
-  defp create_series_from_manga_field_params(%{"kind" => "series", "name" => name}) do
-    Mangas.get_or_create_series(name)
-  end
-
-  defp create_series_from_manga_field_params(_params), do: :ok
 
   defp tag_base_name(name) when is_binary(name) do
     name
@@ -523,6 +569,9 @@ defmodule MangalixirWeb.PageController do
   end
 
   defp tag_base_name(_name), do: ""
+
+  defp gendered_tag_name("", _gender), do: ""
+  defp gendered_tag_name(name, gender), do: "#{gender}:#{name}"
 
   defp gallery_page_number(page, files) do
     page_count = gallery_page_count(files)

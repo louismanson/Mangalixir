@@ -79,10 +79,10 @@
               href={manga_field_value_path(@field_kind, field.name)}
               class={[
                 "group overflow-hidden rounded-lg border border-zinc-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-md",
-                @field_kind != "series" && "p-5"
+                @field_kind != "original_series" && "p-5"
               ]}
             >
-              <div :if={@field_kind == "series"} class="aspect-[3/4] bg-zinc-100">
+              <div :if={@field_kind == "original_series"} class="aspect-[3/4] bg-zinc-100">
                 <%= if Map.get(field, :cover) not in [nil, ""] do %>
                   <img
                     src={field.cover}
@@ -102,7 +102,7 @@
 
               <div class={[
                 "flex items-start justify-between gap-4",
-                @field_kind == "series" && "p-5"
+                @field_kind == "original_series" && "p-5"
               ]}>
                 <div class="min-w-0">
                   <div>

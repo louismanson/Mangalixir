@@ -228,6 +228,7 @@ defmodule MangalixirWeb.CoreComponents do
           type="file"
           name={@name}
           id={@id}
+          multiple={@multiple}
           class={[
             @class || "w-full file-input",
             @errors != [] && (@error_class || "file-input-error")
