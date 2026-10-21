@@ -136,7 +136,17 @@
                 <span class="size-4 animate-spin rounded-full border-2 border-purple-200 border-t-purple-700">
                 </span>
                 <span>{gettext("Saving manga. Keep this page open.")}</span>
+                <span data-submitting-form-progress class="ml-auto tabular-nums text-purple-600">
+                </span>
               </div>
+              <p
+                id="manga-submit-error"
+                data-submitting-form-error
+                role="alert"
+                class="mt-4 hidden rounded-md border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-700"
+              >
+                {gettext("The upload failed. Check your connection and try again.")}
+              </p>
             </div>
           </div>
 

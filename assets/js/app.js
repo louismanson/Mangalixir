@@ -94,10 +94,13 @@ const initMangaFieldGenderControl = () => {
   syncGenderVisibility()
 }
 
+const submitButtonContents = new WeakMap()
+
 const applySubmittingFormState = form => {
   const inputs = Array.from(form.querySelectorAll("[data-submitting-form-input]"))
   const submitButton = form.querySelector("[data-submitting-form-submit]")
   const status = form.querySelector("[data-submitting-form-status]")
+  const error = form.querySelector("[data-submitting-form-error]")
   const cancelLink = form.querySelector("[data-submitting-form-cancel]")
 
   if (!submitButton) return
@@ -105,6 +108,7 @@ const applySubmittingFormState = form => {
   submitButton.disabled = true
   submitButton.dataset.originalLabel = submitButton.textContent.trim()
   submitButton.classList.add("cursor-not-allowed", "opacity-75")
+  submitButtonContents.set(submitButton, Array.from(submitButton.childNodes))
   submitButton.replaceChildren()
 
   const spinner = document.createElement("span")
@@ -125,6 +129,7 @@ const applySubmittingFormState = form => {
   })
 
   if (status) status.classList.replace("hidden", "flex")
+  if (error) error.classList.add("hidden")
 
   if (cancelLink) {
     cancelLink.setAttribute("aria-disabled", "true")
@@ -132,9 +137,99 @@ const applySubmittingFormState = form => {
   }
 }
 
+const resetSubmittingFormState = form => {
+  const inputs = Array.from(form.querySelectorAll("[data-submitting-form-input]"))
+  const submitButton = form.querySelector("[data-submitting-form-submit]")
+  const status = form.querySelector("[data-submitting-form-status]")
+  const error = form.querySelector("[data-submitting-form-error]")
+  const cancelLink = form.querySelector("[data-submitting-form-cancel]")
+
+  if (!submitButton) return
+
+  submitButton.disabled = false
+  submitButton.classList.remove("cursor-not-allowed", "opacity-75")
+  submitButton.replaceChildren(...(submitButtonContents.get(submitButton) || []))
+
+  inputs.forEach(input => {
+    input.removeAttribute("aria-disabled")
+    input.classList.remove("pointer-events-none", "opacity-70")
+    input.disabled = false
+  })
+
+  if (status) status.classList.replace("flex", "hidden")
+  if (error) error.classList.remove("hidden")
+
+  if (cancelLink) {
+    cancelLink.removeAttribute("aria-disabled")
+    cancelLink.classList.remove("pointer-events-none", "opacity-50")
+  }
+}
+
+const selectedFileInputs = form =>
+  Array.from(form.querySelectorAll("input[type='file']")).filter(input => input.files?.length > 0)
+
+// Keep each file's folder path as its filename: the server reads manga folders and metadata from it.
+const folderUploadFormData = (form, fileInputs) => {
+  const formData = new FormData(form)
+
+  fileInputs.forEach(input => {
+    formData.delete(input.name)
+
+    Array.from(input.files).forEach(file => {
+      formData.append(input.name, file, file.webkitRelativePath || file.name)
+    })
+  })
+
+  return formData
+}
+
+const replaceDocument = (html, url) => {
+  if (url) window.history.replaceState(null, "", url)
+
+  window.liveSocket?.disconnect()
+  document.open()
+  document.write(html)
+  document.close()
+}
+
+// Safari kills the page when a form with a webkitdirectory input is submitted natively,
+// so folder uploads are sent with XHR and the server response replaces the page.
+const submitFolderUpload = (form, fileInputs) => {
+  const formData = folderUploadFormData(form, fileInputs)
+  const progress = form.querySelector("[data-submitting-form-progress]")
+  const xhr = new XMLHttpRequest()
+
+  applySubmittingFormState(form)
+
+  xhr.upload.addEventListener("progress", event => {
+    if (!progress || !event.lengthComputable) return
+
+    progress.textContent = `${Math.round((event.loaded / event.total) * 100)}%`
+  })
+
+  xhr.addEventListener("load", () => {
+    const redirectedUrl = xhr.responseURL && xhr.responseURL !== form.action ? xhr.responseURL : null
+
+    replaceDocument(xhr.responseText, redirectedUrl)
+  })
+
+  xhr.addEventListener("error", () => resetSubmittingFormState(form))
+  xhr.addEventListener("abort", () => resetSubmittingFormState(form))
+
+  xhr.open(form.method, form.action)
+  xhr.send(formData)
+}
+
 const initSubmittingForms = () => {
   document.querySelectorAll("[data-submitting-form]").forEach(form => {
-    form.addEventListener("submit", () => applySubmittingFormState(form))
+    form.addEventListener("submit", event => {
+      const fileInputs = selectedFileInputs(form)
+
+      if (fileInputs.length === 0) return applySubmittingFormState(form)
+
+      event.preventDefault()
+      submitFolderUpload(form, fileInputs)
+    })
   })
 }
 
