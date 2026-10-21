@@ -12,9 +12,11 @@ defmodule MangalixirWeb.PageControllerTest do
       |> Path.join("mangalixir-test-uploads-#{System.unique_integer([:positive])}")
 
     Application.put_env(:mangalixir, :manga_upload_dir, upload_dir)
+    Application.put_env(:mangalixir, :series_cover_upload_dir, Path.join(upload_dir, "series"))
 
     on_exit(fn ->
       Application.delete_env(:mangalixir, :manga_upload_dir)
+      Application.delete_env(:mangalixir, :series_cover_upload_dir)
       File.rm_rf!(upload_dir)
     end)
 
@@ -1237,6 +1239,65 @@ defmodule MangalixirWeb.PageControllerTest do
 
     assert %{name: "kanojo_okarishimasu", display_title: "Kanojo Okarishimasu"} =
              Mangas.get_original_series_by_name("kanojo okarishimasu")
+  end
+
+  test "POST /admin/original-series stores an uploaded cover image", %{admin_conn: conn} do
+    conn =
+      post(conn, ~p"/admin/original-series", %{
+        "original_series" => %{
+          "name" => "Moon Saga",
+          "cover_file" => page_upload_fixture("cover.PNG")
+        }
+      })
+
+    assert redirected_to(conn) == ~p"/admin/original-series"
+
+    %{cover: "/uploads/series/" <> stored_name} = Mangas.get_original_series_by_name("moon saga")
+
+    assert String.ends_with?(stored_name, ".png")
+
+    assert :mangalixir
+           |> Application.fetch_env!(:series_cover_upload_dir)
+           |> Path.join(stored_name)
+           |> File.read!() == "image"
+  end
+
+  test "POST /admin/original-series rejects non image covers", %{admin_conn: conn} do
+    conn =
+      post(conn, ~p"/admin/original-series", %{
+        "original_series" => %{
+          "name" => "Moon Saga",
+          "cover_file" => text_upload_fixture("cover.html", "cover.html", "<script></script>")
+        }
+      })
+
+    html = html_response(conn, 422) |> LazyHTML.from_fragment()
+    assert html |> LazyHTML.query_by_id("original-series-cover-file") |> Enum.count() == 1
+    assert Mangas.get_original_series_by_name("moon saga") == nil
+  end
+
+  test "PUT /admin/original-series/:id keeps the cover when no image is uploaded", %{
+    admin_conn: conn
+  } do
+    series = series_fixture(%{name: "Naruto", cover: "/uploads/series/naruto.jpg"})
+
+    edit_html =
+      conn
+      |> get(~p"/admin/original-series/#{series.id}/edit")
+      |> html_response(200)
+      |> LazyHTML.from_fragment()
+
+    assert edit_html
+           |> LazyHTML.query("#original-series-current-cover[src='/uploads/series/naruto.jpg']")
+           |> Enum.count() == 1
+
+    conn =
+      put(conn, ~p"/admin/original-series/#{series.id}", %{
+        "original_series" => %{"author" => "Masashi Kishimoto"}
+      })
+
+    assert redirected_to(conn) == ~p"/admin/original-series"
+    assert %{cover: "/uploads/series/naruto.jpg"} = Mangas.get_original_series!(series.id)
   end
 
   test "POST /admin/original-series re-renders the form on errors", %{admin_conn: conn} do

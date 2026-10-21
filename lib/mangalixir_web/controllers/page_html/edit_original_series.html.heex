@@ -38,6 +38,7 @@
         id="original-series-form"
         action={~p"/admin/original-series/#{@original_series.id}"}
         method="put"
+        multipart
         class="rounded-lg border border-zinc-200 bg-white p-5 shadow-sm sm:p-6"
       >
         <.original_series_form_fields

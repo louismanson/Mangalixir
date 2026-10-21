@@ -8,6 +8,7 @@ defmodule Mangalixir.Mangas.OriginalSeries do
   import Ecto.Changeset
 
   alias Mangalixir.MangaFields.MangaField
+  alias Mangalixir.Mangas.CoverUploads
   alias Mangalixir.Mangas.Manga
 
   @statuses ["ongoing", "finished"]
@@ -20,6 +21,7 @@ defmodule Mangalixir.Mangas.OriginalSeries do
     field :status, :string, default: "ongoing"
     field :description, :string
     field :cover, :string
+    field :cover_file, :any, virtual: true
 
     field :chapter_count, :integer, virtual: true, default: 0
     field :parody_count, :integer, virtual: true, default: 0
@@ -33,16 +35,28 @@ defmodule Mangalixir.Mangas.OriginalSeries do
 
   def changeset(original_series, attrs) do
     original_series
-    |> cast(attrs, [:name, :display_title, :author, :status, :description, :cover])
+    |> cast(attrs, [:name, :display_title, :author, :status, :description, :cover, :cover_file])
     |> update_change(:name, &normalize_name/1)
     |> validate_required([:name, :status])
     |> validate_length(:name, max: 120)
     |> validate_length(:display_title, max: 160)
     |> validate_length(:author, max: 120)
     |> validate_inclusion(:status, @statuses)
+    |> validate_change(:cover_file, &validate_cover_file/2)
     |> maybe_put_default_display_title()
     |> unique_constraint(:name)
   end
+
+  defp validate_cover_file(:cover_file, upload) do
+    upload
+    |> CoverUploads.image?()
+    |> cover_file_errors()
+  end
+
+  defp cover_file_errors(true), do: []
+
+  defp cover_file_errors(false),
+    do: [cover_file: "must be a JPG, PNG, GIF, WebP or AVIF image"]
 
   defp maybe_put_default_display_title(changeset) do
     case {get_field(changeset, :display_title), get_field(changeset, :name)} do

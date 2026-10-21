@@ -395,14 +395,43 @@ defmodule MangalixirWeb.PageHTML do
         class={manga_input_class()}
         error_class={manga_input_error_class()}
       />
-      <.input
-        field={@form[:cover]}
-        id="original-series-cover"
-        label={gettext("Cover URL")}
-        placeholder="/uploads/series/cover.jpg"
-        class={manga_input_class()}
-        error_class={manga_input_error_class()}
-      />
+      <div
+        id="original-series-cover-field"
+        class="flex items-start gap-4 rounded-lg border border-dashed border-purple-200 bg-purple-50/50 p-4"
+      >
+        <div class="aspect-[3/4] w-16 shrink-0 overflow-hidden rounded-md border border-zinc-200 bg-white shadow-sm">
+          <%= if @form[:cover].value not in [nil, ""] do %>
+            <img
+              id="original-series-current-cover"
+              src={@form[:cover].value}
+              alt={gettext("Current cover")}
+              class="h-full w-full object-cover"
+            />
+          <% else %>
+            <div class="grid h-full place-items-center text-purple-300">
+              <.icon name="hero-photo" class="size-6" />
+            </div>
+          <% end %>
+        </div>
+        <div class="min-w-0 flex-1">
+          <.input
+            field={@form[:cover_file]}
+            id="original-series-cover-file"
+            type="file"
+            label={gettext("Cover image")}
+            accept="image/jpeg,image/png,image/gif,image/webp,image/avif"
+            class="block w-full cursor-pointer rounded-md border border-purple-200 bg-white text-sm text-zinc-700 shadow-sm transition file:mr-3 file:h-10 file:cursor-pointer file:border-0 file:bg-purple-700 file:px-3 file:text-sm file:font-semibold file:text-white hover:file:bg-purple-800"
+            error_class={manga_input_error_class()}
+          />
+          <p class="text-xs leading-5 text-zinc-500">
+            <%= if @form[:cover].value not in [nil, ""] do %>
+              {gettext("Leave empty to keep the current cover.")}
+            <% else %>
+              {gettext("JPG, PNG, GIF, WebP or AVIF.")}
+            <% end %>
+          </p>
+        </div>
+      </div>
       <.input
         field={@form[:description]}
         id="original-series-description"

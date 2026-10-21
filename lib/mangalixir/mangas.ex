@@ -7,6 +7,7 @@ defmodule Mangalixir.Mangas do
 
   alias Ecto.Adapters.SQL
   alias Mangalixir.MangaFields
+  alias Mangalixir.Mangas.CoverUploads
   alias Mangalixir.Mangas.Manga
   alias Mangalixir.Mangas.OriginalSeries
   alias Mangalixir.Repo
@@ -60,14 +61,27 @@ defmodule Mangalixir.Mangas do
   def create_original_series(attrs \\ %{}) do
     %OriginalSeries{}
     |> OriginalSeries.changeset(attrs)
+    |> Ecto.Changeset.prepare_changes(&store_original_series_cover/1)
     |> Repo.insert()
   end
 
   def update_original_series(%OriginalSeries{} = original_series, attrs) do
     original_series
     |> OriginalSeries.changeset(attrs)
+    |> Ecto.Changeset.prepare_changes(&store_original_series_cover/1)
     |> Repo.update()
   end
+
+  defp store_original_series_cover(changeset) do
+    changeset
+    |> Ecto.Changeset.get_change(:cover_file)
+    |> put_stored_cover(changeset)
+  end
+
+  defp put_stored_cover(nil, changeset), do: changeset
+
+  defp put_stored_cover(%Plug.Upload{} = upload, changeset),
+    do: Ecto.Changeset.put_change(changeset, :cover, CoverUploads.store!(upload))
 
   def change_original_series(%OriginalSeries{} = original_series, attrs \\ %{}) do
     OriginalSeries.changeset(original_series, attrs)
