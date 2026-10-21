@@ -625,6 +625,27 @@ defmodule MangalixirWeb.PageControllerTest do
     assert html |> LazyHTML.query_by_id("manage-manga-fields-link") |> Enum.count() == 1
   end
 
+  test "GET /admin/mangas/new exposes each original series' artists to the form",
+       %{admin_conn: conn} do
+    {:ok, series} =
+      Mangas.create_original_series(%{name: "Death Note", author: "Tsugumi Ohba, Takeshi Obata"})
+
+    conn = get(conn, ~p"/admin/mangas/new")
+    html = html_response(conn, 200) |> LazyHTML.from_fragment()
+
+    [artists_json] =
+      html
+      |> LazyHTML.query("#manga-original-series")
+      |> LazyHTML.attribute("data-original-series-artists")
+
+    assert Jason.decode!(artists_json) == %{
+             to_string(series.id) => [
+               %{"value" => "tsugumi_ohba", "label" => "Tsugumi Ohba"},
+               %{"value" => "takeshi_obata", "label" => "Takeshi Obata"}
+             ]
+           }
+  end
+
   test "GET /admin/mangas/import renders the bulk manga import form", %{admin_conn: conn} do
     conn = get(conn, ~p"/admin/mangas/import")
     html = html_response(conn, 200) |> LazyHTML.from_fragment()

@@ -6,6 +6,7 @@ defmodule Mangalixir.Mangas do
   import Ecto.Query, warn: false
 
   alias Ecto.Adapters.SQL
+  alias Mangalixir.MangaFields
   alias Mangalixir.Mangas.Manga
   alias Mangalixir.Mangas.OriginalSeries
   alias Mangalixir.Repo
@@ -303,27 +304,40 @@ defmodule Mangalixir.Mangas do
   end
 
   defp manga_changeset(manga, attrs) do
-    manga
-    |> Manga.changeset(attrs)
-    |> reject_own_series()
-  end
+    changeset = Manga.changeset(manga, attrs)
 
-  defp reject_own_series(changeset) do
     changeset
     |> Ecto.Changeset.get_field(:original_series_id)
-    |> original_series_name()
-    |> then(&Manga.reject_own_series(changeset, &1))
+    |> manga_original_series()
+    |> then(&apply_original_series(changeset, &1))
   end
 
-  defp original_series_name(nil), do: nil
+  defp manga_original_series(nil), do: nil
+  defp manga_original_series(id), do: Repo.get(OriginalSeries, id)
 
-  defp original_series_name(id) do
-    from(original_series in OriginalSeries,
-      where: original_series.id == ^id,
-      select: original_series.name
-    )
-    |> Repo.one()
+  defp apply_original_series(changeset, nil), do: Manga.reject_own_series(changeset, nil)
+
+  # Official chapters are always credited to the original series' author.
+  defp apply_original_series(changeset, %OriginalSeries{name: name} = original_series) do
+    changeset
+    |> Manga.reject_own_series(name)
+    |> put_original_series_artists(original_series_artists(original_series))
   end
+
+  defp put_original_series_artists(changeset, []), do: changeset
+
+  defp put_original_series_artists(changeset, artists),
+    do: Ecto.Changeset.put_change(changeset, :artists, artists)
+
+  defp original_series_artists(original_series) do
+    original_series
+    |> OriginalSeries.artist_names()
+    |> Enum.map(&MangaFields.get_or_create_manga_field(%{kind: "artist", name: &1}))
+    |> Enum.flat_map(&artist_name/1)
+  end
+
+  defp artist_name({:ok, artist}), do: [artist.name]
+  defp artist_name({:error, _changeset}), do: []
 
   def delete_manga(%Manga{} = manga) do
     Repo.delete(manga)

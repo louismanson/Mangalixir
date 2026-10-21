@@ -1,6 +1,7 @@
 defmodule Mangalixir.MangasTest do
   use Mangalixir.DataCase
 
+  alias Mangalixir.MangaFields.MangaField
   alias Mangalixir.Mangas
   alias Mangalixir.Mangas.Manga
   alias Mangalixir.Mangas.OriginalSeries
@@ -248,6 +249,61 @@ defmodule Mangalixir.MangasTest do
 
       assert manga.chapter_number == Decimal.new("1.0")
       assert manga.original_series_id == series.id
+    end
+
+    test "create_manga/1 takes the artists from the original series author" do
+      {:ok, series} =
+        Mangas.create_original_series(%{name: "Sono Bisque Doll", author: "Shinichi Fukuda"})
+
+      manga =
+        manga_fixture(%{
+          title: "Chapter 1",
+          artists: ["scan_group"],
+          original_series_id: series.id
+        })
+
+      assert manga.artists == ["shinichi_fukuda"]
+      assert Mangalixir.Repo.get_by(MangaField, kind: "artist", name: "shinichi_fukuda")
+    end
+
+    test "create_manga/1 splits an original series author list into artists" do
+      {:ok, series} =
+        Mangas.create_original_series(%{
+          name: "Death Note",
+          author: "Tsugumi Ohba, Takeshi Obata"
+        })
+
+      manga = manga_fixture(%{title: "Chapter 1", original_series_id: series.id})
+
+      assert manga.artists == ["tsugumi_ohba", "takeshi_obata"]
+    end
+
+    test "OriginalSeries.artist_names/1 normalizes a comma separated author" do
+      assert OriginalSeries.artist_names(%OriginalSeries{
+               author: " Tsugumi Ohba , ,Takeshi Obata"
+             }) ==
+               ["tsugumi_ohba", "takeshi_obata"]
+
+      assert OriginalSeries.artist_names(%OriginalSeries{author: nil}) == []
+    end
+
+    test "create_manga/1 keeps the given artists when the original series has no author" do
+      {:ok, series} = Mangas.create_original_series(%{name: "Authorless"})
+
+      manga =
+        manga_fixture(%{title: "Chapter 1", artists: ["mina_ink"], original_series_id: series.id})
+
+      assert manga.artists == ["mina_ink"]
+    end
+
+    test "update_manga/2 takes the artists from a newly selected original series" do
+      {:ok, series} =
+        Mangas.create_original_series(%{name: "Chainsaw Man", author: "Tatsuki Fujimoto"})
+
+      manga = manga_fixture(%{title: "Chapter 1", artists: ["mina_ink"]})
+
+      assert {:ok, manga} = Mangas.update_manga(manga, %{original_series_id: series.id})
+      assert manga.artists == ["tatsuki_fujimoto"]
     end
 
     test "list_chapters_for_series/1 returns chapters ordered numerically" do

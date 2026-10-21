@@ -6,6 +6,8 @@ defmodule MangalixirWeb.PageHTML do
   """
   use MangalixirWeb, :html
 
+  alias Mangalixir.Mangas.OriginalSeries
+
   embed_templates "page_html/*"
 
   def collection_field_value(value) when is_list(value) do
@@ -47,6 +49,22 @@ defmodule MangalixirWeb.PageHTML do
 
   def manga_input_error_class do
     "border-rose-500 focus:border-rose-500 focus:ring-rose-500/20"
+  end
+
+  @doc """
+  JSON map of original series id to the artist options credited on its chapters,
+  used to fill the artists select when an original series is chosen.
+  """
+  def original_series_artists_json(original_series) do
+    original_series
+    |> Map.new(&{&1.id, original_series_artist_options(&1)})
+    |> Jason.encode!()
+  end
+
+  defp original_series_artist_options(original_series) do
+    original_series
+    |> OriginalSeries.artist_names()
+    |> Enum.map(&%{value: &1, label: manga_field_option_label("artist", &1)})
   end
 
   def manga_field_options(manga_fields, kind) do

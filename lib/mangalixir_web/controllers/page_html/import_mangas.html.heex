@@ -69,6 +69,12 @@
             webkitdirectory
             directory
             data-submitting-form-input
+            data-folder-upload-confirm={gettext("Upload {count} pages to this site?")}
+            data-folder-upload-confirm-detail={
+              gettext(
+                "This will upload all files from \"{folder}\". Only do this if you trust the site."
+              )
+            }
             data-bulk-manga-import-input
             class="block w-full cursor-pointer rounded-md border border-purple-200 bg-white text-sm text-zinc-700 shadow-sm file:mr-4 file:h-11 file:border-0 file:bg-purple-700 file:px-4 file:text-sm file:font-semibold file:text-white hover:file:bg-purple-800"
             error_class={manga_input_error_class()}

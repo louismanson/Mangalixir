@@ -62,4 +62,18 @@ defmodule Mangalixir.Mangas.OriginalSeries do
   end
 
   def normalize_name(name), do: MangaField.normalize_name(name)
+
+  @doc """
+  Artist names credited on the official chapters: the comma separated `author`,
+  normalized like artist manga fields.
+  """
+  def artist_names(%__MODULE__{author: author}) when is_binary(author) do
+    author
+    |> String.split(",")
+    |> Enum.map(&MangaField.normalize_name/1)
+    |> Enum.reject(&(&1 == ""))
+    |> Enum.uniq()
+  end
+
+  def artist_names(_original_series), do: []
 end
