@@ -54,6 +54,37 @@ const parseMangaInfoText = text =>
     return metadata
   }, {})
 
+const parseFolderName = folderName => {
+  if (!folderName) return null
+
+  const trimmed = folderName.trim()
+  if (!trimmed) return null
+
+  const fullMatch = trimmed.match(/^\s*\[([^\]]+)\]\s+(.+?)\s+\((?:\d+)\)\s*(?:\[[^\]]+\])?\s*$/u)
+  if (fullMatch) {
+    const artist = fullMatch[1].trim()
+    const title = fullMatch[2].trim()
+    if (artist && title) return {artists: [artist], title}
+  }
+
+  const artistMatch = trimmed.match(/^\s*\[([^\]]+)\]\s+(.+?)\s*$/u)
+  if (artistMatch) {
+    const artist = artistMatch[1].trim()
+    const title = artistMatch[2].trim()
+    if (artist && title) return {artists: [artist], title}
+  }
+
+  const chapterMatch =
+    trimmed.match(/^\s*(?:cap(?:[íi]tulo)?|ch(?:apter)?\.?)\s*(\d+(?:\.\d+)?)\s*$/iu) ||
+    trimmed.match(/^\s*(\d+(?:\.\d+)?)\s*$/u)
+  if (chapterMatch) {
+    const chapterNumber = chapterMatch[1]
+    return {chapter_number: chapterNumber, title: `Capítulo ${chapterNumber}`}
+  }
+
+  return {title: trimmed}
+}
+
 const folderMetadataFromFiles = files => {
   const firstRelativePath = Array.from(files || [])
     .map(file => file.webkitRelativePath || file.name || "")
@@ -62,16 +93,7 @@ const folderMetadataFromFiles = files => {
   if (!firstRelativePath) return null
 
   const folderName = firstRelativePath.split("/").filter(Boolean).at(0)
-  const match = folderName?.match(/^\s*\[([^\]]+)\]\s+(.+?)\s+\((?:\d+)\)\s*(?:\[[^\]]+\])?\s*$/u)
-
-  if (!match) return null
-
-  const artist = match[1].trim()
-  const title = match[2].trim()
-
-  if (!artist || !title) return null
-
-  return {artists: [artist], title}
+  return parseFolderName(folderName)
 }
 
 const infoFileFromFiles = files =>
@@ -159,19 +181,34 @@ export const initMangaFolderMetadata = () => {
   const pageFilesInput = document.getElementById("manga-page-files")
   const titleInput = document.getElementById("manga-title")
   const artistsSelect = document.getElementById("manga-artists")
+  const chapterInput = document.getElementById("manga-chapter-number")
+  const originalSeriesSelect = document.getElementById("manga-original-series")
 
-  if (!pageFilesInput || !titleInput || !artistsSelect) return
+  if (!pageFilesInput || !titleInput) return
 
   pageFilesInput.addEventListener("change", async () => {
     const metadata = await mangaMetadataFromFiles(pageFilesInput.files)
 
     if (Object.keys(metadata).length === 0) return
 
-    setTextIfBlank(titleInput, metadata.title)
-    setMultiSelectIfBlank(artistsSelect, metadata.artists, "artist")
+    if (metadata.title) {
+      setTextIfBlank(titleInput, metadata.title)
+    }
+
+    // Chapter numbers only apply to official chapters of an original series.
+    if (chapterInput && originalSeriesSelect?.value && metadata.chapter_number && !chapterInput.value) {
+      chapterInput.value = metadata.chapter_number
+      chapterInput.dispatchEvent(new Event("input", {bubbles: true}))
+      chapterInput.dispatchEvent(new Event("change", {bubbles: true}))
+    }
+
+    if (artistsSelect && metadata.artists) {
+      setMultiSelectIfBlank(artistsSelect, metadata.artists, "artist")
+    }
+
     setSingleSelectIfBlank(document.getElementById("manga-circle"), metadata.groups, "circle")
     setSingleSelectIfBlank(document.getElementById("manga-type"), metadata.types, "type")
-    setMultiSelectIfBlank(document.getElementById("manga-parodys"), metadata.series, "series")
+    setMultiSelectIfBlank(document.getElementById("manga-series"), metadata.series, "series")
     setMultiSelectIfBlank(document.getElementById("manga-characters"), metadata.characters, "character")
     setMultiSelectIfBlank(document.getElementById("manga-tags"), metadata.tags, "tag")
     setSingleSelectIfBlank(document.getElementById("manga-language"), metadata.language, "language")

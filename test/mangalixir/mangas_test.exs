@@ -1,12 +1,15 @@
 defmodule Mangalixir.MangasTest do
   use Mangalixir.DataCase
 
+  alias Mangalixir.MangaFields.MangaField
   alias Mangalixir.Mangas
   alias Mangalixir.Mangas.Manga
+  alias Mangalixir.Mangas.OriginalSeries
 
   describe "mangas" do
     @valid_attrs %{
       title: "Dawn Runner",
+      alternative_title: "Morning Runner",
       artists: ["Akira Lane"],
       description: "A short manga.",
       circle: "Moon Press",
@@ -14,12 +17,14 @@ defmodule Mangalixir.MangasTest do
       type: "manga",
       language: "english",
       files: ["/uploads/page-1.jpg", "/uploads/page-2.jpg"],
-      parodys: ["Original"],
-      characters: ["Mika"]
+      series: ["Kanojo Okarishimasu"],
+      characters: ["Mika"],
+      finished: true
     }
 
     @update_attrs %{
       title: "Night Runner",
+      alternative_title: "Evening Runner",
       artists: ["Nora Ink"],
       description: "Updated.",
       circle: "Sun Press",
@@ -27,8 +32,9 @@ defmodule Mangalixir.MangasTest do
       type: "doujinshi",
       language: "spanish",
       files: ["/uploads/updated-page-1.jpg"],
-      parodys: ["Another Story"],
-      characters: ["Ren"]
+      series: ["Another Story"],
+      characters: ["Ren"],
+      finished: false
     }
 
     @invalid_attrs %{title: nil}
@@ -46,7 +52,7 @@ defmodule Mangalixir.MangasTest do
           artists: ["Mina Ink"],
           circle: "Blue Studio",
           tags: ["ocean"],
-          parodys: ["Original"],
+          series: ["Original"],
           characters: ["Lia"]
         })
 
@@ -99,8 +105,11 @@ defmodule Mangalixir.MangasTest do
     end
 
     test "create_manga/1 with valid data creates a manga" do
+      {:ok, series} = Mangas.create_original_series(%{name: "Original"})
+
       assert {:ok, %Manga{} = manga} = Mangas.create_manga(@valid_attrs)
       assert manga.title == "Dawn Runner"
+      assert manga.alternative_title == "Morning Runner"
       assert manga.artists == ["Akira Lane"]
       assert manga.description == "A short manga."
       assert manga.circle == "Moon Press"
@@ -108,8 +117,54 @@ defmodule Mangalixir.MangasTest do
       assert manga.type == "manga"
       assert manga.language == "english"
       assert manga.files == ["/uploads/page-1.jpg", "/uploads/page-2.jpg"]
-      assert manga.parodys == ["Original"]
+      assert manga.series == ["kanojo_okarishimasu"]
       assert manga.characters == ["Mika"]
+      assert manga.finished == true
+
+      assert {:ok, %Manga{} = manga} =
+               @valid_attrs
+               |> Map.put(:title, "Series Story")
+               |> Map.put(:original_series_id, series.id)
+               |> Mangas.create_manga()
+
+      assert manga.original_series_id == series.id
+    end
+
+    test "list_series/0 returns series ordered by name" do
+      {:ok, later_series} = Mangas.create_original_series(%{name: "zeta_story"})
+      {:ok, first_series} = Mangas.create_original_series(%{name: "alpha_story"})
+
+      assert Mangas.list_original_series() == [first_series, later_series]
+    end
+
+    test "list_mangas_by_field/2 returns mangas that belong to a series" do
+      {:ok, series} = Mangas.create_original_series(%{name: "Original"})
+      series_manga = manga_fixture(%{title: "Series Chapter", original_series_id: series.id})
+      other_manga = manga_fixture(%{title: "Loose Chapter"})
+
+      assert Mangas.list_mangas_by_field("original_series", "original") == [series_manga]
+      refute other_manga in Mangas.list_mangas_by_field("original_series", "original")
+    end
+
+    test "create_series/1 normalizes names and rejects duplicates" do
+      assert {:ok, %OriginalSeries{} = series} =
+               Mangas.create_original_series(%{name: "Original Story"})
+
+      assert series.name == "original_story"
+      assert series.display_title == "Original Story"
+
+      assert {:error, changeset} = Mangas.create_original_series(%{name: "original_story"})
+      assert "has already been taken" in errors_on(changeset).name
+    end
+
+    test "create_series/1 stores a series cover" do
+      assert {:ok, %OriginalSeries{} = series} =
+               Mangas.create_original_series(%{
+                 name: "Original Story",
+                 cover: "/uploads/series/cover.jpg"
+               })
+
+      assert series.cover == "/uploads/series/cover.jpg"
     end
 
     test "create_manga/1 uses a positive imported id when available" do
@@ -156,6 +211,7 @@ defmodule Mangalixir.MangasTest do
 
       assert {:ok, %Manga{} = manga} = Mangas.update_manga(manga, @update_attrs)
       assert manga.title == "Night Runner"
+      assert manga.alternative_title == "Evening Runner"
       assert manga.artists == ["Nora Ink"]
       assert manga.description == "Updated."
       assert manga.circle == "Sun Press"
@@ -163,8 +219,9 @@ defmodule Mangalixir.MangasTest do
       assert manga.type == "doujinshi"
       assert manga.language == "spanish"
       assert manga.files == ["/uploads/updated-page-1.jpg"]
-      assert manga.parodys == ["Another Story"]
+      assert manga.series == ["another_story"]
       assert manga.characters == ["Ren"]
+      assert manga.finished == false
     end
 
     test "delete_manga/1 deletes the manga" do
@@ -179,12 +236,347 @@ defmodule Mangalixir.MangasTest do
 
       assert %Ecto.Changeset{} = Mangas.change_manga(manga)
     end
+
+    test "create_manga/1 with chapter_number persists numeric chapter" do
+      {:ok, series} = Mangas.create_original_series(%{name: "Bocchi the Rock"})
+
+      manga =
+        manga_fixture(%{
+          title: "Chapter 1",
+          original_series_id: series.id,
+          chapter_number: Decimal.new("1.0")
+        })
+
+      assert manga.chapter_number == Decimal.new("1.0")
+      assert manga.original_series_id == series.id
+    end
+
+    test "create_manga/1 takes the artists from the original series author" do
+      {:ok, series} =
+        Mangas.create_original_series(%{name: "Sono Bisque Doll", author: "Shinichi Fukuda"})
+
+      manga =
+        manga_fixture(%{
+          title: "Chapter 1",
+          artists: ["scan_group"],
+          original_series_id: series.id
+        })
+
+      assert manga.artists == ["shinichi_fukuda"]
+      assert Mangalixir.Repo.get_by(MangaField, kind: "artist", name: "shinichi_fukuda")
+    end
+
+    test "create_manga/1 splits an original series author list into artists" do
+      {:ok, series} =
+        Mangas.create_original_series(%{
+          name: "Death Note",
+          author: "Tsugumi Ohba, Takeshi Obata"
+        })
+
+      manga = manga_fixture(%{title: "Chapter 1", original_series_id: series.id})
+
+      assert manga.artists == ["tsugumi_ohba", "takeshi_obata"]
+    end
+
+    test "OriginalSeries.artist_names/1 normalizes a comma separated author" do
+      assert OriginalSeries.artist_names(%OriginalSeries{
+               author: " Tsugumi Ohba , ,Takeshi Obata"
+             }) ==
+               ["tsugumi_ohba", "takeshi_obata"]
+
+      assert OriginalSeries.artist_names(%OriginalSeries{author: nil}) == []
+    end
+
+    test "create_manga/1 keeps the given artists when the original series has no author" do
+      {:ok, series} = Mangas.create_original_series(%{name: "Authorless"})
+
+      manga =
+        manga_fixture(%{title: "Chapter 1", artists: ["mina_ink"], original_series_id: series.id})
+
+      assert manga.artists == ["mina_ink"]
+    end
+
+    test "update_manga/2 takes the artists from a newly selected original series" do
+      {:ok, series} =
+        Mangas.create_original_series(%{name: "Chainsaw Man", author: "Tatsuki Fujimoto"})
+
+      manga = manga_fixture(%{title: "Chapter 1", artists: ["mina_ink"]})
+
+      assert {:ok, manga} = Mangas.update_manga(manga, %{original_series_id: series.id})
+      assert manga.artists == ["tatsuki_fujimoto"]
+    end
+
+    test "list_chapters_for_series/1 returns chapters ordered numerically" do
+      {:ok, series} = Mangas.create_original_series(%{name: "One Piece"})
+
+      ch10 =
+        manga_fixture(%{
+          title: "Chapter 10",
+          original_series_id: series.id,
+          chapter_number: Decimal.new("10.0")
+        })
+
+      ch1 =
+        manga_fixture(%{
+          title: "Chapter 1",
+          original_series_id: series.id,
+          chapter_number: Decimal.new("1.0")
+        })
+
+      ch2 =
+        manga_fixture(%{
+          title: "Chapter 2",
+          original_series_id: series.id,
+          chapter_number: Decimal.new("2.0")
+        })
+
+      ch10_5 =
+        manga_fixture(%{
+          title: "Chapter 10.5",
+          original_series_id: series.id,
+          chapter_number: Decimal.new("10.5")
+        })
+
+      chapters = Mangas.list_chapters_for_original_series(series.id)
+      assert Enum.map(chapters, & &1.id) == [ch1.id, ch2.id, ch10.id, ch10_5.id]
+    end
+
+    test "get_adjacent_chapters/1 returns previous and next chapter in series" do
+      {:ok, series} = Mangas.create_original_series(%{name: "Chainsaw Man"})
+
+      ch1 =
+        manga_fixture(%{
+          title: "Chapter 1",
+          original_series_id: series.id,
+          chapter_number: Decimal.new("1")
+        })
+
+      ch2 =
+        manga_fixture(%{
+          title: "Chapter 2",
+          original_series_id: series.id,
+          chapter_number: Decimal.new("2")
+        })
+
+      ch3 =
+        manga_fixture(%{
+          title: "Chapter 3",
+          original_series_id: series.id,
+          chapter_number: Decimal.new("3")
+        })
+
+      assert Mangas.get_adjacent_chapters(ch1) == {nil, ch2}
+      assert Mangas.get_adjacent_chapters(ch2) == {ch1, ch3}
+      assert Mangas.get_adjacent_chapters(ch3) == {ch2, nil}
+
+      standalone = manga_fixture(%{title: "Standalone"})
+      assert Mangas.get_adjacent_chapters(standalone) == {nil, nil}
+    end
+
+    test "list_parodies_for_series/1 finds standalone mangas parodying the series" do
+      {:ok, series} = Mangas.create_original_series(%{name: "Frieren"})
+
+      parody1 =
+        manga_fixture(%{
+          title: "Frieren Doujin 1",
+          series: ["frieren"],
+          original_series_id: nil
+        })
+
+      parody2 =
+        manga_fixture(%{
+          title: "Frieren Doujin 2",
+          series: ["Frieren"],
+          original_series_id: nil
+        })
+
+      other =
+        manga_fixture(%{
+          title: "Naruto Doujin",
+          series: ["naruto"],
+          original_series_id: nil
+        })
+
+      # Official chapter of the series should NOT be returned as a parody
+      _chapter =
+        manga_fixture(%{
+          title: "Frieren Official Ch 1",
+          original_series_id: series.id,
+          chapter_number: Decimal.new("1")
+        })
+
+      parodies = Mangas.list_parodies_for_original_series(series)
+      parody_ids = Enum.map(parodies, & &1.id)
+
+      assert parody1.id in parody_ids
+      assert parody2.id in parody_ids
+      refute other.id in parody_ids
+    end
+
+    test "get_original_series_for_manga/1 returns matching series in database" do
+      {:ok, series} = Mangas.create_original_series(%{name: "Evangelion"})
+
+      parody =
+        manga_fixture(%{
+          title: "Eva Fan Comic",
+          series: ["evangelion", "other_unhosted_series"]
+        })
+
+      assert [matched_series] = Mangas.get_original_series_for_manga(parody)
+      assert matched_series.id == series.id
+    end
+
+    test "search_mangas with standalone_only: true excludes series chapters" do
+      {:ok, series} = Mangas.create_original_series(%{name: "Bleach"})
+
+      standalone = manga_fixture(%{title: "Bleach Doujin", original_series_id: nil})
+
+      _chapter =
+        manga_fixture(%{
+          title: "Bleach Chapter 1",
+          original_series_id: series.id,
+          chapter_number: Decimal.new("1")
+        })
+
+      results = Mangas.search_mangas("bleach", standalone_only: true)
+      assert results == [standalone]
+    end
+
+    test "series is normalized and does not create series" do
+      manga =
+        manga_fixture(%{
+          series: ["Kanojo Okarishimasu", "N/A", "original", "kanojo okarishimasu"]
+        })
+
+      assert manga.series == ["kanojo_okarishimasu"]
+      assert Mangas.list_original_series() == []
+    end
+
+    test "list_parodies_for_series/1 matches series names exactly" do
+      {:ok, naruto} = Mangas.create_original_series(%{name: "Naruto"})
+      {:ok, boruto} = Mangas.create_original_series(%{name: "Boruto Naruto Next Generations"})
+
+      naruto_parody = manga_fixture(%{title: "Naruto Doujin", series: ["naruto"]})
+
+      boruto_parody =
+        manga_fixture(%{title: "Boruto Doujin", series: ["boruto naruto next generations"]})
+
+      assert Enum.map(Mangas.list_parodies_for_original_series(naruto), & &1.id) == [
+               naruto_parody.id
+             ]
+
+      assert Enum.map(Mangas.list_parodies_for_original_series(boruto), & &1.id) == [
+               boruto_parody.id
+             ]
+    end
+
+    test "parodies uploaded before the series exists are linked once it is created" do
+      parody = manga_fixture(%{title: "Rental parody", series: ["kanojo okarishimasu"]})
+
+      {:ok, series} = Mangas.create_original_series(%{name: "Kanojo Okarishimasu"})
+
+      assert Enum.map(Mangas.list_parodies_for_original_series(series), & &1.id) == [parody.id]
+    end
+
+    test "an official chapter does not parody its own series" do
+      {:ok, series} = Mangas.create_original_series(%{name: "Naruto"})
+
+      chapter =
+        manga_fixture(%{
+          title: "Chapter 5",
+          original_series_id: series.id,
+          chapter_number: Decimal.new("5"),
+          series: ["Naruto", "Bleach"]
+        })
+
+      assert chapter.series == ["bleach"]
+      assert Mangas.list_parodies_for_original_series(series) == []
+    end
+
+    test "chapter_number requires a series" do
+      assert {:error, changeset} =
+               Mangas.create_manga(%{title: "Loose chapter", chapter_number: Decimal.new("5")})
+
+      assert "requires an original series" in errors_on(changeset).chapter_number
+    end
+
+    test "the same chapter cannot be uploaded twice in the same language" do
+      {:ok, series} = Mangas.create_original_series(%{name: "Naruto"})
+      chapter_attrs = %{original_series_id: series.id, chapter_number: Decimal.new("5")}
+
+      manga_fixture(Map.merge(chapter_attrs, %{title: "Chapter 5", language: "english"}))
+
+      assert {:error, changeset} =
+               Mangas.create_manga(
+                 Map.merge(chapter_attrs, %{title: "Chapter 5 again", language: "english"})
+               )
+
+      assert "already exists for this series and language" in errors_on(changeset).chapter_number
+
+      assert {:ok, _spanish_chapter} =
+               Mangas.create_manga(
+                 Map.merge(chapter_attrs, %{title: "Capítulo 5", language: "español"})
+               )
+    end
+
+    test "list_series_with_counts/0 counts chapters and parodies separately" do
+      {:ok, series} = Mangas.create_original_series(%{name: "Naruto"})
+
+      manga_fixture(%{
+        title: "Chapter 1",
+        original_series_id: series.id,
+        chapter_number: Decimal.new("1")
+      })
+
+      manga_fixture(%{
+        title: "Chapter 2",
+        original_series_id: series.id,
+        chapter_number: Decimal.new("2")
+      })
+
+      manga_fixture(%{title: "Naruto Doujin", series: ["naruto"]})
+
+      assert [%OriginalSeries{chapter_count: 2, parody_count: 1}] =
+               Mangas.list_original_series_with_counts()
+
+      assert %OriginalSeries{chapters: [_, _]} = Mangas.get_original_series_by_name!("naruto")
+    end
+
+    test "list_series_names_with_counts/0 groups parody names and links existing series" do
+      {:ok, series} = Mangas.create_original_series(%{name: "Naruto"})
+
+      manga_fixture(%{title: "Naruto Doujin 1", series: ["naruto"]})
+      manga_fixture(%{title: "Crossover", series: ["naruto", "bleach"]})
+
+      assert [
+               %{name: "bleach", manga_count: 1, original_series: nil},
+               %{name: "naruto", manga_count: 2, original_series: %OriginalSeries{id: series_id}}
+             ] = Mangas.list_series_names_with_counts()
+
+      assert series_id == series.id
+    end
+
+    test "series schema stores display_title, author, and status" do
+      {:ok, series} =
+        Mangas.create_original_series(%{
+          name: "Spy Family",
+          display_title: "Spy x Family",
+          author: "Tatsuya Endo",
+          status: "ongoing"
+        })
+
+      assert series.name == "spy_family"
+      assert series.display_title == "Spy x Family"
+      assert series.author == "Tatsuya Endo"
+      assert series.status == "ongoing"
+    end
   end
 
   defp manga_fixture(attrs \\ %{}) do
     attrs =
       Enum.into(attrs, %{
         title: "Dawn Runner",
+        alternative_title: "Morning Runner",
         artists: ["Akira Lane"],
         description: "A short manga.",
         circle: "Moon Press",
@@ -192,12 +584,13 @@ defmodule Mangalixir.MangasTest do
         type: "manga",
         language: "english",
         files: ["/uploads/page-1.jpg"],
-        parodys: ["Original"],
-        characters: ["Mika"]
+        series: [],
+        characters: ["Mika"],
+        finished: true
       })
 
     {:ok, manga} = Mangas.create_manga(attrs)
 
-    manga
+    Mangas.get_manga!(manga.id)
   end
 end

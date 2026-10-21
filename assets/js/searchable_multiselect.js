@@ -207,6 +207,8 @@ function initSelect(select) {
   select.addEventListener("mangalixir:select-values", event => {
     const values = Array.isArray(event.detail?.values) ? event.detail.values : []
 
+    if (event.detail?.replace) selected.clear()
+
     values.forEach(({value, label}) => {
       if (!value) return
 

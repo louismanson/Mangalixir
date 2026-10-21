@@ -1,0 +1,93 @@
+defmodule Mangalixir.Mangas.OriginalSeries do
+  @moduledoc """
+  A base original work (e.g. Naruto) whose official chapters are uploaded as
+  mangas. Mangas that parody it list its `name` in `Manga.series`.
+  """
+  use Ecto.Schema
+
+  import Ecto.Changeset
+
+  alias Mangalixir.MangaFields.MangaField
+  alias Mangalixir.Mangas.CoverUploads
+  alias Mangalixir.Mangas.Manga
+
+  @statuses ["ongoing", "finished"]
+  @timestamps_opts [type: :utc_datetime]
+
+  schema "original_series" do
+    field :name, :string
+    field :display_title, :string
+    field :author, :string
+    field :status, :string, default: "ongoing"
+    field :description, :string
+    field :cover, :string
+    field :cover_file, :any, virtual: true
+
+    field :chapter_count, :integer, virtual: true, default: 0
+    field :parody_count, :integer, virtual: true, default: 0
+
+    has_many :chapters, Manga
+
+    timestamps()
+  end
+
+  def statuses, do: @statuses
+
+  def changeset(original_series, attrs) do
+    original_series
+    |> cast(attrs, [:name, :display_title, :author, :status, :description, :cover, :cover_file])
+    |> update_change(:name, &normalize_name/1)
+    |> validate_required([:name, :status])
+    |> validate_length(:name, max: 120)
+    |> validate_length(:display_title, max: 160)
+    |> validate_length(:author, max: 120)
+    |> validate_inclusion(:status, @statuses)
+    |> validate_change(:cover_file, &validate_cover_file/2)
+    |> maybe_put_default_display_title()
+    |> unique_constraint(:name)
+  end
+
+  defp validate_cover_file(:cover_file, upload) do
+    upload
+    |> CoverUploads.image?()
+    |> cover_file_errors()
+  end
+
+  defp cover_file_errors(true), do: []
+
+  defp cover_file_errors(false),
+    do: [cover_file: "must be a JPG, PNG, GIF, WebP or AVIF image"]
+
+  defp maybe_put_default_display_title(changeset) do
+    case {get_field(changeset, :display_title), get_field(changeset, :name)} do
+      {display_title, name} when display_title in [nil, ""] and is_binary(name) ->
+        put_change(changeset, :display_title, default_display_title(name))
+
+      _display_title_present_or_no_name ->
+        changeset
+    end
+  end
+
+  defp default_display_title(name) do
+    name
+    |> String.replace("_", " ")
+    |> String.split(~r/\s+/, trim: true)
+    |> Enum.map_join(" ", &String.capitalize/1)
+  end
+
+  def normalize_name(name), do: MangaField.normalize_name(name)
+
+  @doc """
+  Artist names credited on the official chapters: the comma separated `author`,
+  normalized like artist manga fields.
+  """
+  def artist_names(%__MODULE__{author: author}) when is_binary(author) do
+    author
+    |> String.split(",")
+    |> Enum.map(&MangaField.normalize_name/1)
+    |> Enum.reject(&(&1 == ""))
+    |> Enum.uniq()
+  end
+
+  def artist_names(_original_series), do: []
+end

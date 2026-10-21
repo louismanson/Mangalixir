@@ -7,66 +7,22 @@ defmodule Mangalixir.MangaImports do
   alias Mangalixir.Mangas
   alias Mangalixir.Mangas.Manga
 
+  @collection_params ~w(artists tags files series characters)
+
   def apply_metadata(params) do
-    metadata =
-      params["page_files"]
-      |> manga_folder_metadata()
-      |> Map.merge(manga_info_metadata(params["page_files"]))
-
-    if metadata == %{} do
-      params
-    else
-      artist_values =
-        metadata |> Map.get(:artists, []) |> get_or_create_manga_field_values("artist")
-
-      circle_values =
-        metadata |> Map.get(:groups, []) |> get_or_create_manga_field_values("circle")
-
-      type_values = metadata |> Map.get(:types, []) |> get_or_create_manga_field_values("type")
-
-      series_values =
-        metadata
-        |> Map.get(:series, [])
-        |> get_or_create_manga_field_values("series")
-
-      character_values =
-        metadata
-        |> Map.get(:characters, [])
-        |> get_or_create_manga_field_values("character")
-
-      tag_values = metadata |> Map.get(:tags, []) |> get_or_create_manga_field_values("tag")
-
-      language_values =
-        metadata
-        |> Map.get(:language, [])
-        |> get_or_create_manga_field_values("language")
-
-      params
-      |> put_imported_id(metadata[:id])
-      |> put_if_present_and_blank("title", metadata[:title])
-      |> put_collection_if_blank("artists", artist_values)
-      |> put_single_value_if_blank("circle", circle_values)
-      |> put_single_value_if_blank("type", type_values)
-      |> put_collection_if_blank("parodys", series_values)
-      |> put_collection_if_blank("characters", character_values)
-      |> put_collection_if_blank("tags", tag_values)
-      |> put_single_value_if_blank("language", language_values)
-    end
+    params["page_files"]
+    |> upload_metadata()
+    |> apply_upload_metadata(params)
   end
 
   def normalize_params(params, existing_files \\ nil) do
-    params =
-      if is_list(existing_files) do
-        Map.put(params, "files", existing_files)
-      else
-        Map.put_new(params, "files", [])
-      end
-
-    params = Map.delete(params, "page_files")
-
-    Enum.reduce(~w(artists tags files parodys characters), params, fn key, normalized_params ->
-      Map.update(normalized_params, key, [], &split_collection/1)
-    end)
+    params
+    |> put_files(existing_files)
+    |> Map.delete("page_files")
+    |> normalize_original_series_id()
+    |> normalize_chapter_number()
+    |> default_chapter_title()
+    |> split_collection_params()
   end
 
   def persist_page_uploads(%Manga{} = manga, uploads) do
@@ -76,20 +32,73 @@ defmodule Mangalixir.MangaImports do
     end
   end
 
-  def import_many_page_uploads(uploads) do
+  defp upload_metadata(uploads) do
     uploads
-    |> grouped_manga_uploads()
-    |> Enum.reduce(%{imported_count: 0, skipped_count: 0}, &import_manga_upload_group/2)
+    |> manga_folder_metadata()
+    |> Map.merge(manga_info_metadata(uploads))
   end
 
-  defp import_manga_upload_group({folder_name, uploads}, import_summary) do
+  defp apply_upload_metadata(metadata, params) when map_size(metadata) == 0, do: params
+
+  defp apply_upload_metadata(metadata, params) do
+    params
+    |> put_imported_id(metadata[:id])
+    |> put_if_present_and_blank("title", metadata[:title])
+    |> put_if_present_and_blank("alternative_title", metadata[:alternative_title])
+    |> put_chapter_number_if_blank(metadata[:chapter_number])
+    |> put_collection_if_blank("artists", catalog_values(metadata, :artists, "artist"))
+    |> put_single_value_if_blank("circle", catalog_values(metadata, :groups, "circle"))
+    |> put_single_value_if_blank("type", catalog_values(metadata, :types, "type"))
+    # In the source metadata, "Series" lists the original series the manga parodies.
+    |> put_collection_if_blank("series", Map.get(metadata, :series, []))
+    |> put_collection_if_blank("characters", catalog_values(metadata, :characters, "character"))
+    |> put_collection_if_blank("tags", catalog_values(metadata, :tags, "tag"))
+    |> put_single_value_if_blank("language", catalog_values(metadata, :language, "language"))
+    |> put_finished_if_blank(metadata[:finished])
+  end
+
+  defp catalog_values(metadata, key, kind) do
+    metadata
+    |> Map.get(key, [])
+    |> get_or_create_manga_field_values(kind)
+  end
+
+  defp put_files(params, files) when is_list(files), do: Map.put(params, "files", files)
+  defp put_files(params, _files), do: Map.put_new(params, "files", [])
+
+  defp split_collection_params(params) do
+    Enum.reduce(
+      @collection_params,
+      params,
+      &Map.update(&2, &1, [], fn value -> split_collection(value) end)
+    )
+  end
+
+  @doc """
+  Imports every manga folder in `uploads`.
+
+  When `original_series_id` is given, each folder is imported as an official
+  chapter of that original series, numbered from its folder name or metadata.
+  """
+  def import_many_page_uploads(uploads, original_series_id \\ nil) do
+    uploads
+    |> grouped_manga_uploads()
+    |> Enum.reduce(
+      %{imported_count: 0, skipped_count: 0},
+      &import_manga_upload_group(&1, &2, original_series_id)
+    )
+  end
+
+  defp import_manga_upload_group({folder_name, uploads}, import_summary, original_series_id) do
     manga_params =
       %{
         "title" => "",
+        "alternative_title" => "",
         "artists" => [],
         "tags" => [],
         "characters" => [],
-        "parodys" => [],
+        "series" => [],
+        "original_series_id" => to_string(original_series_id || ""),
         "page_files" => uploads
       }
       |> apply_metadata()
@@ -129,24 +138,28 @@ defmodule Mangalixir.MangaImports do
 
   defp manga_info_metadata(_uploads), do: %{}
 
-  # sobelow_skip ["Traversal"]
   defp info_upload_text(%Plug.Upload{filename: filename, path: path})
        when is_binary(filename) and is_binary(path) do
-    basename =
-      filename
-      |> String.split(~r/[\/\\]/u, trim: true)
-      |> List.last()
-      |> String.downcase()
-
-    if basename == "info.txt" do
-      case File.read(path) do
-        {:ok, text} -> text
-        {:error, _reason} -> nil
-      end
-    end
+    filename
+    |> upload_path_segments()
+    |> List.last()
+    |> String.downcase()
+    |> read_info_text(path)
   end
 
   defp info_upload_text(_upload), do: nil
+
+  # sobelow_skip ["Traversal"]
+  defp read_info_text("info.txt", path) do
+    path
+    |> File.read()
+    |> info_text()
+  end
+
+  defp read_info_text(_basename, _path), do: nil
+
+  defp info_text({:ok, text}), do: text
+  defp info_text({:error, _reason}), do: nil
 
   defp parse_manga_info_text(text) when is_binary(text) do
     text
@@ -172,7 +185,15 @@ defmodule Mangalixir.MangaImports do
   end
 
   defp put_manga_info_value(metadata, "title", value) do
-    if usable_metadata_value?(value), do: Map.put(metadata, :title, value), else: metadata
+    put_manga_info_text(metadata, :title, value)
+  end
+
+  defp put_manga_info_value(metadata, "alternative title", value) do
+    put_manga_info_text(metadata, :alternative_title, value)
+  end
+
+  defp put_manga_info_value(metadata, "alternative_title", value) do
+    put_manga_info_value(metadata, "alternative title", value)
   end
 
   defp put_manga_info_value(metadata, "artists", value) do
@@ -203,17 +224,34 @@ defmodule Mangalixir.MangaImports do
     put_manga_info_list(metadata, :language, value)
   end
 
-  defp put_manga_info_value(metadata, _key, _value), do: metadata
-
-  defp put_manga_info_list(metadata, key, value) do
-    values = metadata_values(value)
-
-    if values == [] do
-      metadata
-    else
-      Map.put(metadata, key, values)
+  defp put_manga_info_value(metadata, "finished", value) do
+    case parse_metadata_boolean(value) do
+      boolean when is_boolean(boolean) -> Map.put(metadata, :finished, boolean)
+      nil -> metadata
     end
   end
+
+  defp put_manga_info_value(metadata, _key, _value), do: metadata
+
+  defp put_manga_info_text(metadata, key, value) do
+    value
+    |> usable_metadata_value?()
+    |> put_usable_metadata(metadata, key, value)
+  end
+
+  defp put_usable_metadata(true = _usable?, metadata, key, value),
+    do: Map.put(metadata, key, value)
+
+  defp put_usable_metadata(false = _usable?, metadata, _key, _value), do: metadata
+
+  defp put_manga_info_list(metadata, key, value) do
+    value
+    |> metadata_values()
+    |> put_metadata_list(metadata, key)
+  end
+
+  defp put_metadata_list([], metadata, _key), do: metadata
+  defp put_metadata_list(values, metadata, key), do: Map.put(metadata, key, values)
 
   defp metadata_values(value) when is_binary(value) do
     value
@@ -249,9 +287,13 @@ defmodule Mangalixir.MangaImports do
   defp manga_folder_metadata(_uploads), do: %{}
 
   defp upload_folder_name(%Plug.Upload{filename: filename}) when is_binary(filename) do
-    filename
-    |> upload_path_segments()
-    |> Enum.find(fn segment -> parse_manga_folder_name(segment) != %{} end)
+    folder_segments =
+      filename
+      |> upload_path_segments()
+      |> Enum.drop(-1)
+
+    folder_segments
+    |> Enum.find(fn segment -> structured_manga_folder_name?(segment) end)
     |> case do
       nil -> fallback_upload_folder_name(filename)
       folder -> folder
@@ -259,6 +301,15 @@ defmodule Mangalixir.MangaImports do
   end
 
   defp upload_folder_name(_upload), do: nil
+
+  defp structured_manga_folder_name?(segment) when is_binary(segment) do
+    Regex.match?(
+      ~r/^\s*\[(?<artist>[^\]]+)\]\s+(?<title>.+?)(?:\s+\((?<id>\d+)\))?\s*(?:\[[^\]]+\])?\s*$/u,
+      segment
+    ) or not is_nil(parse_chapter_number(segment))
+  end
+
+  defp structured_manga_folder_name?(_segment), do: false
 
   defp fallback_upload_folder_name(filename) do
     filename
@@ -297,8 +348,13 @@ defmodule Mangalixir.MangaImports do
   defp bulk_upload_folder_name(_upload, _upload_depth), do: nil
 
   defp bulk_upload_depth(uploads) do
-    if Enum.any?(uploads, &(upload_path_depth(&1) >= 3)), do: :nested, else: :flat
+    uploads
+    |> Enum.any?(&(upload_path_depth(&1) >= 3))
+    |> upload_depth()
   end
+
+  defp upload_depth(true = _nested?), do: :nested
+  defp upload_depth(false = _nested?), do: :flat
 
   defp upload_path_depth(%Plug.Upload{filename: filename}) when is_binary(filename) do
     filename
@@ -313,26 +369,54 @@ defmodule Mangalixir.MangaImports do
   end
 
   defp parse_manga_folder_name(folder_name) when is_binary(folder_name) do
-    case Regex.named_captures(
-           ~r/^\s*\[(?<artist>[^\]]+)\]\s+(?<title>.+?)\s+\((?<id>\d+)\)\s*(?:\[[^\]]+\])?\s*$/u,
-           folder_name
-         ) do
-      %{"artist" => artist, "id" => id, "title" => title} ->
-        artist = String.trim(artist)
-        title = String.trim(title)
+    cond do
+      result = parse_full_folder_match(folder_name) ->
+        result
 
-        if artist == "" or title == "" do
-          %{}
-        else
-          %{artists: [artist], id: String.to_integer(id), title: title}
-        end
+      result = parse_artist_folder_match(folder_name) ->
+        result
 
-      _no_match ->
+      chapter = parse_chapter_number(folder_name) ->
+        %{chapter_number: chapter, title: "Capítulo #{chapter}"}
+
+      String.trim(folder_name) != "" ->
+        %{title: String.trim(folder_name)}
+
+      true ->
         %{}
     end
   end
 
   defp parse_manga_folder_name(_folder_name), do: %{}
+
+  defp parse_full_folder_match(folder_name) do
+    case Regex.named_captures(
+           ~r/^\s*\[(?<artist>[^\]]+)\]\s+(?<title>.+?)\s+\((?<id>\d+)\)\s*(?:\[[^\]]+\])?\s*$/u,
+           folder_name
+         ) do
+      %{"artist" => artist, "id" => id, "title" => title} ->
+        folder_metadata(String.trim(artist), String.trim(title), %{id: String.to_integer(id)})
+
+      _no_match ->
+        nil
+    end
+  end
+
+  defp parse_artist_folder_match(folder_name) do
+    case Regex.named_captures(~r/^\s*\[(?<artist>[^\]]+)\]\s+(?<title>.+?)\s*$/u, folder_name) do
+      %{"artist" => artist, "title" => title} ->
+        folder_metadata(String.trim(artist), String.trim(title), %{})
+
+      _no_match ->
+        nil
+    end
+  end
+
+  defp folder_metadata("", _title, _metadata), do: nil
+  defp folder_metadata(_artist, "", _metadata), do: nil
+
+  defp folder_metadata(artist, title, metadata),
+    do: Map.merge(metadata, %{artists: [artist], title: title})
 
   defp parse_metadata_id(value) when is_binary(value) do
     case Integer.parse(String.trim(value)) do
@@ -343,6 +427,21 @@ defmodule Mangalixir.MangaImports do
 
   defp parse_metadata_id(_value), do: nil
 
+  defp parse_metadata_boolean(value) when is_binary(value) do
+    case value |> String.trim() |> String.downcase() do
+      value when value in ["true", "yes", "y", "1", "finished", "complete", "completed"] ->
+        true
+
+      value when value in ["false", "no", "n", "0", "unfinished", "incomplete", "ongoing"] ->
+        false
+
+      _unknown ->
+        nil
+    end
+  end
+
+  defp parse_metadata_boolean(_value), do: nil
+
   defp put_imported_id(params, id) when is_integer(id) and id > 0 do
     Map.put(params, :id, id)
   end
@@ -351,25 +450,42 @@ defmodule Mangalixir.MangaImports do
 
   defp put_if_present_and_blank(params, _key, value) when value in [nil, ""], do: params
 
-  defp put_if_present_and_blank(params, key, value) do
-    if blank_param?(Map.get(params, key)) do
-      Map.put(params, key, value)
-    else
-      params
-    end
+  defp put_if_present_and_blank(params, key, value), do: put_if_blank(params, key, value)
+
+  defp put_chapter_number_if_blank(params, chapter_number) do
+    params
+    |> Map.get("original_series_id")
+    |> blank_param?()
+    |> put_chapter_number(params, chapter_number)
   end
+
+  defp put_chapter_number(true = _no_original_series?, params, _chapter_number), do: params
+
+  defp put_chapter_number(false = _no_original_series?, params, chapter_number),
+    do: put_if_present_and_blank(params, "chapter_number", chapter_number)
 
   defp put_collection_if_blank(params, _key, []), do: params
+  defp put_collection_if_blank(params, key, values), do: put_if_blank(params, key, values)
 
-  defp put_collection_if_blank(params, key, values) do
-    if blank_param?(Map.get(params, key)), do: Map.put(params, key, values), else: params
-  end
+  defp put_finished_if_blank(params, nil), do: params
 
-  defp put_single_value_if_blank(params, key, [value | _values]) do
-    if blank_param?(Map.get(params, key)), do: Map.put(params, key, value), else: params
-  end
+  defp put_finished_if_blank(params, finished) when is_boolean(finished),
+    do: put_if_blank(params, "finished", finished)
+
+  defp put_single_value_if_blank(params, key, [value | _values]),
+    do: put_if_blank(params, key, value)
 
   defp put_single_value_if_blank(params, _key, []), do: params
+
+  defp put_if_blank(params, key, value) do
+    params
+    |> Map.get(key)
+    |> blank_param?()
+    |> put_when_blank(params, key, value)
+  end
+
+  defp put_when_blank(true = _blank?, params, key, value), do: Map.put(params, key, value)
+  defp put_when_blank(false = _blank?, params, _key, _value), do: params
 
   defp blank_param?(value) when value in [nil, ""], do: true
 
@@ -385,28 +501,28 @@ defmodule Mangalixir.MangaImports do
 
   defp store_page_uploads(nil, _manga_id), do: []
 
-  # sobelow_skip ["Traversal"]
   defp store_page_uploads(uploads, manga_id) when is_list(uploads) do
-    image_uploads =
-      uploads
-      |> Enum.filter(&image_upload?/1)
-      |> Enum.sort_by(&String.downcase(&1.filename || ""))
-
-    if image_uploads == [] do
-      []
-    else
-      upload_dir = upload_dir()
-      manga_dir = manga_upload_dir(upload_dir, manga_id)
-
-      File.mkdir_p!(manga_dir)
-
-      image_uploads
-      |> Enum.with_index(1)
-      |> Enum.map(&store_page_upload(&1, manga_dir))
-    end
+    uploads
+    |> Enum.filter(&image_upload?/1)
+    |> Enum.sort_by(&String.downcase(&1.filename || ""))
+    |> store_image_uploads(manga_id)
   end
 
   defp store_page_uploads(upload, manga_id), do: store_page_uploads([upload], manga_id)
+
+  defp store_image_uploads([], _manga_id), do: []
+
+  # sobelow_skip ["Traversal"]
+  defp store_image_uploads(image_uploads, manga_id) do
+    manga_dir =
+      upload_dir()
+      |> manga_upload_dir(manga_id)
+      |> tap(&File.mkdir_p!/1)
+
+    image_uploads
+    |> Enum.with_index(1)
+    |> Enum.map(&store_page_upload(&1, manga_dir))
+  end
 
   # sobelow_skip ["Traversal"]
   defp store_page_upload({%Plug.Upload{path: path} = upload, index}, manga_dir)
@@ -477,4 +593,79 @@ defmodule Mangalixir.MangaImports do
   defp split_collection(_value) do
     []
   end
+
+  defp normalize_original_series_id(%{"original_series_id" => ""} = params),
+    do: Map.put(params, "original_series_id", nil)
+
+  defp normalize_original_series_id(%{"original_series_id" => id} = params) when is_binary(id) do
+    case Integer.parse(id) do
+      {id, ""} when id > 0 -> Map.put(params, "original_series_id", id)
+      _invalid_id -> Map.put(params, "original_series_id", nil)
+    end
+  end
+
+  defp normalize_original_series_id(params), do: params
+
+  defp normalize_chapter_number(%{"chapter_number" => val} = params)
+       when is_binary(val) and val != "" do
+    case Decimal.parse(String.trim(val)) do
+      {num, ""} -> Map.put(params, "chapter_number", num)
+      _invalid -> fallback_chapter_number(Map.delete(params, "chapter_number"))
+    end
+  end
+
+  defp normalize_chapter_number(%{"chapter_number" => val} = params) when is_integer(val) do
+    Map.put(params, "chapter_number", Decimal.new(val))
+  end
+
+  defp normalize_chapter_number(%{"chapter_number" => %Decimal{}} = params), do: params
+
+  defp normalize_chapter_number(params) do
+    fallback_chapter_number(Map.delete(params, "chapter_number"))
+  end
+
+  # Chapter numbers are only inferred for official chapters of an original series.
+  defp fallback_chapter_number(%{"original_series_id" => original_series_id} = params)
+       when is_integer(original_series_id) do
+    title = Map.get(params, "title", "")
+
+    case parse_chapter_number(title) do
+      %Decimal{} = chapter_num -> Map.put(params, "chapter_number", chapter_num)
+      nil -> Map.put(params, "chapter_number", nil)
+    end
+  end
+
+  defp fallback_chapter_number(params), do: Map.put(params, "chapter_number", nil)
+
+  def parse_chapter_number(text) when is_binary(text) do
+    case Regex.run(~r/(?:cap(?:[íi]tulo)?|ch(?:apter)?\.?)\s*(\d+(?:\.\d+)?)/iu, text) do
+      [_, num] ->
+        parse_decimal(num)
+
+      nil ->
+        case Regex.run(~r/^\s*(\d+(?:\.\d+)?)\s*$/u, text) do
+          [_, num] -> parse_decimal(num)
+          nil -> nil
+        end
+    end
+  end
+
+  def parse_chapter_number(_), do: nil
+
+  defp parse_decimal(str) do
+    case Decimal.parse(str) do
+      {dec, ""} -> dec
+      _ -> nil
+    end
+  end
+
+  defp default_chapter_title(%{"title" => title} = params) when title in ["", nil] do
+    case Map.get(params, "chapter_number") do
+      %Decimal{} = num -> Map.put(params, "title", "Capítulo #{num}")
+      val when is_binary(val) and val != "" -> Map.put(params, "title", "Capítulo #{val}")
+      _ -> params
+    end
+  end
+
+  defp default_chapter_title(params), do: params
 end

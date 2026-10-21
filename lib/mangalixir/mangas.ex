@@ -6,32 +6,205 @@ defmodule Mangalixir.Mangas do
   import Ecto.Query, warn: false
 
   alias Ecto.Adapters.SQL
+  alias Mangalixir.MangaFields
+  alias Mangalixir.Mangas.CoverUploads
   alias Mangalixir.Mangas.Manga
+  alias Mangalixir.Mangas.OriginalSeries
   alias Mangalixir.Repo
 
-  @search_text_fields [:title, :circle, :description, :type, :language]
-  @search_array_fields [:artists, :tags, :parodys, :characters]
+  @search_text_fields [:title, :alternative_title, :circle, :description, :type, :language]
+  @search_array_fields [:artists, :tags, :series, :characters]
 
   def list_mangas do
     Manga
+    |> preload(:original_series)
     |> order_by([manga], desc: manga.inserted_at)
     |> Repo.all()
   end
 
-  def search_mangas(query) when is_binary(query) do
-    search_terms = search_terms(query)
+  def list_original_series do
+    OriginalSeries
+    |> order_by([original_series], asc: original_series.name)
+    |> Repo.all()
+  end
 
-    if search_terms == [] do
-      list_mangas()
-    else
-      Manga
-      |> where(^search_filter(search_terms))
-      |> order_by([manga], desc: manga.inserted_at)
-      |> Repo.all()
+  def list_original_series_with_counts do
+    OriginalSeries
+    |> with_original_series_counts()
+    |> order_by([original_series], asc: original_series.name)
+    |> Repo.all()
+  end
+
+  def get_original_series!(id), do: Repo.get!(OriginalSeries, id)
+
+  def get_original_series_by_name(name) when is_binary(name) do
+    name
+    |> OriginalSeries.normalize_name()
+    |> then(&Repo.get_by(OriginalSeries, name: &1))
+  end
+
+  def get_original_series_by_name!(name) when is_binary(name) do
+    OriginalSeries
+    |> where([original_series], original_series.name == ^OriginalSeries.normalize_name(name))
+    |> with_original_series_counts()
+    |> preload(chapters: ^chapters_query())
+    |> Repo.one!()
+  end
+
+  def list_original_series_by_names(names) when is_list(names) do
+    OriginalSeries
+    |> where([original_series], original_series.name in ^names)
+    |> order_by([original_series], asc: original_series.name)
+    |> Repo.all()
+  end
+
+  def create_original_series(attrs \\ %{}) do
+    %OriginalSeries{}
+    |> OriginalSeries.changeset(attrs)
+    |> Ecto.Changeset.prepare_changes(&store_original_series_cover/1)
+    |> Repo.insert()
+  end
+
+  def update_original_series(%OriginalSeries{} = original_series, attrs) do
+    original_series
+    |> OriginalSeries.changeset(attrs)
+    |> Ecto.Changeset.prepare_changes(&store_original_series_cover/1)
+    |> Repo.update()
+  end
+
+  defp store_original_series_cover(changeset) do
+    changeset
+    |> Ecto.Changeset.get_change(:cover_file)
+    |> put_stored_cover(changeset)
+  end
+
+  defp put_stored_cover(nil, changeset), do: changeset
+
+  defp put_stored_cover(%Plug.Upload{} = upload, changeset),
+    do: Ecto.Changeset.put_change(changeset, :cover, CoverUploads.store!(upload))
+
+  def change_original_series(%OriginalSeries{} = original_series, attrs \\ %{}) do
+    OriginalSeries.changeset(original_series, attrs)
+  end
+
+  def list_chapters_for_original_series(series_id) when is_integer(series_id) do
+    chapters_query()
+    |> where([manga], manga.original_series_id == ^series_id)
+    |> preload(:original_series)
+    |> Repo.all()
+  end
+
+  def list_chapters_for_original_series(%OriginalSeries{id: id}),
+    do: list_chapters_for_original_series(id)
+
+  def list_parodies_for_original_series(%OriginalSeries{name: name}),
+    do: list_mangas_by_series(name)
+
+  def list_mangas_by_series(name) when is_binary(name) do
+    name
+    |> OriginalSeries.normalize_name()
+    |> then(&where(Manga, [manga], ^&1 in manga.series))
+    |> order_by([manga], desc: manga.inserted_at)
+    |> preload(:original_series)
+    |> Repo.all()
+  end
+
+  @doc """
+  Returns every name used in `Manga.series` with how many mangas parody it,
+  and the original series with that name when it exists.
+  """
+  def list_series_names_with_counts do
+    from(manga in Manga, select: %{name: fragment("unnest(?)", manga.series)})
+    |> subquery()
+    |> then(
+      &from(series in &1,
+        left_join: original_series in OriginalSeries,
+        on: original_series.name == series.name,
+        group_by: [series.name, original_series.id],
+        order_by: [asc: series.name],
+        select: %{name: series.name, manga_count: count(), original_series: original_series}
+      )
+    )
+    |> Repo.all()
+  end
+
+  defp chapters_query do
+    from(manga in Manga, order_by: [asc: manga.chapter_number, asc: manga.inserted_at])
+  end
+
+  defp with_original_series_counts(query) do
+    from(original_series in query,
+      as: :original_series,
+      select_merge: %{
+        chapter_count:
+          subquery(
+            from(manga in Manga,
+              where: manga.original_series_id == parent_as(:original_series).id,
+              select: count()
+            )
+          ),
+        parody_count:
+          subquery(
+            from(manga in Manga,
+              where: parent_as(:original_series).name in manga.series,
+              select: count()
+            )
+          )
+      }
+    )
+  end
+
+  def original_chapter?(manga), do: Manga.original_chapter?(manga)
+  def parody?(manga), do: Manga.parody?(manga)
+
+  def get_adjacent_chapters(%Manga{original_series_id: series_id} = current_manga)
+      when not is_nil(series_id) do
+    chapters = list_chapters_for_original_series(series_id)
+    find_adjacent_chapters(chapters, current_manga.id)
+  end
+
+  def get_adjacent_chapters(_manga), do: {nil, nil}
+
+  defp find_adjacent_chapters(chapters, current_id) do
+    case Enum.find_index(chapters, &(&1.id == current_id)) do
+      nil ->
+        {nil, nil}
+
+      0 ->
+        {nil, Enum.at(chapters, 1)}
+
+      index ->
+        {Enum.at(chapters, index - 1), Enum.at(chapters, index + 1)}
     end
   end
 
-  def search_mangas(_query), do: list_mangas()
+  def get_original_series_for_manga(%Manga{series: series}),
+    do: list_original_series_by_names(series)
+
+  def search_mangas(query, opts \\ [])
+
+  def search_mangas(query, opts) when is_binary(query) and is_list(opts) do
+    opts
+    |> Keyword.get(:standalone_only, false)
+    |> search_base_query()
+    |> filter_by_search_terms(search_terms(query))
+    |> preload(:original_series)
+    |> order_by([manga], desc: manga.inserted_at)
+    |> Repo.all()
+  end
+
+  def search_mangas(_query, opts), do: search_mangas("", opts)
+
+  def search_original_series(query) when is_binary(query) do
+    query
+    |> String.trim()
+    |> original_series_search_query()
+    |> with_original_series_counts()
+    |> order_by([original_series], asc: original_series.name)
+    |> Repo.all()
+  end
+
+  def search_original_series(_query), do: list_original_series_with_counts()
 
   def list_mangas_by_tag(tag) when is_binary(tag) do
     list_mangas_by_field("tag", tag)
@@ -62,11 +235,19 @@ defmodule Mangalixir.Mangas do
   end
 
   def list_mangas_by_field("series", value) when is_binary(value) do
-    list_mangas_by_array_field(:parodys, value)
+    list_mangas_by_series(value)
+  end
+
+  def list_mangas_by_field("original_series", value) when is_binary(value) do
+    case get_original_series_by_name(value) do
+      %OriginalSeries{} = original_series -> list_chapters_for_original_series(original_series)
+      nil -> []
+    end
   end
 
   defp list_mangas_by_array_field(field_name, value) do
     Manga
+    |> preload(:original_series)
     |> where([manga], ^value in field(manga, ^field_name))
     |> order_by([manga], desc: manga.inserted_at)
     |> Repo.all()
@@ -74,46 +255,46 @@ defmodule Mangalixir.Mangas do
 
   defp list_mangas_by_text_field(field_name, value) do
     Manga
+    |> preload(:original_series)
     |> where([manga], field(manga, ^field_name) == ^value)
     |> order_by([manga], desc: manga.inserted_at)
     |> Repo.all()
   end
 
   def get_manga!(id) do
-    Repo.get!(Manga, id)
+    Manga
+    |> preload(:original_series)
+    |> Repo.get!(id)
   end
 
   def create_manga(attrs \\ %{}) do
     {manga, attrs} = manga_with_imported_id(attrs)
 
-    result =
-      manga
-      |> Manga.changeset(attrs)
-      |> Repo.insert()
-
-    case result do
-      {:ok, %Manga{id: id}} when manga.id == id ->
-        sync_manga_id_sequence(id)
-
-      _result ->
-        :ok
-    end
-
-    result
+    manga
+    |> manga_changeset(attrs)
+    |> Repo.insert()
+    |> tap(&sync_imported_manga_id(&1, manga))
   end
 
   defp manga_with_imported_id(%{id: id} = attrs) when is_integer(id) and id > 0 do
     manga =
-      if Repo.exists?(from manga in Manga, where: manga.id == ^id) do
-        %Manga{}
-      else
-        %Manga{id: id}
-      end
+      from(manga in Manga, where: manga.id == ^id)
+      |> Repo.exists?()
+      |> imported_manga(id)
 
     {manga, Map.delete(attrs, :id)}
   end
 
   defp manga_with_imported_id(attrs), do: {%Manga{}, attrs}
+
+  defp imported_manga(true = _id_taken?, _id), do: %Manga{}
+  defp imported_manga(false = _id_taken?, id), do: %Manga{id: id}
+
+  # Keeps the id sequence ahead of ids imported from the source metadata.
+  defp sync_imported_manga_id({:ok, %Manga{id: id}}, %Manga{id: id}),
+    do: sync_manga_id_sequence(id)
+
+  defp sync_imported_manga_id(_result, _manga), do: :ok
 
   defp sync_manga_id_sequence(id) do
     SQL.query!(
@@ -132,9 +313,45 @@ defmodule Mangalixir.Mangas do
 
   def update_manga(%Manga{} = manga, attrs) do
     manga
-    |> Manga.changeset(attrs)
+    |> manga_changeset(attrs)
     |> Repo.update()
   end
+
+  defp manga_changeset(manga, attrs) do
+    changeset = Manga.changeset(manga, attrs)
+
+    changeset
+    |> Ecto.Changeset.get_field(:original_series_id)
+    |> manga_original_series()
+    |> then(&apply_original_series(changeset, &1))
+  end
+
+  defp manga_original_series(nil), do: nil
+  defp manga_original_series(id), do: Repo.get(OriginalSeries, id)
+
+  defp apply_original_series(changeset, nil), do: Manga.reject_own_series(changeset, nil)
+
+  # Official chapters are always credited to the original series' author.
+  defp apply_original_series(changeset, %OriginalSeries{name: name} = original_series) do
+    changeset
+    |> Manga.reject_own_series(name)
+    |> put_original_series_artists(original_series_artists(original_series))
+  end
+
+  defp put_original_series_artists(changeset, []), do: changeset
+
+  defp put_original_series_artists(changeset, artists),
+    do: Ecto.Changeset.put_change(changeset, :artists, artists)
+
+  defp original_series_artists(original_series) do
+    original_series
+    |> OriginalSeries.artist_names()
+    |> Enum.map(&MangaFields.get_or_create_manga_field(%{kind: "artist", name: &1}))
+    |> Enum.flat_map(&artist_name/1)
+  end
+
+  defp artist_name({:ok, artist}), do: [artist.name]
+  defp artist_name({:error, _changeset}), do: []
 
   def delete_manga(%Manga{} = manga) do
     Repo.delete(manga)
@@ -142,6 +359,31 @@ defmodule Mangalixir.Mangas do
 
   def change_manga(%Manga{} = manga, attrs \\ %{}) do
     Manga.changeset(manga, attrs)
+  end
+
+  defp search_base_query(true = _standalone_only?) do
+    from(manga in Manga, where: is_nil(manga.original_series_id))
+  end
+
+  defp search_base_query(false = _standalone_only?), do: Manga
+
+  defp filter_by_search_terms(query, []), do: query
+  defp filter_by_search_terms(query, search_terms), do: where(query, ^search_filter(search_terms))
+
+  defp original_series_search_query(""), do: OriginalSeries
+
+  defp original_series_search_query(term) do
+    like = "%#{escape_like(term)}%"
+    normalized = OriginalSeries.normalize_name(term)
+
+    where(
+      OriginalSeries,
+      [original_series],
+      ilike(original_series.name, ^like) or
+        ilike(original_series.display_title, ^like) or
+        ilike(original_series.author, ^like) or
+        original_series.name == ^normalized
+    )
   end
 
   defp search_terms(query) do
@@ -162,12 +404,13 @@ defmodule Mangalixir.Mangas do
   end
 
   defp search_term_filter(search_term) do
-    if String.contains?(search_term, ":") do
-      exact_array_search_filter(search_term)
-    else
-      fuzzy_search_filter(search_term)
-    end
+    search_term
+    |> String.contains?(":")
+    |> term_filter(search_term)
   end
+
+  defp term_filter(true = _field_value?, search_term), do: exact_array_search_filter(search_term)
+  defp term_filter(false = _field_value?, search_term), do: fuzzy_search_filter(search_term)
 
   defp exact_array_search_filter(search_term) do
     Enum.reduce(@search_array_fields, dynamic(false), &exact_array_field(&2, &1, search_term))

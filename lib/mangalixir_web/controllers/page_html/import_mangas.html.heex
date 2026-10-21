@@ -65,11 +65,16 @@
             id="bulk-manga-page-files"
             type="file"
             label={gettext("Parent folder with mangas")}
-            accept="image/*,.txt,text/plain"
             multiple
             webkitdirectory
             directory
             data-submitting-form-input
+            data-folder-upload-confirm={gettext("Upload {count} pages to this site?")}
+            data-folder-upload-confirm-detail={
+              gettext(
+                "This will upload all files from \"{folder}\". Only do this if you trust the site."
+              )
+            }
             data-bulk-manga-import-input
             class="block w-full cursor-pointer rounded-md border border-purple-200 bg-white text-sm text-zinc-700 shadow-sm file:mr-4 file:h-11 file:border-0 file:bg-purple-700 file:px-4 file:text-sm file:font-semibold file:text-white hover:file:bg-purple-800"
             error_class={manga_input_error_class()}
@@ -90,7 +95,35 @@
             <span class="size-4 animate-spin rounded-full border-2 border-purple-200 border-t-purple-700">
             </span>
             <span>{gettext("Importing mangas. Keep this page open.")}</span>
+            <span data-submitting-form-progress class="ml-auto tabular-nums text-purple-600">
+            </span>
           </div>
+          <p
+            id="bulk-manga-import-error"
+            data-submitting-form-error
+            role="alert"
+            class="mt-4 hidden rounded-md border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-700"
+          >
+            {gettext("The upload failed. Check your connection and try again.")}
+          </p>
+        </div>
+
+        <div class="mt-5 rounded-lg border border-emerald-200 bg-emerald-50/40 p-5">
+          <.input
+            name="manga_import[original_series_id]"
+            id="manga-import-original-series"
+            type="select"
+            value=""
+            label={gettext("Import as official chapters of")}
+            prompt={gettext("Not official chapters (parodies, doujinshi, oneshots...)")}
+            options={original_series_options(@original_series)}
+            class={manga_input_class()}
+          />
+          <p class="mt-2 text-sm leading-6 text-zinc-600">
+            {gettext(
+              "Choose an original series to import every folder as one of its chapters. The chapter number is read from folder names such as Chapter 5 or Capítulo 5."
+            )}
+          </p>
         </div>
 
         <div class="mt-6 flex flex-col-reverse gap-3 border-t border-zinc-200 pt-5 sm:flex-row sm:items-center sm:justify-end">

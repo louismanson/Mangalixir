@@ -84,6 +84,15 @@
             />
 
             <.input
+              field={@form[:alternative_title]}
+              id="manga-alternative-title"
+              label={gettext("Alternative title")}
+              class={manga_input_class()}
+              error_class={manga_input_error_class()}
+              maxlength="160"
+            />
+
+            <.input
               field={@form[:description]}
               id="manga-description"
               type="textarea"
@@ -99,11 +108,16 @@
                 id="manga-page-files"
                 type="file"
                 label={gettext("Manga image folder")}
-                accept="image/*"
                 multiple
                 webkitdirectory
                 directory
                 data-submitting-form-input
+                data-folder-upload-confirm={gettext("Upload {count} pages to this site?")}
+                data-folder-upload-confirm-detail={
+                  gettext(
+                    "This will upload all files from \"{folder}\". Only do this if you trust the site."
+                  )
+                }
                 class="block w-full cursor-pointer rounded-md border border-purple-200 bg-white text-sm text-zinc-700 shadow-sm file:mr-4 file:h-11 file:border-0 file:bg-purple-700 file:px-4 file:text-sm file:font-semibold file:text-white hover:file:bg-purple-800"
                 error_class={manga_input_error_class()}
               />
@@ -128,7 +142,17 @@
                 <span class="size-4 animate-spin rounded-full border-2 border-purple-200 border-t-purple-700">
                 </span>
                 <span>{gettext("Saving manga. Keep this page open.")}</span>
+                <span data-submitting-form-progress class="ml-auto tabular-nums text-purple-600">
+                </span>
               </div>
+              <p
+                id="manga-submit-error"
+                data-submitting-form-error
+                role="alert"
+                class="mt-4 hidden rounded-md border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-700"
+              >
+                {gettext("The upload failed. Check your connection and try again.")}
+              </p>
             </div>
           </div>
 
@@ -203,16 +227,75 @@
               error_class={manga_input_error_class()}
             />
 
+            <fieldset
+              id="manga-official-chapter-fields"
+              class="grid gap-4 rounded-lg border border-emerald-200 bg-emerald-50/40 p-4"
+            >
+              <legend class="px-1 text-sm font-semibold text-emerald-800">
+                {gettext("Official chapter")}
+              </legend>
+              <p class="-mt-2 text-xs leading-5 text-zinc-600">
+                {gettext("Only when this upload is a chapter of the original work.")}
+              </p>
+              <.input
+                field={@form[:original_series_id]}
+                id="manga-original-series"
+                type="select"
+                label={gettext("Original series")}
+                prompt={gettext("Not an official chapter")}
+                options={original_series_options(@original_series)}
+                data-original-series-artists={original_series_artists_json(@original_series)}
+                class={manga_input_class()}
+                error_class={manga_input_error_class()}
+              />
+              <p
+                id="manga-original-series-artists-hint"
+                class="-mt-2 text-xs leading-5 text-zinc-600"
+              >
+                {gettext("Artists are taken from the original series author when it has one.")}
+              </p>
+
+              <.input
+                field={@form[:chapter_number]}
+                id="manga-chapter-number"
+                type="number"
+                step="0.1"
+                label={gettext("Chapter number")}
+                placeholder={gettext("e.g. 1, 2, 10.5")}
+                class={manga_input_class()}
+                error_class={manga_input_error_class()}
+              />
+            </fieldset>
+
+            <fieldset
+              id="manga-parody-fields"
+              class="grid gap-2 rounded-lg border border-purple-200 bg-purple-50/40 p-4"
+            >
+              <legend class="px-1 text-sm font-semibold text-purple-800">
+                {gettext("Series")}
+              </legend>
+              <p class="-mt-1 text-xs leading-5 text-zinc-600">
+                {gettext(
+                  "Original series this manga parodies without being part of the original work."
+                )}
+              </p>
+              <.input
+                field={@form[:series]}
+                id="manga-series"
+                type="select"
+                options={series_options(@original_series, @series_names, @form[:series].value)}
+                multiple
+                data-searchable-multiselect="true"
+                class={manga_textarea_class()}
+                error_class={manga_input_error_class()}
+              />
+            </fieldset>
+
             <.input
-              field={@form[:parodys]}
-              id="manga-parodys"
-              type="select"
-              label={gettext("Series")}
-              options={manga_field_options(@manga_fields, "series")}
-              multiple
-              data-searchable-multiselect="true"
-              class={manga_textarea_class()}
-              error_class={manga_input_error_class()}
+              field={@form[:finished]}
+              id="manga-finished"
+              type="checkbox"
+              label={gettext("Finished")}
             />
           </div>
         </div>

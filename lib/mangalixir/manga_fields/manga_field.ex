@@ -3,7 +3,7 @@ defmodule Mangalixir.MangaFields.MangaField do
 
   import Ecto.Changeset
 
-  @kinds ~w(artist tag circle type language character series)
+  @kinds ~w(artist tag circle type language character)
   @timestamps_opts [type: :utc_datetime]
 
   schema "manga_fields" do

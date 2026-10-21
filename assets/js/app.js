@@ -94,10 +94,37 @@ const initMangaFieldGenderControl = () => {
   syncGenderVisibility()
 }
 
+// Official chapters are credited to the original series' author, so choosing a series
+// replaces the selected artists with its author (the server enforces the same rule).
+const initOriginalSeriesArtists = () => {
+  const seriesSelect = document.getElementById("manga-original-series")
+  const artistsSelect = document.getElementById("manga-artists")
+
+  if (!seriesSelect?.dataset.originalSeriesArtists || !artistsSelect) return
+
+  const artistsBySeries = JSON.parse(seriesSelect.dataset.originalSeriesArtists)
+
+  seriesSelect.addEventListener("change", () => {
+    const artists = artistsBySeries[seriesSelect.value] || []
+
+    if (artists.length === 0) return
+
+    artistsSelect.dispatchEvent(
+      new CustomEvent("mangalixir:select-values", {
+        bubbles: true,
+        detail: {values: artists, replace: true},
+      }),
+    )
+  })
+}
+
+const submitButtonContents = new WeakMap()
+
 const applySubmittingFormState = form => {
   const inputs = Array.from(form.querySelectorAll("[data-submitting-form-input]"))
   const submitButton = form.querySelector("[data-submitting-form-submit]")
   const status = form.querySelector("[data-submitting-form-status]")
+  const error = form.querySelector("[data-submitting-form-error]")
   const cancelLink = form.querySelector("[data-submitting-form-cancel]")
 
   if (!submitButton) return
@@ -105,6 +132,7 @@ const applySubmittingFormState = form => {
   submitButton.disabled = true
   submitButton.dataset.originalLabel = submitButton.textContent.trim()
   submitButton.classList.add("cursor-not-allowed", "opacity-75")
+  submitButtonContents.set(submitButton, Array.from(submitButton.childNodes))
   submitButton.replaceChildren()
 
   const spinner = document.createElement("span")
@@ -125,6 +153,7 @@ const applySubmittingFormState = form => {
   })
 
   if (status) status.classList.replace("hidden", "flex")
+  if (error) error.classList.add("hidden")
 
   if (cancelLink) {
     cancelLink.setAttribute("aria-disabled", "true")
@@ -132,10 +161,169 @@ const applySubmittingFormState = form => {
   }
 }
 
+const resetSubmittingFormState = form => {
+  const inputs = Array.from(form.querySelectorAll("[data-submitting-form-input]"))
+  const submitButton = form.querySelector("[data-submitting-form-submit]")
+  const status = form.querySelector("[data-submitting-form-status]")
+  const error = form.querySelector("[data-submitting-form-error]")
+  const cancelLink = form.querySelector("[data-submitting-form-cancel]")
+
+  if (!submitButton) return
+
+  submitButton.disabled = false
+  submitButton.classList.remove("cursor-not-allowed", "opacity-75")
+  submitButton.replaceChildren(...(submitButtonContents.get(submitButton) || []))
+
+  inputs.forEach(input => {
+    input.removeAttribute("aria-disabled")
+    input.classList.remove("pointer-events-none", "opacity-70")
+    input.disabled = false
+  })
+
+  if (status) status.classList.replace("flex", "hidden")
+  if (error) error.classList.remove("hidden")
+
+  if (cancelLink) {
+    cancelLink.removeAttribute("aria-disabled")
+    cancelLink.classList.remove("pointer-events-none", "opacity-50")
+  }
+}
+
+const nativeFolderConfirm = () =>
+  !/Safari\//.test(navigator.userAgent) || /Chrome\/|Chromium\/|CriOS\/|Edg\//.test(navigator.userAgent)
+
+const imageFile = file =>
+  file.type.startsWith("image/") || /\.(jpe?g|png|gif|webp|avif)$/iu.test(file.name)
+
+// Chrome asks before uploading a selected folder; Safari doesn't, so ask the same question here.
+// Registered before the folder metadata listener so a cancelled selection never fills the form.
+const initFolderUploadConfirm = () => {
+  if (nativeFolderConfirm()) return
+
+  document.querySelectorAll("input[type='file'][data-folder-upload-confirm]").forEach(input => {
+    input.addEventListener("change", event => {
+      if (input.files.length === 0) return
+
+      const files = Array.from(input.files)
+      const pages = files.filter(imageFile).length
+      const folder = (files[0].webkitRelativePath || files[0].name).split("/").at(0)
+      const title = input.dataset.folderUploadConfirm.replace("{count}", pages)
+      const detail = (input.dataset.folderUploadConfirmDetail || "").replace("{folder}", folder)
+
+      if (window.confirm([title, detail].filter(Boolean).join("\n\n"))) return
+
+      event.stopImmediatePropagation()
+      input.value = ""
+    })
+  })
+}
+
+const selectedFileInputs = form =>
+  Array.from(form.querySelectorAll("input[type='file']")).filter(input => input.files?.length > 0)
+
+// Copy each file into memory so the request carries bytes instead of references to the
+// selected folder, which Safari rejects by reloading the page. The folder path is kept as the
+// filename because the server reads manga folders and metadata from it.
+const inMemoryFile = async file =>
+  new File([await file.arrayBuffer()], file.webkitRelativePath || file.name, {
+    type: file.type,
+    lastModified: file.lastModified,
+  })
+
+const folderUploadFormData = async (form, fileInputs, onFileCopied) => {
+  const formData = new FormData(form)
+
+  for (const input of fileInputs) {
+    formData.delete(input.name)
+
+    for (const file of Array.from(input.files)) {
+      formData.append(input.name, await inMemoryFile(file))
+      onFileCopied()
+    }
+  }
+
+  return formData
+}
+
+const sendFormData = (form, formData, onProgress) =>
+  new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest()
+
+    xhr.upload.addEventListener("progress", event => {
+      if (event.lengthComputable) onProgress(event.loaded / event.total)
+    })
+
+    xhr.addEventListener("load", () => resolve(xhr))
+    xhr.addEventListener("error", () => reject(new Error("Folder upload request failed")))
+    xhr.addEventListener("abort", () => reject(new Error("Folder upload request aborted")))
+
+    xhr.open(form.method, form.action)
+    xhr.send(formData)
+  })
+
+// Swap in the server's page (the redirect target with its flash, or the form with its errors)
+// without document.write, then run the page setup again for the new markup.
+const replaceDocument = (html, url) => {
+  const nextDocument = new DOMParser().parseFromString(html, "text/html")
+
+  if (url) window.history.replaceState(null, "", url)
+
+  document.title = nextDocument.title
+  document.body.replaceWith(nextDocument.body)
+  window.scrollTo(0, 0)
+  initPage()
+}
+
+// Safari kills the page when a form with a webkitdirectory input is submitted natively,
+// so folder uploads are sent with XHR and the server response replaces the page.
+const submitFolderUpload = async (form, fileInputs) => {
+  const progress = form.querySelector("[data-submitting-form-progress]")
+  const totalFiles = fileInputs.reduce((total, input) => total + input.files.length, 0)
+  const showProgress = text => progress && (progress.textContent = text)
+  let copiedFiles = 0
+
+  applySubmittingFormState(form)
+
+  try {
+    const formData = await folderUploadFormData(form, fileInputs, () => {
+      copiedFiles += 1
+      showProgress(`${copiedFiles}/${totalFiles}`)
+    })
+
+    const xhr = await sendFormData(form, formData, ratio => showProgress(`${Math.round(ratio * 100)}%`))
+    const redirectedUrl = xhr.responseURL && xhr.responseURL !== form.action ? xhr.responseURL : null
+
+    replaceDocument(xhr.responseText, redirectedUrl)
+  } catch (error) {
+    console.error(error)
+    showProgress("")
+    resetSubmittingFormState(form)
+  }
+}
+
 const initSubmittingForms = () => {
   document.querySelectorAll("[data-submitting-form]").forEach(form => {
-    form.addEventListener("submit", () => applySubmittingFormState(form))
+    form.addEventListener("submit", event => {
+      const fileInputs = selectedFileInputs(form)
+
+      if (fileInputs.length === 0) return applySubmittingFormState(form)
+
+      event.preventDefault()
+      submitFolderUpload(form, fileInputs)
+    })
   })
+}
+
+const initPage = () => {
+  initSearchableMultiselects()
+  initMangaReaderKeyboard()
+  initMangaReaderPageClick()
+  initMangaFieldGenderControl()
+  initOriginalSeriesArtists()
+  initFolderUploadConfirm()
+  initMangaFolderMetadata()
+  initMangaSearchAutocomplete()
+  initSubmittingForms()
 }
 
 const csrfToken = document.querySelector("meta[name='csrf-token']").getAttribute("content")
@@ -149,15 +337,7 @@ const liveSocket = new LiveSocket("/live", Socket, {
 topbar.config({barColors: {0: "#29d"}, shadowColor: "rgba(0, 0, 0, .3)"})
 window.addEventListener("phx:page-loading-start", _info => topbar.show(300))
 window.addEventListener("phx:page-loading-stop", _info => topbar.hide())
-window.addEventListener("DOMContentLoaded", () => {
-  initSearchableMultiselects()
-  initMangaReaderKeyboard()
-  initMangaReaderPageClick()
-  initMangaFieldGenderControl()
-  initMangaFolderMetadata()
-  initMangaSearchAutocomplete()
-  initSubmittingForms()
-})
+window.addEventListener("DOMContentLoaded", () => initPage())
 
 // connect if there are any LiveViews on the page
 liveSocket.connect()

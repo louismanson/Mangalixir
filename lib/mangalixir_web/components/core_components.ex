@@ -57,25 +57,44 @@ defmodule MangalixirWeb.CoreComponents do
       id={@id}
       phx-click={JS.push("lv:clear-flash", value: %{key: @kind}) |> hide("##{@id}")}
       role="alert"
-      class="toast toast-top toast-end z-50"
+      class={[
+        "pointer-events-auto relative flex w-full items-start gap-3.5 rounded-xl border p-4 shadow-2xl transition-all duration-300",
+        "bg-white text-zinc-900 ring-1 ring-black/5 dark:bg-zinc-900 dark:text-zinc-100",
+        @kind == :info &&
+          "border-zinc-200 border-l-4 border-l-emerald-600 dark:border-zinc-800 dark:border-l-emerald-500",
+        @kind == :error &&
+          "border-zinc-200 border-l-4 border-l-rose-600 dark:border-zinc-800 dark:border-l-rose-500"
+      ]}
       {@rest}
     >
       <div class={[
-        "alert w-80 sm:w-96 max-w-80 sm:max-w-96 text-wrap",
-        @kind == :info && "alert-info",
-        @kind == :error && "alert-error"
+        "grid size-8 shrink-0 place-items-center rounded-lg ring-1",
+        @kind == :info &&
+          "bg-emerald-50 text-emerald-700 ring-emerald-200/80 dark:bg-emerald-950/60 dark:text-emerald-400 dark:ring-emerald-800",
+        @kind == :error &&
+          "bg-rose-50 text-rose-700 ring-rose-200/80 dark:bg-rose-950/60 dark:text-rose-400 dark:ring-rose-800"
       ]}>
-        <.icon :if={@kind == :info} name="hero-information-circle" class="size-5 shrink-0" />
-        <.icon :if={@kind == :error} name="hero-exclamation-circle" class="size-5 shrink-0" />
-        <div>
-          <p :if={@title} class="font-semibold">{@title}</p>
-          <p>{msg}</p>
-        </div>
-        <div class="flex-1" />
-        <button type="button" class="group self-start cursor-pointer" aria-label={gettext("close")}>
-          <.icon name="hero-x-mark" class="size-5 opacity-40 group-hover:opacity-70" />
-        </button>
+        <.icon :if={@kind == :info} name="hero-information-circle" class="size-5" />
+        <.icon :if={@kind == :error} name="hero-exclamation-circle" class="size-5" />
       </div>
+
+      <div class="min-w-0 flex-1 pt-0.5">
+        <p :if={@title} class="text-sm font-bold text-zinc-950 dark:text-white">{@title}</p>
+        <p class={[
+          "text-sm leading-relaxed text-zinc-700 dark:text-zinc-300 break-words",
+          @title && "mt-0.5"
+        ]}>
+          {msg}
+        </p>
+      </div>
+
+      <button
+        type="button"
+        class="shrink-0 rounded-lg p-1 text-zinc-400 transition hover:bg-zinc-100 hover:text-zinc-700 dark:text-zinc-500 dark:hover:bg-zinc-800 dark:hover:text-zinc-200 cursor-pointer"
+        aria-label={gettext("close")}
+      >
+        <.icon name="hero-x-mark" class="size-4" />
+      </button>
     </div>
     """
   end
@@ -209,6 +228,7 @@ defmodule MangalixirWeb.CoreComponents do
           type="file"
           name={@name}
           id={@id}
+          multiple={@multiple}
           class={[
             @class || "w-full file-input",
             @errors != [] && (@error_class || "file-input-error")
