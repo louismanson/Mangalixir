@@ -183,6 +183,23 @@ body {
   .navbar-link:hover { background: var(--color-surface-2); color: var(--color-fg); }
   .navbar-link[aria-current="page"] { background: var(--color-surface-2); color: var(--color-fg); }
 
+  .site-footer {
+    background: var(--color-surface);
+    box-shadow: 0 -1px 0 rgb(21 23 28 / 0.06);
+  }
+
+  .footer-top {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 999px;
+    color: var(--color-fg-faint);
+    transition: background-color 150ms ease, color 150ms ease, transform 200ms var(--ease-out-quart);
+  }
+
+  .footer-top:hover { background: var(--color-surface-2); color: var(--color-fg); transform: translateY(-2px); }
+
   .topbar {
     position: relative;
     z-index: 20;

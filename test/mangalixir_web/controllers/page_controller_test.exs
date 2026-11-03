@@ -45,6 +45,13 @@ defmodule MangalixirWeb.PageControllerTest do
     assert html |> LazyHTML.query_by_id("empty-admin-link") |> Enum.count() == 1
   end
 
+  test "GET / renders the site footer", %{conn: conn} do
+    conn = get(conn, ~p"/")
+    html = html_response(conn, 200) |> LazyHTML.from_fragment()
+
+    assert html |> LazyHTML.query_by_id("site-footer") |> Enum.count() == 1
+  end
+
   test "GET / renders mangas from the database", %{conn: conn} do
     manga = manga_fixture()
 

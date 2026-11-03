@@ -132,18 +132,42 @@ defmodule MangalixirWeb.Layouts do
 
   def app(assigns) do
     ~H"""
-    <.navbar
-      current_scope={@current_scope}
-      active={@active}
-      search={@search}
-      actions={@actions}
-      admin_current={false}
-    />
+    <div class="flex min-h-dvh flex-col">
+      <.navbar
+        current_scope={@current_scope}
+        active={@active}
+        search={@search}
+        actions={@actions}
+        admin_current={false}
+      />
 
-    <div class="pt-6 pb-16">
-      {render_slot(@inner_block)}
+      <div class="flex-1 pt-6 pb-16">
+        {render_slot(@inner_block)}
+      </div>
+
+      <.site_footer />
     </div>
     <.flash_group flash={@flash} />
+    """
+  end
+
+  defp site_footer(assigns) do
+    ~H"""
+    <footer id="site-footer" class="site-footer">
+      <%!-- The navbar already holds navigation and public pages carry no session controls --%>
+      <div class="page flex items-center gap-4 py-4">
+        <a href={~p"/"} class="group inline-flex shrink-0" aria-label={gettext("Mangalixir home")}>
+          <.brand_logo class="h-5 w-auto" />
+        </a>
+
+        <div class="ml-auto flex items-center gap-4 text-[0.8125rem] text-fg-faint">
+          <p>© {Date.utc_today().year} Mangalixir</p>
+          <a href="#" class="footer-top" aria-label={gettext("Back to top")}>
+            <.icon name="hero-arrow-up" class="size-4" />
+          </a>
+        </div>
+      </div>
+    </footer>
     """
   end
 
