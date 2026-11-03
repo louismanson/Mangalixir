@@ -65,11 +65,17 @@ jobs:
       - name: Install dependencies
         run: mix deps.get
 
-      - name: Compile with warnings as errors
-        run: mix compile --warnings-as-errors
+      - name: Audit deprecated dependencies
+        run: mix hex.audit
+
+      - name: Audit vulnerable dependencies
+        run: mix deps.audit
 
       - name: Check code format
-        run: mix format --check-formatted
+        run: mix format --check-formatted  
+
+      - name: Compile with warnings as errors
+        run: mix compile --warnings-as-errors
 
       - name: Run Credo
         run: mix credo --strict
