@@ -78,7 +78,8 @@ defmodule Mangalixir.MixProject do
       {:bandit, "~> 1.5"},
       {:credo, "~> 1.7", only: [:dev, :test], runtime: false},
       {:sobelow, "~> 0.14.1", only: [:dev, :test], runtime: false},
-      {:excoveralls, "~> 0.18.5", only: :test, runtime: false}
+      {:excoveralls, "~> 0.18.5", only: :test, runtime: false},
+      {:mix_audit, "~> 2.1", only: [:dev, :test], runtime: false}
     ]
   end
 
