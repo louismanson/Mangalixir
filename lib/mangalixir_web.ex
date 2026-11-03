@@ -17,7 +17,7 @@ defmodule MangalixirWeb do
   those modules here.
   """
 
-  def static_paths, do: ~w(assets fonts images uploads favicon.ico robots.txt)
+  def static_paths, do: ~w(assets fonts images uploads favicon.ico robots.txt site.webmanifest)
 
   def router do
     quote do
@@ -87,6 +87,7 @@ defmodule MangalixirWeb do
       # Core UI components
       import MangalixirWeb.CoreComponents
       import MangalixirWeb.MangaComponents
+      import MangalixirWeb.BrandComponents
 
       # Common modules used in templates
       alias MangalixirWeb.Layouts
