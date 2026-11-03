@@ -1,12 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
 <defs>
-  <linearGradient id="mlx-discreto-fav32" x1="200" y1="472" x2="300" y2="38" gradientUnits="userSpaceOnUse">
+  <linearGradient id="mlx-discreet-fav32" x1="200" y1="472" x2="300" y2="38" gradientUnits="userSpaceOnUse">
     <stop offset=".3" stop-color="#8A2BE2"/>
     <stop offset="1" stop-color="#FF2A85"/>
   </linearGradient>
 </defs>
 <rect width="32" height="32" rx="7" fill="#1A1025"/>
 <g transform="translate(16 16.5) scale(0.059) translate(-256 -255)">
-  <path fill="url(#mlx-discreto-fav32)" fill-rule="evenodd" d="M290 38C276 96 106 196 106 322C106 405 173 472 256 472C339 472 406 405 406 322C406 228 318 168 296 112C288 92 286 64 290 38Z M256 424C200 388 150 350 150 314C148 289 165 268 191 266C214 264 238 276 256 302C274 276 298 264 321 266C347 268 364 289 362 314C362 350 312 388 256 424Z"/>
+  <path fill="url(#mlx-discreet-fav32)" fill-rule="evenodd" d="M290 38C276 96 106 196 106 322C106 405 173 472 256 472C339 472 406 405 406 322C406 228 318 168 296 112C288 92 286 64 290 38Z M256 424C200 388 150 350 150 314C148 289 165 268 191 266C214 264 238 276 256 302C274 276 298 264 321 266C347 268 364 289 362 314C362 350 312 388 256 424Z"/>
 </g>
 </svg>

@@ -32,6 +32,6 @@ defmodule MangalixirWeb.BrandComponents do
     """
   end
 
-  defp logo_src("white"), do: ~p"/images/brand/logo-blanco.svg"
+  defp logo_src("white"), do: ~p"/images/brand/logo-white.svg"
   defp logo_src(_tone), do: ~p"/images/brand/logo.svg"
 end

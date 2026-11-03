@@ -1,12 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="632.4" height="132.2" viewBox="22 22 632.4 132.2">
 <defs>
-  <linearGradient id="mlx-discreto-logo" x1="200" y1="472" x2="300" y2="38" gradientUnits="userSpaceOnUse">
+  <linearGradient id="mlx-discreet-logo" x1="200" y1="472" x2="300" y2="38" gradientUnits="userSpaceOnUse">
     <stop offset=".3" stop-color="#8A2BE2"/>
     <stop offset="1" stop-color="#FF2A85"/>
   </linearGradient>
 </defs>
 <g transform="translate(62.71 80) scale(0.258) translate(-256 -255)">
-  <path fill="url(#mlx-discreto-logo)" fill-rule="evenodd" d="M290 38C276 96 106 196 106 322C106 405 173 472 256 472C339 472 406 405 406 322C406 228 318 168 296 112C288 92 286 64 290 38Z M249 300C238 276 214 264 191 266C165 268 148 289 150 314C153 352 198 388 249 424Z M263 300C274 276 298 264 321 266C347 268 364 289 362 314C359 352 314 388 263 424Z M132 316C135 366 190 408 249 442L249 434C194 400 143 362 140 316Z M380 316C377 366 322 408 263 442L263 434C318 400 369 362 372 316Z"/>
+  <path fill="url(#mlx-discreet-logo)" fill-rule="evenodd" d="M290 38C276 96 106 196 106 322C106 405 173 472 256 472C339 472 406 405 406 322C406 228 318 168 296 112C288 92 286 64 290 38Z M249 300C238 276 214 264 191 266C165 268 148 289 150 314C153 352 198 388 249 424Z M263 300C274 276 298 264 321 266C347 268 364 289 362 314C359 352 314 388 263 424Z M132 316C135 366 190 408 249 442L249 434C194 400 143 362 140 316Z M380 316C377 366 322 408 263 442L263 434C318 400 369 362 372 316Z"/>
 </g>
 <g transform="translate(132.419 123.6) scale(1.3)">
   <g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
