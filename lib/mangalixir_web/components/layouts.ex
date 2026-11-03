@@ -5,6 +5,8 @@ defmodule MangalixirWeb.Layouts do
   """
   use MangalixirWeb, :html
 
+  alias Mangalixir.Accounts.Scope
+
   # Embed all files in layouts/* within this module.
   # The default root.html.heex file contains the HTML
   # skeleton of your application, namely HTML headers
@@ -50,9 +52,8 @@ defmodule MangalixirWeb.Layouts do
     ~H"""
     <main class="grid min-h-dvh place-items-center px-4 py-10">
       <div class="w-full max-w-md">
-        <a href={~p"/"} class="mb-8 flex items-center justify-center gap-3">
-          <img src={~p"/images/icons/icon.svg"} alt="" class="size-11 rounded-xl" />
-          <span class="text-xl font-semibold tracking-tight">Mangalixir</span>
+        <a href={~p"/"} class="group mb-8 flex justify-center">
+          <.brand_logo class="h-11 w-auto" />
         </a>
         <div class="panel p-6 sm:p-8">{render_slot(@inner_block)}</div>
       </div>
@@ -155,16 +156,16 @@ defmodule MangalixirWeb.Layouts do
   defp navbar(assigns) do
     ~H"""
     <header class="navbar">
+      <%!-- On phones: logo and search share the first row, links scroll sideways below --%>
       <nav
-        class="page flex min-h-16 flex-wrap items-center gap-x-6 gap-y-2 py-3"
+        class="page flex flex-wrap items-center gap-x-3 gap-y-1 pt-2 lg:min-h-16 lg:gap-x-6 lg:py-3"
         aria-label={gettext("Main")}
       >
-        <a href={~p"/"} class="flex shrink-0 items-center gap-2.5">
-          <img src={~p"/images/icons/icon.svg"} alt="" class="size-8 rounded-lg" />
-          <span class="text-[1.0625rem] font-semibold tracking-tight">Mangalixir</span>
+        <a href={~p"/"} class="group flex shrink-0 items-center">
+          <.brand_logo class="h-6 w-auto sm:h-7 lg:h-8" />
         </a>
 
-        <div class="flex flex-wrap items-center gap-0.5">
+        <div class="navbar-scroll order-last flex items-center gap-0.5 lg:order-none lg:flex-wrap">
           <a
             :for={{key, label, path} <- browse_items()}
             id={if key == "tag", do: "tags-link"}
@@ -174,7 +175,15 @@ defmodule MangalixirWeb.Layouts do
           >
             {label}
           </a>
-          <details class="relative" data-nav-more>
+          <a
+            :for={{key, label, path} <- more_items()}
+            href={path}
+            class="navbar-link lg:hidden"
+            aria-current={@active == key && "page"}
+          >
+            {label}
+          </a>
+          <details class="relative hidden lg:block" data-nav-more>
             <summary class={[
               "navbar-link cursor-pointer list-none gap-1 [&::-webkit-details-marker]:hidden",
               @active in ["character", "language", "type"] && "bg-surface-2 text-fg"
@@ -194,7 +203,7 @@ defmodule MangalixirWeb.Layouts do
           </details>
         </div>
 
-        <div class="flex w-full min-w-0 items-center gap-2 lg:ml-auto lg:w-auto lg:flex-1 lg:justify-end">
+        <div class="flex min-w-0 flex-1 items-center justify-end gap-2 lg:ml-auto">
           <div class="w-full max-w-sm">
             <%= if @search != [] do %>
               {render_slot(@search)}
@@ -204,7 +213,7 @@ defmodule MangalixirWeb.Layouts do
           </div>
           {render_slot(@actions)}
           <a
-            :if={admin_scope?(@current_scope)}
+            :if={Scope.admin?(@current_scope)}
             id={if !@admin_current, do: "admin-link"}
             href={~p"/admin"}
             class={[
@@ -212,7 +221,8 @@ defmodule MangalixirWeb.Layouts do
               if(@admin_current, do: "btn-primary", else: "btn-secondary")
             ]}
           >
-            <.icon name="hero-squares-2x2" class="size-4" /> {gettext("Admin")}
+            <.icon name="hero-squares-2x2" class="size-4" />
+            <span class="sr-only sm:not-sr-only">{gettext("Admin")}</span>
           </a>
         </div>
       </nav>
@@ -258,11 +268,11 @@ defmodule MangalixirWeb.Layouts do
   defp browse_items do
     [
       {"library", gettext("Library"), ~p"/"},
+      {"original_series", gettext("Original series"), ~p"/original-series"},
       {"series", gettext("Series"), ~p"/series"},
       {"artist", gettext("Artists"), ~p"/artists"},
       {"circle", gettext("Circles"), ~p"/circles"},
-      {"tag", gettext("Tags"), ~p"/tags"},
-      {"parody", gettext("Parodies"), ~p"/parodies"}
+      {"tag", gettext("Tags"), ~p"/tags"}
     ]
   end
 
@@ -279,7 +289,9 @@ defmodule MangalixirWeb.Layouts do
       {"library", gettext("Dashboard"), "hero-squares-2x2", ~p"/admin"},
       {"upload", gettext("Upload"), "hero-arrow-up-tray", ~p"/admin/mangas/new"},
       {"import", gettext("Bulk import"), "hero-folder-arrow-down", ~p"/admin/mangas/import"},
-      {"fields", gettext("Lists"), "hero-list-bullet", ~p"/admin/manga-fields"}
+      {"fields", gettext("Lists"), "hero-list-bullet", ~p"/admin/manga-fields"},
+      {"original_series", gettext("Original series"), "hero-book-open",
+       ~p"/admin/original-series"}
     ]
   end
 
@@ -329,7 +341,4 @@ defmodule MangalixirWeb.Layouts do
     </div>
     """
   end
-
-  defp admin_scope?(%{user: %{role: :admin}}), do: true
-  defp admin_scope?(_scope), do: false
 end

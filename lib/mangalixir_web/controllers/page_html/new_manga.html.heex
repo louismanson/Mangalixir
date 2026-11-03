@@ -31,8 +31,6 @@
               field={@form[:title]}
               id="manga-title"
               label={gettext("Title")}
-              class={manga_input_class()}
-              error_class={manga_input_error_class()}
               required
               maxlength="160"
             />
@@ -41,8 +39,6 @@
               field={@form[:alternative_title]}
               id="manga-alternative-title"
               label={gettext("Alternative title")}
-              class={manga_input_class()}
-              error_class={manga_input_error_class()}
               maxlength="160"
             />
 
@@ -51,8 +47,6 @@
               id="manga-description"
               type="textarea"
               label={gettext("Description")}
-              class={manga_textarea_class()}
-              error_class={manga_input_error_class()}
               rows="5"
             />
 
@@ -72,8 +66,6 @@
                     "This will upload all files from \"{folder}\". Only do this if you trust the site."
                   )
                 }
-                class="field-file"
-                error_class={manga_input_error_class()}
               />
               <p class="mt-3 text-sm text-fg-soft">
                 <%= if @manga do %>
@@ -118,8 +110,6 @@
                 label={gettext("Type")}
                 prompt={gettext("Select a type")}
                 options={manga_field_options(@manga_fields, "type")}
-                class={manga_input_class()}
-                error_class={manga_input_error_class()}
               />
               <.input
                 field={@form[:language]}
@@ -128,8 +118,6 @@
                 label={gettext("Language")}
                 prompt={gettext("Select a language")}
                 options={manga_field_options(@manga_fields, "language")}
-                class={manga_input_class()}
-                error_class={manga_input_error_class()}
               />
             </div>
 
@@ -140,8 +128,6 @@
               label={gettext("Circle")}
               prompt={gettext("Select a circle")}
               options={manga_field_options(@manga_fields, "circle")}
-              class={manga_input_class()}
-              error_class={manga_input_error_class()}
             />
 
             <.input
@@ -152,8 +138,6 @@
               options={manga_field_options(@manga_fields, "artist")}
               multiple
               data-searchable-multiselect="true"
-              class={manga_textarea_class()}
-              error_class={manga_input_error_class()}
             />
 
             <.input
@@ -164,8 +148,6 @@
               options={manga_field_options(@manga_fields, "tag")}
               multiple
               data-searchable-multiselect="true"
-              class={manga_textarea_class()}
-              error_class={manga_input_error_class()}
             />
 
             <.input
@@ -176,8 +158,6 @@
               options={manga_field_options(@manga_fields, "character")}
               multiple
               data-searchable-multiselect="true"
-              class={manga_textarea_class()}
-              error_class={manga_input_error_class()}
             />
 
             <fieldset
@@ -198,8 +178,6 @@
                 prompt={gettext("Not an official chapter")}
                 options={original_series_options(@original_series)}
                 data-original-series-artists={original_series_artists_json(@original_series)}
-                class={manga_input_class()}
-                error_class={manga_input_error_class()}
               />
               <p
                 id="manga-original-series-artists-hint"
@@ -215,8 +193,6 @@
                 step="0.1"
                 label={gettext("Chapter number")}
                 placeholder={gettext("e.g. 1, 2, 10.5")}
-                class={manga_input_class()}
-                error_class={manga_input_error_class()}
               />
             </fieldset>
 
@@ -239,8 +215,6 @@
                 options={series_options(@original_series, @series_names, @form[:series].value)}
                 multiple
                 data-searchable-multiselect="true"
-                class={manga_textarea_class()}
-                error_class={manga_input_error_class()}
               />
             </fieldset>
 

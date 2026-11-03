@@ -1,118 +1,109 @@
-<Layouts.app flash={@flash}>
-  <div id="admin-original-series-page" class="min-h-screen bg-zinc-50 text-zinc-950">
-    <header class="sticky top-0 z-30 border-b border-purple-950/20 bg-purple-700 text-white shadow-sm">
-      <nav class="mx-auto flex h-16 max-w-5xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        <a
-          href={~p"/admin"}
-          class="group flex items-center gap-3"
-          aria-label={gettext("Mangalixir admin")}
-        >
-          <.brand_logo tone="white" class="h-9 w-auto" />
-        </a>
+<Layouts.app
+  flash={@flash}
+  current_scope={@current_scope}
+  chrome={:admin}
+  active="original_series"
+>
+  <:actions>
+    <a
+      id="back-to-admin-from-original-series-link"
+      href={~p"/admin"}
+      class="btn btn-secondary btn-sm"
+    >
+      <.icon name="hero-arrow-left" class="size-4" />
+      <span class="hidden sm:inline">{gettext("Panel")}</span>
+    </a>
+  </:actions>
 
-        <a
-          id="back-to-admin-from-original-series-link"
-          href={~p"/admin"}
-          class="inline-flex h-10 items-center gap-2 rounded-md bg-white/10 px-4 text-sm font-semibold text-white transition hover:bg-white/15"
-        >
-          <.icon name="hero-arrow-left" class="size-4" /> {gettext("Panel")}
-        </a>
-      </nav>
+  <main id="admin-original-series-page" class="page pt-2 sm:pt-4">
+    <header class="mb-6">
+      <h1 class="text-3xl font-semibold tracking-tight sm:text-4xl">
+        {gettext("Original series")}
+      </h1>
+      <p class="mt-1 max-w-[65ch] text-fg-soft">
+        {gettext(
+          "Base works that official chapters belong to. Mangas whose Series field references it by name are linked automatically as parodies once it exists."
+        )}
+      </p>
     </header>
 
-    <main class="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8">
-      <div class="mb-8 border-b border-zinc-200 pb-6">
-        <p class="text-sm font-semibold uppercase tracking-wide text-purple-700">
-          {gettext("Admin")}
-        </p>
-        <h1 class="mt-3 text-4xl font-bold leading-tight text-zinc-950">
-          {gettext("Original series")}
-        </h1>
-        <p class="mt-3 max-w-2xl text-base leading-7 text-zinc-600">
-          {gettext(
-            "Base works that official chapters belong to. Mangas whose Series field references it by name are linked automatically as parodies once it exists."
-          )}
-        </p>
-      </div>
+    <div class="grid gap-10 lg:grid-cols-[22rem_minmax(0,1fr)] lg:gap-14">
+      <.form
+        for={@form}
+        id="original-series-form"
+        action={~p"/admin/original-series"}
+        method="post"
+        multipart
+        class="panel self-start p-5 sm:p-6 lg:sticky lg:top-20"
+      >
+        <h2 class="mb-5 font-semibold">{gettext("Create original series")}</h2>
+        <.original_series_form_fields form={@form} statuses={@statuses} />
+        <button id="submit-original-series-form" type="submit" class="btn btn-primary mt-5 w-full">
+          <.icon name="hero-plus" class="size-4" /> {gettext("Create original series")}
+        </button>
+      </.form>
 
-      <div class="grid gap-8 lg:grid-cols-[360px_minmax(0,1fr)]">
-        <.form
-          for={@form}
-          id="original-series-form"
-          action={~p"/admin/original-series"}
-          method="post"
-          multipart
-          class="h-fit rounded-lg border border-zinc-200 bg-white p-5 shadow-sm"
-        >
-          <h2 class="mb-5 text-xl font-bold text-zinc-950">
-            {gettext("Create original series")}
-          </h2>
-          <.original_series_form_fields form={@form} statuses={@statuses} />
-          <button
-            id="submit-original-series-form"
-            type="submit"
-            class="mt-5 inline-flex h-11 w-full items-center justify-center gap-2 rounded-md bg-purple-700 px-5 text-sm font-semibold text-white shadow-sm transition hover:bg-purple-800 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2"
+      <section>
+        <%= if @original_series_list == [] do %>
+          <.empty_state
+            id="empty-admin-original-series-list"
+            icon="hero-book-open"
+            title={gettext("No original series have been created yet")}
           >
-            <.icon name="hero-plus" class="size-4" /> {gettext("Create original series")}
-          </button>
-        </.form>
-
-        <section>
-          <%= if @original_series_list == [] do %>
-            <div
-              id="empty-admin-original-series-list"
-              class="flex min-h-60 flex-col items-center justify-center rounded-lg border border-dashed border-zinc-300 bg-white p-8 text-center"
+            {gettext(
+              "Create one to group its official chapters and the parodies that reference it."
+            )}
+          </.empty_state>
+        <% else %>
+          <ul id="admin-original-series-list" class="panel grid gap-0.5 p-1.5">
+            <li
+              :for={original_series <- @original_series_list}
+              id={"admin-original-series-#{original_series.id}"}
+              class="flex items-center gap-3 rounded-lg p-2 transition-colors hover:bg-surface-2 sm:px-3"
             >
-              <.icon name="hero-film" class="size-8 text-zinc-400" />
-              <p class="mt-3 text-sm text-zinc-600">
-                {gettext("No original series have been created yet")}
-              </p>
-            </div>
-          <% else %>
-            <ul id="admin-original-series-list" class="grid gap-3">
-              <li
-                :for={original_series <- @original_series_list}
-                id={"admin-original-series-#{original_series.id}"}
-                class="flex items-center gap-4 rounded-lg border border-zinc-200 bg-white p-4 shadow-sm transition hover:border-purple-200"
+              <span class="cover w-12 shrink-0 rounded-md">
+                <img
+                  :if={original_series_cover(original_series)}
+                  src={original_series_cover(original_series)}
+                  alt=""
+                  loading="lazy"
+                />
+              </span>
+              <div class="min-w-0 flex-1">
+                <p class="truncate font-medium">{original_series_title(original_series)}</p>
+                <p class="mt-0.5 truncate text-sm text-fg-soft">
+                  {original_series.name}
+                  <span :if={original_series.author not in [nil, ""]}>
+                    · {original_series.author}
+                  </span>
+                </p>
+                <p class="tnum mt-0.5 text-[0.8125rem] text-fg-faint">
+                  {ngettext("1 chapter", "%{count} chapters", original_series.chapter_count)} · {ngettext(
+                    "1 parody",
+                    "%{count} parodies",
+                    original_series.parody_count
+                  )}
+                </p>
+              </div>
+              <a
+                id={"view-original-series-#{original_series.id}"}
+                href={~p"/original-series/#{original_series.name}"}
+                class="btn btn-ghost btn-sm"
               >
-                <div class="min-w-0 flex-1">
-                  <p class="truncate font-semibold text-zinc-950">
-                    {original_series_title(original_series)}
-                  </p>
-                  <p class="mt-0.5 truncate text-xs text-zinc-500">
-                    {original_series.name}
-                    <span :if={original_series.author not in [nil, ""]}>
-                      · {original_series.author}
-                    </span>
-                  </p>
-                  <div class="mt-2 flex flex-wrap gap-2 text-xs font-semibold">
-                    <span class="rounded bg-emerald-50 px-2 py-0.5 text-emerald-700">
-                      {ngettext("1 chapter", "%{count} chapters", original_series.chapter_count)}
-                    </span>
-                    <span class="rounded bg-purple-50 px-2 py-0.5 text-purple-700">
-                      {ngettext("1 parody", "%{count} parodies", original_series.parody_count)}
-                    </span>
-                  </div>
-                </div>
-                <a
-                  id={"view-original-series-#{original_series.id}"}
-                  href={~p"/original-series/#{original_series.name}"}
-                  class="inline-flex h-9 items-center rounded-md px-3 text-sm font-semibold text-zinc-700 transition hover:bg-zinc-100"
-                >
-                  {gettext("View")}
-                </a>
-                <a
-                  id={"edit-original-series-#{original_series.id}"}
-                  href={~p"/admin/original-series/#{original_series.id}/edit"}
-                  class="inline-flex h-9 items-center gap-1.5 rounded-md border border-purple-200 px-3 text-sm font-semibold text-purple-700 transition hover:bg-purple-50"
-                >
-                  <.icon name="hero-pencil-square" class="size-4" /> {gettext("Edit")}
-                </a>
-              </li>
-            </ul>
-          <% end %>
-        </section>
-      </div>
-    </main>
-  </div>
+                {gettext("View")}
+              </a>
+              <a
+                id={"edit-original-series-#{original_series.id}"}
+                href={~p"/admin/original-series/#{original_series.id}/edit"}
+                class="btn btn-secondary btn-sm"
+              >
+                <.icon name="hero-pencil-square" class="size-4" />
+                <span class="hidden sm:inline">{gettext("Edit")}</span>
+              </a>
+            </li>
+          </ul>
+        <% end %>
+      </section>
+    </div>
+  </main>
 </Layouts.app>

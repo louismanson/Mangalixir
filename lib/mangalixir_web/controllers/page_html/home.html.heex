@@ -245,7 +245,7 @@
                 {gettext("Clear search")}
               </a>
             </:action>
-            <:action :if={@search_query == "" && admin_scope?(@current_scope)}>
+            <:action :if={@search_query == "" && Scope.admin?(@current_scope)}>
               <a id="empty-admin-link" href={~p"/admin"} class="btn btn-primary">
                 {gettext("Go to admin")}
               </a>

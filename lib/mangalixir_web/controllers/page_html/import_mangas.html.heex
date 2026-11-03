@@ -51,7 +51,6 @@
               }
               data-bulk-manga-import-input
               class="field-file bg-surface-3"
-              error_class={manga_input_error_class()}
             />
           </div>
         </div>
@@ -65,7 +64,6 @@
             label={gettext("Import as official chapters of")}
             prompt={gettext("Not official chapters (parodies, doujinshi, oneshots...)")}
             options={original_series_options(@original_series)}
-            class={manga_input_class()}
           />
           <p class="mt-2 text-sm text-fg-soft">
             {gettext(

@@ -6,6 +6,7 @@ defmodule MangalixirWeb.PageHTML do
   """
   use MangalixirWeb, :html
 
+  alias Mangalixir.Accounts.Scope
   alias Mangalixir.Mangas.OriginalSeries
 
   embed_templates "page_html/*"
@@ -121,14 +122,6 @@ defmodule MangalixirWeb.PageHTML do
 
   def language_code(_language), do: ""
 
-  def collection_field_value(value) when is_list(value) do
-    Enum.join(value, "\n")
-  end
-
-  def collection_field_value(value) when is_binary(value), do: value
-
-  def collection_field_value(_value), do: ""
-
   def manga_collection_text(value) when is_list(value) and value != [] do
     Enum.map_join(value, ", ", &manga_text/1)
   end
@@ -150,16 +143,9 @@ defmodule MangalixirWeb.PageHTML do
 
   def manga_text(_value), do: gettext("N/A")
 
-  def manga_input_class, do: "field-input"
-
-  def manga_textarea_class, do: "field-input"
-
-  def manga_input_error_class, do: "is-invalid"
-
   def manga_kind_label_text(manga) do
     cond do
       original_chapter?(manga) -> chapter_badge_label(manga)
-      parody?(manga) -> gettext("Parody")
       manga.type not in [nil, ""] -> manga_text(manga.type)
       true -> nil
     end
@@ -200,9 +186,6 @@ defmodule MangalixirWeb.PageHTML do
     end)
     |> Enum.sort_by(fn {letter, _fields} -> {letter == "#", letter} end)
   end
-
-  def total_pages(mangas),
-    do: Enum.reduce(mangas, 0, fn manga, acc -> acc + length(manga.files) end)
 
   @doc """
   JSON map of original series id to the artist options credited on its chapters,
@@ -353,9 +336,6 @@ defmodule MangalixirWeb.PageHTML do
     manga_field_index_path(kind) <> "/" <> URI.encode(name, &URI.char_unreserved?/1)
   end
 
-  def admin_scope?(%{user: %{role: :admin}}), do: true
-  def admin_scope?(_scope), do: false
-
   def manga_kind_label("artist"), do: "Artists"
   def manga_kind_label("tag"), do: "Tags"
   def manga_kind_label("circle"), do: "Circles"
@@ -375,26 +355,6 @@ defmodule MangalixirWeb.PageHTML do
   def manga_kind_singular_label("series"), do: gettext("series")
   def manga_kind_singular_label("original_series"), do: gettext("original series")
   def manga_kind_singular_label(kind), do: kind
-
-  def manga_kind_collection_title("artist"), do: gettext("Created artists")
-  def manga_kind_collection_title("tag"), do: gettext("Created tags")
-  def manga_kind_collection_title("circle"), do: gettext("Created circles")
-  def manga_kind_collection_title("type"), do: gettext("Created types")
-  def manga_kind_collection_title("language"), do: gettext("Created languages")
-  def manga_kind_collection_title("character"), do: gettext("Created characters")
-  def manga_kind_collection_title("series"), do: gettext("Series")
-  def manga_kind_collection_title("original_series"), do: gettext("Original series")
-  def manga_kind_collection_title(kind), do: manga_kind_label(kind)
-
-  def manga_kind_collection_description("tag") do
-    gettext("Review the tag catalog used to organize the manga library.")
-  end
-
-  def manga_kind_collection_description(kind) do
-    gettext("Review the %{kind} catalog used to organize the manga library.",
-      kind: manga_kind_singular_label(kind)
-    )
-  end
 
   def manga_kind_empty_title("artist"), do: gettext("No artists have been created yet")
   def manga_kind_empty_title("tag"), do: gettext("No tags have been created yet")
@@ -467,10 +427,6 @@ defmodule MangalixirWeb.PageHTML do
   def manga_kind_back_dom_id(kind),
     do: "back-to-library-from-#{manga_kind_route_prefix(kind)}-link"
 
-  def tag_dom_id(name) when is_binary(name) do
-    manga_field_dom_id("tag", name)
-  end
-
   def manga_field_dom_id(kind, name) when is_binary(name) do
     name
     |> String.downcase()
@@ -513,8 +469,6 @@ defmodule MangalixirWeb.PageHTML do
         id="original-series-name"
         label={gettext("Name")}
         placeholder={gettext("e.g. Kanojo Okarishimasu")}
-        class={manga_input_class()}
-        error_class={manga_input_error_class()}
         maxlength="120"
         required
       />
@@ -527,16 +481,12 @@ defmodule MangalixirWeb.PageHTML do
         field={@form[:display_title]}
         id="original-series-display-title"
         label={gettext("Display title")}
-        class={manga_input_class()}
-        error_class={manga_input_error_class()}
         maxlength="160"
       />
       <.input
         field={@form[:author]}
         id="original-series-author"
         label={gettext("Author")}
-        class={manga_input_class()}
-        error_class={manga_input_error_class()}
         maxlength="120"
       />
       <.input
@@ -545,8 +495,6 @@ defmodule MangalixirWeb.PageHTML do
         type="select"
         label={gettext("Status")}
         options={Enum.map(@statuses, &{original_series_status_label(&1), &1})}
-        class={manga_input_class()}
-        error_class={manga_input_error_class()}
       />
       <div
         id="original-series-cover-field"
@@ -574,7 +522,6 @@ defmodule MangalixirWeb.PageHTML do
             label={gettext("Cover image")}
             accept="image/jpeg,image/png,image/gif,image/webp,image/avif"
             class="field-file bg-surface-3"
-            error_class={manga_input_error_class()}
           />
           <p class="mt-1 text-sm text-fg-soft">
             <%= if @form[:cover].value not in [nil, ""] do %>
@@ -590,8 +537,6 @@ defmodule MangalixirWeb.PageHTML do
         id="original-series-description"
         type="textarea"
         label={gettext("Description")}
-        class={manga_textarea_class()}
-        error_class={manga_input_error_class()}
         rows="4"
       />
     </div>

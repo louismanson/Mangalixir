@@ -40,15 +40,11 @@
               label={gettext("List")}
               prompt={gettext("Select a list")}
               options={Enum.map(@kinds, &{manga_kind_label(&1), &1})}
-              class={manga_input_class()}
-              error_class={manga_input_error_class()}
             />
             <.input
               field={@form[:name]}
               id="manga-field-name"
               label={gettext("Name")}
-              class={manga_input_class()}
-              error_class={manga_input_error_class()}
               maxlength="120"
               required
             />
@@ -71,8 +67,6 @@
                   {gettext("Female"), "female"},
                   {gettext("Male"), "male"}
                 ]}
-                class={manga_input_class()}
-                error_class={manga_input_error_class()}
               />
             </div>
           </div>

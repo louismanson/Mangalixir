@@ -1,0 +1,184 @@
+// Small client-side features of the library: entrances, the reading
+// history behind "Continue reading", the index filter and the service worker.
+
+const HISTORY_KEY = "mangalixir:reading"
+const HISTORY_LIMIT = 20
+
+const readHistory = () => {
+  try {
+    const entries = JSON.parse(window.localStorage.getItem(HISTORY_KEY) || "[]")
+    return Array.isArray(entries) ? entries : []
+  } catch (_error) {
+    return []
+  }
+}
+
+const writeHistory = entries => {
+  try {
+    window.localStorage.setItem(HISTORY_KEY, JSON.stringify(entries.slice(0, HISTORY_LIMIT)))
+  } catch (_error) {
+    // Private mode or storage full: reading still works, history is skipped.
+  }
+}
+
+export function initReveal() {
+  const elements = Array.from(document.querySelectorAll("[data-reveal]"))
+  if (elements.length === 0) return
+
+  const show = element => element.classList.add("is-in")
+
+  if (!("IntersectionObserver" in window)) {
+    elements.forEach(show)
+    return
+  }
+
+  const observer = new IntersectionObserver(
+    entries => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return
+        show(entry.target)
+        observer.unobserve(entry.target)
+      })
+    },
+    {rootMargin: "0px 0px -5% 0px", threshold: 0.05},
+  )
+
+  elements.forEach(element => observer.observe(element))
+}
+
+// The reader records where this device left each manga.
+export function recordReading() {
+  const reader = document.getElementById("manga-reader")
+  if (!reader || !reader.dataset.readingId) return
+
+  const {readingId, readingTitle, readingCover, readingPage, readingCount, readingUrl} =
+    reader.dataset
+
+  const entry = {
+    id: readingId,
+    title: readingTitle,
+    cover: readingCover || null,
+    page: Number(readingPage),
+    count: Number(readingCount),
+    url: readingUrl,
+    at: Date.now(),
+  }
+
+  writeHistory([entry, ...readHistory().filter(item => item.id !== entry.id)])
+}
+
+const continueCard = entry => {
+  const card = document.createElement("a")
+  card.href = entry.url
+  card.className = "card group"
+
+  const cover = document.createElement("span")
+  cover.className = "cover"
+
+  if (entry.cover) {
+    const image = document.createElement("img")
+    image.src = entry.cover
+    image.alt = ""
+    image.loading = "lazy"
+    cover.append(image)
+  }
+
+  const progress = document.createElement("span")
+  progress.className = "progress"
+  const bar = document.createElement("span")
+  bar.style.width = `${Math.min(100, Math.round((entry.page / Math.max(entry.count, 1)) * 100))}%`
+  progress.append(bar)
+  cover.append(progress)
+
+  const text = document.createElement("span")
+  text.className = "min-w-0"
+
+  const title = document.createElement("span")
+  title.className = "card-title line-clamp-1"
+  title.textContent = entry.title
+
+  const meta = document.createElement("span")
+  meta.className = "card-meta tnum line-clamp-1"
+  meta.textContent = `${entry.page} / ${entry.count}`
+
+  text.append(title, meta)
+  card.append(cover, text)
+  return card
+}
+
+export function initContinueReading() {
+  const section = document.querySelector("[data-continue-reading]")
+
+  if (section) {
+    const list = section.querySelector("[data-continue-reading-list]")
+    const entries = readHistory().filter(entry => entry.page < entry.count)
+
+    if (list && entries.length > 0) {
+      list.replaceChildren(...entries.map(continueCard))
+      section.hidden = false
+    }
+
+    section.querySelector("[data-continue-reading-clear]")?.addEventListener("click", () => {
+      writeHistory([])
+      section.hidden = true
+    })
+  }
+
+  document.querySelectorAll("[data-continue-button]").forEach(button => {
+    const entry = readHistory().find(item => item.id === button.dataset.continueButton)
+    if (!entry || entry.page <= 1) return
+
+    button.href = entry.url
+    button.textContent = (button.dataset.continueLabel || "Continue").replace("{page}", entry.page)
+    button.hidden = false
+  })
+}
+
+// Typing in an index narrows the list; groups with nothing left disappear.
+export function initIndexFilter() {
+  document.querySelectorAll("[data-filter-input]").forEach(input => {
+    const target = document.getElementById(input.dataset.filterInput)
+    if (!target) return
+
+    const items = Array.from(target.querySelectorAll("[data-filter-text]"))
+    const groups = Array.from(target.querySelectorAll("[data-filter-group]"))
+    const empty = document.getElementById(`${input.dataset.filterInput}-no-match`)
+
+    input.addEventListener("input", () => {
+      const query = input.value.trim().toLowerCase()
+      let visible = 0
+
+      items.forEach(item => {
+        const match = query === "" || item.dataset.filterText.includes(query)
+        item.hidden = !match
+        if (match) visible += 1
+      })
+
+      groups.forEach(group => {
+        group.hidden = !group.querySelector("[data-filter-text]:not([hidden])")
+      })
+
+      if (empty) empty.hidden = visible > 0
+    })
+  })
+}
+
+export function registerServiceWorker() {
+  if (!("serviceWorker" in navigator)) return
+
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/sw.js").catch(() => {})
+  })
+}
+
+// The navbar's "More" menu closes when you click anywhere else.
+export function initNavMenus() {
+  const menus = Array.from(document.querySelectorAll("details[data-nav-more]"))
+  if (menus.length === 0) return
+
+  document.addEventListener("click", event => {
+    menus.forEach(menu => {
+      if (menu.open && !menu.contains(event.target)) menu.open = false
+    })
+  })
+}

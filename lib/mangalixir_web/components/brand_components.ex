@@ -12,17 +12,14 @@ defmodule MangalixirWeb.BrandComponents do
 
   @doc """
   Renders the horizontal logo: isotype plus wordmark.
-
-  Use `tone="white"` on dark or saturated backgrounds, such as the admin header.
   """
-  attr :tone, :string, default: "day", values: ~w(day white)
   attr :class, :any, default: "h-9 w-auto"
   attr :rest, :global
 
   def brand_logo(assigns) do
     ~H"""
     <img
-      src={logo_src(@tone)}
+      src={~p"/images/brand/logo.svg"}
       alt="Mangalixir"
       width="632"
       height="132"
@@ -31,7 +28,4 @@ defmodule MangalixirWeb.BrandComponents do
     />
     """
   end
-
-  defp logo_src("white"), do: ~p"/images/brand/logo-white.svg"
-  defp logo_src(_tone), do: ~p"/images/brand/logo.svg"
 end

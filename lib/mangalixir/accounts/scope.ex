@@ -30,4 +30,10 @@ defmodule Mangalixir.Accounts.Scope do
   end
 
   def for_user(nil), do: nil
+
+  @doc """
+  Returns true when the scope belongs to an admin user.
+  """
+  def admin?(%__MODULE__{user: %User{role: :admin}}), do: true
+  def admin?(_scope), do: false
 end

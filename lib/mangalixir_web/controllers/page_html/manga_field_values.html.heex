@@ -47,7 +47,7 @@
             title={manga_kind_empty_title(@field_kind)}
           >
             {manga_kind_empty_description(@field_kind)}
-            <:action :if={admin_scope?(@current_scope)}>
+            <:action :if={Scope.admin?(@current_scope)}>
               <a
                 id={manga_kind_empty_admin_dom_id(@field_kind)}
                 href={~p"/admin/manga-fields"}
