@@ -1,60 +1,36 @@
-<Layouts.app flash={@flash}>
-  <div id="manga-fields-page" class="min-h-screen bg-zinc-50 text-zinc-950">
-    <header class="sticky top-0 z-30 border-b border-purple-950/20 bg-purple-700 text-white shadow-sm">
-      <nav class="mx-auto flex h-16 max-w-5xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        <a
-          href={~p"/admin"}
-          class="group flex items-center gap-3"
-          aria-label={gettext("Mangalixir admin")}
-        >
-          <.brand_logo tone="white" class="h-9 w-auto" />
-        </a>
+<Layouts.app flash={@flash} current_scope={@current_scope} chrome={:admin} active="fields">
+  <:actions>
+    <a
+      id="back-to-admin-from-fields-link"
+      href={~p"/admin"}
+      class="btn btn-secondary btn-sm"
+    >
+      {gettext("Panel")}
+    </a>
+  </:actions>
 
-        <div class="flex items-center gap-2">
-          <a
-            id="back-to-admin-from-fields-link"
-            href={~p"/admin"}
-            class="inline-flex h-10 items-center gap-2 rounded-md bg-white/10 px-4 text-sm font-semibold text-white transition hover:bg-white/15"
-          >
-            <.icon name="hero-arrow-left" class="size-4" /> {gettext("Panel")}
-          </a>
-          <.link
-            id="admin-log-out-link"
-            href={~p"/users/log-out"}
-            method="delete"
-            class="inline-flex h-10 items-center gap-2 rounded-md bg-white/10 px-3 text-sm font-semibold text-white transition hover:bg-white/15"
-          >
-            <.icon name="hero-arrow-left-start-on-rectangle" class="size-4" />
-            <span class="hidden sm:inline">{gettext("Log out")}</span>
-          </.link>
-        </div>
-      </nav>
-    </header>
-
-    <main class="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8">
-      <div class="mb-8 border-b border-zinc-200 pb-6">
-        <p class="text-sm font-semibold uppercase tracking-wide text-purple-700">
-          {gettext("Admin")}
-        </p>
-        <h1 class="mt-3 text-4xl font-bold leading-tight text-zinc-950">
+  <div id="manga-fields-page">
+    <main class="page pt-2 sm:pt-4">
+      <div class="mb-6">
+        <h1 class="text-3xl font-semibold tracking-tight sm:text-4xl">
           {gettext("Manga lists")}
         </h1>
-        <p class="mt-3 max-w-2xl text-base leading-7 text-zinc-600">
+        <p class="mt-1 max-w-[65ch] text-fg-soft">
           {gettext(
             "Create artists, tags, circles, types, languages, and characters before loading mangas."
           )}
         </p>
       </div>
 
-      <div class="grid gap-8 lg:grid-cols-[360px_minmax(0,1fr)]">
+      <div class="grid gap-10 lg:grid-cols-[22rem_minmax(0,1fr)] lg:gap-14">
         <.form
           for={@form}
           id="manga-field-form"
           action={~p"/admin/manga-fields"}
           method="post"
-          class="rounded-lg border border-zinc-200 bg-white p-5 shadow-sm"
+          class="panel self-start p-5 sm:p-6 lg:sticky lg:top-20"
         >
-          <h2 class="text-xl font-bold text-zinc-950">{gettext("Create field")}</h2>
+          <h2 class="font-semibold">{gettext("Create field")}</h2>
 
           <div class="mt-5 grid gap-4">
             <.input
@@ -104,33 +80,32 @@
           <button
             id="submit-manga-field"
             type="submit"
-            class="mt-6 inline-flex h-11 w-full items-center justify-center gap-2 rounded-md bg-purple-700 px-5 text-sm font-semibold text-white shadow-sm transition hover:bg-purple-800 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2"
+            class="btn btn-secondary mt-6 w-full"
           >
-            <.icon name="hero-plus" class="size-4" /> {gettext("Create field")}
+            {gettext("Create field")}
           </button>
         </.form>
 
-        <section id="manga-fields-list" class="grid gap-4 sm:grid-cols-2">
+        <section id="manga-fields-list" class="grid gap-x-8 gap-y-12 sm:grid-cols-2">
           <article
             :for={kind <- @kinds}
             id={"manga-field-list-#{kind}"}
-            class="rounded-lg border border-zinc-200 bg-white p-5 shadow-sm"
           >
-            <h2 class="text-base font-bold text-zinc-950">{manga_kind_label(kind)}</h2>
+            <h2 class="font-semibold">{manga_kind_label(kind)}</h2>
 
-            <div class="mt-4 grid gap-2">
+            <div class="mt-4 grid gap-1.5">
               <span
                 :if={Enum.filter(@fields, &(&1.kind == kind)) == []}
-                class="text-sm text-zinc-500"
+                class="text-fg-faint"
               >
                 {gettext("No values yet")}
               </span>
               <div
                 :for={field <- Enum.filter(@fields, &(&1.kind == kind))}
                 id={"manga-field-#{field.id}"}
-                class="flex min-h-10 items-center justify-between gap-3 rounded-md border border-purple-100 bg-purple-50 px-3 py-2"
+                class="flex min-h-12 items-center justify-between gap-3 rounded-lg bg-surface py-1.5 pr-1.5 pl-4"
               >
-                <span class="min-w-0 break-words text-sm font-semibold text-purple-800">
+                <span class="min-w-0 break-words font-semibold">
                   {if kind == "tag", do: tag_label(field.name), else: manga_text(field.name)}
                   <span
                     :if={kind == "tag" and tag_gender(field.name)}
@@ -155,7 +130,7 @@
                     id={"delete-manga-field-#{field.id}"}
                     type="submit"
                     data-confirm={gettext("Delete this field from the catalog?")}
-                    class="inline-flex size-8 shrink-0 items-center justify-center rounded-md border border-rose-200 bg-white text-rose-700 transition hover:bg-rose-50 focus:outline-none focus:ring-2 focus:ring-rose-500 focus:ring-offset-2"
+                    class="btn btn-danger btn-sm btn-square size-10 min-h-10"
                     title={gettext("Delete field")}
                     aria-label={
                       gettext("Delete %{name}",

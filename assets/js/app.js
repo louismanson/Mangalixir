@@ -26,6 +26,14 @@ import {hooks as colocatedHooks} from "phoenix-colocated/mangalixir"
 import {initMangaFolderMetadata} from "./manga_folder_metadata"
 import {initMangaSearchAutocomplete} from "./manga_search_autocomplete"
 import {initSearchableMultiselects} from "./searchable_multiselect"
+import {
+  initContinueReading,
+  initIndexFilter,
+  initNavMenus,
+  initReveal,
+  recordReading,
+  registerServiceWorker,
+} from "./library"
 import topbar from "../vendor/topbar"
 
 const isTypingTarget = element => {
@@ -136,7 +144,7 @@ const applySubmittingFormState = form => {
   submitButton.replaceChildren()
 
   const spinner = document.createElement("span")
-  spinner.className = "size-4 animate-spin rounded-full border-2 border-white/40 border-t-white"
+  spinner.className = "size-4 animate-spin rounded-full border-2 border-current/30 border-t-current"
 
   const label = document.createElement("span")
   label.textContent = submitButton.dataset.loadingLabel || "Saving..."
@@ -324,6 +332,11 @@ const initPage = () => {
   initMangaFolderMetadata()
   initMangaSearchAutocomplete()
   initSubmittingForms()
+  initReveal()
+  recordReading()
+  initContinueReading()
+  initIndexFilter()
+  initNavMenus()
 }
 
 const csrfToken = document.querySelector("meta[name='csrf-token']").getAttribute("content")
@@ -334,10 +347,12 @@ const liveSocket = new LiveSocket("/live", Socket, {
 })
 
 // Show progress bar on live navigation and form submits
-topbar.config({barColors: {0: "#29d"}, shadowColor: "rgba(0, 0, 0, .3)"})
+topbar.config({barColors: {0: "#e8344e"}, shadowColor: "rgba(0, 0, 0, 0)"})
 window.addEventListener("phx:page-loading-start", _info => topbar.show(300))
 window.addEventListener("phx:page-loading-stop", _info => topbar.hide())
 window.addEventListener("DOMContentLoaded", () => initPage())
+
+registerServiceWorker()
 
 // connect if there are any LiveViews on the page
 liveSocket.connect()

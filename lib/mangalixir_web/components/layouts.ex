@@ -14,13 +14,14 @@ defmodule MangalixirWeb.Layouts do
   @doc """
   Renders your app layout.
 
-  This function is typically invoked from every template,
-  and it often contains your application menu, sidebar,
-  or similar.
+  `chrome` picks the frame around the page: `:site` renders the public top
+  navbar with search, `:admin` the admin sidebar, `:auth` centres the page
+  in a card for the account screens and `:none` leaves the page full-bleed,
+  as the reader needs.
 
   ## Examples
 
-      <Layouts.app flash={@flash}>
+      <Layouts.app flash={@flash} current_scope={@current_scope} active="library">
         <h1>Content</h1>
       </Layouts.app>
 
@@ -31,13 +32,255 @@ defmodule MangalixirWeb.Layouts do
     default: nil,
     doc: "the current [scope](https://hexdocs.pm/phoenix/scopes.html)"
 
-  slot :inner_block, required: true
+  attr :chrome, :atom, default: :site, values: [:site, :admin, :auth, :none]
+  attr :active, :string, default: nil, doc: "the navigation entry to mark as current"
 
-  def app(assigns) do
+  slot :inner_block, required: true
+  slot :actions, doc: "extra controls at the right end of the top bar"
+  slot :search, doc: "replaces the default search field in the top bar"
+
+  def app(%{chrome: :none} = assigns) do
     ~H"""
     {render_slot(@inner_block)}
     <.flash_group flash={@flash} />
     """
+  end
+
+  def app(%{chrome: :auth} = assigns) do
+    ~H"""
+    <main class="grid min-h-dvh place-items-center px-4 py-10">
+      <div class="w-full max-w-md">
+        <a href={~p"/"} class="mb-8 flex items-center justify-center gap-3">
+          <img src={~p"/images/icons/icon.svg"} alt="" class="size-11 rounded-xl" />
+          <span class="text-xl font-semibold tracking-tight">Mangalixir</span>
+        </a>
+        <div class="panel p-6 sm:p-8">{render_slot(@inner_block)}</div>
+      </div>
+    </main>
+    <.flash_group flash={@flash} />
+    """
+  end
+
+  def app(%{chrome: :admin} = assigns) do
+    ~H"""
+    <.navbar current_scope={@current_scope} admin_current />
+    <div class="flex min-h-[calc(100dvh-4rem)]">
+      <aside class="sidebar hidden lg:flex" aria-label={gettext("Admin")}>
+        <nav class="grid gap-0.5">
+          <p class="nav-group-label">{gettext("Admin")}</p>
+          <.nav_item
+            :for={{key, label, icon, path} <- admin_items()}
+            href={path}
+            icon={icon}
+            current={@active == key}
+          >
+            {label}
+          </.nav_item>
+        </nav>
+
+        <div :if={@current_scope} class="mt-auto grid gap-0.5">
+          <p class="nav-group-label truncate">{@current_scope.user.email}</p>
+          <.nav_item id="admin-settings-link" href={~p"/users/settings"} icon="hero-cog-6-tooth">
+            {gettext("Settings")}
+          </.nav_item>
+          <.link
+            id="admin-log-out-link"
+            href={~p"/users/log-out"}
+            method="delete"
+            class="nav-item"
+          >
+            <.icon name="hero-arrow-right-start-on-rectangle" class="nav-icon size-5" />
+            {gettext("Log out")}
+          </.link>
+        </div>
+      </aside>
+
+      <div class="min-w-0 flex-1 pb-16">
+        <header class="topbar page flex min-h-16 flex-wrap items-center gap-2 py-3">
+          <nav class="flex flex-wrap items-center gap-1 lg:hidden" aria-label={gettext("Admin")}>
+            <a
+              :for={{key, label, _icon, path} <- admin_items()}
+              href={path}
+              class="navbar-link"
+              aria-current={@active == key && "page"}
+            >
+              {label}
+            </a>
+            <a href={~p"/"} class="navbar-link">{gettext("Library")}</a>
+          </nav>
+          <div class="ml-auto flex shrink-0 items-center gap-2">
+            {render_slot(@actions)}
+            <.link
+              :if={@current_scope}
+              id="admin-log-out-link-compact"
+              href={~p"/users/log-out"}
+              method="delete"
+              class="btn btn-ghost btn-sm lg:hidden"
+            >
+              {gettext("Log out")}
+            </.link>
+          </div>
+        </header>
+
+        {render_slot(@inner_block)}
+      </div>
+    </div>
+    <.flash_group flash={@flash} />
+    """
+  end
+
+  def app(assigns) do
+    ~H"""
+    <.navbar
+      current_scope={@current_scope}
+      active={@active}
+      search={@search}
+      actions={@actions}
+      admin_current={false}
+    />
+
+    <div class="pt-6 pb-16">
+      {render_slot(@inner_block)}
+    </div>
+    <.flash_group flash={@flash} />
+    """
+  end
+
+  attr :current_scope, :map, default: nil
+  attr :active, :string, default: nil
+  attr :search, :list, default: []
+  attr :actions, :list, default: []
+  attr :admin_current, :boolean, default: false
+
+  defp navbar(assigns) do
+    ~H"""
+    <header class="navbar">
+      <nav
+        class="page flex min-h-16 flex-wrap items-center gap-x-6 gap-y-2 py-3"
+        aria-label={gettext("Main")}
+      >
+        <a href={~p"/"} class="flex shrink-0 items-center gap-2.5">
+          <img src={~p"/images/icons/icon.svg"} alt="" class="size-8 rounded-lg" />
+          <span class="text-[1.0625rem] font-semibold tracking-tight">Mangalixir</span>
+        </a>
+
+        <div class="flex flex-wrap items-center gap-0.5">
+          <a
+            :for={{key, label, path} <- browse_items()}
+            id={if key == "tag", do: "tags-link"}
+            href={path}
+            class="navbar-link"
+            aria-current={@active == key && "page"}
+          >
+            {label}
+          </a>
+          <details class="relative" data-nav-more>
+            <summary class={[
+              "navbar-link cursor-pointer list-none gap-1 [&::-webkit-details-marker]:hidden",
+              @active in ["character", "language", "type"] && "bg-surface-2 text-fg"
+            ]}>
+              {gettext("More")} <.icon name="hero-chevron-down" class="size-4" />
+            </summary>
+            <div class="absolute top-full left-0 z-40 mt-1 grid w-48 gap-0.5 rounded-xl bg-surface p-1.5 shadow-[0_16px_40px_-12px_rgb(21_23_28/0.25)]">
+              <a
+                :for={{key, label, path} <- more_items()}
+                href={path}
+                class="navbar-link"
+                aria-current={@active == key && "page"}
+              >
+                {label}
+              </a>
+            </div>
+          </details>
+        </div>
+
+        <div class="flex w-full min-w-0 items-center gap-2 lg:ml-auto lg:w-auto lg:flex-1 lg:justify-end">
+          <div class="w-full max-w-sm">
+            <%= if @search != [] do %>
+              {render_slot(@search)}
+            <% else %>
+              <.global_search />
+            <% end %>
+          </div>
+          {render_slot(@actions)}
+          <a
+            :if={admin_scope?(@current_scope)}
+            id={if !@admin_current, do: "admin-link"}
+            href={~p"/admin"}
+            class={[
+              "btn btn-sm shrink-0",
+              if(@admin_current, do: "btn-primary", else: "btn-secondary")
+            ]}
+          >
+            <.icon name="hero-squares-2x2" class="size-4" /> {gettext("Admin")}
+          </a>
+        </div>
+      </nav>
+    </header>
+    """
+  end
+
+  attr :href, :string, required: true
+  attr :icon, :string, required: true
+  attr :current, :boolean, default: false
+  attr :id, :string, default: nil
+  slot :inner_block, required: true
+
+  defp nav_item(assigns) do
+    ~H"""
+    <a id={@id} href={@href} class="nav-item" aria-current={@current && "page"}>
+      <.icon name={@icon} class="nav-icon size-5" />
+      {render_slot(@inner_block)}
+    </a>
+    """
+  end
+
+  defp global_search(assigns) do
+    ~H"""
+    <form id="global-search-form" action={~p"/"} method="get" role="search" class="relative max-w-xl">
+      <.icon
+        name="hero-magnifying-glass"
+        class="pointer-events-none absolute top-1/2 left-3.5 size-5 -translate-y-1/2 text-fg-faint"
+      />
+      <label for="global-search-input" class="sr-only">{gettext("Search the library")}</label>
+      <input
+        id="global-search-input"
+        name="q"
+        type="search"
+        placeholder={gettext("Search titles, artists, tags…")}
+        autocomplete="off"
+        class="field-input rounded-full pl-11"
+      />
+    </form>
+    """
+  end
+
+  defp browse_items do
+    [
+      {"library", gettext("Library"), ~p"/"},
+      {"series", gettext("Series"), ~p"/series"},
+      {"artist", gettext("Artists"), ~p"/artists"},
+      {"circle", gettext("Circles"), ~p"/circles"},
+      {"tag", gettext("Tags"), ~p"/tags"},
+      {"parody", gettext("Parodies"), ~p"/parodies"}
+    ]
+  end
+
+  defp more_items do
+    [
+      {"character", gettext("Characters"), ~p"/characters"},
+      {"language", gettext("Languages"), ~p"/languages"},
+      {"type", gettext("Types"), ~p"/types"}
+    ]
+  end
+
+  defp admin_items do
+    [
+      {"library", gettext("Dashboard"), "hero-squares-2x2", ~p"/admin"},
+      {"upload", gettext("Upload"), "hero-arrow-up-tray", ~p"/admin/mangas/new"},
+      {"import", gettext("Bulk import"), "hero-folder-arrow-down", ~p"/admin/mangas/import"},
+      {"fields", gettext("Lists"), "hero-list-bullet", ~p"/admin/manga-fields"}
+    ]
   end
 
   @doc """
@@ -55,7 +298,7 @@ defmodule MangalixirWeb.Layouts do
     <div
       id={@id}
       aria-live="polite"
-      class="pointer-events-none fixed top-4 right-4 z-50 flex w-full max-w-sm flex-col gap-3 px-4 sm:top-5 sm:right-6 sm:max-w-md sm:px-0"
+      class="pointer-events-none fixed top-4 right-4 z-50 flex w-[calc(100%-2rem)] max-w-sm flex-col gap-2"
     >
       <.flash kind={:info} flash={@flash} />
       <.flash kind={:error} flash={@flash} />
@@ -87,40 +330,6 @@ defmodule MangalixirWeb.Layouts do
     """
   end
 
-  @doc """
-  Provides dark vs light theme toggle based on themes defined in app.css.
-
-  See <head> in root.html.heex which applies the theme before page load.
-  """
-  def theme_toggle(assigns) do
-    ~H"""
-    <div class="card relative flex flex-row items-center border-2 border-base-300 bg-base-300 rounded-full">
-      <div class="absolute w-1/3 h-full rounded-full border-1 border-base-200 bg-base-100 brightness-200 left-0 [[data-theme=light]_&]:left-1/3 [[data-theme=dark]_&]:left-2/3 transition-[left]" />
-
-      <button
-        class="flex p-2 cursor-pointer w-1/3"
-        phx-click={JS.dispatch("phx:set-theme")}
-        data-phx-theme="system"
-      >
-        <.icon name="hero-computer-desktop-micro" class="size-4 opacity-75 hover:opacity-100" />
-      </button>
-
-      <button
-        class="flex p-2 cursor-pointer w-1/3"
-        phx-click={JS.dispatch("phx:set-theme")}
-        data-phx-theme="light"
-      >
-        <.icon name="hero-sun-micro" class="size-4 opacity-75 hover:opacity-100" />
-      </button>
-
-      <button
-        class="flex p-2 cursor-pointer w-1/3"
-        phx-click={JS.dispatch("phx:set-theme")}
-        data-phx-theme="dark"
-      >
-        <.icon name="hero-moon-micro" class="size-4 opacity-75 hover:opacity-100" />
-      </button>
-    </div>
-    """
-  end
+  defp admin_scope?(%{user: %{role: :admin}}), do: true
+  defp admin_scope?(_scope), do: false
 end

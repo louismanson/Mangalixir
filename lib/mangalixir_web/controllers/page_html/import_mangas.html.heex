@@ -1,51 +1,24 @@
-<Layouts.app flash={@flash}>
-  <div id="import-mangas-page" class="min-h-screen bg-zinc-50 text-zinc-950">
-    <header class="sticky top-0 z-30 border-b border-purple-950/20 bg-purple-700 text-white shadow-sm">
-      <nav class="mx-auto flex h-16 max-w-5xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        <a
-          href={~p"/admin"}
-          class="group flex items-center gap-3"
-          aria-label={gettext("Mangalixir admin")}
-        >
-          <.brand_logo tone="white" class="h-9 w-auto" />
-        </a>
+<Layouts.app flash={@flash} current_scope={@current_scope} chrome={:admin} active="import">
+  <:actions>
+    <a id="back-to-admin-from-import-link" href={~p"/admin"} class="btn btn-secondary btn-sm">
+      <.icon name="hero-arrow-left" class="size-4" />
+      <span class="hidden sm:inline">{gettext("Panel")}</span>
+    </a>
+  </:actions>
 
-        <div class="flex items-center gap-2">
-          <a
-            id="back-to-admin-from-import-link"
-            href={~p"/admin"}
-            class="inline-flex h-10 items-center gap-2 rounded-md bg-white/10 px-4 text-sm font-semibold text-white transition hover:bg-white/15"
-          >
-            <.icon name="hero-arrow-left" class="size-4" /> {gettext("Panel")}
-          </a>
-          <.link
-            id="admin-log-out-link"
-            href={~p"/users/log-out"}
-            method="delete"
-            class="inline-flex h-10 items-center gap-2 rounded-md bg-white/10 px-3 text-sm font-semibold text-white transition hover:bg-white/15"
-          >
-            <.icon name="hero-arrow-left-start-on-rectangle" class="size-4" />
-            <span class="hidden sm:inline">{gettext("Log out")}</span>
-          </.link>
-        </div>
-      </nav>
+  <main id="import-mangas-page" class="page pt-2 sm:pt-4">
+    <header>
+      <h1 class="text-3xl font-semibold tracking-tight sm:text-4xl">
+        {gettext("Import many mangas")}
+      </h1>
+      <p class="mt-1 max-w-[65ch] text-fg-soft">
+        {gettext(
+          "Choose one parent folder. Every folder inside it becomes its own manga, read with the same info.txt metadata."
+        )}
+      </p>
     </header>
 
-    <main class="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8">
-      <div class="mb-8 border-b border-zinc-200 pb-6">
-        <p class="text-sm font-semibold uppercase tracking-wide text-purple-700">
-          {gettext("Bulk import")}
-        </p>
-        <h1 class="mt-3 text-4xl font-bold leading-tight text-zinc-950">
-          {gettext("Import many mangas")}
-        </h1>
-        <p class="mt-3 max-w-2xl text-base leading-7 text-zinc-600">
-          {gettext(
-            "Select a parent folder that contains multiple manga folders. Each child folder is imported as its own manga using the same folder and info.txt metadata format."
-          )}
-        </p>
-      </div>
-
+    <div class="mt-6 grid gap-3 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
       <.form
         for={%{}}
         id="bulk-manga-import-form"
@@ -54,58 +27,36 @@
         multipart
         data-submitting-form
         data-bulk-manga-import-form
-        class="rounded-lg border border-zinc-200 bg-white p-5 shadow-sm sm:p-6"
+        class="panel p-5 sm:p-6"
       >
-        <div class="rounded-lg border border-dashed border-purple-200 bg-purple-50/50 p-5">
-          <.input
-            name="manga_import[page_files][]"
-            id="bulk-manga-page-files"
-            type="file"
-            label={gettext("Parent folder with mangas")}
-            multiple
-            webkitdirectory
-            directory
-            data-submitting-form-input
-            data-folder-upload-confirm={gettext("Upload {count} pages to this site?")}
-            data-folder-upload-confirm-detail={
-              gettext(
-                "This will upload all files from \"{folder}\". Only do this if you trust the site."
-              )
-            }
-            data-bulk-manga-import-input
-            class="block w-full cursor-pointer rounded-md border border-purple-200 bg-white text-sm text-zinc-700 shadow-sm file:mr-4 file:h-11 file:border-0 file:bg-purple-700 file:px-4 file:text-sm file:font-semibold file:text-white hover:file:bg-purple-800"
-            error_class={manga_input_error_class()}
-          />
-          <p class="mt-3 text-sm leading-6 text-zinc-600">
-            {gettext(
-              "The selected parent folder should contain one folder per manga, for example [Artist] Title (123)/01.png."
-            )}
-          </p>
-          <div
-            id="bulk-manga-import-status"
-            data-bulk-manga-import-status
-            data-submitting-form-status
-            role="status"
-            aria-live="polite"
-            class="mt-4 hidden items-center gap-3 rounded-md border border-purple-200 bg-white px-4 py-3 text-sm font-semibold text-purple-800 shadow-sm"
-          >
-            <span class="size-4 animate-spin rounded-full border-2 border-purple-200 border-t-purple-700">
-            </span>
-            <span>{gettext("Importing mangas. Keep this page open.")}</span>
-            <span data-submitting-form-progress class="ml-auto tabular-nums text-purple-600">
-            </span>
+        <div class="grid place-items-center rounded-xl bg-surface-2 px-5 py-10 text-center">
+          <span class="grid size-14 place-items-center rounded-2xl bg-accent text-white">
+            <.icon name="hero-folder-arrow-down" class="size-7" />
+          </span>
+          <div class="mt-5 w-full max-w-md text-left">
+            <.input
+              name="manga_import[page_files][]"
+              id="bulk-manga-page-files"
+              type="file"
+              label={gettext("Parent folder with mangas")}
+              multiple
+              webkitdirectory
+              directory
+              data-submitting-form-input
+              data-folder-upload-confirm={gettext("Upload {count} pages to this site?")}
+              data-folder-upload-confirm-detail={
+                gettext(
+                  "This will upload all files from \"{folder}\". Only do this if you trust the site."
+                )
+              }
+              data-bulk-manga-import-input
+              class="field-file bg-surface-3"
+              error_class={manga_input_error_class()}
+            />
           </div>
-          <p
-            id="bulk-manga-import-error"
-            data-submitting-form-error
-            role="alert"
-            class="mt-4 hidden rounded-md border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-700"
-          >
-            {gettext("The upload failed. Check your connection and try again.")}
-          </p>
         </div>
 
-        <div class="mt-5 rounded-lg border border-emerald-200 bg-emerald-50/40 p-5">
+        <div class="mt-5">
           <.input
             name="manga_import[original_series_id]"
             id="manga-import-original-series"
@@ -116,19 +67,40 @@
             options={original_series_options(@original_series)}
             class={manga_input_class()}
           />
-          <p class="mt-2 text-sm leading-6 text-zinc-600">
+          <p class="mt-2 text-sm text-fg-soft">
             {gettext(
               "Choose an original series to import every folder as one of its chapters. The chapter number is read from folder names such as Chapter 5 or Capítulo 5."
             )}
           </p>
         </div>
 
-        <div class="mt-6 flex flex-col-reverse gap-3 border-t border-zinc-200 pt-5 sm:flex-row sm:items-center sm:justify-end">
+        <div
+          id="bulk-manga-import-status"
+          data-bulk-manga-import-status
+          data-submitting-form-status
+          role="status"
+          aria-live="polite"
+          class="mt-4 hidden items-center gap-3 rounded-lg bg-surface-3 px-4 py-3 text-sm font-medium"
+        >
+          <span class="size-4 animate-spin rounded-full border-2 border-fg/30 border-t-fg"></span>
+          <span>{gettext("Importing mangas. Keep this page open.")}</span>
+          <span data-submitting-form-progress class="tnum ml-auto text-fg-soft"></span>
+        </div>
+        <p
+          id="bulk-manga-import-error"
+          data-submitting-form-error
+          role="alert"
+          class="mt-4 hidden rounded-lg bg-surface-2 px-4 py-3 text-sm font-medium text-accent-soft"
+        >
+          {gettext("The upload failed. Check your connection and try again.")}
+        </p>
+
+        <div class="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           <a
             id="cancel-bulk-manga-import"
             href={~p"/admin"}
             data-submitting-form-cancel
-            class="inline-flex h-11 items-center justify-center rounded-md border border-zinc-300 px-4 text-sm font-semibold text-zinc-700 transition hover:bg-zinc-100"
+            class="btn btn-ghost"
           >
             {gettext("Cancel")}
           </a>
@@ -138,12 +110,41 @@
             data-bulk-manga-import-submit
             data-submitting-form-submit
             data-loading-label={gettext("Importing...")}
-            class="inline-flex h-11 items-center justify-center gap-2 rounded-md bg-purple-700 px-5 text-sm font-semibold text-white shadow-sm transition hover:bg-purple-800 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2"
+            class="btn btn-primary"
           >
             <.icon name="hero-arrow-up-tray" class="size-4" /> {gettext("Import mangas")}
           </button>
         </div>
       </.form>
-    </main>
-  </div>
+
+      <aside class="panel p-5 sm:p-6">
+        <h2 class="font-semibold">{gettext("How the folder is read")}</h2>
+        <ul class="mt-4 grid gap-3 text-[0.9375rem] text-fg-soft">
+          <li class="flex gap-3">
+            <.icon name="hero-folder" class="mt-0.5 size-5 shrink-0 text-fg-faint" />
+            <span>
+              {gettext("One folder per manga, named like")}
+              <code class="rounded bg-surface-2 px-1.5 py-0.5 font-mono text-[0.8125rem] text-fg">
+                [Artist] Title (123)
+              </code>
+            </span>
+          </li>
+          <li class="flex gap-3">
+            <.icon name="hero-photo" class="mt-0.5 size-5 shrink-0 text-fg-faint" />
+            <span>{gettext("Pages inside it, sorted by file name: 01.png, 02.png…")}</span>
+          </li>
+          <li class="flex gap-3">
+            <.icon name="hero-document-text" class="mt-0.5 size-5 shrink-0 text-fg-faint" />
+            <span>
+              {gettext("An optional")}
+              <code class="rounded bg-surface-2 px-1.5 py-0.5 font-mono text-[0.8125rem] text-fg">
+                info.txt
+              </code>
+              {gettext("with title, artists, tags and the rest of the metadata.")}
+            </span>
+          </li>
+        </ul>
+      </aside>
+    </div>
+  </main>
 </Layouts.app>

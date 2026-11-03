@@ -3,19 +3,16 @@ const SELECTOR = "select[data-searchable-multiselect]"
 const classes = {
   root: "relative",
   control:
-    "flex min-h-11 w-full cursor-text flex-wrap items-center gap-1.5 rounded-md border border-zinc-300 bg-white px-2 py-1.5 text-sm text-zinc-950 shadow-sm transition focus-within:border-purple-500 focus-within:ring-2 focus-within:ring-purple-500/20",
-  chip:
-    "inline-flex max-w-full items-center gap-1 rounded-md bg-purple-50 px-2 py-1 text-xs font-semibold text-purple-700",
+    "flex min-h-11 w-full cursor-text flex-wrap items-center gap-1.5 rounded-[0.625rem] border border-transparent bg-surface-2 px-2 py-1.5 text-[0.9375rem] text-fg transition-colors focus-within:border-accent",
+  chip: "inline-flex max-w-full items-center gap-1 rounded-full bg-surface-3 py-1 pr-1 pl-2.5 text-sm font-medium text-fg",
   chipText: "truncate",
-  chipButton:
-    "grid size-4 shrink-0 place-items-center rounded-sm text-purple-700 transition hover:bg-purple-100",
+  chipButton: "grid size-5 shrink-0 place-items-center rounded-full text-fg-soft transition-colors hover:bg-accent hover:text-white",
   search:
-    "min-h-7 min-w-24 flex-1 border-0 bg-transparent px-1 text-sm text-zinc-950 outline-none placeholder:text-zinc-400 focus:ring-0",
+    "min-h-8 min-w-24 flex-1 border-0 bg-transparent px-1 text-[0.9375rem] text-fg outline-none placeholder:text-fg-faint focus:ring-0",
   dropdown:
-    "absolute left-0 right-0 z-40 mt-1 max-h-48 overflow-y-auto rounded-md border border-zinc-200 bg-white p-1 shadow-lg",
-  option:
-    "flex w-full items-center rounded-md px-2 py-2 text-left text-sm text-zinc-700 transition hover:bg-purple-50 hover:text-purple-800",
-  empty: "px-2 py-2 text-sm text-zinc-500",
+    "absolute left-0 right-0 z-40 mt-1.5 max-h-56 overflow-y-auto rounded-xl bg-surface-2 p-1.5 shadow-[0_24px_48px_-16px_rgb(0_0_0/0.7)]",
+  option: "flex w-full items-center rounded-lg px-2.5 py-2 text-left text-[0.9375rem] text-fg transition-colors hover:bg-surface-3",
+  empty: "px-2.5 py-2 text-[0.9375rem] text-fg-soft",
 }
 
 function selectedValues(select) {

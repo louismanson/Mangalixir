@@ -1,555 +1,271 @@
-<Layouts.app flash={@flash}>
-  <div id="manga-home" class="min-h-screen bg-stone-50 text-zinc-950">
-    <header class="sticky top-0 z-30 border-b border-zinc-200 bg-white/95 shadow-sm backdrop-blur">
-      <nav class="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        <a href={~p"/"} class="group flex items-center gap-3" aria-label={gettext("Mangalixir")}>
-          <.brand_logo class="h-9 w-auto" />
-        </a>
+<Layouts.app
+  flash={@flash}
+  current_scope={@current_scope}
+  active={@selected_field_kind || "library"}
+>
+  <:search>
+    <.manga_search
+      query={@search_query}
+      searching={@search_query != ""}
+      suggestions={@manga_field_suggestions}
+    />
+  </:search>
 
-        <div class="flex items-center gap-2">
-          <a
-            id="tags-link"
-            href={~p"/tags"}
-            class="inline-flex h-10 items-center gap-2 rounded-md border border-zinc-300 bg-white px-4 text-sm font-semibold text-zinc-800 shadow-sm transition hover:border-zinc-400 hover:bg-zinc-100"
-          >
-            <.icon name="hero-tag" class="size-4" /> {gettext("Tags")}
-          </a>
-          <a
-            :if={admin_scope?(@current_scope)}
-            id="admin-link"
-            href={~p"/admin"}
-            class="inline-flex h-10 items-center gap-2 rounded-md border border-zinc-300 bg-white px-4 text-sm font-semibold text-zinc-800 shadow-sm transition hover:border-zinc-400 hover:bg-zinc-100"
-          >
-            <.icon name="hero-cog-6-tooth" class="size-4" /> {gettext("Admin")}
-          </a>
-        </div>
-      </nav>
-    </header>
-
-    <main>
-      <section class="border-b border-zinc-200 bg-white">
-        <div class="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-10 sm:px-6 lg:px-8">
-          <p class="text-sm font-semibold text-emerald-700">
-            <%= if @selected_field_value do %>
-              {gettext("Filtered library")}
-            <% else %>
-              {gettext("Public library")}
-            <% end %>
-          </p>
-          <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-            <div class="max-w-3xl">
-              <h1 class="text-4xl font-bold leading-tight text-zinc-950 sm:text-5xl">
-                <%= if @selected_field_value do %>
-                  {gettext("Mangas for %{kind}: %{value}",
-                    kind: manga_kind_singular_label(@selected_field_kind),
-                    value: manga_field_value_label(@selected_field_kind, @selected_field_value)
-                  )}
-                <% else %>
-                  {gettext("Explore available mangas.")}
-                <% end %>
-              </h1>
-              <p class="mt-4 text-base leading-7 text-zinc-600">
-                <%= if @selected_field_value do %>
-                  {gettext("Browse mangas that match this metadata value.")}
-                <% else %>
-                  <%= if @search_query != "" do %>
-                    {gettext(
-                      "Review mangas that match your search across titles, artists, circles, tags, and metadata."
-                    )}
-                  <% else %>
-                    {gettext(
-                      "Find mangas by title, artists, circle, and tags from a simple, direct view."
-                    )}
-                  <% end %>
-                <% end %>
-              </p>
-            </div>
-
-            <div
-              id="manga-count"
-              class="inline-flex w-fit items-center gap-2 rounded-md border border-zinc-200 bg-stone-50 px-4 py-3 text-sm font-semibold text-zinc-700"
-            >
-              <.icon name="hero-book-open" class="size-5 text-emerald-700" />
-              {ngettext("1 manga", "%{count} mangas", length(@mangas))}
-            </div>
-          </div>
-
-          <.manga_search
-            :if={!@selected_field_value}
-            query={@search_query}
-            result_count={length(@mangas)}
-            searching={@search_query != ""}
-            suggestions={@manga_field_suggestions}
-          />
-        </div>
-      </section>
-
-      <section class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-        <div
-          :if={@current_original_series}
+  <main id="manga-home" class="page pt-2 sm:pt-4">
+    <%= cond do %>
+      <% @current_original_series -> %>
+        <section
           id="current-series-header"
-          class="mb-8 rounded-xl border border-emerald-200 bg-gradient-to-br from-emerald-50/50 via-white to-stone-50 p-6 shadow-sm"
+          class="panel flex flex-col gap-6 p-5 sm:flex-row sm:items-end sm:p-6"
         >
-          <div class="flex flex-col gap-6 sm:flex-row sm:items-center">
-            <div
-              id="current-series-cover"
-              class="aspect-[3/4] w-28 shrink-0 overflow-hidden rounded-lg border border-zinc-200 bg-zinc-100 shadow-sm sm:w-36"
-            >
-              <%= if original_series_cover(@current_original_series) do %>
-                <img
-                  src={original_series_cover(@current_original_series)}
-                  alt={original_series_title(@current_original_series)}
-                  class="h-full w-full object-cover"
-                />
-              <% else %>
-                <div class="grid h-full place-items-center bg-emerald-50 text-emerald-700">
-                  <.icon name="hero-film" class="size-12" />
-                </div>
-              <% end %>
-            </div>
-            <div class="flex-1">
-              <div class="flex flex-wrap items-center gap-2">
-                <span class="rounded-md bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-emerald-800">
-                  {gettext("Original Series")}
-                </span>
-                <span class="rounded-md border border-zinc-200 bg-white px-2.5 py-0.5 text-xs font-semibold text-zinc-700">
-                  {original_series_status_label(@current_original_series.status)}
-                </span>
-                <span
-                  id="series-original-chapters-count"
-                  class="rounded-md border border-zinc-200 bg-white px-2.5 py-0.5 text-xs font-semibold text-zinc-700"
-                >
-                  {ngettext(
-                    "1 original chapter",
-                    "%{count} original chapters",
-                    @current_original_series.chapter_count
-                  )}
-                </span>
-                <span
-                  :if={@current_original_series.parody_count > 0}
-                  class="rounded-md border border-purple-200 bg-purple-50 px-2.5 py-0.5 text-xs font-semibold text-purple-700"
-                >
-                  {ngettext(
-                    "1 parody",
-                    "%{count} parodies",
-                    @current_original_series.parody_count
-                  )}
-                </span>
-              </div>
-              <h1 class="mt-2 text-2xl font-bold text-zinc-950 sm:text-3xl">
-                {original_series_title(@current_original_series)}
-              </h1>
-              <p
-                :if={@current_original_series.author not in [nil, ""]}
-                class="mt-1 text-sm font-semibold text-zinc-600"
-              >
-                {gettext("Author: %{author}", author: @current_original_series.author)}
-              </p>
-              <p
-                :if={@current_original_series.description not in [nil, ""]}
-                class="mt-2 text-sm leading-relaxed text-zinc-600"
-              >
-                {@current_original_series.description}
-              </p>
-
-              <div class="mt-5 flex flex-wrap items-center gap-3">
-                <%= if @view_mode == :original_chapters do %>
-                  <a
-                    id="series-view-parodies-link"
-                    href={~p"/original-series/#{@current_original_series.name}?view=parodies"}
-                    class="inline-flex items-center gap-2 rounded-lg border border-zinc-300 bg-white px-4 py-2 text-sm font-semibold text-zinc-800 shadow-sm transition hover:bg-zinc-100"
-                  >
-                    <.icon name="hero-film" class="size-4" />
-                    <span>
-                      {gettext("Show parodies (%{count})",
-                        count: @current_original_series.parody_count
-                      )}
-                    </span>
-                  </a>
-                  <span class="inline-flex items-center gap-1.5 rounded-md bg-emerald-100 px-3 py-1.5 text-xs font-bold text-emerald-800">
-                    <.icon name="hero-check" class="size-3.5" />
-                    {gettext("Showing original manga chapters")}
-                  </span>
-                <% else %>
-                  <a
-                    id="series-view-original-chapters-link"
-                    href={~p"/original-series/#{@current_original_series.name}"}
-                    class="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700"
-                  >
-                    <.icon name="hero-book-open" class="size-4" />
-                    <span>
-                      {gettext("Read original manga (%{count} chapters)",
-                        count: @current_original_series.chapter_count
-                      )}
-                    </span>
-                    <.icon name="hero-arrow-right" class="size-4" />
-                  </a>
-                  <span
-                    :if={@current_original_series.parody_count > 0}
-                    class="inline-flex items-center gap-1.5 rounded-md bg-purple-100 px-3 py-1.5 text-xs font-bold text-purple-800"
-                  >
-                    <.icon name="hero-check" class="size-3.5" />
-                    {gettext("Showing parodies")}
-                  </span>
-                <% end %>
-              </div>
-            </div>
+          <div class="cover w-32 shrink-0 sm:w-44">
+            <img
+              :if={original_series_cover(@current_original_series)}
+              src={original_series_cover(@current_original_series)}
+              alt={
+                gettext("Cover for %{title}",
+                  title: original_series_title(@current_original_series)
+                )
+              }
+            />
           </div>
-        </div>
-
-        <div
-          :if={@selected_field_kind == nil && @original_series_list != []}
-          id="series-library-section"
-          class="mb-10"
-        >
-          <div class="mb-4 flex items-center justify-between">
-            <div>
-              <h2 class="text-xl font-bold text-zinc-950">{gettext("Original Series")}</h2>
-              <p class="text-sm text-zinc-500">
-                {gettext("Series with numbered chapters.")}
-              </p>
+          <div class="min-w-0">
+            <div class="flex flex-wrap gap-1.5">
+              <span class="chip min-h-7 text-[0.8125rem]">
+                {original_series_status_label(@current_original_series.status)}
+              </span>
+              <span id="series-original-chapters-count" class="chip min-h-7 text-[0.8125rem]">
+                {ngettext(
+                  "1 original chapter",
+                  "%{count} original chapters",
+                  @current_original_series.chapter_count
+                )}
+              </span>
+              <span
+                :if={@current_original_series.parody_count > 0}
+                class="chip min-h-7 text-[0.8125rem]"
+              >
+                {ngettext("1 parody", "%{count} parodies", @current_original_series.parody_count)}
+              </span>
             </div>
-            <a
-              href={~p"/original-series"}
-              class="text-sm font-semibold text-emerald-700 hover:text-emerald-800"
+            <h1 class="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
+              {original_series_title(@current_original_series)}
+            </h1>
+            <p :if={@current_original_series.author not in [nil, ""]} class="mt-1 text-fg-soft">
+              {gettext("By %{author}", author: @current_original_series.author)}
+            </p>
+            <p
+              :if={@current_original_series.description not in [nil, ""]}
+              class="mt-3 max-w-[65ch] text-[0.9375rem] text-fg-soft"
             >
+              {@current_original_series.description}
+            </p>
+          </div>
+        </section>
+
+        <nav class="segmented mt-6" aria-label={gettext("Series view")}>
+          <%= if @view_mode == :original_chapters do %>
+            <span aria-current="page">
+              {gettext("Original chapters")}
+              <span class="tnum text-fg-faint">{@current_original_series.chapter_count}</span>
+            </span>
+            <a
+              id="series-view-parodies-link"
+              href={~p"/original-series/#{@current_original_series.name}?view=parodies"}
+            >
+              {gettext("Parodies")}
+              <span class="tnum text-fg-faint">{@current_original_series.parody_count}</span>
+            </a>
+          <% else %>
+            <a
+              id="series-view-original-chapters-link"
+              href={~p"/original-series/#{@current_original_series.name}"}
+            >
+              {gettext("Original chapters")}
+              <span class="tnum text-fg-faint">{@current_original_series.chapter_count}</span>
+            </a>
+            <span aria-current="page">
+              {gettext("Parodies")}
+              <span class="tnum text-fg-faint">{@current_original_series.parody_count}</span>
+            </span>
+          <% end %>
+        </nav>
+      <% @selected_field_value -> %>
+        <header class="flex flex-wrap items-end justify-between gap-4">
+          <div class="min-w-0">
+            <p class="text-sm font-medium text-fg-soft">
+              {manga_kind_singular_label(@selected_field_kind) |> String.capitalize()}
+            </p>
+            <h1 class="mt-1 text-3xl font-semibold tracking-tight break-words sm:text-4xl">
+              {manga_field_value_label(@selected_field_kind, @selected_field_value)}
+            </h1>
+            <p id="manga-count" class="mt-1 text-fg-soft">
+              {ngettext("1 manga", "%{count} mangas", length(@mangas))}
+            </p>
+          </div>
+          <a href={manga_field_index_path(@selected_field_kind)} class="btn btn-secondary btn-sm">
+            {gettext("All %{kind}", kind: String.downcase(manga_kind_label(@selected_field_kind)))}
+          </a>
+        </header>
+      <% true -> %>
+        <header>
+          <h1 class="text-3xl font-semibold tracking-tight sm:text-4xl">
+            <%= if @search_query != "" do %>
+              {gettext("Results for “%{query}”", query: @search_query)}
+            <% else %>
+              {gettext("Library")}
+            <% end %>
+          </h1>
+          <p id="manga-count" class="mt-1 text-fg-soft">
+            {ngettext("1 manga", "%{count} mangas", length(@mangas))}
+            <span :if={@search_query == "" and @original_series_list != []}>
+              · {ngettext("1 series", "%{count} series", length(@original_series_list))}
+            </span>
+          </p>
+        </header>
+
+        <%!-- Filled in by the browser from what this device has been reading --%>
+        <section
+          :if={@search_query == ""}
+          id="continue-reading"
+          class="mt-8"
+          data-continue-reading
+          hidden
+        >
+          <div class="flex items-center justify-between">
+            <h2 class="text-lg font-semibold tracking-tight">{gettext("Continue reading")}</h2>
+            <button type="button" class="btn btn-ghost btn-sm" data-continue-reading-clear>
+              {gettext("Clear")}
+            </button>
+          </div>
+          <div class="shelf-row mt-3" data-continue-reading-list></div>
+        </section>
+
+        <section :if={@original_series_list != []} id="series-library-section" class="mt-8">
+          <div class="flex items-center justify-between">
+            <h2 class="text-lg font-semibold tracking-tight">{gettext("Series")}</h2>
+            <a href={~p"/original-series"} class="btn btn-ghost btn-sm">
               {gettext("View all (%{count})", count: length(@original_series_list))}
             </a>
           </div>
-          <div
-            id="series-cards-grid"
-            class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
-          >
-            <article
+          <div id="series-cards-grid" class="shelf-row mt-3">
+            <a
               :for={original_series <- @original_series_list}
               id={"series-card-#{original_series.id}"}
-              class="group overflow-hidden rounded-lg border border-emerald-100 bg-white shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-400 hover:shadow-md"
+              href={~p"/original-series/#{original_series.name}"}
+              class="card group"
             >
-              <a href={~p"/original-series/#{original_series.name}"} class="block">
-                <div class="aspect-[3/4] overflow-hidden bg-zinc-100">
-                  <%= if original_series_cover(original_series) do %>
-                    <img
-                      src={original_series_cover(original_series)}
-                      alt={original_series_title(original_series)}
-                      class="h-full w-full object-cover transition duration-300 group-hover:scale-105"
-                    />
-                  <% else %>
-                    <div class="grid h-full place-items-center bg-gradient-to-br from-emerald-50 to-stone-100 text-emerald-700">
-                      <.icon name="hero-film" class="size-12" />
-                    </div>
-                  <% end %>
-                </div>
-              </a>
-              <div class="p-4">
-                <div class="flex items-center gap-2">
-                  <span class="rounded bg-emerald-50 px-2 py-0.5 text-xs font-bold text-emerald-700">
-                    {gettext("Series")}
-                  </span>
-                  <span class="text-xs text-zinc-500">
-                    {original_series_status_label(original_series.status)}
-                  </span>
-                </div>
-                <h3 class="mt-2 line-clamp-1 text-base font-bold text-zinc-950">
-                  <a
-                    href={~p"/original-series/#{original_series.name}"}
-                    class="hover:text-emerald-700"
-                  >
-                    {original_series_title(original_series)}
-                  </a>
-                </h3>
-                <p
-                  :if={original_series.author not in [nil, ""]}
-                  class="mt-1 text-xs text-zinc-600"
-                >
-                  {original_series.author}
-                </p>
-                <div class="mt-3 flex items-center justify-between border-t border-zinc-100 pt-3 text-xs font-medium text-zinc-600">
-                  <span>
+              <span class="cover">
+                <img
+                  :if={original_series_cover(original_series)}
+                  src={original_series_cover(original_series)}
+                  alt={
+                    gettext("Cover for %{title}", title: original_series_title(original_series))
+                  }
+                  loading="lazy"
+                />
+                <span class="cover-badges">
+                  <span class="badge">
                     {ngettext("1 chapter", "%{count} chapters", original_series.chapter_count)}
                   </span>
-                  <a
-                    href={~p"/original-series/#{original_series.name}"}
-                    class="font-semibold text-emerald-700 hover:text-emerald-800"
-                  >
-                    {gettext("View chapters")} →
-                  </a>
-                </div>
-              </div>
-            </article>
-          </div>
-        </div>
-
-        <div
-          :if={@selected_field_kind == nil && @original_series_list != [] && @mangas != []}
-          class="mb-4"
-        >
-          <h2 class="text-xl font-bold text-zinc-950">{gettext("Individual mangas")}</h2>
-          <p class="text-sm text-zinc-500">
-            {gettext("Standalone titles, parodies, and doujinshis.")}
-          </p>
-        </div>
-
-        <div
-          :if={@current_original_series}
-          id="series-view-heading"
-          class="mb-6 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between border-b border-zinc-200 pb-4"
-        >
-          <div>
-            <h2 id="series-view-title" class="text-2xl font-bold text-zinc-950">
-              <%= if @view_mode == :original_chapters do %>
-                {gettext("Original chapters of %{title}",
-                  title: original_series_title(@current_original_series)
-                )}
-              <% else %>
-                {gettext("Parodies of %{title}",
-                  title: original_series_title(@current_original_series)
-                )}
-              <% end %>
-            </h2>
-            <p class="text-sm text-zinc-600">
-              <%= if @view_mode == :original_chapters do %>
-                {gettext("Official chapters for this original series.")}
-              <% else %>
-                {gettext("Independent parodies and derivative titles based on this series.")}
-              <% end %>
-            </p>
-          </div>
-          <div>
-            <%= if @view_mode == :original_chapters do %>
-              <a
-                id="toggle-view-parodies-link"
-                href={~p"/original-series/#{@current_original_series.name}?view=parodies"}
-                class="inline-flex items-center gap-1.5 text-sm font-semibold text-purple-700 hover:text-purple-900"
-              >
-                <span>
-                  {gettext("View parodies (%{count})",
-                    count: @current_original_series.parody_count
-                  )}
                 </span>
-                <.icon name="hero-arrow-right" class="size-4" />
-              </a>
-            <% else %>
-              <a
-                id="toggle-view-original-chapters-link"
-                href={~p"/original-series/#{@current_original_series.name}"}
-                class="inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-700 hover:text-emerald-900"
-              >
-                <span>
-                  {gettext("View original chapters (%{count})",
-                    count: @current_original_series.chapter_count
-                  )}
+              </span>
+              <span class="min-w-0">
+                <span class="card-title line-clamp-1">
+                  {original_series_title(original_series)}
                 </span>
-                <.icon name="hero-arrow-right" class="size-4" />
-              </a>
-            <% end %>
+                <span class="card-meta line-clamp-1">
+                  <span :if={original_series.author not in [nil, ""]}>
+                    {original_series.author} ·
+                  </span>
+                  {original_series_status_label(original_series.status)}
+                </span>
+              </span>
+            </a>
           </div>
-        </div>
+        </section>
 
-        <%= cond do %>
-          <% @mangas == [] and @current_original_series != nil and @view_mode == :parodies -> %>
-            <div
-              id="empty-series-parodies"
-              class="flex min-h-72 flex-col items-center justify-center rounded-lg border border-dashed border-purple-200 bg-white p-8 text-center"
-            >
-              <div class="grid size-14 place-items-center rounded-md bg-purple-50 text-purple-700">
-                <.icon name="hero-film" class="size-7" />
-              </div>
-              <h2 class="mt-5 text-2xl font-bold text-zinc-950">
-                {gettext("No parodies for this series yet")}
-              </h2>
-              <p class="mt-2 max-w-md text-sm leading-6 text-zinc-600">
-                {gettext(
-                  "There are no independent parodies registered for this series. You can read the original manga chapters directly."
-                )}
-              </p>
+        <h2
+          :if={@mangas != [] and @search_query == ""}
+          class="mt-10 text-lg font-semibold tracking-tight"
+        >
+          {gettext("All mangas")}
+        </h2>
+    <% end %>
+
+    <section class="mt-4">
+      <%= cond do %>
+        <% @mangas == [] and @current_original_series != nil and @view_mode == :parodies -> %>
+          <.empty_state
+            id="empty-series-parodies"
+            icon="hero-film"
+            title={gettext("No parodies for this series yet")}
+          >
+            {gettext(
+              "There are no independent parodies registered for this series. You can read the original manga chapters directly."
+            )}
+            <:action>
               <a
                 id="empty-parodies-view-original-link"
                 href={~p"/original-series/#{@current_original_series.name}"}
-                class="mt-6 inline-flex h-10 items-center gap-2 rounded-md bg-emerald-600 px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700"
+                class="btn btn-primary"
               >
-                <.icon name="hero-book-open" class="size-4" />
                 {gettext("View original chapters (%{count})",
                   count: @current_original_series.chapter_count
                 )}
               </a>
-            </div>
-          <% @mangas == [] and @current_original_series != nil and @view_mode == :original_chapters -> %>
-            <div
-              id="empty-series-chapters"
-              class="flex min-h-72 flex-col items-center justify-center rounded-lg border border-dashed border-zinc-300 bg-white p-8 text-center"
-            >
-              <div class="grid size-14 place-items-center rounded-md bg-emerald-50 text-emerald-700">
-                <.icon name="hero-book-open" class="size-7" />
-              </div>
-              <h2 class="mt-5 text-2xl font-bold text-zinc-950">
-                {gettext("No original chapters uploaded yet")}
-              </h2>
-              <p class="mt-2 max-w-md text-sm leading-6 text-zinc-600">
-                {gettext("Chapters uploaded for this series will appear here.")}
-              </p>
-            </div>
-          <% @mangas == [] -> %>
-            <div
-              id="empty-manga-list"
-              class="flex min-h-80 flex-col items-center justify-center rounded-lg border border-dashed border-zinc-300 bg-white p-8 text-center"
-            >
-              <div class="grid size-14 place-items-center rounded-md bg-emerald-50 text-emerald-700">
-                <.icon name="hero-book-open" class="size-7" />
-              </div>
-              <h2 class="mt-5 text-2xl font-bold text-zinc-950">
-                <%= if @search_query != "" do %>
-                  {gettext("No mangas match your search")}
-                <% else %>
-                  {gettext("No mangas have been published yet")}
-                <% end %>
-              </h2>
-              <p class="mt-2 max-w-md text-sm leading-6 text-zinc-600">
-                <%= if @search_query != "" do %>
-                  {gettext("Try another title, artist, circle, tag, or metadata term.")}
-                <% else %>
-                  {gettext(
-                    "When you upload mangas from the admin panel, they will appear here for reading and browsing."
-                  )}
-                <% end %>
-              </p>
-              <a
-                :if={@search_query != ""}
-                id="empty-search-clear-link"
-                href={~p"/"}
-                class="mt-6 inline-flex h-10 items-center gap-2 rounded-md border border-zinc-300 bg-white px-4 text-sm font-semibold text-zinc-800 shadow-sm transition hover:border-zinc-400 hover:bg-zinc-100"
-              >
-                <.icon name="hero-x-mark" class="size-4" /> {gettext("Clear search")}
+            </:action>
+          </.empty_state>
+        <% @mangas == [] and @current_original_series != nil and @view_mode == :original_chapters -> %>
+          <.empty_state
+            id="empty-series-chapters"
+            title={gettext("No original chapters uploaded yet")}
+          >
+            {gettext("Chapters uploaded for this series will appear here.")}
+          </.empty_state>
+        <% @mangas == [] -> %>
+          <.empty_state
+            id="empty-manga-list"
+            icon={if @search_query != "", do: "hero-magnifying-glass", else: "hero-book-open"}
+            title={
+              if @search_query != "",
+                do: gettext("No mangas match your search"),
+                else: gettext("Your library is empty")
+            }
+          >
+            <%= if @search_query != "" do %>
+              {gettext("Try another title, artist, circle, tag, or metadata term.")}
+            <% else %>
+              {gettext(
+                "When you upload mangas from the admin panel, they will appear here for reading and browsing."
+              )}
+            <% end %>
+            <:action :if={@search_query != ""}>
+              <a id="empty-search-clear-link" href={~p"/"} class="btn btn-secondary">
+                {gettext("Clear search")}
               </a>
-              <a
-                :if={@search_query == "" && admin_scope?(@current_scope)}
-                id="empty-admin-link"
-                href={~p"/admin"}
-                class="mt-6 inline-flex h-10 items-center gap-2 rounded-md bg-zinc-950 px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-zinc-800"
-              >
-                <.icon name="hero-plus" class="size-4" /> {gettext("Go to admin")}
+            </:action>
+            <:action :if={@search_query == "" && admin_scope?(@current_scope)}>
+              <a id="empty-admin-link" href={~p"/admin"} class="btn btn-primary">
+                {gettext("Go to admin")}
               </a>
-            </div>
-          <% true -> %>
-            <div id="manga-list" class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-              <article
-                :for={manga <- @mangas}
-                id={"manga-#{manga.id}"}
-                class="group overflow-hidden rounded-lg border border-zinc-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-md"
-              >
-                <a
-                  id={"manga-link-#{manga.id}"}
-                  href={~p"/mangas/#{manga}"}
-                  class="block focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
-                >
-                  <div class="aspect-[3/4] overflow-hidden bg-zinc-100">
-                    <%= if manga.files != [] do %>
-                      <img
-                        src={Enum.at(manga.files, 0)}
-                        alt={gettext("Cover for %{title}", title: manga.title)}
-                        class="h-full w-full object-cover transition duration-300 group-hover:scale-105"
-                      />
-                    <% else %>
-                      <div class="grid h-full place-items-center bg-gradient-to-br from-zinc-100 via-stone-100 to-emerald-50 text-emerald-800">
-                        <.icon name="hero-book-open" class="size-12" />
-                      </div>
-                    <% end %>
-                  </div>
-                </a>
-
-                <div class="p-4">
-                  <div class="mb-2 flex items-center gap-2">
-                    <%= cond do %>
-                      <% original_chapter?(manga) -> %>
-                        <span class="rounded border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-xs font-bold text-emerald-700">
-                          {chapter_badge_label(manga)}
-                        </span>
-                      <% parody?(manga) -> %>
-                        <span class="rounded border border-purple-200 bg-purple-50 px-2 py-0.5 text-xs font-bold text-purple-700">
-                          {gettext("Parody")}
-                        </span>
-                      <% manga.type not in [nil, ""] -> %>
-                        <span class="rounded border border-zinc-200 bg-stone-100 px-2 py-0.5 text-xs font-bold text-zinc-700">
-                          {manga_text(manga.type)}
-                        </span>
-                      <% true -> %>
-                    <% end %>
-                    <span
-                      :if={manga.language not in [nil, ""]}
-                      class="ml-auto rounded-md bg-stone-100 px-2 py-0.5 text-xs font-semibold text-zinc-700"
-                    >
-                      {manga_text(manga.language)}
-                    </span>
-                  </div>
-
-                  <div class="flex items-start justify-between gap-3">
-                    <h2 class="line-clamp-2 text-base font-bold leading-6 text-zinc-950">
-                      {chapter_label(manga)}
-                    </h2>
-                  </div>
-
-                  <p class="mt-2 line-clamp-1 text-sm text-zinc-600">
-                    <%= cond do %>
-                      <% manga.artists != [] -> %>
-                        <a
-                          href={manga_field_value_path("artist", Enum.at(manga.artists, 0))}
-                          class="font-medium transition hover:text-emerald-800"
-                        >
-                          {manga_text(Enum.at(manga.artists, 0))}
-                        </a>
-                        <span :if={length(manga.artists) > 1}>
-                          {gettext("+%{count} more", count: length(manga.artists) - 1)}
-                        </span>
-                      <% manga.circle not in [nil, ""] -> %>
-                        <a
-                          href={manga_field_value_path("circle", manga.circle)}
-                          class="font-medium transition hover:text-emerald-800"
-                        >
-                          {manga_text(manga.circle)}
-                        </a>
-                      <% true -> %>
-                        {gettext("Unknown author")}
-                    <% end %>
-                  </p>
-
-                  <div class="mt-4 flex flex-wrap gap-2">
-                    <span class="rounded-md border border-zinc-200 px-2 py-1 text-xs font-medium text-zinc-600">
-                      {ngettext("1 page", "%{count} pages", length(manga.files))}
-                    </span>
-                    <span
-                      :if={manga.type not in [nil, ""]}
-                      class="rounded-md border border-zinc-200 px-2 py-1 text-xs font-medium text-zinc-600 transition hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-800"
-                    >
-                      <a href={manga_field_value_path("type", manga.type)}>
-                        {manga_text(manga.type)}
-                      </a>
-                    </span>
-                  </div>
-
-                  <div :if={manga.tags != []} class="mt-3 flex flex-wrap gap-2">
-                    <a
-                      :for={tag <- Enum.take(manga.tags, 3)}
-                      href={tag_path(tag)}
-                      class="rounded-md bg-stone-100 px-2 py-1 text-xs font-medium text-zinc-700 transition hover:bg-emerald-50 hover:text-emerald-800"
-                    >
-                      {tag_label(tag)}
-                    </a>
-                  </div>
-
-                  <a
-                    href={~p"/mangas/#{manga}"}
-                    class="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-emerald-700 transition hover:text-emerald-800"
-                  >
-                    {gettext("Open details")}
-                    <.icon
-                      name="hero-arrow-right"
-                      class="size-4 transition group-hover:translate-x-0.5"
-                    />
-                  </a>
-                </div>
-              </article>
-            </div>
-        <% end %>
-      </section>
-    </main>
-  </div>
+            </:action>
+          </.empty_state>
+        <% true -> %>
+          <div
+            id="manga-list"
+            class="grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 sm:gap-x-4 md:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6"
+          >
+            <.manga_card
+              :for={{manga, index} <- Enum.with_index(@mangas)}
+              id={"manga-#{manga.id}"}
+              link_id={"manga-link-#{manga.id}"}
+              manga={manga}
+              data-reveal
+              style={"--reveal-delay: #{rem(index, 6) * 40}ms"}
+            />
+          </div>
+      <% end %>
+    </section>
+  </main>
 </Layouts.app>

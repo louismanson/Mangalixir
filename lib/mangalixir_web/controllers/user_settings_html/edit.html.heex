@@ -1,50 +1,36 @@
-<Layouts.app flash={@flash} current_scope={@current_scope}>
-  <main class="min-h-screen bg-zinc-50 text-zinc-950">
-    <header class="border-b border-zinc-200 bg-white">
-      <nav class="mx-auto flex h-16 max-w-5xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        <a href={~p"/admin"} class="group flex items-center gap-3" aria-label="Mangalixir admin">
-          <.brand_logo class="h-9 w-auto" />
-        </a>
+<Layouts.app flash={@flash} current_scope={@current_scope} active="settings">
+  <:actions>
+    <a
+      id="settings-admin-link"
+      href={~p"/admin"}
+      class="btn btn-ghost btn-sm hidden sm:inline-flex"
+    >
+      {gettext("Admin")}
+    </a>
+    <.link
+      id="settings-log-out-link"
+      href={~p"/users/log-out"}
+      method="delete"
+      class="btn btn-secondary btn-sm"
+    >
+      Log out
+    </.link>
+  </:actions>
 
-        <div class="flex items-center gap-2">
-          <a
-            id="settings-admin-link"
-            href={~p"/admin"}
-            class="inline-flex h-10 items-center gap-2 rounded-md border border-zinc-300 bg-white px-4 text-sm font-semibold text-zinc-800 shadow-sm transition hover:bg-zinc-100"
-          >
-            <.icon name="hero-arrow-left" class="size-4" /> Admin
-          </a>
-          <.link
-            id="settings-log-out-link"
-            href={~p"/users/log-out"}
-            method="delete"
-            class="inline-flex h-10 items-center gap-2 rounded-md bg-zinc-950 px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-zinc-800"
-          >
-            <.icon name="hero-arrow-left-start-on-rectangle" class="size-4" />
-            <span class="hidden sm:inline">Log out</span>
-          </.link>
-        </div>
-      </nav>
-    </header>
-
-    <section class="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8">
-      <div class="mb-8 border-b border-zinc-200 pb-6">
-        <p class="text-sm font-semibold uppercase tracking-wide text-emerald-700">
-          Account
-        </p>
-        <h1 class="mt-3 text-4xl font-bold leading-tight text-zinc-950">
-          Account Settings
-        </h1>
-        <p class="mt-3 max-w-2xl text-base leading-7 text-zinc-600">
+  <main id="settings-page">
+    <section class="page pt-2 sm:pt-4">
+      <div class="mb-6">
+        <h1 class="text-3xl font-semibold tracking-tight sm:text-4xl">Account Settings</h1>
+        <p class="mt-1 text-fg-soft">
           Manage your account email address and password settings.
         </p>
       </div>
 
-      <div class="grid gap-6 lg:grid-cols-2">
-        <section class="rounded-lg border border-zinc-200 bg-white p-6 shadow-sm">
+      <div class="grid gap-2 lg:grid-cols-2">
+        <section class="panel p-6 sm:p-8">
           <div>
-            <h2 class="text-xl font-bold text-zinc-950">Email address</h2>
-            <p class="mt-2 text-sm leading-6 text-zinc-600">
+            <h2 class="font-semibold">Email address</h2>
+            <p class="mt-1 text-sm text-fg-soft">
               A confirmation link will be sent before the new email becomes active.
             </p>
           </div>
@@ -53,7 +39,7 @@
             for={@email_form}
             action={~p"/users/settings"}
             id="update_email"
-            class="mt-6 grid gap-4"
+            class="mt-6 grid gap-4 [&_.btn]:justify-self-start"
           >
             <input type="hidden" name="action" value="update_email" />
 
@@ -64,25 +50,25 @@
               autocomplete="username"
               spellcheck="false"
               required
-              class="h-11 w-full rounded-md border border-zinc-300 bg-white px-3 text-sm text-zinc-950 shadow-sm outline-none transition placeholder:text-zinc-400 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
-              error_class="border-rose-500 focus:border-rose-500 focus:ring-rose-500/20"
+              class="field-input"
+              error_class="is-invalid"
             />
 
             <button
               id="change-email-submit"
               type="submit"
               phx-disable-with="Changing..."
-              class="inline-flex h-11 items-center justify-center gap-2 rounded-md bg-emerald-700 px-5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2"
+              class="btn btn-primary"
             >
-              Change Email <.icon name="hero-arrow-right" class="size-4" />
+              Change Email
             </button>
           </.form>
         </section>
 
-        <section class="rounded-lg border border-zinc-200 bg-white p-6 shadow-sm">
+        <section class="panel p-6 sm:p-8">
           <div>
-            <h2 class="text-xl font-bold text-zinc-950">Password</h2>
-            <p class="mt-2 text-sm leading-6 text-zinc-600">
+            <h2 class="font-semibold">Password</h2>
+            <p class="mt-1 text-sm text-fg-soft">
               Use at least six characters. Updating it will refresh your active session.
             </p>
           </div>
@@ -91,7 +77,7 @@
             for={@password_form}
             action={~p"/users/settings"}
             id="update_password"
-            class="mt-6 grid gap-4"
+            class="mt-6 grid gap-4 [&_.btn]:justify-self-start"
           >
             <input type="hidden" name="action" value="update_password" />
 
@@ -102,8 +88,8 @@
               autocomplete="new-password"
               spellcheck="false"
               required
-              class="h-11 w-full rounded-md border border-zinc-300 bg-white px-3 text-sm text-zinc-950 shadow-sm outline-none transition placeholder:text-zinc-400 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
-              error_class="border-rose-500 focus:border-rose-500 focus:ring-rose-500/20"
+              class="field-input"
+              error_class="is-invalid"
             />
             <.input
               field={@password_form[:password_confirmation]}
@@ -112,16 +98,16 @@
               autocomplete="new-password"
               spellcheck="false"
               required
-              class="h-11 w-full rounded-md border border-zinc-300 bg-white px-3 text-sm text-zinc-950 shadow-sm outline-none transition placeholder:text-zinc-400 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
-              error_class="border-rose-500 focus:border-rose-500 focus:ring-rose-500/20"
+              class="field-input"
+              error_class="is-invalid"
             />
             <button
               id="save-password-submit"
               type="submit"
               phx-disable-with="Changing..."
-              class="inline-flex h-11 items-center justify-center gap-2 rounded-md bg-zinc-950 px-5 text-sm font-semibold text-white shadow-sm transition hover:bg-zinc-800 focus:outline-none focus:ring-2 focus:ring-zinc-500 focus:ring-offset-2"
+              class="btn btn-secondary"
             >
-              Save Password <.icon name="hero-arrow-right" class="size-4" />
+              Save Password
             </button>
           </.form>
         </section>

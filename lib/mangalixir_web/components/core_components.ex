@@ -9,11 +9,8 @@ defmodule MangalixirWeb.CoreComponents do
   them in any way you want, based on your application growth and needs.
 
   The foundation for styling is Tailwind CSS, a utility-first CSS framework,
-  augmented with daisyUI, a Tailwind CSS plugin that provides UI components
-  and themes. Here are useful references:
-
-    * [daisyUI](https://daisyui.com/docs/intro/) - a good place to get
-      started and see the available components.
+  plus the design tokens and component classes in `assets/css/app.css`.
+  Here are useful references:
 
     * [Tailwind CSS](https://tailwindcss.com) - the foundational framework
       we build on. You will use it for layout, sizing, flexbox, grid, and
@@ -58,42 +55,22 @@ defmodule MangalixirWeb.CoreComponents do
       phx-click={JS.push("lv:clear-flash", value: %{key: @kind}) |> hide("##{@id}")}
       role="alert"
       class={[
-        "pointer-events-auto relative flex w-full items-start gap-3.5 rounded-xl border p-4 shadow-2xl transition-all duration-300",
-        "bg-white text-zinc-900 ring-1 ring-black/5 dark:bg-zinc-900 dark:text-zinc-100",
-        @kind == :info &&
-          "border-zinc-200 border-l-4 border-l-emerald-600 dark:border-zinc-800 dark:border-l-emerald-500",
-        @kind == :error &&
-          "border-zinc-200 border-l-4 border-l-rose-600 dark:border-zinc-800 dark:border-l-rose-500"
+        "pointer-events-auto relative flex w-full cursor-pointer items-start gap-3 rounded-xl p-4 shadow-[0_16px_40px_-12px_rgb(0_0_0/0.6)]",
+        @kind == :info && "bg-surface-3 text-fg",
+        @kind == :error && "bg-accent text-white"
       ]}
       {@rest}
     >
-      <div class={[
-        "grid size-8 shrink-0 place-items-center rounded-lg ring-1",
-        @kind == :info &&
-          "bg-emerald-50 text-emerald-700 ring-emerald-200/80 dark:bg-emerald-950/60 dark:text-emerald-400 dark:ring-emerald-800",
-        @kind == :error &&
-          "bg-rose-50 text-rose-700 ring-rose-200/80 dark:bg-rose-950/60 dark:text-rose-400 dark:ring-rose-800"
-      ]}>
-        <.icon :if={@kind == :info} name="hero-information-circle" class="size-5" />
-        <.icon :if={@kind == :error} name="hero-exclamation-circle" class="size-5" />
+      <div class="min-w-0 flex-1">
+        <p :if={@title} class="font-semibold">{@title}</p>
+        <p class="text-[0.9375rem] leading-snug break-words">{msg}</p>
       </div>
-
-      <div class="min-w-0 flex-1 pt-0.5">
-        <p :if={@title} class="text-sm font-bold text-zinc-950 dark:text-white">{@title}</p>
-        <p class={[
-          "text-sm leading-relaxed text-zinc-700 dark:text-zinc-300 break-words",
-          @title && "mt-0.5"
-        ]}>
-          {msg}
-        </p>
-      </div>
-
       <button
         type="button"
-        class="shrink-0 rounded-lg p-1 text-zinc-400 transition hover:bg-zinc-100 hover:text-zinc-700 dark:text-zinc-500 dark:hover:bg-zinc-800 dark:hover:text-zinc-200 cursor-pointer"
+        class="shrink-0 p-1 opacity-70 transition hover:opacity-100"
         aria-label={gettext("close")}
       >
-        <.icon name="hero-x-mark" class="size-4" />
+        <.icon name="hero-x-mark" class="size-5" />
       </button>
     </div>
     """
@@ -114,7 +91,7 @@ defmodule MangalixirWeb.CoreComponents do
   slot :inner_block, required: true
 
   def button(%{rest: rest} = assigns) do
-    variants = %{"primary" => "btn-primary", nil => "btn-primary btn-soft"}
+    variants = %{"primary" => "btn-primary", nil => "btn-secondary"}
 
     assigns =
       assign_new(assigns, :class, fn ->
@@ -221,17 +198,17 @@ defmodule MangalixirWeb.CoreComponents do
 
   def input(%{type: "file"} = assigns) do
     ~H"""
-    <div class="fieldset mb-2">
+    <div class="mb-1">
       <label>
-        <span :if={@label} class="label mb-1">{@label}</span>
+        <span :if={@label} class="field-label">{@label}</span>
         <input
           type="file"
           name={@name}
           id={@id}
           multiple={@multiple}
           class={[
-            @class || "w-full file-input",
-            @errors != [] && (@error_class || "file-input-error")
+            @class || "field-file",
+            @errors != [] && (@error_class || "is-invalid")
           ]}
           {@rest}
         />
@@ -248,7 +225,7 @@ defmodule MangalixirWeb.CoreComponents do
       end)
 
     ~H"""
-    <div class="fieldset mb-2">
+    <div class="mb-1">
       <label>
         <input
           type="hidden"
@@ -257,14 +234,14 @@ defmodule MangalixirWeb.CoreComponents do
           disabled={@rest[:disabled]}
           form={@rest[:form]}
         />
-        <span class="label">
+        <span class="flex items-center gap-3 text-[0.9375rem]">
           <input
             type="checkbox"
             id={@id}
             name={@name}
             value="true"
             checked={@checked}
-            class={@class || "checkbox checkbox-sm"}
+            class={@class || "field-check"}
             {@rest}
           />{@label}
         </span>
@@ -276,13 +253,13 @@ defmodule MangalixirWeb.CoreComponents do
 
   def input(%{type: "select"} = assigns) do
     ~H"""
-    <div class="fieldset mb-2">
+    <div class="mb-1">
       <label>
-        <span :if={@label} class="label mb-1">{@label}</span>
+        <span :if={@label} class="field-label">{@label}</span>
         <select
           id={@id}
           name={@name}
-          class={[@class || "w-full select", @errors != [] && (@error_class || "select-error")]}
+          class={[@class || "field-input", @errors != [] && (@error_class || "is-invalid")]}
           multiple={@multiple}
           {@rest}
         >
@@ -297,15 +274,15 @@ defmodule MangalixirWeb.CoreComponents do
 
   def input(%{type: "textarea"} = assigns) do
     ~H"""
-    <div class="fieldset mb-2">
+    <div class="mb-1">
       <label>
-        <span :if={@label} class="label mb-1">{@label}</span>
+        <span :if={@label} class="field-label">{@label}</span>
         <textarea
           id={@id}
           name={@name}
           class={[
-            @class || "w-full textarea",
-            @errors != [] && (@error_class || "textarea-error")
+            @class || "field-input",
+            @errors != [] && (@error_class || "is-invalid")
           ]}
           {@rest}
         >{Phoenix.HTML.Form.normalize_value("textarea", @value)}</textarea>
@@ -318,17 +295,17 @@ defmodule MangalixirWeb.CoreComponents do
   # All other inputs text, datetime-local, url, password, etc. are handled here...
   def input(assigns) do
     ~H"""
-    <div class="fieldset mb-2">
+    <div class="mb-1">
       <label>
-        <span :if={@label} class="label mb-1">{@label}</span>
+        <span :if={@label} class="field-label">{@label}</span>
         <input
           type={@type}
           name={@name}
           id={@id}
           value={Phoenix.HTML.Form.normalize_value(@type, @value)}
           class={[
-            @class || "w-full input",
-            @errors != [] && (@error_class || "input-error")
+            @class || "field-input",
+            @errors != [] && (@error_class || "is-invalid")
           ]}
           {@rest}
         />
@@ -341,8 +318,8 @@ defmodule MangalixirWeb.CoreComponents do
   # Helper used by inputs to generate form errors
   defp error(assigns) do
     ~H"""
-    <p class="mt-1.5 flex gap-2 items-center text-sm text-error">
-      <.icon name="hero-exclamation-circle" class="size-5" />
+    <p class="field-error flex items-center gap-2">
+      <.icon name="hero-exclamation-circle" class="size-4" />
       {render_slot(@inner_block)}
     </p>
     """
@@ -357,12 +334,12 @@ defmodule MangalixirWeb.CoreComponents do
 
   def header(assigns) do
     ~H"""
-    <header class={[@actions != [] && "flex items-center justify-between gap-6", "pb-4"]}>
+    <header class={[@actions != [] && "flex flex-wrap items-end justify-between gap-6", "pb-8"]}>
       <div>
-        <h1 class="text-lg font-semibold leading-8">
+        <h1 class="text-2xl font-semibold tracking-tight sm:text-3xl">
           {render_slot(@inner_block)}
         </h1>
-        <p :if={@subtitle != []} class="text-sm text-base-content/70">
+        <p :if={@subtitle != []} class="mt-2 max-w-[60ch] text-fg-soft">
           {render_slot(@subtitle)}
         </p>
       </div>
@@ -403,7 +380,7 @@ defmodule MangalixirWeb.CoreComponents do
       end
 
     ~H"""
-    <table class="table table-zebra">
+    <table class="w-full text-left text-[0.9375rem] [&_td]:py-3 [&_td]:pr-4 [&_th]:pb-3 [&_th]:pr-4 [&_th]:text-sm [&_th]:font-medium [&_th]:text-fg-soft [&_tbody_tr:nth-child(odd)]:bg-surface">
       <thead>
         <tr>
           <th :for={col <- @col}>{col[:label]}</th>
@@ -450,10 +427,10 @@ defmodule MangalixirWeb.CoreComponents do
 
   def list(assigns) do
     ~H"""
-    <ul class="list">
-      <li :for={item <- @item} class="list-row">
-        <div class="list-col-grow">
-          <div class="font-bold">{item.title}</div>
+    <ul class="grid gap-1.5">
+      <li :for={item <- @item} class="rounded-xl bg-surface px-5 py-4">
+        <div>
+          <div class="text-sm font-medium text-fg-soft">{item.title}</div>
           <div>{render_slot(item)}</div>
         </div>
       </li>

@@ -10,6 +10,117 @@ defmodule MangalixirWeb.PageHTML do
 
   embed_templates "page_html/*"
 
+  @doc """
+  One row of a manga's details: a label and its linked values.
+  """
+  attr :label, :string, required: true
+  attr :id, :string, default: nil
+  slot :inner_block, required: true
+
+  def info_row(assigns) do
+    ~H"""
+    <div id={@id} class="grid gap-2 px-5 py-2.5 sm:grid-cols-[8rem_minmax(0,1fr)] sm:gap-4">
+      <dt class="pt-1.5 text-sm font-medium text-fg-soft">{@label}</dt>
+      <dd class="flex flex-wrap items-start gap-1.5">{render_slot(@inner_block)}</dd>
+    </div>
+    """
+  end
+
+  @doc """
+  An empty state: an icon, what is missing and what to do next.
+  """
+  attr :id, :string, required: true
+  attr :title, :string, required: true
+  attr :icon, :string, default: "hero-book-open"
+  slot :inner_block, required: true
+  slot :action
+
+  def empty_state(assigns) do
+    ~H"""
+    <div id={@id} class="panel flex flex-col items-center px-6 py-14 text-center sm:py-20">
+      <span class="grid size-14 place-items-center rounded-2xl bg-surface-2 text-accent-soft">
+        <.icon name={@icon} class="size-7" />
+      </span>
+      <h2 class="mt-5 text-xl font-semibold tracking-tight">{@title}</h2>
+      <p class="mt-2 max-w-md text-fg-soft">{render_slot(@inner_block)}</p>
+      <div :if={@action != []} class="mt-6 flex flex-wrap justify-center gap-2">
+        {render_slot(@action)}
+      </div>
+    </div>
+    """
+  end
+
+  @doc """
+  A manga cover card: cover with its badges, title and byline.
+  """
+  attr :manga, :map, required: true
+  attr :id, :string, required: true
+  attr :link_id, :string, default: nil
+  attr :rest, :global
+
+  def manga_card(assigns) do
+    ~H"""
+    <article id={@id} class="card group" {@rest}>
+      <a
+        id={@link_id}
+        href={~p"/mangas/#{@manga}"}
+        class="cover"
+        aria-label={chapter_label(@manga)}
+      >
+        <img
+          :if={@manga.files != []}
+          src={Enum.at(@manga.files, 0)}
+          alt={gettext("Cover for %{title}", title: @manga.title)}
+          loading="lazy"
+        />
+        <span class="cover-badges">
+          <span
+            :if={manga_kind_label_text(@manga)}
+            class={["badge", original_chapter?(@manga) && "badge-accent"]}
+          >
+            {manga_kind_label_text(@manga)}
+          </span>
+          <span :if={@manga.language not in [nil, ""]} class="badge">
+            {language_code(@manga.language)}
+          </span>
+        </span>
+      </a>
+      <div class="min-w-0">
+        <h3 class="card-title line-clamp-2">
+          <a href={~p"/mangas/#{@manga}"}>{chapter_label(@manga)}</a>
+        </h3>
+        <p class="card-meta line-clamp-1">
+          <%= cond do %>
+            <% @manga.artists != [] -> %>
+              <a href={manga_field_value_path("artist", Enum.at(@manga.artists, 0))}>
+                {manga_text(Enum.at(@manga.artists, 0))}
+              </a>
+              <span :if={length(@manga.artists) > 1}>
+                {gettext("+%{count} more", count: length(@manga.artists) - 1)}
+              </span>
+            <% @manga.circle not in [nil, ""] -> %>
+              <a href={manga_field_value_path("circle", @manga.circle)}>
+                {manga_text(@manga.circle)}
+              </a>
+            <% true -> %>
+              {gettext("Unknown author")}
+          <% end %>
+          · <span class="tnum">{ngettext("1 page", "%{count} pages", length(@manga.files))}</span>
+        </p>
+      </div>
+    </article>
+    """
+  end
+
+  def language_code(language) when is_binary(language) do
+    language
+    |> String.trim()
+    |> String.slice(0, 2)
+    |> String.upcase()
+  end
+
+  def language_code(_language), do: ""
+
   def collection_field_value(value) when is_list(value) do
     Enum.join(value, "\n")
   end
@@ -39,17 +150,59 @@ defmodule MangalixirWeb.PageHTML do
 
   def manga_text(_value), do: gettext("N/A")
 
-  def manga_input_class do
-    "h-11 w-full rounded-md border border-zinc-300 bg-white px-3 text-sm text-zinc-950 shadow-sm outline-none transition placeholder:text-zinc-400 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20"
+  def manga_input_class, do: "field-input"
+
+  def manga_textarea_class, do: "field-input"
+
+  def manga_input_error_class, do: "is-invalid"
+
+  def manga_kind_label_text(manga) do
+    cond do
+      original_chapter?(manga) -> chapter_badge_label(manga)
+      parody?(manga) -> gettext("Parody")
+      manga.type not in [nil, ""] -> manga_text(manga.type)
+      true -> nil
+    end
   end
 
-  def manga_textarea_class do
-    "min-h-24 w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm leading-6 text-zinc-950 shadow-sm outline-none transition placeholder:text-zinc-400 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20"
+  @doc """
+  Groups gallery pages into two-page spreads, read right to left.
+
+  Page 1 faces the inside of the cover, so it sits alone on the left of the
+  first spread; every spread after it pairs an even page (right) with the
+  following odd page (left).
+  """
+  def manga_spreads(gallery_files) do
+    gallery_files
+    |> Enum.chunk_by(fn {_file, index} -> div(index, 2) end)
+    |> Enum.map(fn
+      [{_file, 1} = page] -> [:blank, page]
+      [page] -> [page, :blank]
+      pages -> pages
+    end)
   end
 
-  def manga_input_error_class do
-    "border-rose-500 focus:border-rose-500 focus:ring-rose-500/20"
+  @doc """
+  Groups metadata values under the first letter of their label, like the
+  index at the back of a book. Anything that is not a letter goes under "#".
+  """
+  def index_letters(fields, kind) do
+    fields
+    |> Enum.group_by(fn field ->
+      letter =
+        kind
+        |> manga_field_value_label(field.name)
+        |> String.first()
+        |> to_string()
+        |> String.upcase()
+
+      if String.match?(letter, ~r/^\p{L}$/u), do: letter, else: "#"
+    end)
+    |> Enum.sort_by(fn {letter, _fields} -> {letter == "#", letter} end)
   end
+
+  def total_pages(mangas),
+    do: Enum.reduce(mangas, 0, fn manga, acc -> acc + length(manga.files) end)
 
   @doc """
   JSON map of original series id to the artist options credited on its chapters,
@@ -365,7 +518,7 @@ defmodule MangalixirWeb.PageHTML do
         maxlength="120"
         required
       />
-      <p class="-mt-2 text-xs leading-5 text-zinc-500">
+      <p class="-mt-2 text-sm text-fg-soft">
         {gettext(
           "Parodies are linked by this name, exactly as it appears in the Series field of info.txt."
         )}
@@ -397,9 +550,9 @@ defmodule MangalixirWeb.PageHTML do
       />
       <div
         id="original-series-cover-field"
-        class="flex items-start gap-4 rounded-lg border border-dashed border-purple-200 bg-purple-50/50 p-4"
+        class="flex items-start gap-4 rounded-xl bg-surface-2 p-4"
       >
-        <div class="aspect-[3/4] w-16 shrink-0 overflow-hidden rounded-md border border-zinc-200 bg-white shadow-sm">
+        <div class="aspect-[3/4] w-16 shrink-0 overflow-hidden rounded-md bg-surface-3">
           <%= if @form[:cover].value not in [nil, ""] do %>
             <img
               id="original-series-current-cover"
@@ -408,7 +561,7 @@ defmodule MangalixirWeb.PageHTML do
               class="h-full w-full object-cover"
             />
           <% else %>
-            <div class="grid h-full place-items-center text-purple-300">
+            <div class="grid h-full place-items-center text-fg-faint">
               <.icon name="hero-photo" class="size-6" />
             </div>
           <% end %>
@@ -420,10 +573,10 @@ defmodule MangalixirWeb.PageHTML do
             type="file"
             label={gettext("Cover image")}
             accept="image/jpeg,image/png,image/gif,image/webp,image/avif"
-            class="block w-full cursor-pointer rounded-md border border-purple-200 bg-white text-sm text-zinc-700 shadow-sm transition file:mr-3 file:h-10 file:cursor-pointer file:border-0 file:bg-purple-700 file:px-3 file:text-sm file:font-semibold file:text-white hover:file:bg-purple-800"
+            class="field-file bg-surface-3"
             error_class={manga_input_error_class()}
           />
-          <p class="text-xs leading-5 text-zinc-500">
+          <p class="mt-1 text-sm text-fg-soft">
             <%= if @form[:cover].value not in [nil, ""] do %>
               {gettext("Leave empty to keep the current cover.")}
             <% else %>
