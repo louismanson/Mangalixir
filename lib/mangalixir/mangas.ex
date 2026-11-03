@@ -149,6 +149,13 @@ defmodule Mangalixir.Mangas do
               where: parent_as(:original_series).name in manga.series,
               select: count()
             )
+          ),
+        latest_chapter_at:
+          subquery(
+            from(manga in Manga,
+              where: manga.original_series_id == parent_as(:original_series).id,
+              select: max(manga.inserted_at)
+            )
           )
       }
     )

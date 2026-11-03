@@ -113,6 +113,67 @@ defmodule MangalixirWeb.PageHTML do
     """
   end
 
+  @doc """
+  An original series cover card linking to its chapters.
+  """
+  attr :original_series, :map, required: true
+  attr :id, :string, required: true
+  attr :rest, :global
+
+  def original_series_card(assigns) do
+    ~H"""
+    <a
+      id={@id}
+      href={~p"/original-series/#{@original_series.name}"}
+      class="card group"
+      {@rest}
+    >
+      <span class="cover">
+        <img
+          :if={original_series_cover(@original_series)}
+          src={original_series_cover(@original_series)}
+          alt={gettext("Cover for %{title}", title: original_series_title(@original_series))}
+          loading="lazy"
+        />
+        <span class="cover-badges">
+          <span class="badge badge-accent">{gettext("Series")}</span>
+          <span class="badge">
+            {ngettext("1 chapter", "%{count} chapters", @original_series.chapter_count)}
+          </span>
+        </span>
+      </span>
+      <span class="min-w-0">
+        <span class="card-title line-clamp-1">{original_series_title(@original_series)}</span>
+        <span class="card-meta line-clamp-1">
+          <span :if={@original_series.author not in [nil, ""]}>{@original_series.author} ·</span>
+          {original_series_status_label(@original_series.status)}
+        </span>
+      </span>
+    </a>
+    """
+  end
+
+  @doc """
+  Standalone mangas and original series in one list, most recent first.
+
+  A series counts as recent as its newest chapter. Without series the mangas
+  keep their order, so chapter lists stay sorted by number.
+  """
+  def library_items(mangas, []), do: Enum.map(mangas, &{:manga, &1})
+
+  def library_items(mangas, original_series_list) do
+    (Enum.map(mangas, &{:manga, &1}) ++ Enum.map(original_series_list, &{:original_series, &1}))
+    |> Enum.sort_by(&library_item_date/1, {:desc, DateTime})
+  end
+
+  defp library_item_date({:manga, manga}), do: manga.inserted_at
+
+  defp library_item_date({:original_series, %{latest_chapter_at: nil} = original_series}),
+    do: original_series.inserted_at
+
+  defp library_item_date({:original_series, original_series}),
+    do: DateTime.from_naive!(original_series.latest_chapter_at, "Etc/UTC")
+
   def language_code(language) when is_binary(language) do
     language
     |> String.trim()

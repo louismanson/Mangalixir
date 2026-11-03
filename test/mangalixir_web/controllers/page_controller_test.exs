@@ -1518,6 +1518,41 @@ defmodule MangalixirWeb.PageControllerTest do
     # The individual chapters do NOT appear as standalone cards in the home grid
     assert html |> LazyHTML.query_by_id("manga-#{chapter1.id}") |> Enum.count() == 0
     assert html |> LazyHTML.query_by_id("manga-#{chapter2.id}") |> Enum.count() == 0
+
+    # The full library grid lists the series alongside standalone mangas
+    assert html
+           |> LazyHTML.query("#manga-list #library-series-#{series.id}")
+           |> Enum.count() == 1
+
+    assert html |> LazyHTML.query("#manga-list #manga-#{standalone.id}") |> Enum.count() == 1
+  end
+
+  test "GET / orders the library grid by the newest manga or series chapter", %{conn: conn} do
+    {:ok, series} = Mangas.create_original_series(%{name: "Frieren"})
+    older = manga_fixture(%{title: "Older Story"})
+
+    chapter = manga_fixture(%{title: "Chapter 1", original_series_id: series.id})
+    newer = manga_fixture(%{title: "Newer Story"})
+
+    timestamps = [
+      {older, ~U[2026-01-01 00:00:00Z]},
+      {chapter, ~U[2026-02-01 00:00:00Z]},
+      {newer, ~U[2026-03-01 00:00:00Z]}
+    ]
+
+    for {manga, inserted_at} <- timestamps do
+      manga |> Ecto.Changeset.change(inserted_at: inserted_at) |> Mangalixir.Repo.update!()
+    end
+
+    conn = get(conn, ~p"/")
+    html = html_response(conn, 200) |> LazyHTML.from_fragment()
+
+    ids =
+      html
+      |> LazyHTML.query("#manga-list > [id]")
+      |> LazyHTML.attribute("id")
+
+    assert ids == ["manga-#{newer.id}", "library-series-#{series.id}", "manga-#{older.id}"]
   end
 
   test "GET /original-series/:original_series_name shows original series header and chapters, with link to parodies",

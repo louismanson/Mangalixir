@@ -149,44 +149,16 @@
             </a>
           </div>
           <div id="series-cards-grid" class="shelf-row mt-3">
-            <a
+            <.original_series_card
               :for={original_series <- @original_series_list}
               id={"series-card-#{original_series.id}"}
-              href={~p"/original-series/#{original_series.name}"}
-              class="card group"
-            >
-              <span class="cover">
-                <img
-                  :if={original_series_cover(original_series)}
-                  src={original_series_cover(original_series)}
-                  alt={
-                    gettext("Cover for %{title}", title: original_series_title(original_series))
-                  }
-                  loading="lazy"
-                />
-                <span class="cover-badges">
-                  <span class="badge">
-                    {ngettext("1 chapter", "%{count} chapters", original_series.chapter_count)}
-                  </span>
-                </span>
-              </span>
-              <span class="min-w-0">
-                <span class="card-title line-clamp-1">
-                  {original_series_title(original_series)}
-                </span>
-                <span class="card-meta line-clamp-1">
-                  <span :if={original_series.author not in [nil, ""]}>
-                    {original_series.author} ·
-                  </span>
-                  {original_series_status_label(original_series.status)}
-                </span>
-              </span>
-            </a>
+              original_series={original_series}
+            />
           </div>
         </section>
 
         <h2
-          :if={@mangas != [] and @search_query == ""}
+          :if={library_items(@mangas, @original_series_list) != [] and @search_query == ""}
           class="mt-10 text-lg font-semibold tracking-tight"
         >
           {gettext("All mangas")}
@@ -223,7 +195,7 @@
           >
             {gettext("Chapters uploaded for this series will appear here.")}
           </.empty_state>
-        <% @mangas == [] -> %>
+        <% library_items(@mangas, @original_series_list) == [] -> %>
           <.empty_state
             id="empty-manga-list"
             icon={if @search_query != "", do: "hero-magnifying-glass", else: "hero-book-open"}
@@ -256,14 +228,25 @@
             id="manga-list"
             class="grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 sm:gap-x-4 md:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6"
           >
-            <.manga_card
-              :for={{manga, index} <- Enum.with_index(@mangas)}
-              id={"manga-#{manga.id}"}
-              link_id={"manga-link-#{manga.id}"}
-              manga={manga}
-              data-reveal
-              style={"--reveal-delay: #{rem(index, 6) * 40}ms"}
-            />
+            <%= for {item, index} <- Enum.with_index(library_items(@mangas, @original_series_list)) do %>
+              <%= case item do %>
+                <% {:manga, manga} -> %>
+                  <.manga_card
+                    id={"manga-#{manga.id}"}
+                    link_id={"manga-link-#{manga.id}"}
+                    manga={manga}
+                    data-reveal
+                    style={"--reveal-delay: #{rem(index, 6) * 40}ms"}
+                  />
+                <% {:original_series, original_series} -> %>
+                  <.original_series_card
+                    id={"library-series-#{original_series.id}"}
+                    original_series={original_series}
+                    data-reveal
+                    style={"--reveal-delay: #{rem(index, 6) * 40}ms"}
+                  />
+              <% end %>
+            <% end %>
           </div>
       <% end %>
     </section>
