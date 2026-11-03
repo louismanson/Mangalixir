@@ -550,4 +550,18 @@ defmodule MangalixirWeb.PageHTML do
   def delete_manga_field_form do
     Phoenix.Component.to_form(%{}, as: :delete_manga_field)
   end
+
+  @doc """
+  The metadata admin URL for a list, search and page, leaving defaults out.
+  """
+  def manga_fields_path(kind, search \\ "", page \\ 1) do
+    query =
+      [kind: kind, q: search, page: page]
+      |> Enum.reject(fn {_key, value} -> value in ["", 1] end)
+
+    ~p"/admin/manga-fields?#{query}"
+  end
+
+  def manga_field_display_name("tag", name), do: tag_label(name)
+  def manga_field_display_name(_kind, name), do: manga_text(name)
 end

@@ -313,7 +313,7 @@ defmodule MangalixirWeb.Layouts do
       {"library", gettext("Dashboard"), "hero-squares-2x2", ~p"/admin"},
       {"upload", gettext("Upload"), "hero-arrow-up-tray", ~p"/admin/mangas/new"},
       {"import", gettext("Bulk import"), "hero-folder-arrow-down", ~p"/admin/mangas/import"},
-      {"fields", gettext("Lists"), "hero-list-bullet", ~p"/admin/manga-fields"},
+      {"fields", gettext("Metadata"), "hero-tag", ~p"/admin/manga-fields"},
       {"original_series", gettext("Original series"), "hero-book-open",
        ~p"/admin/original-series"}
     ]

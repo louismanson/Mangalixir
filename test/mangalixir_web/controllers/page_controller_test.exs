@@ -678,13 +678,25 @@ defmodule MangalixirWeb.PageControllerTest do
   test "GET /admin/manga-fields renders catalog management", %{admin_conn: conn} do
     field = manga_field_fixture(%{kind: "language", name: "spanish_language"})
 
-    conn = get(conn, ~p"/admin/manga-fields")
+    conn = get(conn, ~p"/admin/manga-fields?kind=language")
     html = html_response(conn, 200) |> LazyHTML.from_fragment()
 
     assert html |> LazyHTML.query_by_id("manga-fields-page") |> Enum.count() == 1
     assert html |> LazyHTML.query_by_id("manga-field-form") |> Enum.count() == 1
-    assert html |> LazyHTML.query_by_id("manga-field-gender") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("manga-field-search-form") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("manga-field-gender") |> Enum.count() == 0
     assert html |> LazyHTML.query_by_id("manga-field-list-language") |> Enum.count() == 1
+
+    assert html
+           |> LazyHTML.query(
+             "#manga-field-form input[name='manga_field[kind]'][value='language']"
+           )
+           |> Enum.count() == 1
+
+    assert html
+           |> LazyHTML.query("#manga-field-kind-tab-language[aria-current='page']")
+           |> Enum.count() == 1
+
     assert html |> LazyHTML.query_by_id("manga-field-#{field.id}") |> Enum.count() == 1
 
     assert html |> LazyHTML.query_by_id("manga-field-#{field.id}") |> text_content() =~
@@ -705,7 +717,7 @@ defmodule MangalixirWeb.PageControllerTest do
   test "GET /admin/manga-fields shows gender icons for gendered tags", %{admin_conn: conn} do
     field = manga_field_fixture(%{kind: "tag", name: "male:big_glasses"})
 
-    conn = get(conn, ~p"/admin/manga-fields")
+    conn = get(conn, ~p"/admin/manga-fields?kind=tag")
     html = html_response(conn, 200) |> LazyHTML.from_fragment()
 
     assert html |> LazyHTML.query_by_id("manga-field-#{field.id}") |> text_content() =~
@@ -718,13 +730,70 @@ defmodule MangalixirWeb.PageControllerTest do
     refute html |> LazyHTML.query_by_id("manga-field-#{field.id}") |> text_content() =~ "_"
   end
 
+  test "GET /admin/manga-fields shows only the selected list", %{admin_conn: conn} do
+    tag = manga_field_fixture(%{kind: "tag", name: "adventure"})
+    artist = manga_field_fixture(%{kind: "artist", name: "some_artist"})
+
+    conn = get(conn, ~p"/admin/manga-fields?kind=tag")
+    html = html_response(conn, 200) |> LazyHTML.from_fragment()
+
+    assert html |> LazyHTML.query_by_id("manga-field-#{tag.id}") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("manga-field-#{artist.id}") |> Enum.count() == 0
+    assert html |> LazyHTML.query_by_id("manga-field-gender") |> Enum.count() == 1
+  end
+
+  test "GET /admin/manga-fields falls back to the first list for unknown kinds", %{
+    admin_conn: conn
+  } do
+    conn = get(conn, ~p"/admin/manga-fields?kind=nope")
+    html = html_response(conn, 200) |> LazyHTML.from_fragment()
+
+    assert html |> LazyHTML.query_by_id("manga-field-list-artist") |> Enum.count() == 1
+  end
+
+  test "GET /admin/manga-fields searches within the list", %{admin_conn: conn} do
+    match = manga_field_fixture(%{kind: "tag", name: "female:big_glasses"})
+    other = manga_field_fixture(%{kind: "tag", name: "adventure"})
+
+    conn = get(conn, ~p"/admin/manga-fields?#{[kind: "tag", q: "Big Glasses"]}")
+    html = html_response(conn, 200) |> LazyHTML.from_fragment()
+
+    assert html |> LazyHTML.query_by_id("manga-field-#{match.id}") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("manga-field-#{other.id}") |> Enum.count() == 0
+  end
+
+  test "GET /admin/manga-fields paginates long lists", %{admin_conn: conn} do
+    for number <- 1..61 do
+      manga_field_fixture(%{
+        kind: "artist",
+        name: "artist_#{String.pad_leading("#{number}", 3, "0")}"
+      })
+    end
+
+    first_page = conn |> get(~p"/admin/manga-fields?kind=artist") |> html_response(200)
+    first_html = LazyHTML.from_fragment(first_page)
+
+    assert first_html |> LazyHTML.query("#manga-field-items > li") |> Enum.count() == 60
+    assert first_html |> LazyHTML.query_by_id("manga-field-next-page") |> Enum.count() == 1
+    assert first_html |> LazyHTML.query_by_id("manga-field-prev-page") |> Enum.count() == 0
+
+    second_page =
+      conn |> get(~p"/admin/manga-fields?kind=artist&page=2") |> html_response(200)
+
+    second_html = LazyHTML.from_fragment(second_page)
+
+    assert second_html |> LazyHTML.query("#manga-field-items > li") |> Enum.count() == 1
+    assert second_html |> LazyHTML.query_by_id("manga-field-prev-page") |> Enum.count() == 1
+    assert second_html |> LazyHTML.query_by_id("manga-field-next-page") |> Enum.count() == 0
+  end
+
   test "POST /admin/manga-fields creates a selectable field", %{admin_conn: conn} do
     conn =
       post(conn, ~p"/admin/manga-fields", %{
         "manga_field" => %{"kind" => "character", "name" => "Chizuru Ichinose"}
       })
 
-    assert redirected_to(conn) == ~p"/admin/manga-fields"
+    assert redirected_to(conn) == ~p"/admin/manga-fields?kind=character"
     assert [field] = MangaFields.list_manga_fields("character")
     assert field.name == "chizuru_ichinose"
   end
@@ -735,7 +804,7 @@ defmodule MangalixirWeb.PageControllerTest do
         "manga_field" => %{"kind" => "tag", "gender" => "female", "name" => "Big Glasses"}
       })
 
-    assert redirected_to(conn) == ~p"/admin/manga-fields"
+    assert redirected_to(conn) == ~p"/admin/manga-fields?kind=tag"
     assert [field] = MangaFields.list_manga_fields("tag")
     assert field.name == "female:big_glasses"
   end
@@ -746,7 +815,7 @@ defmodule MangalixirWeb.PageControllerTest do
         "manga_field" => %{"kind" => "tag", "gender" => "", "name" => "adventure"}
       })
 
-    assert redirected_to(conn) == ~p"/admin/manga-fields"
+    assert redirected_to(conn) == ~p"/admin/manga-fields?kind=tag"
     assert [field] = MangaFields.list_manga_fields("tag")
     assert field.name == "adventure"
   end
@@ -754,9 +823,9 @@ defmodule MangalixirWeb.PageControllerTest do
   test "DELETE /admin/manga-fields/:id deletes a selectable field", %{admin_conn: conn} do
     field = manga_field_fixture(%{kind: "tag", name: "adventure"})
 
-    conn = delete(conn, ~p"/admin/manga-fields/#{field}")
+    conn = delete(conn, ~p"/admin/manga-fields/#{field}", %{"q" => "adv", "page" => "2"})
 
-    assert redirected_to(conn) == ~p"/admin/manga-fields"
+    assert redirected_to(conn) == ~p"/admin/manga-fields?kind=tag&page=2&q=adv"
     assert MangaFields.list_manga_fields("tag") == []
   end
 

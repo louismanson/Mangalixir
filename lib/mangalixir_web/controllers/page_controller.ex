@@ -186,31 +186,36 @@ defmodule MangalixirWeb.PageController do
     render_import_mangas(conn)
   end
 
-  def manga_fields(conn, _params) do
-    render_manga_fields(conn, MangaFields.change_manga_field(%MangaField{}))
+  def manga_fields(conn, params) do
+    render_manga_fields(conn, MangaFields.change_manga_field(%MangaField{}), params)
   end
 
   def create_manga_field(conn, %{"manga_field" => manga_field_params}) do
     case MangaFields.create_manga_field(normalize_manga_field_params(manga_field_params)) do
-      {:ok, _manga_field} ->
+      {:ok, manga_field} ->
         conn
         |> put_flash(:info, gettext("Field created successfully."))
-        |> redirect(to: ~p"/admin/manga-fields")
+        |> redirect(to: ~p"/admin/manga-fields?#{[kind: manga_field.kind]}")
 
       {:error, changeset} ->
         conn
         |> put_flash(:error, gettext("Please review the field details."))
-        |> render_manga_fields(changeset, :unprocessable_entity)
+        |> render_manga_fields(changeset, manga_field_params, :unprocessable_entity)
     end
   end
 
-  def delete_manga_field(conn, %{"id" => id}) do
+  # Deleting keeps the admin on the same list, search and page.
+  def delete_manga_field(conn, %{"id" => id} = params) do
     manga_field = MangaFields.get_manga_field!(id)
     {:ok, _manga_field} = MangaFields.delete_manga_field(manga_field)
 
+    return_query =
+      [kind: manga_field.kind, q: params["q"], page: params["page"]]
+      |> Enum.reject(fn {_key, value} -> value in [nil, ""] end)
+
     conn
     |> put_flash(:info, gettext("Field deleted successfully."))
-    |> redirect(to: ~p"/admin/manga-fields")
+    |> redirect(to: ~p"/admin/manga-fields?#{return_query}")
   end
 
   def create_manga(conn, %{"manga" => manga_params}) do
@@ -494,14 +499,33 @@ defmodule MangalixirWeb.PageController do
   defp manga_field_kind_label("character"), do: gettext("Character")
   defp manga_field_kind_label(kind), do: kind
 
-  defp render_manga_fields(conn, changeset, status \\ :ok) do
+  defp render_manga_fields(conn, changeset, params, status \\ :ok) do
+    kind = manga_fields_kind(params["kind"])
+    search = params |> Map.get("q", "") |> to_string() |> String.trim()
+
     conn
     |> put_status(status)
     |> render(:manga_fields,
       form: to_form(changeset),
-      fields: MangaFields.list_manga_fields(),
-      kinds: MangaFields.kinds()
+      kinds: MangaFields.kinds(),
+      kind: kind,
+      search: search,
+      counts: MangaFields.count_manga_fields_by_kind(),
+      fields_page:
+        MangaFields.paginate_manga_fields(kind, search: search, page: page_param(params["page"]))
     )
+  end
+
+  defp manga_fields_kind(kind) do
+    kinds = MangaFields.kinds()
+    Enum.find(kinds, List.first(kinds), &(&1 == kind))
+  end
+
+  defp page_param(page) do
+    case Integer.parse(to_string(page || "1")) do
+      {number, ""} when number >= 1 -> number
+      _invalid_page -> 1
+    end
   end
 
   defp render_manga_field_values(conn, kind) do
