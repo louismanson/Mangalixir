@@ -326,7 +326,8 @@ const liveSocket = new LiveSocket("/live", Socket, {
 })
 
 // Show progress bar on live navigation and form submits
-topbar.config({barColors: {0: "#da2d47"}, shadowColor: "rgba(0, 0, 0, 0)"})
+const accentColor = getComputedStyle(document.documentElement).getPropertyValue("--color-accent").trim()
+topbar.config({barColors: {0: accentColor}, shadowColor: "transparent"})
 window.addEventListener("phx:page-loading-start", _info => topbar.show(300))
 window.addEventListener("phx:page-loading-stop", _info => topbar.hide())
 window.addEventListener("DOMContentLoaded", () => initPage())

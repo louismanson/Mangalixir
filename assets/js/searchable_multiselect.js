@@ -8,9 +8,9 @@ const classes = {
   chipText: "truncate",
   chipButton: "grid size-5 shrink-0 place-items-center rounded-full text-fg-soft transition-colors hover:bg-accent hover:text-white",
   search:
-    "min-h-8 min-w-24 flex-1 border-0 bg-transparent px-1 text-[0.9375rem] text-fg outline-none placeholder:text-fg-faint focus:ring-0",
+    "min-h-8 min-w-24 flex-1 border-0 bg-transparent px-1 text-[0.9375rem] text-fg outline-none placeholder:text-fg-soft focus:ring-0",
   dropdown:
-    "absolute left-0 right-0 z-40 mt-1.5 max-h-56 overflow-y-auto rounded-xl bg-surface-2 p-1.5 shadow-[0_24px_48px_-16px_rgb(0_0_0/0.7)]",
+    "absolute left-0 right-0 z-40 mt-1.5 max-h-56 overflow-y-auto rounded-xl bg-surface-2 p-1.5 shadow-xl",
   option: "flex w-full items-center rounded-lg px-2.5 py-2 text-left text-[0.9375rem] text-fg transition-colors hover:bg-surface-3",
   empty: "px-2.5 py-2 text-[0.9375rem] text-fg-soft",
 }

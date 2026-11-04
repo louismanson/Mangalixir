@@ -66,14 +66,14 @@
           <%= if @view_mode == :original_chapters do %>
             <span aria-current="page">
               {gettext("Original chapters")}
-              <span class="tnum text-fg-faint">{@current_original_series.chapter_count}</span>
+              <span class="tnum text-fg-soft">{@current_original_series.chapter_count}</span>
             </span>
             <a
               id="series-view-parodies-link"
               href={~p"/original-series/#{@current_original_series.name}?view=parodies"}
             >
               {gettext("Parodies")}
-              <span class="tnum text-fg-faint">{@current_original_series.parody_count}</span>
+              <span class="tnum text-fg-soft">{@current_original_series.parody_count}</span>
             </a>
           <% else %>
             <a
@@ -81,11 +81,11 @@
               href={~p"/original-series/#{@current_original_series.name}"}
             >
               {gettext("Original chapters")}
-              <span class="tnum text-fg-faint">{@current_original_series.chapter_count}</span>
+              <span class="tnum text-fg-soft">{@current_original_series.chapter_count}</span>
             </a>
             <span aria-current="page">
               {gettext("Parodies")}
-              <span class="tnum text-fg-faint">{@current_original_series.parody_count}</span>
+              <span class="tnum text-fg-soft">{@current_original_series.parody_count}</span>
             </span>
           <% end %>
         </nav>

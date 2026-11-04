@@ -82,7 +82,7 @@
           src={@page_file}
           alt={gettext("Page %{number} of %{title}", number: @page_number, title: @manga.title)}
           class={[
-            "reader-image mx-auto max-h-[calc(100dvh-8rem)] w-auto max-w-full bg-surface object-contain shadow-[0_12px_40px_-16px_rgb(21_23_28/0.35)]",
+            "reader-image mx-auto max-h-[calc(100dvh-8rem)] w-auto max-w-full bg-surface object-contain shadow-lg",
             @next_page && "cursor-w-resize"
           ]}
           title={if @next_page, do: gettext("Next page")}

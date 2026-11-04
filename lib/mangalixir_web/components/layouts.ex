@@ -211,7 +211,7 @@ defmodule MangalixirWeb.Layouts do
             ]}>
               {gettext("More")} <.icon name="hero-chevron-down" class="size-4" />
             </summary>
-            <div class="absolute top-full left-0 z-40 mt-1 grid w-48 gap-0.5 rounded-xl bg-surface p-1.5 shadow-[0_16px_40px_-12px_rgb(21_23_28/0.25)]">
+            <div class="absolute top-full left-0 z-40 mt-1 grid w-48 gap-0.5 rounded-xl bg-surface p-1.5 shadow-xl">
               <a
                 :for={{key, label, path} <- more_items()}
                 href={path}

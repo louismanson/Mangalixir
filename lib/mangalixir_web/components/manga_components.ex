@@ -55,7 +55,7 @@ defmodule MangalixirWeb.MangaComponents do
         data-manga-search-options
         role="listbox"
         hidden
-        class="absolute right-0 left-0 z-40 mt-2 max-h-80 overflow-y-auto rounded-xl bg-surface-2 p-1.5 shadow-[0_24px_48px_-16px_rgb(0_0_0/0.7)]"
+        class="absolute right-0 left-0 z-40 mt-2 max-h-80 overflow-y-auto rounded-xl bg-surface-2 p-1.5 shadow-xl"
       >
       </div>
     </div>

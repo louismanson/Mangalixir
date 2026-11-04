@@ -55,7 +55,7 @@ defmodule MangalixirWeb.CoreComponents do
       phx-click={JS.push("lv:clear-flash", value: %{key: @kind}) |> hide("##{@id}")}
       role="alert"
       class={[
-        "pointer-events-auto relative flex w-full cursor-pointer items-start gap-3 rounded-xl p-4 shadow-[0_16px_40px_-12px_rgb(0_0_0/0.6)]",
+        "pointer-events-auto relative flex w-full cursor-pointer items-start gap-3 rounded-xl p-4 shadow-xl",
         @kind == :info && "bg-surface-3 text-fg",
         @kind == :error && "bg-accent text-white"
       ]}
