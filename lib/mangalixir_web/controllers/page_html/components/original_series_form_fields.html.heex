@@ -1,0 +1,77 @@
+<div class="grid gap-4">
+  <.input
+    field={@form[:name]}
+    id="original-series-name"
+    label={gettext("Name")}
+    placeholder={gettext("e.g. Kanojo Okarishimasu")}
+    maxlength="120"
+    required
+  />
+  <p class="-mt-2 text-sm text-fg-soft">
+    {gettext(
+      "Parodies are linked by this name, exactly as it appears in the Series field of info.txt."
+    )}
+  </p>
+  <.input
+    field={@form[:display_title]}
+    id="original-series-display-title"
+    label={gettext("Display title")}
+    maxlength="160"
+  />
+  <.input
+    field={@form[:author]}
+    id="original-series-author"
+    label={gettext("Author")}
+    maxlength="120"
+  />
+  <.input
+    field={@form[:status]}
+    id="original-series-status"
+    type="select"
+    label={gettext("Status")}
+    options={Enum.map(@statuses, &{original_series_status_label(&1), &1})}
+  />
+  <div
+    id="original-series-cover-field"
+    class="flex items-start gap-4 rounded-xl bg-surface-2 p-4"
+  >
+    <div class="aspect-[3/4] w-16 shrink-0 overflow-hidden rounded-md bg-surface-3">
+      <%= if @form[:cover].value not in [nil, ""] do %>
+        <img
+          id="original-series-current-cover"
+          src={@form[:cover].value}
+          alt={gettext("Current cover")}
+          class="h-full w-full object-cover"
+        />
+      <% else %>
+        <div class="grid h-full place-items-center text-fg-faint">
+          <.icon name="hero-photo" class="size-6" />
+        </div>
+      <% end %>
+    </div>
+    <div class="min-w-0 flex-1">
+      <.input
+        field={@form[:cover_file]}
+        id="original-series-cover-file"
+        type="file"
+        label={gettext("Cover image")}
+        accept="image/jpeg,image/png,image/gif,image/webp,image/avif"
+        class="field-file bg-surface-3"
+      />
+      <p class="mt-1 text-sm text-fg-soft">
+        <%= if @form[:cover].value not in [nil, ""] do %>
+          {gettext("Leave empty to keep the current cover.")}
+        <% else %>
+          {gettext("JPG, PNG, GIF, WebP or AVIF.")}
+        <% end %>
+      </p>
+    </div>
+  </div>
+  <.input
+    field={@form[:description]}
+    id="original-series-description"
+    type="textarea"
+    label={gettext("Description")}
+    rows="4"
+  />
+</div>

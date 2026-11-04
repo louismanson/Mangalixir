@@ -1,0 +1,45 @@
+<div
+  id="manga-search-panel"
+  data-manga-search-autocomplete
+  data-manga-search-suggestions={Jason.encode!(@suggestions)}
+  class="relative"
+>
+  <.form for={%{}} id="manga-search-form" action={~p"/"} method="get" role="search">
+    <.icon
+      name="hero-magnifying-glass"
+      class="pointer-events-none absolute top-1/2 left-3.5 z-10 size-5 -translate-y-1/2 text-fg-faint"
+    />
+    <label for="manga-search-input" class="sr-only">{gettext("Search the library")}</label>
+    <input
+      id="manga-search-input"
+      name="q"
+      type="search"
+      value={@query}
+      placeholder={gettext("Search titles, artists, tags…")}
+      autocomplete="off"
+      data-manga-search-input
+      aria-controls="manga-search-options"
+      class={["field-input rounded-full pl-11", @query != "" && "pr-12"]}
+    />
+    <a
+      :if={@query != ""}
+      id="manga-search-clear"
+      href={~p"/"}
+      class="absolute top-1/2 right-1.5 grid size-8 -translate-y-1/2 place-items-center rounded-full text-fg-soft transition-colors hover:bg-surface-3 hover:text-fg"
+      aria-label={gettext("Clear search")}
+    >
+      <.icon name="hero-x-mark" class="size-4" />
+    </a>
+    <button id="manga-search-submit" type="submit" class="sr-only">
+      {gettext("Search")}
+    </button>
+  </.form>
+  <div
+    id="manga-search-options"
+    data-manga-search-options
+    role="listbox"
+    hidden
+    class="absolute right-0 left-0 z-40 mt-2 max-h-80 overflow-y-auto rounded-xl bg-surface-2 p-1.5 shadow-xl"
+  >
+  </div>
+</div>

@@ -1,0 +1,63 @@
+<.navbar current_scope={@current_scope} admin_current />
+<div class="flex min-h-[calc(100dvh-4rem)]">
+  <aside class="sidebar hidden lg:flex" aria-label={gettext("Admin")}>
+    <nav class="grid gap-0.5">
+      <p class="nav-group-label">{gettext("Admin")}</p>
+      <.nav_item
+        :for={{key, label, icon, path} <- admin_items()}
+        href={path}
+        icon={icon}
+        current={@active == key}
+      >
+        {label}
+      </.nav_item>
+    </nav>
+
+    <div :if={@current_scope} class="mt-auto grid gap-0.5">
+      <p class="nav-group-label truncate">{@current_scope.user.email}</p>
+      <.nav_item id="admin-settings-link" href={~p"/users/settings"} icon="hero-cog-6-tooth">
+        {gettext("Settings")}
+      </.nav_item>
+      <.link
+        id="admin-log-out-link"
+        href={~p"/users/log-out"}
+        method="delete"
+        class="nav-item"
+      >
+        <.icon name="hero-arrow-right-start-on-rectangle" class="nav-icon size-5" />
+        {gettext("Log out")}
+      </.link>
+    </div>
+  </aside>
+
+  <div class="min-w-0 flex-1 pb-16">
+    <header class="topbar page flex min-h-16 flex-wrap items-center gap-2 py-3">
+      <nav class="flex flex-wrap items-center gap-1 lg:hidden" aria-label={gettext("Admin")}>
+        <a
+          :for={{key, label, _icon, path} <- admin_items()}
+          href={path}
+          class="navbar-link"
+          aria-current={@active == key && "page"}
+        >
+          {label}
+        </a>
+        <a href={~p"/"} class="navbar-link">{gettext("Library")}</a>
+      </nav>
+      <div class="ml-auto flex shrink-0 items-center gap-2">
+        {render_slot(@actions)}
+        <.link
+          :if={@current_scope}
+          id="admin-log-out-link-compact"
+          href={~p"/users/log-out"}
+          method="delete"
+          class="btn btn-ghost btn-sm lg:hidden"
+        >
+          {gettext("Log out")}
+        </.link>
+      </div>
+    </header>
+
+    {render_slot(@inner_block)}
+  </div>
+</div>
+<.flash_group flash={@flash} />

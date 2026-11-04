@@ -1,0 +1,14 @@
+<footer id="site-footer" class="site-footer">
+  <div class="page flex items-center gap-4 py-4">
+    <a href={~p"/"} class="group inline-flex shrink-0" aria-label={gettext("Mangalixir home")}>
+      <.brand_logo class="h-5 w-auto" />
+    </a>
+
+    <div class="ml-auto flex items-center gap-4 text-[0.8125rem] text-fg-faint">
+      <p>© {Date.utc_today().year} Mangalixir</p>
+      <a href="#" class="footer-top" aria-label={gettext("Back to top")}>
+        <.icon name="hero-arrow-up" class="size-4" />
+      </a>
+    </div>
+  </div>
+</footer>

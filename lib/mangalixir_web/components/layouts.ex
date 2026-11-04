@@ -41,133 +41,10 @@ defmodule MangalixirWeb.Layouts do
   slot :actions, doc: "extra controls at the right end of the top bar"
   slot :search, doc: "replaces the default search field in the top bar"
 
-  def app(%{chrome: :none} = assigns) do
-    ~H"""
-    {render_slot(@inner_block)}
-    <.flash_group flash={@flash} />
-    """
-  end
-
-  def app(%{chrome: :auth} = assigns) do
-    ~H"""
-    <main class="grid min-h-dvh place-items-center px-4 py-10">
-      <div class="w-full max-w-md">
-        <a href={~p"/"} class="group mb-8 flex justify-center">
-          <.brand_logo class="h-11 w-auto" />
-        </a>
-        <div class="panel p-6 sm:p-8">{render_slot(@inner_block)}</div>
-      </div>
-    </main>
-    <.flash_group flash={@flash} />
-    """
-  end
-
-  def app(%{chrome: :admin} = assigns) do
-    ~H"""
-    <.navbar current_scope={@current_scope} admin_current />
-    <div class="flex min-h-[calc(100dvh-4rem)]">
-      <aside class="sidebar hidden lg:flex" aria-label={gettext("Admin")}>
-        <nav class="grid gap-0.5">
-          <p class="nav-group-label">{gettext("Admin")}</p>
-          <.nav_item
-            :for={{key, label, icon, path} <- admin_items()}
-            href={path}
-            icon={icon}
-            current={@active == key}
-          >
-            {label}
-          </.nav_item>
-        </nav>
-
-        <div :if={@current_scope} class="mt-auto grid gap-0.5">
-          <p class="nav-group-label truncate">{@current_scope.user.email}</p>
-          <.nav_item id="admin-settings-link" href={~p"/users/settings"} icon="hero-cog-6-tooth">
-            {gettext("Settings")}
-          </.nav_item>
-          <.link
-            id="admin-log-out-link"
-            href={~p"/users/log-out"}
-            method="delete"
-            class="nav-item"
-          >
-            <.icon name="hero-arrow-right-start-on-rectangle" class="nav-icon size-5" />
-            {gettext("Log out")}
-          </.link>
-        </div>
-      </aside>
-
-      <div class="min-w-0 flex-1 pb-16">
-        <header class="topbar page flex min-h-16 flex-wrap items-center gap-2 py-3">
-          <nav class="flex flex-wrap items-center gap-1 lg:hidden" aria-label={gettext("Admin")}>
-            <a
-              :for={{key, label, _icon, path} <- admin_items()}
-              href={path}
-              class="navbar-link"
-              aria-current={@active == key && "page"}
-            >
-              {label}
-            </a>
-            <a href={~p"/"} class="navbar-link">{gettext("Library")}</a>
-          </nav>
-          <div class="ml-auto flex shrink-0 items-center gap-2">
-            {render_slot(@actions)}
-            <.link
-              :if={@current_scope}
-              id="admin-log-out-link-compact"
-              href={~p"/users/log-out"}
-              method="delete"
-              class="btn btn-ghost btn-sm lg:hidden"
-            >
-              {gettext("Log out")}
-            </.link>
-          </div>
-        </header>
-
-        {render_slot(@inner_block)}
-      </div>
-    </div>
-    <.flash_group flash={@flash} />
-    """
-  end
-
-  def app(assigns) do
-    ~H"""
-    <div class="flex min-h-dvh flex-col">
-      <.navbar
-        current_scope={@current_scope}
-        active={@active}
-        search={@search}
-        actions={@actions}
-      />
-
-      <div class="flex-1 pt-6 pb-16">
-        {render_slot(@inner_block)}
-      </div>
-
-      <.site_footer />
-    </div>
-    <.flash_group flash={@flash} />
-    """
-  end
-
-  defp site_footer(assigns) do
-    ~H"""
-    <footer id="site-footer" class="site-footer">
-      <div class="page flex items-center gap-4 py-4">
-        <a href={~p"/"} class="group inline-flex shrink-0" aria-label={gettext("Mangalixir home")}>
-          <.brand_logo class="h-5 w-auto" />
-        </a>
-
-        <div class="ml-auto flex items-center gap-4 text-[0.8125rem] text-fg-faint">
-          <p>© {Date.utc_today().year} Mangalixir</p>
-          <a href="#" class="footer-top" aria-label={gettext("Back to top")}>
-            <.icon name="hero-arrow-up" class="size-4" />
-          </a>
-        </div>
-      </div>
-    </footer>
-    """
-  end
+  def app(%{chrome: :none} = assigns), do: bare_layout(assigns)
+  def app(%{chrome: :auth} = assigns), do: auth_layout(assigns)
+  def app(%{chrome: :admin} = assigns), do: admin_layout(assigns)
+  def app(assigns), do: site_layout(assigns)
 
   attr :current_scope, :map, default: nil
   attr :active, :string, default: nil
@@ -175,82 +52,7 @@ defmodule MangalixirWeb.Layouts do
   attr :actions, :list, default: []
   attr :admin_current, :boolean, default: false
 
-  defp navbar(assigns) do
-    ~H"""
-    <header class="navbar">
-      <nav
-        class="page flex flex-wrap items-center gap-x-3 gap-y-1 pt-2 lg:min-h-16 lg:gap-x-6 lg:py-3"
-        aria-label={gettext("Main")}
-      >
-        <a href={~p"/"} class="group flex shrink-0 items-center">
-          <.brand_logo class="h-6 w-auto sm:h-7 lg:h-8" />
-        </a>
-
-        <div class="navbar-scroll order-last flex items-center gap-0.5 lg:order-none lg:flex-wrap">
-          <a
-            :for={{key, label, path} <- browse_items()}
-            id={key == "tag" && "tags-link"}
-            href={path}
-            class="navbar-link"
-            aria-current={@active == key && "page"}
-          >
-            {label}
-          </a>
-          <a
-            :for={{key, label, path} <- more_items()}
-            href={path}
-            class="navbar-link lg:hidden"
-            aria-current={@active == key && "page"}
-          >
-            {label}
-          </a>
-          <details class="relative hidden lg:block" data-nav-more>
-            <summary class={[
-              "navbar-link cursor-pointer list-none gap-1 [&::-webkit-details-marker]:hidden",
-              @active in ["character", "language", "type"] && "bg-surface-2 text-fg"
-            ]}>
-              {gettext("More")} <.icon name="hero-chevron-down" class="size-4" />
-            </summary>
-            <div class="absolute top-full left-0 z-40 mt-1 grid w-48 gap-0.5 rounded-xl bg-surface p-1.5 shadow-xl">
-              <a
-                :for={{key, label, path} <- more_items()}
-                href={path}
-                class="navbar-link"
-                aria-current={@active == key && "page"}
-              >
-                {label}
-              </a>
-            </div>
-          </details>
-        </div>
-
-        <div class="flex min-w-0 flex-1 items-center justify-end gap-2 lg:ml-auto">
-          <div class="w-full max-w-sm">
-            <%= if @search != [] do %>
-              {render_slot(@search)}
-            <% else %>
-              <.global_search />
-            <% end %>
-          </div>
-          {render_slot(@actions)}
-          <a
-            :if={Scope.admin?(@current_scope)}
-            id={!@admin_current && "admin-link"}
-            href={~p"/admin"}
-            class={[
-              "btn btn-sm shrink-0",
-              @admin_current && "btn-primary",
-              !@admin_current && "btn-secondary"
-            ]}
-          >
-            <.icon name="hero-squares-2x2" class="size-4" />
-            <span class="sr-only sm:not-sr-only">{gettext("Admin")}</span>
-          </a>
-        </div>
-      </nav>
-    </header>
-    """
-  end
+  def navbar(assigns)
 
   attr :href, :string, required: true
   attr :icon, :string, required: true
@@ -258,34 +60,7 @@ defmodule MangalixirWeb.Layouts do
   attr :id, :string, default: nil
   slot :inner_block, required: true
 
-  defp nav_item(assigns) do
-    ~H"""
-    <a id={@id} href={@href} class="nav-item" aria-current={@current && "page"}>
-      <.icon name={@icon} class="nav-icon size-5" />
-      {render_slot(@inner_block)}
-    </a>
-    """
-  end
-
-  defp global_search(assigns) do
-    ~H"""
-    <form id="global-search-form" action={~p"/"} method="get" role="search" class="relative">
-      <.icon
-        name="hero-magnifying-glass"
-        class="pointer-events-none absolute top-1/2 left-3.5 size-5 -translate-y-1/2 text-fg-faint"
-      />
-      <label for="global-search-input" class="sr-only">{gettext("Search the library")}</label>
-      <input
-        id="global-search-input"
-        name="q"
-        type="search"
-        placeholder={gettext("Search titles, artists, tags…")}
-        autocomplete="off"
-        class="field-input rounded-full pl-11"
-      />
-    </form>
-    """
-  end
+  def nav_item(assigns)
 
   defp browse_items do
     [

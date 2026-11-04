@@ -1,0 +1,49 @@
+<article id={@id} class="card group" {@rest}>
+  <a
+    id={@link_id}
+    href={~p"/mangas/#{@manga}"}
+    class="cover"
+    aria-label={chapter_label(@manga)}
+  >
+    <img
+      :if={@manga.files != []}
+      src={Enum.at(@manga.files, 0)}
+      alt={gettext("Cover for %{title}", title: @manga.title)}
+      loading="lazy"
+    />
+    <span class="cover-badges">
+      <span
+        :if={manga_kind_label_text(@manga)}
+        class={["badge", original_chapter?(@manga) && "badge-accent"]}
+      >
+        {manga_kind_label_text(@manga)}
+      </span>
+      <span :if={@manga.language not in [nil, ""]} class="badge">
+        {language_code(@manga.language)}
+      </span>
+    </span>
+  </a>
+  <div class="min-w-0">
+    <h3 class="card-title line-clamp-2">
+      <a href={~p"/mangas/#{@manga}"}>{chapter_label(@manga)}</a>
+    </h3>
+    <p class="card-meta line-clamp-1">
+      <%= cond do %>
+        <% @manga.artists != [] -> %>
+          <a href={manga_field_value_path("artist", Enum.at(@manga.artists, 0))}>
+            {manga_text(Enum.at(@manga.artists, 0))}
+          </a>
+          <span :if={length(@manga.artists) > 1}>
+            {gettext("+%{count} more", count: length(@manga.artists) - 1)}
+          </span>
+        <% @manga.circle not in [nil, ""] -> %>
+          <a href={manga_field_value_path("circle", @manga.circle)}>
+            {manga_text(@manga.circle)}
+          </a>
+        <% true -> %>
+          {gettext("Unknown author")}
+      <% end %>
+      · <span class="tnum">{ngettext("1 page", "%{count} pages", length(@manga.files))}</span>
+    </p>
+  </div>
+</article>

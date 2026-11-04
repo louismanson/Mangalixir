@@ -10,6 +10,7 @@ defmodule MangalixirWeb.PageHTML do
   alias Mangalixir.Mangas.OriginalSeries
 
   embed_templates "page_html/*"
+  embed_templates "page_html/components/*"
 
   @doc """
   One row of a manga's details: a label and its linked values.
@@ -18,14 +19,7 @@ defmodule MangalixirWeb.PageHTML do
   attr :id, :string, default: nil
   slot :inner_block, required: true
 
-  def info_row(assigns) do
-    ~H"""
-    <div id={@id} class="grid gap-2 px-5 py-2.5 sm:grid-cols-[8rem_minmax(0,1fr)] sm:gap-4">
-      <dt class="pt-1.5 text-sm font-medium text-fg-soft">{@label}</dt>
-      <dd class="flex flex-wrap items-start gap-1.5">{render_slot(@inner_block)}</dd>
-    </div>
-    """
-  end
+  def info_row(assigns)
 
   @doc """
   An empty state: an icon, what is missing and what to do next.
@@ -36,20 +30,7 @@ defmodule MangalixirWeb.PageHTML do
   slot :inner_block, required: true
   slot :action
 
-  def empty_state(assigns) do
-    ~H"""
-    <div id={@id} class="panel flex flex-col items-center px-6 py-14 text-center sm:py-20">
-      <span class="grid size-14 place-items-center rounded-2xl bg-surface-2 text-accent-soft">
-        <.icon name={@icon} class="size-7" />
-      </span>
-      <h2 class="mt-5 text-xl font-semibold tracking-tight">{@title}</h2>
-      <p class="mt-2 max-w-md text-fg-soft">{render_slot(@inner_block)}</p>
-      <div :if={@action != []} class="mt-6 flex flex-wrap justify-center gap-2">
-        {render_slot(@action)}
-      </div>
-    </div>
-    """
-  end
+  def empty_state(assigns)
 
   @doc """
   A manga cover card: cover with its badges, title and byline.
@@ -59,59 +40,7 @@ defmodule MangalixirWeb.PageHTML do
   attr :link_id, :string, default: nil
   attr :rest, :global
 
-  def manga_card(assigns) do
-    ~H"""
-    <article id={@id} class="card group" {@rest}>
-      <a
-        id={@link_id}
-        href={~p"/mangas/#{@manga}"}
-        class="cover"
-        aria-label={chapter_label(@manga)}
-      >
-        <img
-          :if={@manga.files != []}
-          src={Enum.at(@manga.files, 0)}
-          alt={gettext("Cover for %{title}", title: @manga.title)}
-          loading="lazy"
-        />
-        <span class="cover-badges">
-          <span
-            :if={manga_kind_label_text(@manga)}
-            class={["badge", original_chapter?(@manga) && "badge-accent"]}
-          >
-            {manga_kind_label_text(@manga)}
-          </span>
-          <span :if={@manga.language not in [nil, ""]} class="badge">
-            {language_code(@manga.language)}
-          </span>
-        </span>
-      </a>
-      <div class="min-w-0">
-        <h3 class="card-title line-clamp-2">
-          <a href={~p"/mangas/#{@manga}"}>{chapter_label(@manga)}</a>
-        </h3>
-        <p class="card-meta line-clamp-1">
-          <%= cond do %>
-            <% @manga.artists != [] -> %>
-              <a href={manga_field_value_path("artist", Enum.at(@manga.artists, 0))}>
-                {manga_text(Enum.at(@manga.artists, 0))}
-              </a>
-              <span :if={length(@manga.artists) > 1}>
-                {gettext("+%{count} more", count: length(@manga.artists) - 1)}
-              </span>
-            <% @manga.circle not in [nil, ""] -> %>
-              <a href={manga_field_value_path("circle", @manga.circle)}>
-                {manga_text(@manga.circle)}
-              </a>
-            <% true -> %>
-              {gettext("Unknown author")}
-          <% end %>
-          · <span class="tnum">{ngettext("1 page", "%{count} pages", length(@manga.files))}</span>
-        </p>
-      </div>
-    </article>
-    """
-  end
+  def manga_card(assigns)
 
   @doc """
   An original series cover card linking to its chapters.
@@ -120,38 +49,7 @@ defmodule MangalixirWeb.PageHTML do
   attr :id, :string, required: true
   attr :rest, :global
 
-  def original_series_card(assigns) do
-    ~H"""
-    <a
-      id={@id}
-      href={~p"/original-series/#{@original_series.name}"}
-      class="card group"
-      {@rest}
-    >
-      <span class="cover">
-        <img
-          :if={original_series_cover(@original_series)}
-          src={original_series_cover(@original_series)}
-          alt={gettext("Cover for %{title}", title: original_series_title(@original_series))}
-          loading="lazy"
-        />
-        <span class="cover-badges">
-          <span class="badge badge-accent">{gettext("Series")}</span>
-          <span class="badge">
-            {ngettext("1 chapter", "%{count} chapters", @original_series.chapter_count)}
-          </span>
-        </span>
-      </span>
-      <span class="min-w-0">
-        <span class="card-title line-clamp-1">{original_series_title(@original_series)}</span>
-        <span class="card-meta line-clamp-1">
-          <span :if={@original_series.author not in [nil, ""]}>{@original_series.author} ·</span>
-          {original_series_status_label(@original_series.status)}
-        </span>
-      </span>
-    </a>
-    """
-  end
+  def original_series_card(assigns)
 
   @doc """
   Standalone mangas and original series in one list, most recent first.
@@ -534,87 +432,7 @@ defmodule MangalixirWeb.PageHTML do
   attr :form, Phoenix.HTML.Form, required: true
   attr :statuses, :list, required: true
 
-  def original_series_form_fields(assigns) do
-    ~H"""
-    <div class="grid gap-4">
-      <.input
-        field={@form[:name]}
-        id="original-series-name"
-        label={gettext("Name")}
-        placeholder={gettext("e.g. Kanojo Okarishimasu")}
-        maxlength="120"
-        required
-      />
-      <p class="-mt-2 text-sm text-fg-soft">
-        {gettext(
-          "Parodies are linked by this name, exactly as it appears in the Series field of info.txt."
-        )}
-      </p>
-      <.input
-        field={@form[:display_title]}
-        id="original-series-display-title"
-        label={gettext("Display title")}
-        maxlength="160"
-      />
-      <.input
-        field={@form[:author]}
-        id="original-series-author"
-        label={gettext("Author")}
-        maxlength="120"
-      />
-      <.input
-        field={@form[:status]}
-        id="original-series-status"
-        type="select"
-        label={gettext("Status")}
-        options={Enum.map(@statuses, &{original_series_status_label(&1), &1})}
-      />
-      <div
-        id="original-series-cover-field"
-        class="flex items-start gap-4 rounded-xl bg-surface-2 p-4"
-      >
-        <div class="aspect-[3/4] w-16 shrink-0 overflow-hidden rounded-md bg-surface-3">
-          <%= if @form[:cover].value not in [nil, ""] do %>
-            <img
-              id="original-series-current-cover"
-              src={@form[:cover].value}
-              alt={gettext("Current cover")}
-              class="h-full w-full object-cover"
-            />
-          <% else %>
-            <div class="grid h-full place-items-center text-fg-faint">
-              <.icon name="hero-photo" class="size-6" />
-            </div>
-          <% end %>
-        </div>
-        <div class="min-w-0 flex-1">
-          <.input
-            field={@form[:cover_file]}
-            id="original-series-cover-file"
-            type="file"
-            label={gettext("Cover image")}
-            accept="image/jpeg,image/png,image/gif,image/webp,image/avif"
-            class="field-file bg-surface-3"
-          />
-          <p class="mt-1 text-sm text-fg-soft">
-            <%= if @form[:cover].value not in [nil, ""] do %>
-              {gettext("Leave empty to keep the current cover.")}
-            <% else %>
-              {gettext("JPG, PNG, GIF, WebP or AVIF.")}
-            <% end %>
-          </p>
-        </div>
-      </div>
-      <.input
-        field={@form[:description]}
-        id="original-series-description"
-        type="textarea"
-        label={gettext("Description")}
-        rows="4"
-      />
-    </div>
-    """
-  end
+  def original_series_form_fields(assigns)
 
   def delete_manga_form do
     Phoenix.Component.to_form(%{}, as: :delete_manga)

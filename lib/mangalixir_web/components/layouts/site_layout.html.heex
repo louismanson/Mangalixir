@@ -1,0 +1,15 @@
+<div class="flex min-h-dvh flex-col">
+  <.navbar
+    current_scope={@current_scope}
+    active={@active}
+    search={@search}
+    actions={@actions}
+  />
+
+  <div class="flex-1 pt-6 pb-16">
+    {render_slot(@inner_block)}
+  </div>
+
+  <.site_footer />
+</div>
+<.flash_group flash={@flash} />
