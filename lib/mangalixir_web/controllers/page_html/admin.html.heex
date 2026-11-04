@@ -1,93 +1,51 @@
 <Layouts.app flash={@flash} current_scope={@current_scope} chrome={:admin} active="library">
   <:actions>
     <a id="new-manga-link" href={~p"/admin/mangas/new"} class="btn btn-primary btn-sm">
-      <.icon name="hero-plus" class="size-4" />
+      <.icon name="hero-plus-micro" class="size-4" />
       <span class="hidden sm:inline">{gettext("New manga")}</span>
     </a>
   </:actions>
 
   <main id="admin-home" class="page pt-2 sm:pt-4">
-    <header>
-      <h1 class="text-3xl font-semibold tracking-tight sm:text-4xl">{gettext("Dashboard")}</h1>
-      <p class="mt-1 text-fg-soft">
-        {gettext("Upload volumes, import folders and keep the lists of names in order.")}
-      </p>
-    </header>
+    <h1 class="sr-only">{gettext("Dashboard")}</h1>
 
-    <dl class="mt-6 grid grid-cols-3 gap-2 sm:gap-3">
-      <div class="panel flex flex-col-reverse p-4 sm:p-5">
-        <dt class="mt-1 text-sm text-fg-soft">{gettext("Mangas")}</dt>
-        <dd id="admin-manga-count" class="tnum text-2xl font-semibold sm:text-3xl">
-          {@manga_count}
-        </dd>
+    <div class="grid grid-cols-2 gap-2 sm:gap-3 xl:grid-cols-4">
+      <div class="panel flex items-center gap-3 p-3 sm:gap-4 sm:p-5">
+        <.icon name="hero-book-open" class="size-8 shrink-0 text-accent sm:size-10" />
+        <dl class="flex min-w-0 flex-col-reverse">
+          <dt class="text-sm text-fg-soft">{gettext("Mangas")}</dt>
+          <dd id="admin-manga-count" class="tnum text-2xl font-semibold sm:text-3xl">
+            {@manga_count}
+          </dd>
+        </dl>
       </div>
-      <div class="panel flex flex-col-reverse p-4 sm:p-5">
-        <dt class="mt-1 text-sm text-fg-soft">{gettext("Pages")}</dt>
-        <dd id="admin-page-count" class="tnum text-2xl font-semibold sm:text-3xl">
-          {@page_count}
-        </dd>
+      <div class="panel flex items-center gap-3 p-3 sm:gap-4 sm:p-5">
+        <.icon name="hero-document-text" class="size-8 shrink-0 text-accent sm:size-10" />
+        <dl class="flex min-w-0 flex-col-reverse">
+          <dt class="text-sm text-fg-soft">{gettext("Pages")}</dt>
+          <dd id="admin-page-count" class="tnum text-2xl font-semibold sm:text-3xl">
+            {@page_count}
+          </dd>
+        </dl>
       </div>
-      <div class="panel flex flex-col-reverse p-4 sm:p-5">
-        <dt class="mt-1 text-sm text-fg-soft">{gettext("Tags")}</dt>
-        <dd id="admin-tag-count" class="tnum text-2xl font-semibold sm:text-3xl">
-          {@tag_count}
-        </dd>
+      <div class="panel flex items-center gap-3 p-3 sm:gap-4 sm:p-5">
+        <.icon name="hero-tag" class="size-8 shrink-0 text-accent sm:size-10" />
+        <dl class="flex min-w-0 flex-col-reverse">
+          <dt class="text-sm text-fg-soft">{gettext("Tags")}</dt>
+          <dd id="admin-tag-count" class="tnum text-2xl font-semibold sm:text-3xl">
+            {@tag_count}
+          </dd>
+        </dl>
       </div>
-    </dl>
-
-    <div class="mt-3 grid gap-2 sm:grid-cols-2 sm:gap-3 lg:grid-cols-4">
-      <a
-        id="bulk-import-link"
-        href={~p"/admin/mangas/import"}
-        class="panel group flex items-center gap-4 p-4 transition-colors hover:bg-surface-2"
-      >
-        <span class="grid size-11 shrink-0 place-items-center rounded-xl bg-accent text-white">
-          <.icon name="hero-folder-arrow-down" class="size-5" />
-        </span>
-        <span class="min-w-0">
-          <span class="block font-semibold">{gettext("Bulk import")}</span>
-          <span class="block text-sm text-fg-soft">{gettext("A folder of manga folders")}</span>
-        </span>
-      </a>
-      <a
-        id="prepare-upload-link"
-        href={~p"/admin/mangas/new"}
-        class="panel group flex items-center gap-4 p-4 transition-colors hover:bg-surface-2"
-      >
-        <span class="grid size-11 shrink-0 place-items-center rounded-xl bg-surface-3">
-          <.icon name="hero-arrow-up-tray" class="size-5" />
-        </span>
-        <span class="min-w-0">
-          <span class="block font-semibold">{gettext("Upload one")}</span>
-          <span class="block text-sm text-fg-soft">{gettext("One manga with its metadata")}</span>
-        </span>
-      </a>
-      <a
-        id="manage-manga-fields-admin-link"
-        href={~p"/admin/manga-fields"}
-        class="panel group flex items-center gap-4 p-4 transition-colors hover:bg-surface-2"
-      >
-        <span class="grid size-11 shrink-0 place-items-center rounded-xl bg-surface-3">
-          <.icon name="hero-tag" class="size-5" />
-        </span>
-        <span class="min-w-0">
-          <span class="block font-semibold">{gettext("Metadata")}</span>
-          <span class="block text-sm text-fg-soft">{gettext("Artists, tags, circles…")}</span>
-        </span>
-      </a>
-      <a
-        id="manage-original-series-admin-link"
-        href={~p"/admin/original-series"}
-        class="panel group flex items-center gap-4 p-4 transition-colors hover:bg-surface-2"
-      >
-        <span class="grid size-11 shrink-0 place-items-center rounded-xl bg-surface-3">
-          <.icon name="hero-book-open" class="size-5" />
-        </span>
-        <span class="min-w-0">
-          <span class="block font-semibold">{gettext("Original series")}</span>
-          <span class="block text-sm text-fg-soft">{gettext("Covers, authors and status")}</span>
-        </span>
-      </a>
+      <div class="panel flex items-center gap-3 p-3 sm:gap-4 sm:p-5">
+        <.icon name="hero-rectangle-stack" class="size-8 shrink-0 text-accent sm:size-10" />
+        <dl class="flex min-w-0 flex-col-reverse">
+          <dt class="text-sm text-fg-soft">{gettext("Series")}</dt>
+          <dd id="admin-series-count" class="tnum text-2xl font-semibold sm:text-3xl">
+            {@series_count}
+          </dd>
+        </dl>
+      </div>
     </div>
 
     <section class="mt-10">

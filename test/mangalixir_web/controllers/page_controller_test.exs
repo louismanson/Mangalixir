@@ -603,10 +603,14 @@ defmodule MangalixirWeb.PageControllerTest do
 
     assert html |> LazyHTML.query_by_id("admin-home") |> Enum.count() == 1
     assert html |> LazyHTML.query_by_id("new-manga-link") |> Enum.count() == 1
-    assert html |> LazyHTML.query_by_id("bulk-import-link") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("empty-bulk-import-link") |> Enum.count() == 1
     assert html |> LazyHTML.query_by_id("admin-settings-link") |> Enum.count() == 1
     assert html |> LazyHTML.query_by_id("admin-log-out-link") |> Enum.count() == 1
-    assert html |> LazyHTML.query_by_id("manage-manga-fields-admin-link") |> Enum.count() == 1
+
+    assert html |> LazyHTML.query(~s(.sidebar a[href="/admin/mangas/import"])) |> Enum.count() ==
+             1
+
+    assert html |> LazyHTML.query(~s(.sidebar a[href="/admin/manga-fields"])) |> Enum.count() == 1
     assert html |> LazyHTML.query_by_id("admin-empty-manga-list") |> Enum.count() == 1
     assert html |> LazyHTML.query_by_id("admin-manga-list") |> Enum.count() == 0
     assert html |> LazyHTML.query_by_id("manga-form") |> Enum.count() == 0
@@ -831,6 +835,7 @@ defmodule MangalixirWeb.PageControllerTest do
 
   test "GET /admin renders loaded mangas", %{admin_conn: conn} do
     manga = manga_fixture()
+    {:ok, _series} = Mangas.create_original_series(%{name: "Moon Saga"})
 
     conn = get(conn, ~p"/admin")
     html = html_response(conn, 200) |> LazyHTML.from_fragment()
@@ -839,6 +844,7 @@ defmodule MangalixirWeb.PageControllerTest do
     assert html |> LazyHTML.query_by_id("admin-manga-count") |> text_content() == "1"
     assert html |> LazyHTML.query_by_id("admin-page-count") |> text_content() == "1"
     assert html |> LazyHTML.query_by_id("admin-tag-count") |> text_content() == "1"
+    assert html |> LazyHTML.query_by_id("admin-series-count") |> text_content() == "1"
     assert html |> LazyHTML.query_by_id("admin-empty-manga-list") |> Enum.count() == 0
     assert html |> LazyHTML.query_by_id("admin-manga-list") |> Enum.count() == 1
     assert html |> LazyHTML.query_by_id("admin-manga-#{manga.id}") |> Enum.count() == 1

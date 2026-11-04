@@ -167,7 +167,8 @@ defmodule MangalixirWeb.PageController do
       mangas: mangas,
       manga_count: length(mangas),
       page_count: Enum.reduce(mangas, 0, fn manga, total -> total + length(manga.files) end),
-      tag_count: mangas |> Enum.flat_map(& &1.tags) |> Enum.uniq() |> length()
+      tag_count: mangas |> Enum.flat_map(& &1.tags) |> Enum.uniq() |> length(),
+      series_count: Mangas.count_original_series()
     )
   end
 

@@ -35,6 +35,8 @@ defmodule Mangalixir.Mangas do
     |> Repo.all()
   end
 
+  def count_original_series, do: Repo.aggregate(OriginalSeries, :count)
+
   def get_original_series!(id), do: Repo.get!(OriginalSeries, id)
 
   def get_original_series_by_name(name) when is_binary(name) do
