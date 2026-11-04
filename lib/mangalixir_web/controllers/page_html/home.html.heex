@@ -6,7 +6,6 @@
   <:search>
     <.manga_search
       query={@search_query}
-      searching={@search_query != ""}
       suggestions={@manga_field_suggestions}
     />
   </:search>
@@ -158,7 +157,7 @@
         </section>
 
         <h2
-          :if={library_items(@mangas, @original_series_list) != [] and @search_query == ""}
+          :if={(@mangas != [] or @original_series_list != []) and @search_query == ""}
           class="mt-10 text-lg font-semibold tracking-tight"
         >
           {gettext("All mangas")}
@@ -195,7 +194,7 @@
           >
             {gettext("Chapters uploaded for this series will appear here.")}
           </.empty_state>
-        <% library_items(@mangas, @original_series_list) == [] -> %>
+        <% @mangas == [] and @original_series_list == [] -> %>
           <.empty_state
             id="empty-manga-list"
             icon={if @search_query != "", do: "hero-magnifying-glass", else: "hero-book-open"}

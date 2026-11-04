@@ -204,7 +204,6 @@ defmodule MangalixirWeb.PageController do
     end
   end
 
-  # Deleting keeps the admin on the same list, search and page.
   def delete_manga_field(conn, %{"id" => id} = params) do
     manga_field = MangaFields.get_manga_field!(id)
     {:ok, _manga_field} = MangaFields.delete_manga_field(manga_field)
@@ -521,12 +520,14 @@ defmodule MangalixirWeb.PageController do
     Enum.find(kinds, List.first(kinds), &(&1 == kind))
   end
 
-  defp page_param(page) do
-    case Integer.parse(to_string(page || "1")) do
-      {number, ""} when number >= 1 -> number
+  defp page_param(page) when is_binary(page) do
+    case Integer.parse(page) do
+      {number, ""} -> number
       _invalid_page -> 1
     end
   end
+
+  defp page_param(_page), do: 1
 
   defp render_manga_field_values(conn, kind) do
     usage_counts =

@@ -235,17 +235,15 @@ defmodule MangalixirWeb.PageHTML do
   """
   def index_letters(fields, kind) do
     fields
-    |> Enum.group_by(fn field ->
-      letter =
-        kind
-        |> manga_field_value_label(field.name)
-        |> String.first()
-        |> to_string()
-        |> String.upcase()
-
-      if String.match?(letter, ~r/^\p{L}$/u), do: letter, else: "#"
-    end)
+    |> Enum.group_by(&index_letter(manga_field_value_label(kind, &1.name)))
     |> Enum.sort_by(fn {letter, _fields} -> {letter == "#", letter} end)
+  end
+
+  defp index_letter(label) do
+    case Regex.run(~r/^\p{L}/u, String.upcase(label)) do
+      [letter] -> letter
+      nil -> "#"
+    end
   end
 
   @doc """
@@ -334,8 +332,6 @@ defmodule MangalixirWeb.PageHTML do
     |> Decimal.normalize()
     |> Decimal.to_string(:normal)
   end
-
-  def chapter_number_text(number), do: to_string(number)
 
   def chapter_label(%{chapter_number: chapter_number, title: title})
       when not is_nil(chapter_number) do
@@ -638,7 +634,4 @@ defmodule MangalixirWeb.PageHTML do
 
     ~p"/admin/manga-fields?#{query}"
   end
-
-  def manga_field_display_name("tag", name), do: tag_label(name)
-  def manga_field_display_name(_kind, name), do: manga_text(name)
 end

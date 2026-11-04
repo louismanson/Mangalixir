@@ -8,6 +8,8 @@ defmodule Mangalixir.MangaFields do
   alias Mangalixir.MangaFields.MangaField
   alias Mangalixir.Repo
 
+  @manga_fields_per_page 60
+
   def kinds, do: MangaField.kinds()
 
   def list_manga_fields do
@@ -48,30 +50,29 @@ defmodule Mangalixir.MangaFields do
   `female:big_glasses`. Pages past the end land on the last one.
   """
   def paginate_manga_fields(kind, opts \\ []) when is_binary(kind) do
-    per_page = Keyword.get(opts, :per_page, 60)
-
     query =
       MangaField
       |> where([field], field.kind == ^kind)
-      |> filter_by_search(
-        opts
-        |> Keyword.get(:search)
-        |> to_string()
-        |> MangaField.normalize_name()
-      )
+      |> filter_by_search(opts |> Keyword.get(:search, "") |> MangaField.normalize_name())
 
     total = Repo.aggregate(query, :count)
-    total_pages = max(div(total + per_page - 1, per_page), 1)
+    total_pages = max(div(total + @manga_fields_per_page - 1, @manga_fields_per_page), 1)
     page = opts |> Keyword.get(:page, 1) |> max(1) |> min(total_pages)
 
     entries =
       query
       |> order_by([field], asc: field.name)
-      |> limit(^per_page)
-      |> offset(^((page - 1) * per_page))
+      |> limit(^@manga_fields_per_page)
+      |> offset(^((page - 1) * @manga_fields_per_page))
       |> Repo.all()
 
-    %{entries: entries, total: total, page: page, total_pages: total_pages, per_page: per_page}
+    %{
+      entries: entries,
+      total: total,
+      page: page,
+      total_pages: total_pages,
+      per_page: @manga_fields_per_page
+    }
   end
 
   defp filter_by_search(query, ""), do: query

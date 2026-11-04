@@ -138,7 +138,6 @@ defmodule MangalixirWeb.Layouts do
         active={@active}
         search={@search}
         actions={@actions}
-        admin_current={false}
       />
 
       <div class="flex-1 pt-6 pb-16">
@@ -154,7 +153,6 @@ defmodule MangalixirWeb.Layouts do
   defp site_footer(assigns) do
     ~H"""
     <footer id="site-footer" class="site-footer">
-      <%!-- The navbar already holds navigation and public pages carry no session controls --%>
       <div class="page flex items-center gap-4 py-4">
         <a href={~p"/"} class="group inline-flex shrink-0" aria-label={gettext("Mangalixir home")}>
           <.brand_logo class="h-5 w-auto" />
@@ -180,7 +178,6 @@ defmodule MangalixirWeb.Layouts do
   defp navbar(assigns) do
     ~H"""
     <header class="navbar">
-      <%!-- On phones: logo and search share the first row, links scroll sideways below --%>
       <nav
         class="page flex flex-wrap items-center gap-x-3 gap-y-1 pt-2 lg:min-h-16 lg:gap-x-6 lg:py-3"
         aria-label={gettext("Main")}
@@ -192,7 +189,7 @@ defmodule MangalixirWeb.Layouts do
         <div class="navbar-scroll order-last flex items-center gap-0.5 lg:order-none lg:flex-wrap">
           <a
             :for={{key, label, path} <- browse_items()}
-            id={if key == "tag", do: "tags-link"}
+            id={key == "tag" && "tags-link"}
             href={path}
             class="navbar-link"
             aria-current={@active == key && "page"}
@@ -238,11 +235,12 @@ defmodule MangalixirWeb.Layouts do
           {render_slot(@actions)}
           <a
             :if={Scope.admin?(@current_scope)}
-            id={if !@admin_current, do: "admin-link"}
+            id={!@admin_current && "admin-link"}
             href={~p"/admin"}
             class={[
               "btn btn-sm shrink-0",
-              if(@admin_current, do: "btn-primary", else: "btn-secondary")
+              @admin_current && "btn-primary",
+              !@admin_current && "btn-secondary"
             ]}
           >
             <.icon name="hero-squares-2x2" class="size-4" />
@@ -271,7 +269,7 @@ defmodule MangalixirWeb.Layouts do
 
   defp global_search(assigns) do
     ~H"""
-    <form id="global-search-form" action={~p"/"} method="get" role="search" class="relative max-w-xl">
+    <form id="global-search-form" action={~p"/"} method="get" role="search" class="relative">
       <.icon
         name="hero-magnifying-glass"
         class="pointer-events-none absolute top-1/2 left-3.5 size-5 -translate-y-1/2 text-fg-faint"

@@ -1519,7 +1519,6 @@ defmodule MangalixirWeb.PageControllerTest do
     assert html |> LazyHTML.query_by_id("manga-#{chapter1.id}") |> Enum.count() == 0
     assert html |> LazyHTML.query_by_id("manga-#{chapter2.id}") |> Enum.count() == 0
 
-    # The full library grid lists the series alongside standalone mangas
     assert html
            |> LazyHTML.query("#manga-list #library-series-#{series.id}")
            |> Enum.count() == 1

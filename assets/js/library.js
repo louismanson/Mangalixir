@@ -1,6 +1,3 @@
-// Small client-side features of the library: entrances, the reading
-// history behind "Continue reading", the index filter and the service worker.
-
 const HISTORY_KEY = "mangalixir:reading"
 const HISTORY_LIMIT = 20
 
@@ -46,7 +43,6 @@ export function initReveal() {
   elements.forEach(element => observer.observe(element))
 }
 
-// The reader records where this device left each manga.
 export function recordReading() {
   const reader = document.getElementById("manga-reader")
   if (!reader || !reader.dataset.readingId) return
@@ -134,7 +130,6 @@ export function initContinueReading() {
   })
 }
 
-// Typing in an index narrows the list; groups with nothing left disappear.
 export function initIndexFilter() {
   document.querySelectorAll("[data-filter-input]").forEach(input => {
     const target = document.getElementById(input.dataset.filterInput)
@@ -171,7 +166,6 @@ export function registerServiceWorker() {
   })
 }
 
-// The navbar's "More" menu closes when you click anywhere else.
 export function initNavMenus() {
   const menus = Array.from(document.querySelectorAll("details[data-nav-more]"))
   if (menus.length === 0) return

@@ -10,7 +10,6 @@ defmodule MangalixirWeb.MangaComponents do
   use MangalixirWeb, :verified_routes
 
   attr :query, :string, default: ""
-  attr :searching, :boolean, default: false
   attr :suggestions, :list, default: []
 
   def manga_search(assigns) do
@@ -19,7 +18,7 @@ defmodule MangalixirWeb.MangaComponents do
       id="manga-search-panel"
       data-manga-search-autocomplete
       data-manga-search-suggestions={Jason.encode!(@suggestions)}
-      class="relative max-w-xl"
+      class="relative"
     >
       <.form for={%{}} id="manga-search-form" action={~p"/"} method="get" role="search">
         <.icon
@@ -36,10 +35,10 @@ defmodule MangalixirWeb.MangaComponents do
           autocomplete="off"
           data-manga-search-input
           aria-controls="manga-search-options"
-          class={["field-input rounded-full pl-11", @searching && "pr-12"]}
+          class={["field-input rounded-full pl-11", @query != "" && "pr-12"]}
         />
         <a
-          :if={@searching}
+          :if={@query != ""}
           id="manga-search-clear"
           href={~p"/"}
           class="absolute top-1/2 right-1.5 grid size-8 -translate-y-1/2 place-items-center rounded-full text-fg-soft transition-colors hover:bg-surface-3 hover:text-fg"

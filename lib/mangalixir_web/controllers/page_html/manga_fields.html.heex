@@ -20,7 +20,6 @@
         </p>
       </header>
 
-      <%!-- One list at a time keeps the page short however large the catalog grows --%>
       <div class="mt-6 -mx-4 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0">
         <nav id="manga-field-kinds" class="segmented" aria-label={gettext("Metadata lists")}>
           <a
@@ -164,8 +163,8 @@
               class="group flex min-h-11 items-center justify-between gap-2 rounded-lg bg-surface py-1 pr-1 pl-3.5"
             >
               <span class="flex min-w-0 items-baseline gap-1.5 font-medium">
-                <span class="truncate" title={manga_field_display_name(@kind, field.name)}>
-                  {manga_field_display_name(@kind, field.name)}
+                <span class="truncate" title={manga_field_value_label(@kind, field.name)}>
+                  {manga_field_value_label(@kind, field.name)}
                 </span>
                 <span
                   :if={@kind == "tag" and tag_gender(field.name)}
@@ -200,7 +199,7 @@
                   class="btn btn-ghost btn-sm btn-icon text-fg-faint opacity-100 transition-opacity hover:text-accent-soft sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
                   title={gettext("Delete field")}
                   aria-label={
-                    gettext("Delete %{name}", name: manga_field_display_name(@kind, field.name))
+                    gettext("Delete %{name}", name: manga_field_value_label(@kind, field.name))
                   }
                 >
                   <.icon name="hero-trash" class="size-4" />
