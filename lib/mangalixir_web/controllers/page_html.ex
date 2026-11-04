@@ -321,10 +321,21 @@ defmodule MangalixirWeb.PageHTML do
   def parody?(manga), do: Manga.parody?(manga)
 
   def chapter_badge_label(%{chapter_number: chapter_number}) when not is_nil(chapter_number) do
-    gettext("Chapter %{num}", num: chapter_number)
+    gettext("Chapter %{num}", num: chapter_number_text(chapter_number))
   end
 
   def chapter_badge_label(_), do: gettext("Chapter")
+
+  @doc """
+  A chapter number without trailing zeros: 1.0 reads "1", 10.5 stays "10.5".
+  """
+  def chapter_number_text(%Decimal{} = number) do
+    number
+    |> Decimal.normalize()
+    |> Decimal.to_string(:normal)
+  end
+
+  def chapter_number_text(number), do: to_string(number)
 
   def chapter_label(%{chapter_number: chapter_number, title: title})
       when not is_nil(chapter_number) do
@@ -338,14 +349,19 @@ defmodule MangalixirWeb.PageHTML do
 
   defp default_chapter_title?(title, _chapter_number) when title in [nil, ""], do: true
 
-  defp default_chapter_title?(title, chapter_number),
-    do: title in ["Capítulo #{chapter_number}", "Chapter #{chapter_number}"]
+  # Imports may have stored the title with either form of the number ("1.0" or "1")
+  defp default_chapter_title?(title, chapter_number) do
+    [to_string(chapter_number), chapter_number_text(chapter_number)]
+    |> Enum.flat_map(&["Capítulo #{&1}", "Chapter #{&1}"])
+    |> Enum.member?(title)
+  end
 
   defp chapter_label_text(true = _default_title?, chapter_number, _title),
-    do: gettext("Chapter %{number}", number: chapter_number)
+    do: gettext("Chapter %{number}", number: chapter_number_text(chapter_number))
 
   defp chapter_label_text(false = _default_title?, chapter_number, title),
-    do: "#{gettext("Chapter %{number}", number: chapter_number)} - #{manga_text(title)}"
+    do:
+      "#{gettext("Chapter %{number}", number: chapter_number_text(chapter_number))} - #{manga_text(title)}"
 
   def manga_field_option_label("tag", name), do: tag_label(name)
   def manga_field_option_label(_kind, name), do: manga_text(name)

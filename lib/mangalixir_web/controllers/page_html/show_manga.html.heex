@@ -72,7 +72,7 @@
                 class="chip min-h-7 bg-accent text-[0.8125rem] text-white"
               >
                 {if @manga.chapter_number,
-                  do: gettext("Chapter %{num}", num: @manga.chapter_number),
+                  do: gettext("Chapter %{num}", num: chapter_number_text(@manga.chapter_number)),
                   else: gettext("Original Chapter")}
               </span>
             <% parody?(@manga) -> %>
