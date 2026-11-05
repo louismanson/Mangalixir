@@ -1,8 +1,15 @@
-<Layouts.app flash={@flash} current_scope={@current_scope} chrome={:auth}>
+<Layouts.app
+  flash={@flash}
+  current_scope={@current_scope}
+  locale_options={@locale_options}
+  chrome={:auth}
+>
   <main id="confirm-page">
-    <h1 class="text-2xl font-semibold tracking-tight break-words">Welcome {@user.email}</h1>
+    <h1 class="text-2xl font-semibold tracking-tight break-words">
+      {gettext("Welcome %{email}", email: @user.email)}
+    </h1>
     <p class="mt-2 text-fg-soft">
-      Choose whether this device should keep your session after you continue.
+      {gettext("Choose whether this device should keep your session after you continue.")}
     </p>
 
     <.form
@@ -19,18 +26,18 @@
         type="submit"
         name={@form[:remember_me].name}
         value="true"
-        phx-disable-with="Confirming..."
+        phx-disable-with={gettext("Confirming...")}
         class="btn btn-primary w-full"
       >
-        Confirm and stay logged in
+        {gettext("Confirm and stay logged in")}
       </button>
       <button
         id="confirm-submit"
         type="submit"
-        phx-disable-with="Confirming..."
+        phx-disable-with={gettext("Confirming...")}
         class="btn btn-secondary w-full"
       >
-        Confirm and log in only this time
+        {gettext("Confirm and log in only this time")}
       </button>
     </.form>
 
@@ -47,10 +54,10 @@
         <button
           id="token-login-submit"
           type="submit"
-          phx-disable-with="Logging in..."
+          phx-disable-with={gettext("Logging in...")}
           class="btn btn-primary w-full"
         >
-          Log in
+          {gettext("Log in")}
         </button>
       <% else %>
         <button
@@ -58,18 +65,18 @@
           type="submit"
           name={@form[:remember_me].name}
           value="true"
-          phx-disable-with="Logging in..."
+          phx-disable-with={gettext("Logging in...")}
           class="btn btn-primary w-full"
         >
-          Keep me logged in on this device
+          {gettext("Keep me logged in on this device")}
         </button>
         <button
           id="token-login-submit"
           type="submit"
-          phx-disable-with="Logging in..."
+          phx-disable-with={gettext("Logging in...")}
           class="btn btn-secondary w-full"
         >
-          Log me in only this time
+          {gettext("Log me in only this time")}
         </button>
       <% end %>
     </.form>
@@ -79,7 +86,7 @@
       id="password-tip"
       class="mt-6 rounded-lg bg-surface-2 p-4 text-sm text-fg-soft"
     >
-      Prefer passwords? You can enable them later in account settings.
+      {gettext("Prefer passwords? You can enable them later in account settings.")}
     </div>
   </main>
 </Layouts.app>

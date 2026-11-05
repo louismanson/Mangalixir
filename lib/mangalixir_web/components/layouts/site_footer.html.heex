@@ -1,14 +1,42 @@
 <footer id="site-footer" class="site-footer">
-  <div class="page flex items-center gap-4 py-4">
-    <a href={~p"/"} class="group inline-flex shrink-0" aria-label={gettext("Mangalixir home")}>
-      <.brand_logo class="h-5 w-auto" />
-    </a>
-
-    <div class="ml-auto flex items-center gap-4 text-[0.8125rem] text-fg-faint">
-      <p>© {Date.utc_today().year} Mangalixir</p>
-      <a href="#" class="footer-top" aria-label={gettext("Back to top")}>
-        <.icon name="hero-arrow-up" class="size-4" />
+  <div class="page grid gap-4 py-6 text-[0.8125rem] text-fg-faint">
+    <div class="flex flex-wrap items-center justify-between gap-x-8 gap-y-4">
+      <a href={~p"/"} class="group inline-flex" aria-label={gettext("Mangalixir home")}>
+        <.brand_logo class="h-5 w-auto" />
       </a>
+
+      <div class="flex items-center gap-6 max-sm:w-full max-sm:justify-between">
+        <details id="footer-locales" class="group/locale relative" data-nav-more>
+          <summary
+            id="footer-locale-toggle"
+            class="flex min-h-8 cursor-pointer list-none items-center gap-1.5 transition-colors hover:text-fg [&::-webkit-details-marker]:hidden"
+          >
+            <.icon name="hero-language" class="size-4" />
+            <span class="sr-only">{gettext("Language")}</span>
+            <.current_locale_name options={@locale_options} />
+            <.icon
+              name="hero-chevron-up"
+              class="size-4 transition-transform group-open/locale:rotate-180"
+            />
+          </summary>
+          <div class="absolute bottom-full left-0 z-40 mb-2 grid max-h-48 w-44 gap-0.5 overflow-y-auto overscroll-contain rounded-xl bg-surface p-1.5 shadow-xl sm:right-0 sm:left-auto">
+            <.locale_links options={@locale_options} id_prefix="footer-locale" />
+          </div>
+        </details>
+        <a
+          :if={!@current_scope}
+          id="footer-log-in-link"
+          href={~p"/users/log-in"}
+          class="inline-flex min-h-8 items-center transition-colors hover:text-fg"
+        >
+          {gettext("Log in")}
+        </a>
+        <a href="#" class="footer-top" aria-label={gettext("Back to top")}>
+          <.icon name="hero-arrow-up" class="size-4" />
+        </a>
+      </div>
     </div>
+
+    <p class="text-center">© {Date.utc_today().year} Mangalixir</p>
   </div>
 </footer>

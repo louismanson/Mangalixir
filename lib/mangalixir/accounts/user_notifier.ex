@@ -1,7 +1,9 @@
 defmodule Mangalixir.Accounts.UserNotifier do
   @moduledoc """
-  Delivers account-related emails.
+  Delivers account-related emails, written in the locale of the current process.
   """
+
+  use Gettext, backend: MangalixirWeb.Gettext
 
   import Swoosh.Email
 
@@ -22,24 +24,37 @@ defmodule Mangalixir.Accounts.UserNotifier do
     end
   end
 
+  defp instructions_body(user, url, instructions, ignore_notice) do
+    """
+
+    ==============================
+
+    #{gettext("Hi %{email},", email: user.email)}
+
+    #{instructions}
+
+    #{url}
+
+    #{ignore_notice}
+
+    ==============================
+    """
+  end
+
   @doc """
   Deliver instructions to update a user email.
   """
   def deliver_update_email_instructions(user, url) do
-    deliver(user.email, "Update email instructions", """
-
-    ==============================
-
-    Hi #{user.email},
-
-    You can change your email by visiting the URL below:
-
-    #{url}
-
-    If you didn't request this change, please ignore this.
-
-    ==============================
-    """)
+    deliver(
+      user.email,
+      gettext("Update email instructions"),
+      instructions_body(
+        user,
+        url,
+        gettext("You can change your email by visiting the URL below:"),
+        gettext("If you didn't request this change, please ignore this.")
+      )
+    )
   end
 
   @doc """
@@ -53,36 +68,28 @@ defmodule Mangalixir.Accounts.UserNotifier do
   end
 
   defp deliver_magic_link_instructions(user, url) do
-    deliver(user.email, "Log in instructions", """
-
-    ==============================
-
-    Hi #{user.email},
-
-    You can log into your account by visiting the URL below:
-
-    #{url}
-
-    If you didn't request this email, please ignore this.
-
-    ==============================
-    """)
+    deliver(
+      user.email,
+      gettext("Log in instructions"),
+      instructions_body(
+        user,
+        url,
+        gettext("You can log into your account by visiting the URL below:"),
+        gettext("If you didn't request this email, please ignore this.")
+      )
+    )
   end
 
   defp deliver_confirmation_instructions(user, url) do
-    deliver(user.email, "Confirmation instructions", """
-
-    ==============================
-
-    Hi #{user.email},
-
-    You can confirm your account by visiting the URL below:
-
-    #{url}
-
-    If you didn't create an account with us, please ignore this.
-
-    ==============================
-    """)
+    deliver(
+      user.email,
+      gettext("Confirmation instructions"),
+      instructions_body(
+        user,
+        url,
+        gettext("You can confirm your account by visiting the URL below:"),
+        gettext("If you didn't create an account with us, please ignore this.")
+      )
+    )
   end
 end

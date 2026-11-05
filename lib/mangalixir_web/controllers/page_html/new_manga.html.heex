@@ -1,4 +1,10 @@
-<Layouts.app flash={@flash} current_scope={@current_scope} chrome={:admin} active="upload">
+<Layouts.app
+  flash={@flash}
+  current_scope={@current_scope}
+  locale_options={@locale_options}
+  chrome={:admin}
+  active="upload"
+>
   <div id="new-manga-page">
     <main class="page pt-2 sm:pt-4">
       <div class="mb-6 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
@@ -14,6 +20,10 @@
       <.form
         for={@form}
         id="manga-form"
+        data-multiselect-search={gettext("Search {label}")}
+        data-multiselect-any={gettext("options")}
+        data-multiselect-remove={gettext("Remove {option}")}
+        data-multiselect-empty={gettext("No options")}
         action={@form_action}
         method={@form_method}
         multipart

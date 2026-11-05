@@ -1,18 +1,22 @@
-<Layouts.app flash={@flash} current_scope={@current_scope} chrome={:auth}>
+<Layouts.app
+  flash={@flash}
+  current_scope={@current_scope}
+  locale_options={@locale_options}
+  chrome={:auth}
+>
   <main id="log-in-page">
-    <h1 class="text-2xl font-semibold tracking-tight">Log in</h1>
+    <h1 class="text-2xl font-semibold tracking-tight">{gettext("Log in")}</h1>
     <p class="mt-2 text-fg-soft">
       <%= if @current_scope do %>
-        You need to reauthenticate to perform sensitive actions on your account.
+        {gettext("You need to reauthenticate to perform sensitive actions on your account.")}
       <% else %>
-        Need an account?
+        {gettext("Need an account?")}
         <.link
           navigate={~p"/users/register"}
           class="font-semibold text-accent-soft transition-colors hover:text-fg"
         >
-          Register
+          {gettext("Register first")}
         </.link>
-        first.
       <% end %>
     </p>
 
@@ -21,10 +25,10 @@
       id="local-mail-adapter-notice"
       class="mt-6 rounded-lg bg-surface-2 p-4 text-sm text-fg-soft"
     >
-      Local mail adapter is active. Sent emails are in <.link
-        href="/dev/mailbox"
-        class="font-semibold text-accent-soft hover:text-fg"
-      >the mailbox page</.link>.
+      {gettext("Local mail adapter is active.")}
+      <.link href="/dev/mailbox" class="font-semibold text-accent-soft hover:text-fg">
+        {gettext("Open the mailbox to read sent emails.")}
+      </.link>
     </div>
 
     <.form
@@ -39,7 +43,7 @@
         field={@form[:email]}
         id="login_form_magic_email"
         type="email"
-        label="Email"
+        label={gettext("Email")}
         autocomplete="username"
         spellcheck="false"
         required
@@ -52,11 +56,11 @@
         type="submit"
         class="btn btn-primary w-full"
       >
-        Log in with email
+        {gettext("Log in with email")}
       </button>
     </.form>
 
-    <p class="my-6 text-center text-sm text-fg-faint">or with your password</p>
+    <p class="my-6 text-center text-sm text-fg-faint">{gettext("or with your password")}</p>
 
     <.form
       for={@form}
@@ -70,7 +74,7 @@
         field={@form[:email]}
         id="login_form_password_email"
         type="email"
-        label="Email"
+        label={gettext("Email")}
         autocomplete="username"
         spellcheck="false"
         required
@@ -80,7 +84,7 @@
       <.input
         field={@form[:password]}
         type="password"
-        label="Password"
+        label={gettext("Password")}
         autocomplete="current-password"
         spellcheck="false"
         class="field-input"
@@ -93,14 +97,14 @@
         value="true"
         class="btn btn-secondary w-full"
       >
-        Log in and stay logged in
+        {gettext("Log in and stay logged in")}
       </button>
       <button
         id="password-login-submit"
         type="submit"
         class="btn btn-secondary w-full"
       >
-        Log in only this time
+        {gettext("Log in only this time")}
       </button>
     </.form>
   </main>

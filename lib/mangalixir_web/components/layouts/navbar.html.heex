@@ -45,8 +45,8 @@
       </details>
     </div>
 
-    <div class="flex min-w-0 flex-1 items-center justify-end gap-2 lg:ml-auto">
-      <div class="w-full max-w-sm">
+    <div class="flex min-w-0 flex-1 items-center justify-end gap-2 lg:ml-auto lg:min-w-min">
+      <div class="w-full max-w-sm lg:min-w-40">
         <%= if @search != [] do %>
           {render_slot(@search)}
         <% else %>
@@ -63,7 +63,11 @@
         <.icon name="hero-shield-check-micro" class="size-4" />
         <span class="sr-only sm:not-sr-only">{gettext("Admin")}</span>
       </a>
-      <.user_menu :if={@current_scope} email={@current_scope.user.email} />
+      <.user_menu
+        :if={@current_scope}
+        email={@current_scope.user.email}
+        locale_options={@locale_options}
+      />
     </div>
   </nav>
 </header>

@@ -35,8 +35,12 @@ function availableOptions(select, selected, query) {
   })
 }
 
+function texts(select) {
+  return select.closest("[data-multiselect-search]").dataset
+}
+
 function labelFor(select) {
-  return select.closest("label")?.querySelector(".label")?.textContent?.trim() || "options"
+  return select.closest("label")?.querySelector(".label")?.textContent?.trim() || texts(select).multiselectAny
 }
 
 function syncSelected(select, selected) {
@@ -90,7 +94,7 @@ function initSelect(select) {
   const search = document.createElement("input")
   search.type = "search"
   search.className = classes.search
-  search.placeholder = `Search ${labelFor(select).toLowerCase()}`
+  search.placeholder = texts(select).multiselectSearch.replace("{label}", labelFor(select).toLowerCase())
   search.autocomplete = "off"
 
   const dropdown = document.createElement("div")
@@ -128,7 +132,7 @@ function initSelect(select) {
       label.textContent = option.text
 
       const remove = makeButton("x", classes.chipButton)
-      remove.setAttribute("aria-label", `Remove ${option.text}`)
+      remove.setAttribute("aria-label", texts(select).multiselectRemove.replace("{option}", option.text))
       remove.addEventListener("click", event => {
         event.stopPropagation()
         selected.delete(value)
@@ -151,7 +155,7 @@ function initSelect(select) {
     if (matches.length === 0) {
       const empty = document.createElement("p")
       empty.className = classes.empty
-      empty.textContent = "No options"
+      empty.textContent = texts(select).multiselectEmpty
       dropdown.append(empty)
       return
     }

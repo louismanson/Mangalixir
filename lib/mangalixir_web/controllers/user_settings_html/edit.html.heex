@@ -1,12 +1,19 @@
-<Layouts.app flash={@flash} current_scope={@current_scope} active="settings">
+<Layouts.app
+  flash={@flash}
+  current_scope={@current_scope}
+  locale_options={@locale_options}
+  active="settings"
+>
   <main id="settings-page">
     <section class="page pt-2 sm:pt-4">
       <div class="mb-6 flex items-center gap-4">
         <Layouts.user_avatar email={@current_scope.user.email} size={:lg} />
         <div>
-          <h1 class="text-3xl font-semibold tracking-tight sm:text-4xl">Account Settings</h1>
+          <h1 class="text-3xl font-semibold tracking-tight sm:text-4xl">
+            {gettext("Account Settings")}
+          </h1>
           <p class="mt-1 text-fg-soft">
-            Manage your account email address and password settings.
+            {gettext("Manage your account email address and password settings.")}
           </p>
         </div>
       </div>
@@ -14,9 +21,9 @@
       <div class="grid gap-2 lg:grid-cols-2">
         <section class="panel p-6 sm:p-8">
           <div>
-            <h2 class="font-semibold">Email address</h2>
+            <h2 class="font-semibold">{gettext("Email address")}</h2>
             <p class="mt-1 text-sm text-fg-soft">
-              A confirmation link will be sent before the new email becomes active.
+              {gettext("A confirmation link will be sent before the new email becomes active.")}
             </p>
           </div>
 
@@ -31,7 +38,7 @@
             <.input
               field={@email_form[:email]}
               type="email"
-              label="Email"
+              label={gettext("Email")}
               autocomplete="username"
               spellcheck="false"
               required
@@ -42,19 +49,21 @@
             <button
               id="change-email-submit"
               type="submit"
-              phx-disable-with="Changing..."
+              phx-disable-with={gettext("Changing...")}
               class="btn btn-primary"
             >
-              Change Email
+              {gettext("Change Email")}
             </button>
           </.form>
         </section>
 
         <section class="panel p-6 sm:p-8">
           <div>
-            <h2 class="font-semibold">Password</h2>
+            <h2 class="font-semibold">{gettext("Password")}</h2>
             <p class="mt-1 text-sm text-fg-soft">
-              Use at least six characters. Updating it will refresh your active session.
+              {gettext(
+                "Use at least six characters. Updating it will refresh your active session."
+              )}
             </p>
           </div>
 
@@ -69,7 +78,7 @@
             <.input
               field={@password_form[:password]}
               type="password"
-              label="New password"
+              label={gettext("New password")}
               autocomplete="new-password"
               spellcheck="false"
               required
@@ -79,7 +88,7 @@
             <.input
               field={@password_form[:password_confirmation]}
               type="password"
-              label="Confirm new password"
+              label={gettext("Confirm new password")}
               autocomplete="new-password"
               spellcheck="false"
               required
@@ -89,10 +98,10 @@
             <button
               id="save-password-submit"
               type="submit"
-              phx-disable-with="Changing..."
+              phx-disable-with={gettext("Changing...")}
               class="btn btn-secondary"
             >
-              Save Password
+              {gettext("Save Password")}
             </button>
           </.form>
         </section>
