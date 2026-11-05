@@ -113,7 +113,7 @@ const renderDropdown = (input, dropdown, suggestions) => {
   if (matches.length === 0) {
     const empty = document.createElement("p")
     empty.className = classes.empty
-    empty.textContent = "No matching fields"
+    empty.textContent = dropdown.closest("[data-manga-search-autocomplete]").dataset.emptyLabel
     dropdown.append(empty)
     return
   }

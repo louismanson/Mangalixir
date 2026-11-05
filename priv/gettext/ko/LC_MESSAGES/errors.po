@@ -1,0 +1,108 @@
+## "msgid"s in this file come from POT (.pot) files.
+###
+### Do not add, change, or remove "msgid"s manually here as
+### they're tied to the ones in the corresponding POT file
+### (with the same domain).
+###
+### Use "mix gettext.extract --merge" or "mix gettext.merge"
+### to merge POT files into PO files.
+msgid ""
+msgstr ""
+"Language: ko\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "must have the @ sign and no spaces"
+msgstr "@ 기호를 포함하고 공백이 없어야 합니다"
+
+msgid "did not change"
+msgstr "변경되지 않았습니다"
+
+msgid "does not match password"
+msgstr "비밀번호와 일치하지 않습니다"
+
+msgid "requires an original series"
+msgstr "원작 시리즈가 필요합니다"
+
+msgid "already exists for this series and language"
+msgstr "이 시리즈와 언어에 이미 존재합니다"
+
+msgid "can't be blank"
+msgstr "비워 둘 수 없습니다"
+
+msgid "has already been taken"
+msgstr "이미 사용 중입니다"
+
+msgid "is invalid"
+msgstr "올바르지 않습니다"
+
+msgid "must be accepted"
+msgstr "동의해야 합니다"
+
+msgid "has invalid format"
+msgstr "형식이 올바르지 않습니다"
+
+msgid "has an invalid entry"
+msgstr "잘못된 항목이 있습니다"
+
+msgid "is reserved"
+msgstr "예약되어 있습니다"
+
+msgid "does not match confirmation"
+msgstr "확인 값과 일치하지 않습니다"
+
+msgid "is still associated with this entry"
+msgstr "아직 이 항목과 연결되어 있습니다"
+
+msgid "are still associated with this entry"
+msgstr "아직 이 항목과 연결되어 있습니다"
+
+msgid "should have %{count} item(s)"
+msgid_plural "should have %{count} item(s)"
+msgstr[0] "항목이 %{count}개여야 합니다"
+
+msgid "should be %{count} character(s)"
+msgid_plural "should be %{count} character(s)"
+msgstr[0] "%{count}자여야 합니다"
+
+msgid "should be %{count} byte(s)"
+msgid_plural "should be %{count} byte(s)"
+msgstr[0] "%{count}바이트여야 합니다"
+
+msgid "should have at least %{count} item(s)"
+msgid_plural "should have at least %{count} item(s)"
+msgstr[0] "항목이 %{count}개 이상이어야 합니다"
+
+msgid "should be at least %{count} character(s)"
+msgid_plural "should be at least %{count} character(s)"
+msgstr[0] "%{count}자 이상이어야 합니다"
+
+msgid "should be at least %{count} byte(s)"
+msgid_plural "should be at least %{count} byte(s)"
+msgstr[0] "%{count}바이트 이상이어야 합니다"
+
+msgid "should have at most %{count} item(s)"
+msgid_plural "should have at most %{count} item(s)"
+msgstr[0] "항목이 %{count}개 이하여야 합니다"
+
+msgid "should be at most %{count} character(s)"
+msgid_plural "should be at most %{count} character(s)"
+msgstr[0] "%{count}자 이하여야 합니다"
+
+msgid "should be at most %{count} byte(s)"
+msgid_plural "should be at most %{count} byte(s)"
+msgstr[0] "%{count}바이트 이하여야 합니다"
+
+msgid "must be less than %{number}"
+msgstr "%{number}보다 작아야 합니다"
+
+msgid "must be greater than %{number}"
+msgstr "%{number}보다 커야 합니다"
+
+msgid "must be less than or equal to %{number}"
+msgstr "%{number} 이하여야 합니다"
+
+msgid "must be greater than or equal to %{number}"
+msgstr "%{number} 이상이어야 합니다"
+
+msgid "must be equal to %{number}"
+msgstr "%{number}와(과) 같아야 합니다"

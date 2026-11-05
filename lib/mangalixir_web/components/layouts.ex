@@ -23,7 +23,12 @@ defmodule MangalixirWeb.Layouts do
 
   ## Examples
 
-      <Layouts.app flash={@flash} current_scope={@current_scope} active="library">
+      <Layouts.app
+        flash={@flash}
+        current_scope={@current_scope}
+        locale_options={@locale_options}
+        active="library"
+      >
         <h1>Content</h1>
       </Layouts.app>
 
@@ -33,6 +38,10 @@ defmodule MangalixirWeb.Layouts do
   attr :current_scope, :map,
     default: nil,
     doc: "the current [scope](https://hexdocs.pm/phoenix/scopes.html)"
+
+  attr :locale_options, :list,
+    required: true,
+    doc: "the languages for the account menu, assigned by `MangalixirWeb.Locale`"
 
   attr :chrome, :atom, default: :site, values: [:site, :admin, :auth, :none]
   attr :active, :string, default: nil, doc: "the navigation entry to mark as current"
@@ -47,6 +56,7 @@ defmodule MangalixirWeb.Layouts do
   def app(assigns), do: site_layout(assigns)
 
   attr :current_scope, :map, default: nil
+  attr :locale_options, :list, required: true
   attr :active, :string, default: nil
   attr :search, :list, default: []
   attr :actions, :list, default: []
@@ -72,6 +82,7 @@ defmodule MangalixirWeb.Layouts do
   def user_avatar(assigns)
 
   attr :email, :string, required: true
+  attr :locale_options, :list, required: true
 
   def user_menu(assigns)
 

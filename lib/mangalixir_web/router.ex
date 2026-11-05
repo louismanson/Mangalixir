@@ -7,6 +7,7 @@ defmodule MangalixirWeb.Router do
     plug :accepts, ["html"]
     plug :fetch_session
     plug :fetch_live_flash
+    plug MangalixirWeb.Locale
     plug :put_root_layout, html: {MangalixirWeb.Layouts, :root}
     plug :protect_from_forgery
 

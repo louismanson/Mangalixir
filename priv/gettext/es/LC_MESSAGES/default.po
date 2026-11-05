@@ -1,0 +1,1694 @@
+## "msgid"s in this file come from POT (.pot) files.
+###
+### Do not add, change, or remove "msgid"s manually here as
+### they're tied to the ones in the corresponding POT file
+### (with the same domain).
+###
+### Use "mix gettext.extract --merge" or "mix gettext.merge"
+### to merge POT files into PO files.
+msgid ""
+msgstr ""
+"Language: es\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: lib/mangalixir_web/controllers/page_html/home.html.heex:103
+#: lib/mangalixir_web/controllers/page_html/home.html.heex:120
+#, elixir-autogen, elixir-format
+msgid "1 manga"
+msgid_plural "%{count} mangas"
+msgstr[0] "1 manga"
+msgstr[1] "%{count} mangas"
+
+#: lib/mangalixir_web/controllers/page_html/admin.html.heex:128
+#: lib/mangalixir_web/controllers/page_html/admin.html.heex:136
+#: lib/mangalixir_web/controllers/page_html/components/manga_card.html.heex:46
+#: lib/mangalixir_web/controllers/page_html/show_manga.html.heex:104
+#, elixir-autogen, elixir-format
+msgid "1 page"
+msgid_plural "%{count} pages"
+msgstr[0] "1 página"
+msgstr[1] "%{count} páginas"
+
+#: lib/mangalixir_web/components/core_components.ex:388
+#, elixir-autogen, elixir-format
+msgid "Actions"
+msgstr "Acciones"
+
+#: lib/mangalixir_web/components/layouts/admin_layout.html.heex:4
+#: lib/mangalixir_web/components/layouts/admin_layout.html.heex:6
+#: lib/mangalixir_web/components/layouts/admin_layout.html.heex:23
+#: lib/mangalixir_web/components/layouts/navbar.html.heex:64
+#, elixir-autogen, elixir-format
+msgid "Admin"
+msgstr "Admin"
+
+#: lib/mangalixir_web/components/layouts.ex:164
+#: lib/mangalixir_web/components/layouts.ex:176
+#, elixir-autogen, elixir-format
+msgid "Attempting to reconnect"
+msgstr "Intentando reconectar"
+
+#: lib/mangalixir_web/controllers/page_html/admin.html.heex:106
+#: lib/mangalixir_web/controllers/page_html/components/manga_card.html.heex:11
+#: lib/mangalixir_web/controllers/page_html/components/original_series_card.html.heex:11
+#: lib/mangalixir_web/controllers/page_html/home.html.heex:26
+#: lib/mangalixir_web/controllers/page_html/show_manga.html.heex:23
+#, elixir-autogen, elixir-format
+msgid "Cover for %{title}"
+msgstr "Portada de %{title}"
+
+#: lib/mangalixir_web/controllers/page_html/home.html.heex:222
+#, elixir-autogen, elixir-format
+msgid "Go to admin"
+msgstr "Ir a administración"
+
+#: lib/mangalixir_web/components/layouts.ex:107
+#: lib/mangalixir_web/controllers/page_html/home.html.heex:116
+#, elixir-autogen, elixir-format
+msgid "Library"
+msgstr "Biblioteca"
+
+#: lib/mangalixir_web/controllers/page_html/admin.html.heex:22
+#, elixir-autogen, elixir-format
+msgid "Mangas"
+msgstr "Mangas"
+
+#: lib/mangalixir_web/controllers/page_html.ex:88
+#: lib/mangalixir_web/controllers/page_html.ex:93
+#: lib/mangalixir_web/controllers/page_html.ex:103
+#: lib/mangalixir_web/controllers/page_html/show_manga.html.heex:152
+#: lib/mangalixir_web/controllers/page_html/show_manga.html.heex:166
+#: lib/mangalixir_web/controllers/page_html/show_manga.html.heex:176
+#: lib/mangalixir_web/controllers/page_html/show_manga.html.heex:201
+#: lib/mangalixir_web/controllers/page_html/show_manga.html.heex:215
+#, elixir-autogen, elixir-format
+msgid "N/A"
+msgstr "N/D"
+
+#: lib/mangalixir_web/controllers/page_controller.ex:177
+#: lib/mangalixir_web/controllers/page_controller.ex:239
+#: lib/mangalixir_web/controllers/page_controller.ex:256
+#: lib/mangalixir_web/controllers/page_html/admin.html.heex:11
+#: lib/mangalixir_web/controllers/page_html/admin.html.heex:68
+#, elixir-autogen, elixir-format
+msgid "New manga"
+msgstr "Nuevo manga"
+
+#: lib/mangalixir_web/controllers/page_html/admin.html.heex:31
+#: lib/mangalixir_web/controllers/page_html/admin.html.heex:89
+#: lib/mangalixir_web/controllers/page_html/manga_fields.html.heex:211
+#: lib/mangalixir_web/controllers/page_html/show_manga.html.heex:249
+#: lib/mangalixir_web/controllers/page_html/show_manga_page.html.heex:116
+#, elixir-autogen, elixir-format
+msgid "Pages"
+msgstr "Páginas"
+
+#: lib/mangalixir_web/controllers/page_html/admin.html.heex:58
+#, elixir-autogen, elixir-format
+msgid "Recent mangas"
+msgstr "Mangas recientes"
+
+#: lib/mangalixir_web/components/layouts.ex:171
+#, elixir-autogen, elixir-format
+msgid "Something went wrong!"
+msgstr "¡Algo salió mal!"
+
+#: lib/mangalixir_web/controllers/page_html/admin.html.heex:125
+#: lib/mangalixir_web/controllers/page_html/components/manga_card.html.heex:44
+#, elixir-autogen, elixir-format
+msgid "Unknown author"
+msgstr "Autor desconocido"
+
+#: lib/mangalixir_web/components/layouts.ex:159
+#, elixir-autogen, elixir-format
+msgid "We can't find the internet"
+msgstr "No encontramos conexión a internet"
+
+#: lib/mangalixir_web/controllers/page_html/home.html.heex:211
+#, elixir-autogen, elixir-format
+msgid "When you upload mangas from the admin panel, they will appear here for reading and browsing."
+msgstr "Cuando subas mangas desde el panel de administración, aparecerán aquí para leerlos y explorarlos."
+
+#: lib/mangalixir_web/components/core_components.ex:71
+#, elixir-autogen, elixir-format
+msgid "close"
+msgstr "cerrar"
+
+#: lib/mangalixir_web/controllers/page_html/manga_fields.html.heex:118
+#, elixir-autogen, elixir-format
+msgid "%{first}–%{last} of %{total}"
+msgstr "%{first}–%{last} de %{total}"
+
+#: lib/mangalixir_web/controllers/page_html/components/manga_card.html.heex:37
+#, elixir-autogen, elixir-format
+msgid "+%{count} more"
+msgstr "+%{count} más"
+
+#: lib/mangalixir_web/controllers/page_html.ex:360
+#, elixir-autogen, elixir-format
+msgid "1 artist"
+msgid_plural "%{count} artists"
+msgstr[0] "1 artista"
+msgstr[1] "%{count} artistas"
+
+#: lib/mangalixir_web/controllers/page_html/admin_original_series.html.heex:71
+#: lib/mangalixir_web/controllers/page_html/components/original_series_card.html.heex:17
+#, elixir-autogen, elixir-format
+msgid "1 chapter"
+msgid_plural "%{count} chapters"
+msgstr[0] "1 capítulo"
+msgstr[1] "%{count} capítulos"
+
+#: lib/mangalixir_web/controllers/page_html.ex:370
+#, elixir-autogen, elixir-format
+msgid "1 character"
+msgid_plural "%{count} characters"
+msgstr[0] "1 personaje"
+msgstr[1] "%{count} personajes"
+
+#: lib/mangalixir_web/controllers/page_html.ex:363
+#, elixir-autogen, elixir-format
+msgid "1 circle"
+msgid_plural "%{count} circles"
+msgstr[0] "1 círculo"
+msgstr[1] "%{count} círculos"
+
+#: lib/mangalixir_web/controllers/page_html.ex:367
+#, elixir-autogen, elixir-format
+msgid "1 language"
+msgid_plural "%{count} languages"
+msgstr[0] "1 idioma"
+msgstr[1] "%{count} idiomas"
+
+#: lib/mangalixir_web/controllers/page_controller.ex:280
+#, elixir-autogen, elixir-format
+msgid "1 manga imported successfully."
+msgid_plural "%{count} mangas imported successfully."
+msgstr[0] "1 manga importado correctamente."
+msgstr[1] "%{count} mangas importados correctamente."
+
+#: lib/mangalixir_web/controllers/page_controller.ex:293
+#, elixir-autogen, elixir-format
+msgid "1 manga imported successfully. %{skipped_count} folder skipped."
+msgid_plural "%{count} mangas imported successfully. %{skipped_count} folders skipped."
+msgstr[0] "1 manga importado correctamente. Carpetas omitidas: %{skipped_count}."
+msgstr[1] "%{count} mangas importados correctamente. Carpetas omitidas: %{skipped_count}."
+
+#: lib/mangalixir_web/controllers/page_html/home.html.heex:38
+#, elixir-autogen, elixir-format
+msgid "1 original chapter"
+msgid_plural "%{count} original chapters"
+msgstr[0] "1 capítulo original"
+msgstr[1] "%{count} capítulos originales"
+
+#: lib/mangalixir_web/controllers/page_html.ex:375
+#, elixir-autogen, elixir-format
+msgid "1 original series"
+msgid_plural "%{count} original series"
+msgstr[0] "1 serie original"
+msgstr[1] "%{count} series originales"
+
+#: lib/mangalixir_web/controllers/page_html/admin_original_series.html.heex:71
+#: lib/mangalixir_web/controllers/page_html/home.html.heex:48
+#, elixir-autogen, elixir-format
+msgid "1 parody"
+msgid_plural "%{count} parodies"
+msgstr[0] "1 parodia"
+msgstr[1] "%{count} parodias"
+
+#: lib/mangalixir_web/controllers/page_html.ex:372
+#: lib/mangalixir_web/controllers/page_html/home.html.heex:122
+#, elixir-autogen, elixir-format
+msgid "1 series"
+msgid_plural "%{count} series"
+msgstr[0] "1 serie"
+msgstr[1] "%{count} series"
+
+#: lib/mangalixir_web/controllers/page_html.ex:362
+#, elixir-autogen, elixir-format
+msgid "1 tag"
+msgid_plural "%{count} tags"
+msgstr[0] "1 etiqueta"
+msgstr[1] "%{count} etiquetas"
+
+#: lib/mangalixir_web/controllers/page_html.ex:364
+#, elixir-autogen, elixir-format
+msgid "1 type"
+msgid_plural "%{count} types"
+msgstr[0] "1 tipo"
+msgstr[1] "%{count} tipos"
+
+#: lib/mangalixir_web/controllers/page_html.ex:378
+#, elixir-autogen, elixir-format
+msgid "1 value"
+msgid_plural "%{count} values"
+msgstr[0] "1 valor"
+msgstr[1] "%{count} valores"
+
+#: lib/mangalixir_web/controllers/user_settings_html/edit.html.heex:26
+#, elixir-autogen, elixir-format
+msgid "A confirmation link will be sent before the new email becomes active."
+msgstr "Enviaremos un enlace de confirmación antes de activar el nuevo correo."
+
+#: lib/mangalixir_web/controllers/user_settings_controller.ex:32
+#, elixir-autogen, elixir-format
+msgid "A link to confirm your email change has been sent to the new address."
+msgstr "Enviamos a la nueva dirección un enlace para confirmar el cambio de correo."
+
+#: lib/mangalixir_web/controllers/user_settings_html/edit.html.heex:13
+#, elixir-autogen, elixir-format
+msgid "Account Settings"
+msgstr "Configuración de la cuenta"
+
+#: lib/mangalixir_web/components/layouts/user_menu.html.heex:3
+#, elixir-autogen, elixir-format
+msgid "Account menu"
+msgstr "Menú de la cuenta"
+
+#: lib/mangalixir_web/components/layouts/user_menu.html.heex:11
+#, elixir-autogen, elixir-format
+msgid "Account settings"
+msgstr "Configuración de la cuenta"
+
+#: lib/mangalixir_web/controllers/page_html/manga_fields.html.heex:46
+#: lib/mangalixir_web/controllers/page_html/manga_fields.html.heex:80
+#, elixir-autogen, elixir-format
+msgid "Add %{kind}"
+msgstr "Agregar %{kind}"
+
+#: lib/mangalixir_web/controllers/page_html/manga_fields.html.heex:141
+#, elixir-autogen, elixir-format
+msgid "Add the first one with the form."
+msgstr "Agrega el primero con el formulario."
+
+#: lib/mangalixir_web/controllers/page_html/home.html.heex:107
+#, elixir-autogen, elixir-format
+msgid "All %{kind}"
+msgstr "Ver %{kind}"
+
+#: lib/mangalixir_web/controllers/page_html/home.html.heex:164
+#, elixir-autogen, elixir-format
+msgid "All mangas"
+msgstr "Todos los mangas"
+
+#: lib/mangalixir_web/controllers/user_registration_html/new.html.heex:10
+#, elixir-autogen, elixir-format
+msgid "Already registered?"
+msgstr "¿Ya tienes cuenta?"
+
+#: lib/mangalixir_web/controllers/page_html/new_manga.html.heex:45
+#, elixir-autogen, elixir-format
+msgid "Alternative title"
+msgstr "Título alternativo"
+
+#: lib/mangalixir_web/controllers/user_registration_controller.ex:26
+#, elixir-autogen, elixir-format
+msgid "An email was sent to %{email}, please access it to confirm your account."
+msgstr "Enviamos un correo a %{email}; ábrelo para confirmar tu cuenta."
+
+#: lib/mangalixir_web/controllers/page_html/import_mangas.html.heex:136
+#, elixir-autogen, elixir-format
+msgid "An optional"
+msgstr "Un archivo opcional"
+
+#: lib/mangalixir_web/controllers/page_controller.ex:494
+#, elixir-autogen, elixir-format
+msgid "Artist"
+msgstr "Artista"
+
+#: lib/mangalixir_web/components/layouts.ex:110
+#: lib/mangalixir_web/controllers/page_html.ex:310
+#: lib/mangalixir_web/controllers/page_html/new_manga.html.heex:141
+#: lib/mangalixir_web/controllers/page_html/show_manga.html.heex:150
+#, elixir-autogen, elixir-format
+msgid "Artists"
+msgstr "Artistas"
+
+#: lib/mangalixir_web/controllers/page_html/new_manga.html.heex:190
+#, elixir-autogen, elixir-format
+msgid "Artists are taken from the original series author when it has one."
+msgstr "Los artistas se toman del autor de la serie original, si tiene uno."
+
+#: lib/mangalixir_web/controllers/page_html/components/original_series_form_fields.html.heex:24
+#, elixir-autogen, elixir-format
+msgid "Author"
+msgstr "Autor"
+
+#: lib/mangalixir_web/components/layouts/site_footer.html.heex:9
+#, elixir-autogen, elixir-format
+msgid "Back to top"
+msgstr "Volver arriba"
+
+#: lib/mangalixir_web/controllers/page_html/admin_original_series.html.heex:14
+#, elixir-autogen, elixir-format
+msgid "Base works that official chapters belong to. Mangas whose Series field references it by name are linked automatically as parodies once it exists."
+msgstr "Obras base a las que pertenecen los capítulos oficiales. Los mangas cuyo campo Serie la mencione por nombre se vinculan automáticamente como parodias en cuanto exista."
+
+#: lib/mangalixir_web/components/layouts.ex:128
+#: lib/mangalixir_web/controllers/page_html/admin.html.heex:77
+#, elixir-autogen, elixir-format
+msgid "Bulk import"
+msgstr "Importación masiva"
+
+#: lib/mangalixir_web/controllers/page_html/home.html.heex:55
+#, elixir-autogen, elixir-format
+msgid "By %{author}"
+msgstr "Por %{author}"
+
+#: lib/mangalixir_web/controllers/page_html/edit_original_series.html.heex:40
+#: lib/mangalixir_web/controllers/page_html/import_mangas.html.heex:102
+#: lib/mangalixir_web/controllers/page_html/new_manga.html.heex:241
+#, elixir-autogen, elixir-format
+msgid "Cancel"
+msgstr "Cancelar"
+
+#: lib/mangalixir_web/controllers/user_settings_html/edit.html.heex:55
+#, elixir-autogen, elixir-format
+msgid "Change Email"
+msgstr "Cambiar correo"
+
+#: lib/mangalixir_web/controllers/user_settings_html/edit.html.heex:52
+#: lib/mangalixir_web/controllers/user_settings_html/edit.html.heex:101
+#, elixir-autogen, elixir-format
+msgid "Changing..."
+msgstr "Cambiando..."
+
+#: lib/mangalixir_web/controllers/page_html.ex:223
+#, elixir-autogen, elixir-format
+msgid "Chapter"
+msgstr "Capítulo"
+
+#: lib/mangalixir_web/controllers/page_html.ex:254
+#: lib/mangalixir_web/controllers/page_html.ex:258
+#, elixir-autogen, elixir-format
+msgid "Chapter %{number}"
+msgstr "Capítulo %{number}"
+
+#: lib/mangalixir_web/controllers/page_html.ex:220
+#: lib/mangalixir_web/controllers/page_html/show_manga.html.heex:73
+#, elixir-autogen, elixir-format
+msgid "Chapter %{num}"
+msgstr "Capítulo %{num}"
+
+#: lib/mangalixir_web/controllers/page_html/new_manga.html.heex:198
+#, elixir-autogen, elixir-format
+msgid "Chapter number"
+msgstr "Número de capítulo"
+
+#: lib/mangalixir_web/controllers/page_html/home.html.heex:196
+#, elixir-autogen, elixir-format
+msgid "Chapters uploaded for this series will appear here."
+msgstr "Los capítulos subidos para esta serie aparecerán aquí."
+
+#: lib/mangalixir_web/controllers/page_controller.ex:499
+#, elixir-autogen, elixir-format
+msgid "Character"
+msgstr "Personaje"
+
+#: lib/mangalixir_web/components/layouts.ex:118
+#: lib/mangalixir_web/controllers/page_html.ex:315
+#: lib/mangalixir_web/controllers/page_html/new_manga.html.heex:161
+#: lib/mangalixir_web/controllers/page_html/show_manga.html.heex:213
+#, elixir-autogen, elixir-format
+msgid "Characters"
+msgstr "Personajes"
+
+#: lib/mangalixir_web/controllers/page_html/import_mangas.html.heex:68
+#, elixir-autogen, elixir-format
+msgid "Choose an original series to import every folder as one of its chapters. The chapter number is read from folder names such as Chapter 5 or Capítulo 5."
+msgstr "Elige una serie original para importar cada carpeta como uno de sus capítulos. El número de capítulo se lee de nombres de carpeta como Chapter 5 o Capítulo 5."
+
+#: lib/mangalixir_web/controllers/page_html/import_mangas.html.heex:14
+#, elixir-autogen, elixir-format
+msgid "Choose one parent folder. Every folder inside it becomes its own manga, read with the same info.txt metadata."
+msgstr "Elige una carpeta principal. Cada carpeta que contenga se convierte en su propio manga y se lee con los mismos metadatos de info.txt."
+
+#: lib/mangalixir_web/controllers/user_session_html/confirm.html.heex:12
+#, elixir-autogen, elixir-format
+msgid "Choose whether this device should keep your session after you continue."
+msgstr "Elige si este dispositivo debe mantener tu sesión al continuar."
+
+#: lib/mangalixir_web/controllers/page_controller.ex:496
+#: lib/mangalixir_web/controllers/page_html/new_manga.html.heex:132
+#: lib/mangalixir_web/controllers/page_html/show_manga.html.heex:164
+#, elixir-autogen, elixir-format
+msgid "Circle"
+msgstr "Círculo"
+
+#: lib/mangalixir_web/components/layouts.ex:111
+#: lib/mangalixir_web/controllers/page_html.ex:312
+#, elixir-autogen, elixir-format
+msgid "Circles"
+msgstr "Círculos"
+
+#: lib/mangalixir_web/controllers/page_html/home.html.heex:138
+#, elixir-autogen, elixir-format
+msgid "Clear"
+msgstr "Limpiar"
+
+#: lib/mangalixir_web/components/manga_components/manga_search.html.heex:30
+#: lib/mangalixir_web/controllers/page_html/home.html.heex:217
+#: lib/mangalixir_web/controllers/page_html/manga_fields.html.heex:145
+#, elixir-autogen, elixir-format
+msgid "Clear search"
+msgstr "Limpiar búsqueda"
+
+#: lib/mangalixir_web/controllers/user_session_html/confirm.html.heex:40
+#, elixir-autogen, elixir-format
+msgid "Confirm and log in only this time"
+msgstr "Confirmar e iniciar sesión solo esta vez"
+
+#: lib/mangalixir_web/controllers/user_session_html/confirm.html.heex:32
+#, elixir-autogen, elixir-format
+msgid "Confirm and stay logged in"
+msgstr "Confirmar y mantener la sesión iniciada"
+
+#: lib/mangalixir_web/controllers/user_settings_html/edit.html.heex:91
+#, elixir-autogen, elixir-format
+msgid "Confirm new password"
+msgstr "Confirma la nueva contraseña"
+
+#: lib/mangalixir/accounts/user_notifier.ex:86
+#, elixir-autogen, elixir-format
+msgid "Confirmation instructions"
+msgstr "Instrucciones de confirmación"
+
+#: lib/mangalixir_web/controllers/user_session_html/confirm.html.heex:29
+#: lib/mangalixir_web/controllers/user_session_html/confirm.html.heex:37
+#, elixir-autogen, elixir-format
+msgid "Confirming..."
+msgstr "Confirmando..."
+
+#: lib/mangalixir_web/controllers/page_html/show_manga.html.heex:145
+#, elixir-autogen, elixir-format
+msgid "Continue"
+msgstr "Continuar"
+
+#: lib/mangalixir_web/controllers/page_html/home.html.heex:136
+#, elixir-autogen, elixir-format
+msgid "Continue reading"
+msgstr "Seguir leyendo"
+
+#: lib/mangalixir_web/controllers/page_html/show_manga.html.heex:142
+#, elixir-autogen, elixir-format
+msgid "Continue · page %{page}"
+msgstr "Continuar · página %{page}"
+
+#: lib/mangalixir_web/controllers/page_html/admin.html.heex:85
+#, elixir-autogen, elixir-format
+msgid "Cover"
+msgstr "Portada"
+
+#: lib/mangalixir_web/controllers/page_html/manga_field_values.html.heex:76
+#, elixir-autogen, elixir-format
+msgid "Cover for %{name}"
+msgstr "Portada de %{name}"
+
+#: lib/mangalixir_web/controllers/page_html/components/original_series_form_fields.html.heex:57
+#, elixir-autogen, elixir-format
+msgid "Cover image"
+msgstr "Imagen de portada"
+
+#: lib/mangalixir_web/controllers/page_html.ex:358
+#, elixir-autogen, elixir-format
+msgid "Create %{kind}"
+msgstr "Crear %{kind}"
+
+#: lib/mangalixir_web/controllers/page_html.ex:345
+#, elixir-autogen, elixir-format
+msgid "Create %{kind} fields from the admin catalog to make them available here."
+msgstr "Crea campos de %{kind} desde el catálogo de administración para que estén disponibles aquí."
+
+#: lib/mangalixir_web/controllers/user_registration_html/new.html.heex:43
+#, elixir-autogen, elixir-format
+msgid "Create an account"
+msgstr "Crear una cuenta"
+
+#: lib/mangalixir_web/controllers/page_html.ex:350
+#, elixir-autogen, elixir-format
+msgid "Create artists"
+msgstr "Crear artistas"
+
+#: lib/mangalixir_web/controllers/page_html.ex:355
+#, elixir-autogen, elixir-format
+msgid "Create characters"
+msgstr "Crear personajes"
+
+#: lib/mangalixir_web/controllers/page_html.ex:352
+#, elixir-autogen, elixir-format
+msgid "Create circles"
+msgstr "Crear círculos"
+
+#: lib/mangalixir_web/controllers/page_html.ex:354
+#, elixir-autogen, elixir-format
+msgid "Create languages"
+msgstr "Crear idiomas"
+
+#: lib/mangalixir_web/controllers/page_html/admin_original_series.html.heex:43
+#, elixir-autogen, elixir-format
+msgid "Create one to group its official chapters and the parodies that reference it."
+msgstr "Crea una para agrupar sus capítulos oficiales y las parodias que la mencionan."
+
+#: lib/mangalixir_web/controllers/page_html.ex:357
+#: lib/mangalixir_web/controllers/page_html/admin_original_series.html.heex:29
+#: lib/mangalixir_web/controllers/page_html/admin_original_series.html.heex:32
+#, elixir-autogen, elixir-format
+msgid "Create original series"
+msgstr "Crear serie original"
+
+#: lib/mangalixir_web/controllers/page_html.ex:356
+#, elixir-autogen, elixir-format
+msgid "Create series"
+msgstr "Crear series"
+
+#: lib/mangalixir_web/controllers/page_html.ex:351
+#, elixir-autogen, elixir-format
+msgid "Create tags"
+msgstr "Crear etiquetas"
+
+#: lib/mangalixir_web/controllers/page_html.ex:353
+#, elixir-autogen, elixir-format
+msgid "Create types"
+msgstr "Crear tipos"
+
+#: lib/mangalixir_web/controllers/user_registration_html/new.html.heex:40
+#, elixir-autogen, elixir-format
+msgid "Creating account..."
+msgstr "Creando cuenta..."
+
+#: lib/mangalixir_web/controllers/page_html/components/original_series_form_fields.html.heex:43
+#, elixir-autogen, elixir-format
+msgid "Current cover"
+msgstr "Portada actual"
+
+#: lib/mangalixir_web/components/layouts.ex:126
+#: lib/mangalixir_web/controllers/page_html/admin.html.heex:16
+#, elixir-autogen, elixir-format
+msgid "Dashboard"
+msgstr "Panel"
+
+#: lib/mangalixir_web/controllers/page_html/admin.html.heex:160
+#: lib/mangalixir_web/controllers/page_html/admin.html.heex:161
+#, elixir-autogen, elixir-format
+msgid "Delete"
+msgstr "Eliminar"
+
+#: lib/mangalixir_web/controllers/page_html/manga_fields.html.heex:198
+#, elixir-autogen, elixir-format
+msgid "Delete %{name}"
+msgstr "Eliminar %{name}"
+
+#: lib/mangalixir_web/controllers/page_html/manga_fields.html.heex:196
+#, elixir-autogen, elixir-format
+msgid "Delete field"
+msgstr "Eliminar campo"
+
+#: lib/mangalixir_web/controllers/page_html/manga_fields.html.heex:194
+#, elixir-autogen, elixir-format
+msgid "Delete this field from the catalog?"
+msgstr "¿Eliminar este campo del catálogo?"
+
+#: lib/mangalixir_web/controllers/page_html/admin.html.heex:158
+#, elixir-autogen, elixir-format
+msgid "Delete this manga entry?"
+msgstr "¿Eliminar este manga?"
+
+#: lib/mangalixir_web/controllers/page_html/components/original_series_form_fields.html.heex:74
+#: lib/mangalixir_web/controllers/page_html/new_manga.html.heex:53
+#, elixir-autogen, elixir-format
+msgid "Description"
+msgstr "Descripción"
+
+#: lib/mangalixir_web/controllers/page_html/components/original_series_form_fields.html.heex:18
+#, elixir-autogen, elixir-format
+msgid "Display title"
+msgstr "Título visible"
+
+#: lib/mangalixir_web/controllers/page_html/admin.html.heex:144
+#: lib/mangalixir_web/controllers/page_html/admin.html.heex:147
+#: lib/mangalixir_web/controllers/page_html/admin_original_series.html.heex:91
+#, elixir-autogen, elixir-format
+msgid "Edit"
+msgstr "Editar"
+
+#: lib/mangalixir_web/controllers/page_html/edit_original_series.html.heex:22
+#, elixir-autogen, elixir-format
+msgid "Edit %{title}"
+msgstr "Editar %{title}"
+
+#: lib/mangalixir_web/controllers/page_controller.ex:378
+#: lib/mangalixir_web/controllers/page_controller.ex:405
+#: lib/mangalixir_web/controllers/page_controller.ex:420
+#, elixir-autogen, elixir-format
+msgid "Edit manga"
+msgstr "Editar manga"
+
+#: lib/mangalixir_web/controllers/user_registration_html/new.html.heex:28
+#: lib/mangalixir_web/controllers/user_session_html/new.html.heex:46
+#: lib/mangalixir_web/controllers/user_session_html/new.html.heex:77
+#: lib/mangalixir_web/controllers/user_settings_html/edit.html.heex:41
+#, elixir-autogen, elixir-format
+msgid "Email"
+msgstr "Correo electrónico"
+
+#: lib/mangalixir_web/controllers/user_settings_html/edit.html.heex:24
+#, elixir-autogen, elixir-format
+msgid "Email address"
+msgstr "Correo electrónico"
+
+#: lib/mangalixir_web/controllers/user_settings_controller.ex:66
+#, elixir-autogen, elixir-format
+msgid "Email change link is invalid or it has expired."
+msgstr "El enlace para cambiar el correo no es válido o ya caducó."
+
+#: lib/mangalixir_web/controllers/user_settings_controller.ex:61
+#, elixir-autogen, elixir-format
+msgid "Email changed successfully."
+msgstr "Correo cambiado correctamente."
+
+#: lib/mangalixir_web/controllers/page_html.ex:283
+#: lib/mangalixir_web/controllers/page_html/manga_fields.html.heex:72
+#, elixir-autogen, elixir-format
+msgid "Female"
+msgstr "Femenino"
+
+#: lib/mangalixir_web/controllers/page_controller.ex:478
+#, elixir-autogen, elixir-format
+msgid "Female: %{name}"
+msgstr "Femenino: %{name}"
+
+#: lib/mangalixir_web/controllers/page_controller.ex:198
+#, elixir-autogen, elixir-format
+msgid "Field created successfully."
+msgstr "Campo creado correctamente."
+
+#: lib/mangalixir_web/controllers/page_controller.ex:217
+#, elixir-autogen, elixir-format
+msgid "Field deleted successfully."
+msgstr "Campo eliminado correctamente."
+
+#: lib/mangalixir_web/controllers/page_html/manga_field_values.html.heex:25
+#, elixir-autogen, elixir-format
+msgid "Filter"
+msgstr "Filtrar"
+
+#: lib/mangalixir_web/controllers/page_html/manga_field_values.html.heex:30
+#, elixir-autogen, elixir-format
+msgid "Filter %{kind}"
+msgstr "Filtrar %{kind}"
+
+#: lib/mangalixir_web/controllers/page_html.ex:211
+#: lib/mangalixir_web/controllers/page_html/new_manga.html.heex:229
+#: lib/mangalixir_web/controllers/page_html/show_manga.html.heex:107
+#, elixir-autogen, elixir-format
+msgid "Finished"
+msgstr "Finalizado"
+
+#: lib/mangalixir_web/controllers/page_html/manga_fields.html.heex:68
+#, elixir-autogen, elixir-format
+msgid "Gender"
+msgstr "Género"
+
+#: lib/mangalixir_web/controllers/page_html.ex:285
+#, elixir-autogen, elixir-format
+msgid "General"
+msgstr "General"
+
+#: lib/mangalixir_web/controllers/page_html/manga_fields.html.heex:70
+#, elixir-autogen, elixir-format
+msgid "General tag"
+msgstr "Etiqueta general"
+
+#: lib/mangalixir/accounts/user_notifier.ex:32
+#, elixir-autogen, elixir-format
+msgid "Hi %{email},"
+msgstr "Hola, %{email}:"
+
+#: lib/mangalixir_web/controllers/page_html/import_mangas.html.heex:118
+#, elixir-autogen, elixir-format
+msgid "How the folder is read"
+msgstr "Cómo se lee la carpeta"
+
+#: lib/mangalixir/accounts/user_notifier.ex:91
+#, elixir-autogen, elixir-format
+msgid "If you didn't create an account with us, please ignore this."
+msgstr "Si no creaste una cuenta con nosotros, ignora este mensaje."
+
+#: lib/mangalixir/accounts/user_notifier.ex:55
+#, elixir-autogen, elixir-format
+msgid "If you didn't request this change, please ignore this."
+msgstr "Si no solicitaste este cambio, ignora este mensaje."
+
+#: lib/mangalixir/accounts/user_notifier.ex:78
+#, elixir-autogen, elixir-format
+msgid "If you didn't request this email, please ignore this."
+msgstr "Si no solicitaste este correo, ignora este mensaje."
+
+#: lib/mangalixir_web/controllers/user_session_controller.ex:61
+#, elixir-autogen, elixir-format
+msgid "If your email is in our system, you will receive instructions for logging in shortly."
+msgstr "Si tu correo está en nuestro sistema, en breve recibirás instrucciones para iniciar sesión."
+
+#: lib/mangalixir_web/controllers/page_html/import_mangas.html.heex:63
+#, elixir-autogen, elixir-format
+msgid "Import as official chapters of"
+msgstr "Importar como capítulos oficiales de"
+
+#: lib/mangalixir_web/controllers/page_html/import_mangas.html.heex:112
+#, elixir-autogen, elixir-format
+msgid "Import mangas"
+msgstr "Importar mangas"
+
+#: lib/mangalixir_web/controllers/page_html/import_mangas.html.heex:11
+#, elixir-autogen, elixir-format
+msgid "Import many mangas"
+msgstr "Importar varios mangas"
+
+#: lib/mangalixir_web/controllers/page_html/import_mangas.html.heex:83
+#, elixir-autogen, elixir-format
+msgid "Importing mangas. Keep this page open."
+msgstr "Importando mangas. Mantén esta página abierta."
+
+#: lib/mangalixir_web/controllers/page_html/import_mangas.html.heex:109
+#, elixir-autogen, elixir-format
+msgid "Importing..."
+msgstr "Importando..."
+
+#: lib/mangalixir_web/controllers/user_session_controller.ex:46
+#, elixir-autogen, elixir-format
+msgid "Invalid email or password"
+msgstr "Correo o contraseña incorrectos"
+
+#: lib/mangalixir_web/controllers/page_html/manga_fields.html.heex:49
+#, elixir-autogen, elixir-format
+msgid "It becomes available when uploading or editing mangas."
+msgstr "Estará disponible al subir o editar mangas."
+
+#: lib/mangalixir_web/controllers/page_html/components/original_series_form_fields.html.heex:65
+#, elixir-autogen, elixir-format
+msgid "JPG, PNG, GIF, WebP or AVIF."
+msgstr "JPG, PNG, GIF, WebP o AVIF."
+
+#: lib/mangalixir_web/controllers/user_session_html/confirm.html.heex:71
+#, elixir-autogen, elixir-format
+msgid "Keep me logged in on this device"
+msgstr "Mantener la sesión iniciada en este dispositivo"
+
+#: lib/mangalixir_web/components/layouts/user_menu.html.heex:19
+#: lib/mangalixir_web/controllers/page_controller.ex:498
+#: lib/mangalixir_web/controllers/page_html/admin.html.heex:88
+#: lib/mangalixir_web/controllers/page_html/new_manga.html.heex:122
+#, elixir-autogen, elixir-format
+msgid "Language"
+msgstr "Idioma"
+
+#: lib/mangalixir_web/components/layouts.ex:119
+#: lib/mangalixir_web/controllers/page_html.ex:314
+#, elixir-autogen, elixir-format
+msgid "Languages"
+msgstr "Idiomas"
+
+#: lib/mangalixir_web/controllers/page_html/components/original_series_form_fields.html.heex:63
+#, elixir-autogen, elixir-format
+msgid "Leave empty to keep the current cover."
+msgstr "Déjalo vacío para conservar la portada actual."
+
+#: lib/mangalixir_web/controllers/page_html/new_manga.html.heex:76
+#, elixir-autogen, elixir-format
+msgid "Leave this empty to keep the current pages. Select a new folder to replace them."
+msgstr "Déjalo vacío para conservar las páginas actuales. Selecciona una carpeta nueva para reemplazarlas."
+
+#: lib/mangalixir_web/controllers/page_controller.ex:182
+#: lib/mangalixir_web/controllers/page_controller.ex:246
+#: lib/mangalixir_web/controllers/page_controller.ex:263
+#, elixir-autogen, elixir-format
+msgid "Load manga"
+msgstr "Cargar manga"
+
+#: lib/mangalixir_web/controllers/page_controller.ex:179
+#: lib/mangalixir_web/controllers/page_controller.ex:241
+#: lib/mangalixir_web/controllers/page_controller.ex:258
+#, elixir-autogen, elixir-format
+msgid "Load the manga metadata and select the folder that contains its image pages."
+msgstr "Carga los metadatos del manga y selecciona la carpeta que contiene sus páginas."
+
+#: lib/mangalixir_web/controllers/user_session_html/new.html.heex:28
+#, elixir-autogen, elixir-format
+msgid "Local mail adapter is active."
+msgstr "El adaptador de correo local está activo."
+
+#: lib/mangalixir_web/controllers/user_session_html/confirm.html.heex:60
+#: lib/mangalixir_web/controllers/user_session_html/new.html.heex:8
+#, elixir-autogen, elixir-format
+msgid "Log in"
+msgstr "Iniciar sesión"
+
+#: lib/mangalixir_web/controllers/user_session_html/new.html.heex:100
+#, elixir-autogen, elixir-format
+msgid "Log in and stay logged in"
+msgstr "Iniciar sesión y mantenerla iniciada"
+
+#: lib/mangalixir/accounts/user_notifier.ex:73
+#, elixir-autogen, elixir-format
+msgid "Log in instructions"
+msgstr "Instrucciones para iniciar sesión"
+
+#: lib/mangalixir_web/controllers/user_session_html/new.html.heex:107
+#, elixir-autogen, elixir-format
+msgid "Log in only this time"
+msgstr "Iniciar sesión solo esta vez"
+
+#: lib/mangalixir_web/controllers/user_registration_html/new.html.heex:15
+#, elixir-autogen, elixir-format
+msgid "Log in to your account now"
+msgstr "Inicia sesión en tu cuenta"
+
+#: lib/mangalixir_web/controllers/user_session_html/new.html.heex:59
+#, elixir-autogen, elixir-format
+msgid "Log in with email"
+msgstr "Iniciar sesión con correo"
+
+#: lib/mangalixir_web/controllers/user_session_html/confirm.html.heex:79
+#, elixir-autogen, elixir-format
+msgid "Log me in only this time"
+msgstr "Iniciar sesión solo esta vez"
+
+#: lib/mangalixir_web/components/layouts/user_menu.html.heex:55
+#, elixir-autogen, elixir-format
+msgid "Log out"
+msgstr "Cerrar sesión"
+
+#: lib/mangalixir_web/controllers/user_session_controller.ex:87
+#, elixir-autogen, elixir-format
+msgid "Logged out successfully."
+msgstr "Sesión cerrada correctamente."
+
+#: lib/mangalixir_web/controllers/user_session_html/confirm.html.heex:57
+#: lib/mangalixir_web/controllers/user_session_html/confirm.html.heex:68
+#: lib/mangalixir_web/controllers/user_session_html/confirm.html.heex:76
+#, elixir-autogen, elixir-format
+msgid "Logging in..."
+msgstr "Iniciando sesión..."
+
+#: lib/mangalixir_web/controllers/user_session_controller.ex:80
+#, elixir-autogen, elixir-format
+msgid "Magic link is invalid or it has expired."
+msgstr "El enlace mágico no es válido o ya caducó."
+
+#: lib/mangalixir_web/components/layouts/navbar.html.heex:4
+#, elixir-autogen, elixir-format
+msgid "Main"
+msgstr "Principal"
+
+#: lib/mangalixir_web/controllers/page_html.ex:284
+#: lib/mangalixir_web/controllers/page_html/manga_fields.html.heex:73
+#, elixir-autogen, elixir-format
+msgid "Male"
+msgstr "Masculino"
+
+#: lib/mangalixir_web/controllers/page_controller.ex:482
+#, elixir-autogen, elixir-format
+msgid "Male: %{name}"
+msgstr "Masculino: %{name}"
+
+#: lib/mangalixir_web/controllers/page_html/new_manga.html.heex:16
+#, elixir-autogen, elixir-format
+msgid "Manage metadata"
+msgstr "Administrar metadatos"
+
+#: lib/mangalixir_web/controllers/user_settings_html/edit.html.heex:16
+#, elixir-autogen, elixir-format
+msgid "Manage your account email address and password settings."
+msgstr "Administra el correo y la contraseña de tu cuenta."
+
+#: lib/mangalixir_web/controllers/page_html/admin.html.heex:86
+#, elixir-autogen, elixir-format
+msgid "Manga"
+msgstr "Manga"
+
+#: lib/mangalixir_web/controllers/page_controller.ex:435
+#, elixir-autogen, elixir-format
+msgid "Manga deleted successfully."
+msgstr "Manga eliminado correctamente."
+
+#: lib/mangalixir_web/controllers/page_html/new_manga.html.heex:62
+#, elixir-autogen, elixir-format
+msgid "Manga image folder"
+msgstr "Carpeta de imágenes del manga"
+
+#: lib/mangalixir_web/controllers/page_html/show_manga_page.html.heex:28
+#: lib/mangalixir_web/controllers/page_html/show_manga_page.html.heex:29
+#, elixir-autogen, elixir-format
+msgid "Manga info"
+msgstr "Información del manga"
+
+#: lib/mangalixir_web/controllers/page_controller.ex:230
+#, elixir-autogen, elixir-format
+msgid "Manga loaded successfully."
+msgstr "Manga cargado correctamente."
+
+#: lib/mangalixir_web/controllers/page_html/show_manga.html.heex:297
+#, elixir-autogen, elixir-format
+msgid "Manga page sections"
+msgstr "Secciones de páginas del manga"
+
+#: lib/mangalixir_web/controllers/page_controller.ex:396
+#, elixir-autogen, elixir-format
+msgid "Manga updated successfully."
+msgstr "Manga actualizado correctamente."
+
+#: lib/mangalixir_web/components/layouts/site_footer.html.heex:3
+#, elixir-autogen, elixir-format
+msgid "Mangalixir home"
+msgstr "Inicio de Mangalixir"
+
+#: lib/mangalixir_web/components/layouts.ex:130
+#: lib/mangalixir_web/controllers/page_html/manga_fields.html.heex:11
+#, elixir-autogen, elixir-format
+msgid "Metadata"
+msgstr "Metadatos"
+
+#: lib/mangalixir_web/controllers/page_html/manga_fields.html.heex:20
+#, elixir-autogen, elixir-format
+msgid "Metadata lists"
+msgstr "Listas de metadatos"
+
+#: lib/mangalixir_web/components/layouts/navbar.html.heex:33
+#, elixir-autogen, elixir-format
+msgid "More"
+msgstr "Más"
+
+#: lib/mangalixir_web/controllers/page_html/components/original_series_form_fields.html.heex:5
+#: lib/mangalixir_web/controllers/page_html/manga_fields.html.heex:58
+#, elixir-autogen, elixir-format
+msgid "Name"
+msgstr "Nombre"
+
+#: lib/mangalixir_web/controllers/user_session_html/new.html.heex:13
+#, elixir-autogen, elixir-format
+msgid "Need an account?"
+msgstr "¿Necesitas una cuenta?"
+
+#: lib/mangalixir_web/controllers/user_settings_html/edit.html.heex:81
+#, elixir-autogen, elixir-format
+msgid "New password"
+msgstr "Nueva contraseña"
+
+#: lib/mangalixir_web/controllers/page_html/manga_fields.html.heex:234
+#: lib/mangalixir_web/controllers/page_html/show_manga.html.heex:340
+#: lib/mangalixir_web/controllers/page_html/show_manga.html.heex:348
+#: lib/mangalixir_web/controllers/page_html/show_manga_page.html.heex:51
+#: lib/mangalixir_web/controllers/page_html/show_manga_page.html.heex:59
+#, elixir-autogen, elixir-format
+msgid "Next"
+msgstr "Siguiente"
+
+#: lib/mangalixir_web/controllers/page_html/show_manga.html.heex:60
+#, elixir-autogen, elixir-format
+msgid "Next chapter"
+msgstr "Capítulo siguiente"
+
+#: lib/mangalixir_web/controllers/page_html/show_manga_page.html.heex:109
+#, elixir-autogen, elixir-format
+msgid "Next chapter: %{title}"
+msgstr "Capítulo siguiente: %{title}"
+
+#: lib/mangalixir_web/controllers/page_html/show_manga_page.html.heex:93
+#, elixir-autogen, elixir-format
+msgid "Next page"
+msgstr "Página siguiente"
+
+#: lib/mangalixir_web/controllers/page_html.ex:342
+#, elixir-autogen, elixir-format
+msgid "No %{kind} values have been created yet"
+msgstr "Todavía no se han creado valores de %{kind}"
+
+#: lib/mangalixir_web/controllers/page_html/manga_fields.html.heex:135
+#, elixir-autogen, elixir-format
+msgid "No %{list} yet"
+msgstr "Todavía no hay %{list}"
+
+#: lib/mangalixir_web/controllers/page_html.ex:330
+#, elixir-autogen, elixir-format
+msgid "No artists have been created yet"
+msgstr "Todavía no se han creado artistas"
+
+#: lib/mangalixir_web/controllers/page_html.ex:335
+#, elixir-autogen, elixir-format
+msgid "No characters have been created yet"
+msgstr "Todavía no se han creado personajes"
+
+#: lib/mangalixir_web/controllers/page_html.ex:332
+#, elixir-autogen, elixir-format
+msgid "No circles have been created yet"
+msgstr "Todavía no se han creado círculos"
+
+#: lib/mangalixir_web/controllers/page_html.ex:334
+#, elixir-autogen, elixir-format
+msgid "No languages have been created yet"
+msgstr "Todavía no se han creado idiomas"
+
+#: lib/mangalixir_web/controllers/page_html/admin.html.heex:62
+#, elixir-autogen, elixir-format
+msgid "No mangas loaded yet"
+msgstr "Todavía no hay mangas cargados"
+
+#: lib/mangalixir_web/controllers/page_html/home.html.heex:204
+#, elixir-autogen, elixir-format
+msgid "No mangas match your search"
+msgstr "Ningún manga coincide con tu búsqueda"
+
+#: lib/mangalixir_web/components/manga_components/manga_search.html.heex:5
+#, elixir-autogen, elixir-format
+msgid "No matching fields"
+msgstr "Sin campos coincidentes"
+
+#: lib/mangalixir_web/controllers/page_html/new_manga.html.heex:26
+#, elixir-autogen, elixir-format
+msgid "No options"
+msgstr "Sin opciones"
+
+#: lib/mangalixir_web/controllers/page_html/home.html.heex:194
+#, elixir-autogen, elixir-format
+msgid "No original chapters uploaded yet"
+msgstr "Todavía no se han subido capítulos originales"
+
+#: lib/mangalixir_web/controllers/page_html.ex:339
+#: lib/mangalixir_web/controllers/page_html/admin_original_series.html.heex:41
+#, elixir-autogen, elixir-format
+msgid "No original series have been created yet"
+msgstr "Todavía no se han creado series originales"
+
+#: lib/mangalixir_web/controllers/page_html/show_manga.html.heex:258
+#, elixir-autogen, elixir-format
+msgid "No pages yet"
+msgstr "Todavía no hay páginas"
+
+#: lib/mangalixir_web/controllers/page_html/home.html.heex:174
+#, elixir-autogen, elixir-format
+msgid "No parodies for this series yet"
+msgstr "Esta serie todavía no tiene parodias"
+
+#: lib/mangalixir_web/controllers/page_html/manga_fields.html.heex:116
+#, elixir-autogen, elixir-format
+msgid "No results"
+msgstr "Sin resultados"
+
+#: lib/mangalixir_web/controllers/page_html.ex:336
+#, elixir-autogen, elixir-format
+msgid "No series have been created yet"
+msgstr "Todavía no se han creado series"
+
+#: lib/mangalixir_web/controllers/page_html.ex:331
+#, elixir-autogen, elixir-format
+msgid "No tags have been created yet"
+msgstr "Todavía no se han creado etiquetas"
+
+#: lib/mangalixir_web/controllers/page_html.ex:333
+#, elixir-autogen, elixir-format
+msgid "No types have been created yet"
+msgstr "Todavía no se han creado tipos"
+
+#: lib/mangalixir_web/controllers/page_html/new_manga.html.heex:182
+#, elixir-autogen, elixir-format
+msgid "Not an official chapter"
+msgstr "No es un capítulo oficial"
+
+#: lib/mangalixir_web/controllers/page_html/import_mangas.html.heex:64
+#, elixir-autogen, elixir-format
+msgid "Not official chapters (parodies, doujinshi, oneshots...)"
+msgstr "No son capítulos oficiales (parodias, doujinshi, oneshots...)"
+
+#: lib/mangalixir_web/controllers/page_html/manga_field_values.html.heex:136
+#, elixir-autogen, elixir-format
+msgid "Nothing matches that filter."
+msgstr "Nada coincide con ese filtro."
+
+#: lib/mangalixir_web/controllers/page_html/manga_fields.html.heex:134
+#, elixir-autogen, elixir-format
+msgid "Nothing matches “%{search}”"
+msgstr "Nada coincide con “%{search}”"
+
+#: lib/mangalixir_web/controllers/page_html/new_manga.html.heex:172
+#, elixir-autogen, elixir-format
+msgid "Official chapter"
+msgstr "Capítulo oficial"
+
+#: lib/mangalixir_web/controllers/page_html/import_mangas.html.heex:123
+#, elixir-autogen, elixir-format
+msgid "One folder per manga, named like"
+msgstr "Una carpeta por manga, con un nombre como"
+
+#: lib/mangalixir_web/controllers/page_html.ex:212
+#: lib/mangalixir_web/controllers/page_html/show_manga.html.heex:107
+#, elixir-autogen, elixir-format
+msgid "Ongoing"
+msgstr "En curso"
+
+#: lib/mangalixir_web/controllers/page_html/new_manga.html.heex:175
+#, elixir-autogen, elixir-format
+msgid "Only when this upload is a chapter of the original work."
+msgstr "Solo si lo que subes es un capítulo de la obra original."
+
+#: lib/mangalixir_web/controllers/user_session_html/new.html.heex:30
+#, elixir-autogen, elixir-format
+msgid "Open the mailbox to read sent emails."
+msgstr "Abre el buzón para leer los correos enviados."
+
+#: lib/mangalixir_web/controllers/page_html/admin.html.heex:90
+#, elixir-autogen, elixir-format
+msgid "Options"
+msgstr "Opciones"
+
+#: lib/mangalixir_web/controllers/page_html/show_manga.html.heex:74
+#, elixir-autogen, elixir-format
+msgid "Original Chapter"
+msgstr "Capítulo original"
+
+#: lib/mangalixir_web/controllers/page_html/home.html.heex:69
+#: lib/mangalixir_web/controllers/page_html/home.html.heex:84
+#, elixir-autogen, elixir-format
+msgid "Original chapters"
+msgstr "Capítulos originales"
+
+#: lib/mangalixir_web/components/layouts.ex:108
+#: lib/mangalixir_web/components/layouts.ex:131
+#: lib/mangalixir_web/controllers/page_html.ex:317
+#: lib/mangalixir_web/controllers/page_html/admin_original_series.html.heex:11
+#: lib/mangalixir_web/controllers/page_html/edit_original_series.html.heex:15
+#: lib/mangalixir_web/controllers/page_html/new_manga.html.heex:181
+#: lib/mangalixir_web/controllers/page_html/show_manga.html.heex:199
+#, elixir-autogen, elixir-format
+msgid "Original series"
+msgstr "Series originales"
+
+#: lib/mangalixir_web/controllers/page_controller.ex:320
+#, elixir-autogen, elixir-format
+msgid "Original series created successfully."
+msgstr "Serie original creada correctamente."
+
+#: lib/mangalixir_web/controllers/page_html/show_manga.html.heex:186
+#, elixir-autogen, elixir-format
+msgid "Original series on server:"
+msgstr "Serie original en el servidor:"
+
+#: lib/mangalixir_web/controllers/page_html/new_manga.html.heex:211
+#, elixir-autogen, elixir-format
+msgid "Original series this manga parodies without being part of the original work."
+msgstr "Serie original que este manga parodia sin formar parte de la obra original."
+
+#: lib/mangalixir_web/controllers/page_controller.ex:345
+#, elixir-autogen, elixir-format
+msgid "Original series updated successfully."
+msgstr "Serie original actualizada correctamente."
+
+#: lib/mangalixir_web/controllers/page_html/show_manga_page.html.heex:121
+#: lib/mangalixir_web/controllers/page_html/show_manga_page.html.heex:123
+#, elixir-autogen, elixir-format
+msgid "Page %{number}"
+msgstr "Página %{number}"
+
+#: lib/mangalixir_web/controllers/page_html/show_manga.html.heex:279
+#: lib/mangalixir_web/controllers/page_html/show_manga_page.html.heex:88
+#, elixir-autogen, elixir-format
+msgid "Page %{number} of %{title}"
+msgstr "Página %{number} de %{title}"
+
+#: lib/mangalixir_web/controllers/page_html/show_manga_page.html.heex:39
+#: lib/mangalixir_web/controllers/page_html/show_manga_page.html.heex:96
+#, elixir-autogen, elixir-format
+msgid "Page %{page} of %{count}"
+msgstr "Página %{page} de %{count}"
+
+#: lib/mangalixir_web/controllers/page_html/manga_fields.html.heex:223
+#, elixir-autogen, elixir-format
+msgid "Page %{page} of %{total}"
+msgstr "Página %{page} de %{total}"
+
+#: lib/mangalixir_web/controllers/page_html/import_mangas.html.heex:131
+#, elixir-autogen, elixir-format
+msgid "Pages inside it, sorted by file name: 01.png, 02.png…"
+msgstr "Sus páginas, ordenadas por nombre de archivo: 01.png, 02.png…"
+
+#: lib/mangalixir_web/controllers/page_html/import_mangas.html.heex:40
+#, elixir-autogen, elixir-format
+msgid "Parent folder with mangas"
+msgstr "Carpeta principal con mangas"
+
+#: lib/mangalixir_web/controllers/page_html/home.html.heex:76
+#: lib/mangalixir_web/controllers/page_html/home.html.heex:88
+#, elixir-autogen, elixir-format
+msgid "Parodies"
+msgstr "Parodias"
+
+#: lib/mangalixir_web/controllers/page_html/components/original_series_form_fields.html.heex:11
+#, elixir-autogen, elixir-format
+msgid "Parodies are linked by this name, exactly as it appears in the Series field of info.txt."
+msgstr "Las parodias se vinculan por este nombre, tal como aparece en el campo Series de info.txt."
+
+#: lib/mangalixir_web/controllers/page_html/show_manga.html.heex:78
+#, elixir-autogen, elixir-format
+msgid "Parody"
+msgstr "Parodia"
+
+#: lib/mangalixir_web/controllers/user_session_html/new.html.heex:87
+#: lib/mangalixir_web/controllers/user_settings_html/edit.html.heex:62
+#, elixir-autogen, elixir-format
+msgid "Password"
+msgstr "Contraseña"
+
+#: lib/mangalixir_web/controllers/user_settings_controller.ex:48
+#, elixir-autogen, elixir-format
+msgid "Password updated successfully."
+msgstr "Contraseña actualizada correctamente."
+
+#: lib/mangalixir_web/controllers/page_controller.ex:203
+#, elixir-autogen, elixir-format
+msgid "Please review the field details."
+msgstr "Revisa los datos del campo."
+
+#: lib/mangalixir_web/controllers/page_controller.ex:235
+#: lib/mangalixir_web/controllers/page_controller.ex:252
+#: lib/mangalixir_web/controllers/page_controller.ex:401
+#: lib/mangalixir_web/controllers/page_controller.ex:416
+#, elixir-autogen, elixir-format
+msgid "Please review the manga details."
+msgstr "Revisa los datos del manga."
+
+#: lib/mangalixir_web/controllers/page_controller.ex:325
+#: lib/mangalixir_web/controllers/page_controller.ex:350
+#, elixir-autogen, elixir-format
+msgid "Please review the original series details."
+msgstr "Revisa los datos de la serie original."
+
+#: lib/mangalixir_web/controllers/user_session_html/confirm.html.heex:89
+#, elixir-autogen, elixir-format
+msgid "Prefer passwords? You can enable them later in account settings."
+msgstr "¿Prefieres usar contraseña? Puedes activarla más tarde en la configuración de la cuenta."
+
+#: lib/mangalixir_web/controllers/page_html/show_manga.html.heex:52
+#, elixir-autogen, elixir-format
+msgid "Prev chapter"
+msgstr "Capítulo anterior"
+
+#: lib/mangalixir_web/controllers/page_html/manga_fields.html.heex:219
+#: lib/mangalixir_web/controllers/page_html/show_manga.html.heex:309
+#: lib/mangalixir_web/controllers/page_html/show_manga.html.heex:317
+#: lib/mangalixir_web/controllers/page_html/show_manga_page.html.heex:69
+#: lib/mangalixir_web/controllers/page_html/show_manga_page.html.heex:77
+#, elixir-autogen, elixir-format
+msgid "Previous"
+msgstr "Anterior"
+
+#: lib/mangalixir_web/controllers/page_html/show_manga.html.heex:136
+#, elixir-autogen, elixir-format
+msgid "Read"
+msgstr "Leer"
+
+#: lib/mangalixir_web/controllers/page_html/show_manga_page.html.heex:22
+#, elixir-autogen, elixir-format
+msgid "Reader"
+msgstr "Lector"
+
+#: lib/mangalixir_web/controllers/user_session_html/new.html.heex:18
+#, elixir-autogen, elixir-format
+msgid "Register first"
+msgstr "Regístrate primero"
+
+#: lib/mangalixir_web/controllers/user_registration_html/new.html.heex:8
+#, elixir-autogen, elixir-format
+msgid "Register for an account"
+msgstr "Crea tu cuenta"
+
+#: lib/mangalixir_web/controllers/page_html/new_manga.html.heex:25
+#, elixir-autogen, elixir-format
+msgid "Remove {option}"
+msgstr "Quitar {option}"
+
+#: lib/mangalixir_web/controllers/page_html/home.html.heex:114
+#, elixir-autogen, elixir-format
+msgid "Results for “%{query}”"
+msgstr "Resultados de “%{query}”"
+
+#: lib/mangalixir_web/controllers/user_settings_html/edit.html.heex:104
+#, elixir-autogen, elixir-format
+msgid "Save Password"
+msgstr "Guardar contraseña"
+
+#: lib/mangalixir_web/controllers/page_controller.ex:383
+#: lib/mangalixir_web/controllers/page_controller.ex:410
+#: lib/mangalixir_web/controllers/page_controller.ex:425
+#: lib/mangalixir_web/controllers/page_html/edit_original_series.html.heex:43
+#, elixir-autogen, elixir-format
+msgid "Save changes"
+msgstr "Guardar cambios"
+
+#: lib/mangalixir_web/controllers/page_html/new_manga.html.heex:94
+#, elixir-autogen, elixir-format
+msgid "Saving manga. Keep this page open."
+msgstr "Guardando el manga. Mantén esta página abierta."
+
+#: lib/mangalixir_web/controllers/page_html/new_manga.html.heex:247
+#, elixir-autogen, elixir-format
+msgid "Saving..."
+msgstr "Guardando..."
+
+#: lib/mangalixir_web/components/manga_components/manga_search.html.heex:35
+#, elixir-autogen, elixir-format
+msgid "Search"
+msgstr "Buscar"
+
+#: lib/mangalixir_web/controllers/page_html/manga_fields.html.heex:99
+#, elixir-autogen, elixir-format
+msgid "Search %{list}"
+msgstr "Buscar %{list}"
+
+#: lib/mangalixir_web/controllers/page_html/manga_fields.html.heex:107
+#, elixir-autogen, elixir-format
+msgid "Search %{list}…"
+msgstr "Buscar %{list}…"
+
+#: lib/mangalixir_web/components/layouts/global_search.html.heex:6
+#: lib/mangalixir_web/components/manga_components/manga_search.html.heex:13
+#, elixir-autogen, elixir-format
+msgid "Search the library"
+msgstr "Buscar en la biblioteca"
+
+#: lib/mangalixir_web/components/layouts/global_search.html.heex:11
+#: lib/mangalixir_web/components/manga_components/manga_search.html.heex:19
+#, elixir-autogen, elixir-format
+msgid "Search titles, artists, tags…"
+msgstr "Buscar títulos, artistas, etiquetas…"
+
+#: lib/mangalixir_web/controllers/page_html/new_manga.html.heex:23
+#, elixir-autogen, elixir-format
+msgid "Search {label}"
+msgstr "Buscar {label}"
+
+#: lib/mangalixir_web/controllers/page_html/new_manga.html.heex:133
+#, elixir-autogen, elixir-format
+msgid "Select a circle"
+msgstr "Selecciona un círculo"
+
+#: lib/mangalixir_web/controllers/page_controller.ex:272
+#: lib/mangalixir_web/controllers/page_controller.ex:307
+#, elixir-autogen, elixir-format
+msgid "Select a folder that contains manga folders."
+msgstr "Selecciona una carpeta que contenga carpetas de mangas."
+
+#: lib/mangalixir_web/controllers/page_html/new_manga.html.heex:123
+#, elixir-autogen, elixir-format
+msgid "Select a language"
+msgstr "Selecciona un idioma"
+
+#: lib/mangalixir_web/controllers/page_html/new_manga.html.heex:115
+#, elixir-autogen, elixir-format
+msgid "Select a type"
+msgstr "Selecciona un tipo"
+
+#: lib/mangalixir_web/components/layouts.ex:109
+#: lib/mangalixir_web/controllers/page_html.ex:316
+#: lib/mangalixir_web/controllers/page_html/admin.html.heex:49
+#: lib/mangalixir_web/controllers/page_html/components/original_series_card.html.heex:15
+#: lib/mangalixir_web/controllers/page_html/home.html.heex:146
+#: lib/mangalixir_web/controllers/page_html/new_manga.html.heex:208
+#: lib/mangalixir_web/controllers/page_html/show_manga.html.heex:174
+#, elixir-autogen, elixir-format
+msgid "Series"
+msgstr "Series"
+
+#: lib/mangalixir_web/controllers/page_html/home.html.heex:66
+#, elixir-autogen, elixir-format
+msgid "Series view"
+msgstr "Vista de la serie"
+
+#: lib/mangalixir_web/controllers/page_html/show_manga.html.heex:251
+#, elixir-autogen, elixir-format
+msgid "Shown as spreads, right to left · up to %{count} per section"
+msgstr "Se muestran a doble página, de derecha a izquierda · hasta %{count} por sección"
+
+#: lib/mangalixir_web/controllers/page_html/components/original_series_form_fields.html.heex:31
+#, elixir-autogen, elixir-format
+msgid "Status"
+msgstr "Estado"
+
+#: lib/mangalixir_web/controllers/page_controller.ex:495
+#, elixir-autogen, elixir-format
+msgid "Tag"
+msgstr "Etiqueta"
+
+#: lib/mangalixir_web/components/layouts.ex:112
+#: lib/mangalixir_web/controllers/page_html.ex:311
+#: lib/mangalixir_web/controllers/page_html/admin.html.heex:40
+#: lib/mangalixir_web/controllers/page_html/new_manga.html.heex:151
+#: lib/mangalixir_web/controllers/page_html/show_manga.html.heex:227
+#, elixir-autogen, elixir-format
+msgid "Tags"
+msgstr "Etiquetas"
+
+#: lib/mangalixir_web/controllers/page_controller.ex:158
+#, elixir-autogen, elixir-format
+msgid "That page is not available."
+msgstr "Esa página no está disponible."
+
+#: lib/mangalixir_web/controllers/page_html/manga_fields.html.heex:13
+#, elixir-autogen, elixir-format
+msgid "The artists, tags, circles and other values you pick from when loading a manga."
+msgstr "Los artistas, etiquetas, círculos y otros valores que eliges al cargar un manga."
+
+#: lib/mangalixir_web/controllers/user_session_controller.ex:30
+#, elixir-autogen, elixir-format
+msgid "The link is invalid or it has expired."
+msgstr "El enlace no es válido o ya caducó."
+
+#: lib/mangalixir_web/controllers/page_html/new_manga.html.heex:80
+#, elixir-autogen, elixir-format
+msgid "The selected images will be copied and stored as manga pages in filename order."
+msgstr "Las imágenes seleccionadas se copiarán y guardarán como páginas del manga en orden de nombre de archivo."
+
+#: lib/mangalixir_web/controllers/page_html/import_mangas.html.heex:92
+#: lib/mangalixir_web/controllers/page_html/new_manga.html.heex:103
+#, elixir-autogen, elixir-format
+msgid "The upload failed. Check your connection and try again."
+msgstr "La subida falló. Revisa tu conexión e inténtalo de nuevo."
+
+#: lib/mangalixir_web/controllers/page_html/home.html.heex:176
+#, elixir-autogen, elixir-format
+msgid "There are no independent parodies registered for this series. You can read the original manga chapters directly."
+msgstr "Esta serie no tiene parodias independientes registradas. Puedes leer directamente los capítulos originales."
+
+#: lib/mangalixir_web/controllers/page_html/show_manga.html.heex:259
+#, elixir-autogen, elixir-format
+msgid "This manga does not have pages yet"
+msgstr "Este manga todavía no tiene páginas"
+
+#: lib/mangalixir_web/controllers/page_html/import_mangas.html.heex:47
+#: lib/mangalixir_web/controllers/page_html/new_manga.html.heex:69
+#, elixir-autogen, elixir-format
+msgid "This will upload all files from \"{folder}\". Only do this if you trust the site."
+msgstr "Se subirán todos los archivos de \"{folder}\". Hazlo solo si confías en este sitio."
+
+#: lib/mangalixir_web/controllers/page_html/new_manga.html.heex:37
+#, elixir-autogen, elixir-format
+msgid "Title"
+msgstr "Título"
+
+#: lib/mangalixir_web/controllers/page_html/manga_fields.html.heex:139
+#, elixir-autogen, elixir-format
+msgid "Try another spelling, or add it with the form."
+msgstr "Prueba con otra ortografía o agrégalo con el formulario."
+
+#: lib/mangalixir_web/controllers/page_html/home.html.heex:209
+#, elixir-autogen, elixir-format
+msgid "Try another title, artist, circle, tag, or metadata term."
+msgstr "Prueba con otro título, artista, círculo, etiqueta o metadato."
+
+#: lib/mangalixir_web/controllers/page_controller.ex:497
+#: lib/mangalixir_web/controllers/page_html/admin.html.heex:87
+#: lib/mangalixir_web/controllers/page_html/new_manga.html.heex:114
+#, elixir-autogen, elixir-format
+msgid "Type"
+msgstr "Tipo"
+
+#: lib/mangalixir_web/components/layouts.ex:120
+#: lib/mangalixir_web/controllers/page_html.ex:313
+#, elixir-autogen, elixir-format
+msgid "Types"
+msgstr "Tipos"
+
+#: lib/mangalixir/accounts/user_notifier.ex:50
+#, elixir-autogen, elixir-format
+msgid "Update email instructions"
+msgstr "Instrucciones para cambiar el correo"
+
+#: lib/mangalixir_web/controllers/page_controller.ex:380
+#: lib/mangalixir_web/controllers/page_controller.ex:407
+#: lib/mangalixir_web/controllers/page_controller.ex:422
+#, elixir-autogen, elixir-format
+msgid "Update metadata or replace the current image pages with a new folder."
+msgstr "Actualiza los metadatos o reemplaza las páginas actuales con una carpeta nueva."
+
+#: lib/mangalixir_web/components/layouts.ex:127
+#, elixir-autogen, elixir-format
+msgid "Upload"
+msgstr "Subir"
+
+#: lib/mangalixir_web/controllers/page_html/admin.html.heex:63
+#, elixir-autogen, elixir-format
+msgid "Upload a manga to see its cover, metadata, page count, and reader link here."
+msgstr "Sube un manga para ver aquí su portada, metadatos, número de páginas y enlace de lectura."
+
+#: lib/mangalixir_web/controllers/page_html/import_mangas.html.heex:45
+#: lib/mangalixir_web/controllers/page_html/new_manga.html.heex:67
+#, elixir-autogen, elixir-format
+msgid "Upload {count} pages to this site?"
+msgstr "¿Subir {count} páginas a este sitio?"
+
+#: lib/mangalixir_web/controllers/user_settings_html/edit.html.heex:64
+#, elixir-autogen, elixir-format
+msgid "Use at least six characters. Updating it will refresh your active session."
+msgstr "Usa al menos seis caracteres. Al cambiarla se renovará tu sesión activa."
+
+#: lib/mangalixir_web/controllers/page_html/manga_field_values.html.heex:88
+#: lib/mangalixir_web/controllers/page_html/manga_field_values.html.heex:126
+#, elixir-autogen, elixir-format
+msgid "Used in 1 manga"
+msgid_plural "Used in %{count} mangas"
+msgstr[0] "Usado en 1 manga"
+msgstr[1] "Usado en %{count} mangas"
+
+#: lib/mangalixir_web/controllers/user_session_controller.ex:18
+#, elixir-autogen, elixir-format
+msgid "User confirmed successfully."
+msgstr "Usuario confirmado correctamente."
+
+#: lib/mangalixir_web/controllers/page_html/admin_original_series.html.heex:83
+#, elixir-autogen, elixir-format
+msgid "View"
+msgstr "Ver"
+
+#: lib/mangalixir_web/controllers/page_html/home.html.heex:148
+#, elixir-autogen, elixir-format
+msgid "View all (%{count})"
+msgstr "Ver todo (%{count})"
+
+#: lib/mangalixir_web/controllers/page_html/home.html.heex:185
+#, elixir-autogen, elixir-format
+msgid "View original chapters (%{count})"
+msgstr "Ver capítulos originales (%{count})"
+
+#: lib/mangalixir_web/controllers/user_session_html/confirm.html.heex:9
+#, elixir-autogen, elixir-format
+msgid "Welcome %{email}"
+msgstr "Hola, %{email}"
+
+#: lib/mangalixir_web/controllers/user_session_controller.ex:19
+#: lib/mangalixir_web/controllers/user_session_controller.ex:39
+#, elixir-autogen, elixir-format
+msgid "Welcome back!"
+msgstr "¡Hola de nuevo!"
+
+#: lib/mangalixir/accounts/user_notifier.ex:54
+#, elixir-autogen, elixir-format
+msgid "You can change your email by visiting the URL below:"
+msgstr "Puedes cambiar tu correo visitando este enlace:"
+
+#: lib/mangalixir/accounts/user_notifier.ex:90
+#, elixir-autogen, elixir-format
+msgid "You can confirm your account by visiting the URL below:"
+msgstr "Puedes confirmar tu cuenta visitando este enlace:"
+
+#: lib/mangalixir/accounts/user_notifier.ex:77
+#, elixir-autogen, elixir-format
+msgid "You can log into your account by visiting the URL below:"
+msgstr "Puedes iniciar sesión en tu cuenta visitando este enlace:"
+
+#: lib/mangalixir_web/user_auth.ex:232
+#, elixir-autogen, elixir-format
+msgid "You must be an admin to access this page."
+msgstr "Debes ser administrador para acceder a esta página."
+
+#: lib/mangalixir_web/user_auth.ex:213
+#, elixir-autogen, elixir-format
+msgid "You must log in to access this page."
+msgstr "Debes iniciar sesión para acceder a esta página."
+
+#: lib/mangalixir_web/user_auth.ex:182
+#, elixir-autogen, elixir-format
+msgid "You must re-authenticate to access this page."
+msgstr "Debes volver a autenticarte para acceder a esta página."
+
+#: lib/mangalixir_web/controllers/user_session_html/new.html.heex:11
+#, elixir-autogen, elixir-format
+msgid "You need to reauthenticate to perform sensitive actions on your account."
+msgstr "Debes volver a autenticarte para realizar acciones sensibles en tu cuenta."
+
+#: lib/mangalixir_web/controllers/page_html/home.html.heex:205
+#, elixir-autogen, elixir-format
+msgid "Your library is empty"
+msgstr "Tu biblioteca está vacía"
+
+#: lib/mangalixir_web/controllers/page_html.ex:320
+#, elixir-autogen, elixir-format
+msgid "artist"
+msgstr "artista"
+
+#: lib/mangalixir_web/controllers/page_html.ex:325
+#, elixir-autogen, elixir-format
+msgid "character"
+msgstr "personaje"
+
+#: lib/mangalixir_web/controllers/page_html.ex:322
+#, elixir-autogen, elixir-format
+msgid "circle"
+msgstr "círculo"
+
+#: lib/mangalixir_web/controllers/page_html/new_manga.html.heex:199
+#, elixir-autogen, elixir-format
+msgid "e.g. 1, 2, 10.5"
+msgstr "p. ej., 1, 2, 10.5"
+
+#: lib/mangalixir_web/controllers/page_html/components/original_series_form_fields.html.heex:6
+#, elixir-autogen, elixir-format
+msgid "e.g. Kanojo Okarishimasu"
+msgstr "p. ej., Kanojo Okarishimasu"
+
+#: lib/mangalixir_web/controllers/page_html.ex:324
+#, elixir-autogen, elixir-format
+msgid "language"
+msgstr "idioma"
+
+#: lib/mangalixir_web/controllers/page_html/new_manga.html.heex:24
+#, elixir-autogen, elixir-format
+msgid "options"
+msgstr "opciones"
+
+#: lib/mangalixir_web/controllers/user_session_html/new.html.heex:63
+#, elixir-autogen, elixir-format
+msgid "or with your password"
+msgstr "o con tu contraseña"
+
+#: lib/mangalixir_web/controllers/page_html.ex:327
+#, elixir-autogen, elixir-format
+msgid "original series"
+msgstr "serie original"
+
+#: lib/mangalixir_web/controllers/page_html.ex:326
+#, elixir-autogen, elixir-format
+msgid "series"
+msgstr "serie"
+
+#: lib/mangalixir_web/controllers/page_html.ex:321
+#, elixir-autogen, elixir-format
+msgid "tag"
+msgstr "etiqueta"
+
+#: lib/mangalixir_web/controllers/page_html.ex:323
+#, elixir-autogen, elixir-format
+msgid "type"
+msgstr "tipo"
+
+#: lib/mangalixir_web/controllers/page_html/import_mangas.html.heex:140
+#, elixir-autogen, elixir-format
+msgid "with title, artists, tags and the rest of the metadata."
+msgstr "con título, artistas, etiquetas y el resto de los metadatos."

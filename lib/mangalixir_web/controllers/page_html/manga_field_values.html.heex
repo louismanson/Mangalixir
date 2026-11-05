@@ -1,4 +1,9 @@
-<Layouts.app flash={@flash} current_scope={@current_scope} active={@field_kind}>
+<Layouts.app
+  flash={@flash}
+  current_scope={@current_scope}
+  locale_options={@locale_options}
+  active={@field_kind}
+>
   <main id={manga_kind_page_dom_id(@field_kind)} class="page pt-2 sm:pt-4">
     <header class="flex flex-wrap items-end justify-between gap-4">
       <div>

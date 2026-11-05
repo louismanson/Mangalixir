@@ -1,15 +1,19 @@
-<Layouts.app flash={@flash} current_scope={@current_scope} chrome={:auth}>
+<Layouts.app
+  flash={@flash}
+  current_scope={@current_scope}
+  locale_options={@locale_options}
+  chrome={:auth}
+>
   <main id="register-page">
-    <h1 class="text-2xl font-semibold tracking-tight">Register for an account</h1>
+    <h1 class="text-2xl font-semibold tracking-tight">{gettext("Register for an account")}</h1>
     <p class="mt-2 text-fg-soft">
-      Already registered?
+      {gettext("Already registered?")}
       <.link
         navigate={~p"/users/log-in"}
         class="font-semibold text-accent-soft transition-colors hover:text-fg"
       >
-        Log in
+        {gettext("Log in to your account now")}
       </.link>
-      to your account now.
     </p>
 
     <.form
@@ -21,7 +25,7 @@
       <.input
         field={@form[:email]}
         type="email"
-        label="Email"
+        label={gettext("Email")}
         autocomplete="username"
         spellcheck="false"
         required
@@ -33,10 +37,10 @@
       <button
         id="create-account-submit"
         type="submit"
-        phx-disable-with="Creating account..."
+        phx-disable-with={gettext("Creating account...")}
         class="btn btn-primary w-full"
       >
-        Create an account
+        {gettext("Create an account")}
       </button>
     </.form>
   </main>

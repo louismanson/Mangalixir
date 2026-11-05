@@ -10,6 +10,41 @@
     <.nav_item id="user-menu-settings-link" href={~p"/users/settings"} icon="hero-cog-6-tooth">
       {gettext("Account settings")}
     </.nav_item>
+    <details id="user-menu-locales" class="group/locale">
+      <summary
+        id="user-menu-locale-toggle"
+        class="nav-item cursor-pointer list-none [&::-webkit-details-marker]:hidden"
+      >
+        <.icon name="hero-language" class="nav-icon size-5" />
+        {gettext("Language")}
+        <span
+          :for={option <- @locale_options}
+          :if={option.current}
+          lang={option.code}
+          class="ml-auto truncate text-sm text-fg-faint"
+        >
+          {option.name}
+        </span>
+        <.icon
+          name="hero-chevron-down"
+          class="size-4 shrink-0 transition-transform group-open/locale:rotate-180"
+        />
+      </summary>
+      <div class="mt-0.5 grid max-h-48 gap-0.5 overflow-y-auto overscroll-contain rounded-lg bg-surface-2/50 p-1">
+        <a
+          :for={option <- @locale_options}
+          id={"user-menu-locale-#{option.code}"}
+          href={option.path}
+          lang={option.code}
+          hreflang={option.code}
+          class={["nav-item", option.current && "text-fg"]}
+          aria-current={option.current && "true"}
+        >
+          {option.name}
+          <.icon :if={option.current} name="hero-check" class="ml-auto size-4 text-accent-soft" />
+        </a>
+      </div>
+    </details>
     <.link
       id="user-menu-log-out-link"
       href={~p"/users/log-out"}

@@ -307,14 +307,14 @@ defmodule MangalixirWeb.PageHTML do
     manga_field_index_path(kind) <> "/" <> URI.encode(name, &URI.char_unreserved?/1)
   end
 
-  def manga_kind_label("artist"), do: "Artists"
-  def manga_kind_label("tag"), do: "Tags"
-  def manga_kind_label("circle"), do: "Circles"
-  def manga_kind_label("type"), do: "Types"
-  def manga_kind_label("language"), do: "Languages"
-  def manga_kind_label("character"), do: "Characters"
-  def manga_kind_label("series"), do: "Series"
-  def manga_kind_label("original_series"), do: "Original series"
+  def manga_kind_label("artist"), do: gettext("Artists")
+  def manga_kind_label("tag"), do: gettext("Tags")
+  def manga_kind_label("circle"), do: gettext("Circles")
+  def manga_kind_label("type"), do: gettext("Types")
+  def manga_kind_label("language"), do: gettext("Languages")
+  def manga_kind_label("character"), do: gettext("Characters")
+  def manga_kind_label("series"), do: gettext("Series")
+  def manga_kind_label("original_series"), do: gettext("Original series")
   def manga_kind_label(kind), do: kind
 
   def manga_kind_singular_label("artist"), do: gettext("artist")
