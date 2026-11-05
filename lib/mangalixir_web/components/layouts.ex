@@ -110,8 +110,8 @@ defmodule MangalixirWeb.Layouts do
       aria-live="polite"
       class="pointer-events-none fixed top-4 right-4 z-50 flex w-[calc(100%-2rem)] max-w-sm flex-col gap-2"
     >
-      <.flash kind={:info} flash={@flash} />
-      <.flash kind={:error} flash={@flash} />
+      <.flash kind={:info} flash={@flash} data-auto-dismiss="5000" />
+      <.flash kind={:error} flash={@flash} data-auto-dismiss="8000" />
 
       <.flash
         id="client-error"
