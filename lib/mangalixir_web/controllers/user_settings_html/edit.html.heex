@@ -2,12 +2,8 @@
   <main id="settings-page">
     <section class="page pt-2 sm:pt-4">
       <div class="mb-6 flex items-center gap-4">
-        <Layouts.user_avatar
-          email={@current_scope.user.email}
-          size={:lg}
-          class="border-2 border-surface-3"
-        />
-        <div class="min-w-0">
+        <Layouts.user_avatar email={@current_scope.user.email} size={:lg} />
+        <div>
           <h1 class="text-3xl font-semibold tracking-tight sm:text-4xl">Account Settings</h1>
           <p class="mt-1 text-fg-soft">
             Manage your account email address and password settings.

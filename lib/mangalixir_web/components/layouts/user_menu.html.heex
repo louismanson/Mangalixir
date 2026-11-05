@@ -3,7 +3,7 @@
     aria-label={gettext("Account menu")}
     class="flex cursor-pointer list-none rounded-full transition-shadow hover:ring-2 hover:ring-surface-2 group-open:ring-2 group-open:ring-surface-2 [&::-webkit-details-marker]:hidden"
   >
-    <.user_avatar email={@email} class="border-2 border-surface-3" />
+    <.user_avatar email={@email} />
   </summary>
   <div class="absolute top-full right-0 z-40 mt-2 grid w-64 gap-0.5 rounded-xl bg-surface p-1.5 shadow-xl">
     <p id="user-menu-email" class="nav-group-label truncate pt-1.5">{@email}</p>

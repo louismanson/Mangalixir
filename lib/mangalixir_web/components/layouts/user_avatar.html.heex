@@ -1,14 +1,11 @@
 <span class={[
-  "relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-surface-2",
-  avatar_size_class(@size),
-  @class
+  "relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-surface-3 bg-surface-2",
+  avatar_size_class(@size)
 ]}>
   <.icon name="hero-user-solid" class="size-2/3 text-fg-faint" />
   <img
-    src={gravatar_url(@email, avatar_pixels(@size) * 2)}
+    src={gravatar_url(@email, avatar_pixels(@size))}
     alt=""
-    width={avatar_pixels(@size)}
-    height={avatar_pixels(@size)}
     referrerpolicy="no-referrer"
     data-avatar
     class="absolute inset-0 size-full object-cover"

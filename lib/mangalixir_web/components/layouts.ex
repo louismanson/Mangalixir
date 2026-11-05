@@ -63,26 +63,21 @@ defmodule MangalixirWeb.Layouts do
   def nav_item(assigns)
 
   @doc """
-  Renders the Gravatar image for an email, falling back to Gravatar's generic
-  silhouette. It is decorative, so always show the email next to it.
-
-  A placeholder sits behind the image, visible until it loads or if it fails.
+  Renders the Gravatar image for an email. A placeholder sits behind the image,
+  visible until it loads or if it fails.
   """
   attr :email, :string, required: true
   attr :size, :atom, default: :md, values: [:md, :lg]
-  attr :class, :any, default: nil
 
   def user_avatar(assigns)
 
-  @doc """
-  Renders the avatar that opens the account menu.
-  """
   attr :email, :string, required: true
 
   def user_menu(assigns)
 
-  defp avatar_pixels(:md), do: 36
-  defp avatar_pixels(:lg), do: 96
+  # Twice the largest rendered size, for high-density screens.
+  defp avatar_pixels(:md), do: 72
+  defp avatar_pixels(:lg), do: 192
 
   defp avatar_size_class(:md), do: "size-9"
   defp avatar_size_class(:lg), do: "size-20 sm:size-24"

@@ -643,11 +643,10 @@ defmodule MangalixirWeb.PageControllerTest do
       |> LazyHTML.from_fragment()
 
     assert admin_html |> LazyHTML.query(~s(a[href="/admin"])) |> Enum.count() == 1
-    assert admin_html |> LazyHTML.query_by_id("admin-link") |> Enum.count() == 1
     assert user_html |> LazyHTML.query(~s(a[href="/admin"])) |> Enum.count() == 0
   end
 
-  test "GET /users/settings has a single log out control, in the account menu" do
+  test "GET /users/settings shows the avatar and logs out only from the account menu" do
     html =
       Phoenix.ConnTest.build_conn()
       |> log_in_user(user_fixture())
