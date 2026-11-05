@@ -11,6 +11,6 @@
     {render_slot(@inner_block)}
   </div>
 
-  <.site_footer />
+  <.site_footer current_scope={@current_scope} locale_options={@locale_options} />
 </div>
 <.flash_group flash={@flash} />

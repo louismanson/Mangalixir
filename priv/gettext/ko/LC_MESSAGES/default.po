@@ -40,8 +40,8 @@ msgstr "작업"
 msgid "Admin"
 msgstr "관리자"
 
-#: lib/mangalixir_web/components/layouts.ex:164
-#: lib/mangalixir_web/components/layouts.ex:176
+#: lib/mangalixir_web/components/layouts.ex:179
+#: lib/mangalixir_web/components/layouts.ex:191
 #, elixir-autogen, elixir-format
 msgid "Attempting to reconnect"
 msgstr "다시 연결하는 중"
@@ -60,7 +60,7 @@ msgstr "%{title} 표지"
 msgid "Go to admin"
 msgstr "관리자 페이지로 이동"
 
-#: lib/mangalixir_web/components/layouts.ex:107
+#: lib/mangalixir_web/components/layouts.ex:122
 #: lib/mangalixir_web/controllers/page_html/home.html.heex:116
 #, elixir-autogen, elixir-format
 msgid "Library"
@@ -106,7 +106,7 @@ msgstr "페이지"
 msgid "Recent mangas"
 msgstr "최근 만화"
 
-#: lib/mangalixir_web/components/layouts.ex:171
+#: lib/mangalixir_web/components/layouts.ex:186
 #, elixir-autogen, elixir-format
 msgid "Something went wrong!"
 msgstr "문제가 발생했습니다!"
@@ -117,7 +117,7 @@ msgstr "문제가 발생했습니다!"
 msgid "Unknown author"
 msgstr "작가 미상"
 
-#: lib/mangalixir_web/components/layouts.ex:159
+#: lib/mangalixir_web/components/layouts.ex:174
 #, elixir-autogen, elixir-format
 msgid "We can't find the internet"
 msgstr "인터넷에 연결할 수 없습니다"
@@ -300,7 +300,7 @@ msgstr "선택 사항:"
 msgid "Artist"
 msgstr "작가"
 
-#: lib/mangalixir_web/components/layouts.ex:110
+#: lib/mangalixir_web/components/layouts.ex:125
 #: lib/mangalixir_web/controllers/page_html.ex:310
 #: lib/mangalixir_web/controllers/page_html/new_manga.html.heex:141
 #: lib/mangalixir_web/controllers/page_html/show_manga.html.heex:150
@@ -318,7 +318,7 @@ msgstr "원작 시리즈에 작가가 있으면 그 작가를 사용합니다."
 msgid "Author"
 msgstr "작가"
 
-#: lib/mangalixir_web/components/layouts/site_footer.html.heex:9
+#: lib/mangalixir_web/components/layouts/site_footer.html.heex:34
 #, elixir-autogen, elixir-format
 msgid "Back to top"
 msgstr "맨 위로"
@@ -328,7 +328,7 @@ msgstr "맨 위로"
 msgid "Base works that official chapters belong to. Mangas whose Series field references it by name are linked automatically as parodies once it exists."
 msgstr "공식 챕터가 속하는 기반 작품입니다. 시리즈 항목에서 이름으로 참조하는 만화는 작품이 생성되면 자동으로 패러디로 연결됩니다."
 
-#: lib/mangalixir_web/components/layouts.ex:128
+#: lib/mangalixir_web/components/layouts.ex:143
 #: lib/mangalixir_web/controllers/page_html/admin.html.heex:77
 #, elixir-autogen, elixir-format
 msgid "Bulk import"
@@ -389,7 +389,7 @@ msgstr "이 시리즈에 업로드한 챕터가 여기에 표시됩니다."
 msgid "Character"
 msgstr "캐릭터"
 
-#: lib/mangalixir_web/components/layouts.ex:118
+#: lib/mangalixir_web/components/layouts.ex:133
 #: lib/mangalixir_web/controllers/page_html.ex:315
 #: lib/mangalixir_web/controllers/page_html/new_manga.html.heex:161
 #: lib/mangalixir_web/controllers/page_html/show_manga.html.heex:213
@@ -419,7 +419,7 @@ msgstr "계속한 후 이 기기에서 세션을 유지할지 선택하세요."
 msgid "Circle"
 msgstr "서클"
 
-#: lib/mangalixir_web/components/layouts.ex:111
+#: lib/mangalixir_web/components/layouts.ex:126
 #: lib/mangalixir_web/controllers/page_html.ex:312
 #, elixir-autogen, elixir-format
 msgid "Circles"
@@ -565,7 +565,7 @@ msgstr "계정을 만드는 중..."
 msgid "Current cover"
 msgstr "현재 표지"
 
-#: lib/mangalixir_web/components/layouts.ex:126
+#: lib/mangalixir_web/components/layouts.ex:141
 #: lib/mangalixir_web/controllers/page_html/admin.html.heex:16
 #, elixir-autogen, elixir-format
 msgid "Dashboard"
@@ -778,6 +778,7 @@ msgstr "JPG, PNG, GIF, WebP 또는 AVIF."
 msgid "Keep me logged in on this device"
 msgstr "이 기기에서 로그인 유지"
 
+#: lib/mangalixir_web/components/layouts/site_footer.html.heex:15
 #: lib/mangalixir_web/components/layouts/user_menu.html.heex:19
 #: lib/mangalixir_web/controllers/page_controller.ex:498
 #: lib/mangalixir_web/controllers/page_html/admin.html.heex:88
@@ -786,7 +787,7 @@ msgstr "이 기기에서 로그인 유지"
 msgid "Language"
 msgstr "언어"
 
-#: lib/mangalixir_web/components/layouts.ex:119
+#: lib/mangalixir_web/components/layouts.ex:134
 #: lib/mangalixir_web/controllers/page_html.ex:314
 #, elixir-autogen, elixir-format
 msgid "Languages"
@@ -821,6 +822,7 @@ msgstr "만화 메타데이터를 불러오고 페이지 이미지가 들어 있
 msgid "Local mail adapter is active."
 msgstr "로컬 메일 어댑터가 활성화되어 있습니다."
 
+#: lib/mangalixir_web/components/layouts/site_footer.html.heex:32
 #: lib/mangalixir_web/controllers/user_session_html/confirm.html.heex:60
 #: lib/mangalixir_web/controllers/user_session_html/new.html.heex:8
 #, elixir-autogen, elixir-format
@@ -857,7 +859,7 @@ msgstr "이메일로 로그인"
 msgid "Log me in only this time"
 msgstr "이번만 로그인"
 
-#: lib/mangalixir_web/components/layouts/user_menu.html.heex:55
+#: lib/mangalixir_web/components/layouts/user_menu.html.heex:40
 #, elixir-autogen, elixir-format
 msgid "Log out"
 msgstr "로그아웃"
@@ -941,12 +943,12 @@ msgstr "만화 페이지 구간"
 msgid "Manga updated successfully."
 msgstr "만화를 수정했습니다."
 
-#: lib/mangalixir_web/components/layouts/site_footer.html.heex:3
+#: lib/mangalixir_web/components/layouts/site_footer.html.heex:4
 #, elixir-autogen, elixir-format
 msgid "Mangalixir home"
 msgstr "Mangalixir 홈"
 
-#: lib/mangalixir_web/components/layouts.ex:130
+#: lib/mangalixir_web/components/layouts.ex:145
 #: lib/mangalixir_web/controllers/page_html/manga_fields.html.heex:11
 #, elixir-autogen, elixir-format
 msgid "Metadata"
@@ -1155,8 +1157,8 @@ msgstr "원작 챕터"
 msgid "Original chapters"
 msgstr "원작 챕터"
 
-#: lib/mangalixir_web/components/layouts.ex:108
-#: lib/mangalixir_web/components/layouts.ex:131
+#: lib/mangalixir_web/components/layouts.ex:123
+#: lib/mangalixir_web/components/layouts.ex:146
 #: lib/mangalixir_web/controllers/page_html.ex:317
 #: lib/mangalixir_web/controllers/page_html/admin_original_series.html.heex:11
 #: lib/mangalixir_web/controllers/page_html/edit_original_series.html.heex:15
@@ -1390,7 +1392,7 @@ msgstr "언어 선택"
 msgid "Select a type"
 msgstr "유형 선택"
 
-#: lib/mangalixir_web/components/layouts.ex:109
+#: lib/mangalixir_web/components/layouts.ex:124
 #: lib/mangalixir_web/controllers/page_html.ex:316
 #: lib/mangalixir_web/controllers/page_html/admin.html.heex:49
 #: lib/mangalixir_web/controllers/page_html/components/original_series_card.html.heex:15
@@ -1421,7 +1423,7 @@ msgstr "상태"
 msgid "Tag"
 msgstr "태그"
 
-#: lib/mangalixir_web/components/layouts.ex:112
+#: lib/mangalixir_web/components/layouts.ex:127
 #: lib/mangalixir_web/controllers/page_html.ex:311
 #: lib/mangalixir_web/controllers/page_html/admin.html.heex:40
 #: lib/mangalixir_web/controllers/page_html/new_manga.html.heex:151
@@ -1494,7 +1496,7 @@ msgstr "다른 제목, 작가, 서클, 태그 또는 메타데이터 용어로 �
 msgid "Type"
 msgstr "유형"
 
-#: lib/mangalixir_web/components/layouts.ex:120
+#: lib/mangalixir_web/components/layouts.ex:135
 #: lib/mangalixir_web/controllers/page_html.ex:313
 #, elixir-autogen, elixir-format
 msgid "Types"
@@ -1512,7 +1514,7 @@ msgstr "이메일 변경 안내"
 msgid "Update metadata or replace the current image pages with a new folder."
 msgstr "메타데이터를 수정하거나 새 폴더로 현재 페이지 이미지를 교체하세요."
 
-#: lib/mangalixir_web/components/layouts.ex:127
+#: lib/mangalixir_web/components/layouts.ex:142
 #, elixir-autogen, elixir-format
 msgid "Upload"
 msgstr "업로드"

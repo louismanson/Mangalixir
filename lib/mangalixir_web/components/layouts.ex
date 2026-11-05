@@ -86,6 +86,21 @@ defmodule MangalixirWeb.Layouts do
 
   def user_menu(assigns)
 
+  attr :current_scope, :map, default: nil
+  attr :locale_options, :list, required: true
+
+  def site_footer(assigns)
+
+  attr :options, :list, required: true
+  attr :id_prefix, :string, required: true
+
+  def locale_links(assigns)
+
+  attr :options, :list, required: true
+  attr :class, :string, default: nil
+
+  def current_locale_name(assigns)
+
   # Twice the largest rendered size, for high-density screens.
   defp avatar_pixels(:md), do: 72
   defp avatar_pixels(:lg), do: 192

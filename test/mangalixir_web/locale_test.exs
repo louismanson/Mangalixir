@@ -102,7 +102,42 @@ defmodule MangalixirWeb.LocaleTest do
     end
   end
 
-  describe "language selector" do
+  describe "site footer" do
+    test "lets visitors change the language and log in", %{conn: conn} do
+      conn = get(conn, ~p"/series?#{[q: "a b"]}")
+
+      for code <- ~w(en es ko) do
+        assert conn |> select("#footer-locale-#{code}") |> LazyHTML.attribute("href") ==
+                 ["/series?locale=#{code}&q=a+b"]
+      end
+
+      assert conn |> select("#footer-log-in-link") |> LazyHTML.attribute("href") ==
+               [~p"/users/log-in"]
+    end
+
+    test "starts collapsed, showing only the current language", %{conn: conn} do
+      conn = get(conn, ~p"/?locale=ko")
+
+      assert conn |> select("#footer-locales[open]") |> Enum.count() == 0
+
+      assert conn |> select("#footer-locale-toggle [lang]") |> LazyHTML.attribute("lang") == [
+               "ko"
+             ]
+
+      assert conn |> select("#footer-locales [aria-current]") |> LazyHTML.attribute("lang") == [
+               "ko"
+             ]
+    end
+
+    test "drops the log in link for logged in users", %{conn: conn} do
+      conn = conn |> log_in_user(user_fixture()) |> get(~p"/")
+
+      assert conn |> select("#footer-log-in-link") |> Enum.count() == 0
+      assert conn |> select("#footer-locales") |> Enum.count() == 1
+    end
+  end
+
+  describe "account menu selector" do
     test "stays hidden for visitors", %{conn: conn} do
       conn = get(conn, ~p"/")
 
