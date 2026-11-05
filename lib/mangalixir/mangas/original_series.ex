@@ -25,6 +25,8 @@ defmodule Mangalixir.Mangas.OriginalSeries do
 
     field :chapter_count, :integer, virtual: true, default: 0
     field :parody_count, :integer, virtual: true, default: 0
+    # Loaded raw from a subquery, so it arrives as a naive UTC timestamp
+    field :latest_chapter_at, :naive_datetime, virtual: true
 
     has_many :chapters, Manga
 

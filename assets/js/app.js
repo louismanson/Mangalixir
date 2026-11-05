@@ -23,9 +23,18 @@ import "phoenix_html"
 import {Socket} from "phoenix"
 import {LiveSocket} from "phoenix_live_view"
 import {hooks as colocatedHooks} from "phoenix-colocated/mangalixir"
+import {initFlashAutoDismiss} from "./flash_auto_dismiss"
 import {initMangaFolderMetadata} from "./manga_folder_metadata"
 import {initMangaSearchAutocomplete} from "./manga_search_autocomplete"
 import {initSearchableMultiselects} from "./searchable_multiselect"
+import {
+  initContinueReading,
+  initIndexFilter,
+  initNavMenus,
+  initReveal,
+  recordReading,
+  registerServiceWorker,
+} from "./library"
 import topbar from "../vendor/topbar"
 
 const isTypingTarget = element => {
@@ -74,26 +83,6 @@ const initMangaReaderPageClick = () => {
   })
 }
 
-const initMangaFieldGenderControl = () => {
-  const kindSelect = document.getElementById("manga-field-kind")
-  const genderWrapper = document.querySelector("[data-manga-field-gender-wrapper]")
-  const genderSelect = document.getElementById("manga-field-gender")
-
-  if (!kindSelect || !genderWrapper || !genderSelect) return
-
-  const syncGenderVisibility = () => {
-    const isTag = kindSelect.value === "tag"
-
-    genderWrapper.classList.toggle("hidden", !isTag)
-    genderSelect.disabled = !isTag
-
-    if (!isTag) genderSelect.value = ""
-  }
-
-  kindSelect.addEventListener("change", syncGenderVisibility)
-  syncGenderVisibility()
-}
-
 // Official chapters are credited to the original series' author, so choosing a series
 // replaces the selected artists with its author (the server enforces the same rule).
 const initOriginalSeriesArtists = () => {
@@ -136,7 +125,7 @@ const applySubmittingFormState = form => {
   submitButton.replaceChildren()
 
   const spinner = document.createElement("span")
-  spinner.className = "size-4 animate-spin rounded-full border-2 border-white/40 border-t-white"
+  spinner.className = "size-4 animate-spin rounded-full border-2 border-current/30 border-t-current"
 
   const label = document.createElement("span")
   label.textContent = submitButton.dataset.loadingLabel || "Saving..."
@@ -315,15 +304,20 @@ const initSubmittingForms = () => {
 }
 
 const initPage = () => {
+  initFlashAutoDismiss()
   initSearchableMultiselects()
   initMangaReaderKeyboard()
   initMangaReaderPageClick()
-  initMangaFieldGenderControl()
   initOriginalSeriesArtists()
   initFolderUploadConfirm()
   initMangaFolderMetadata()
   initMangaSearchAutocomplete()
   initSubmittingForms()
+  initReveal()
+  recordReading()
+  initContinueReading()
+  initIndexFilter()
+  initNavMenus()
 }
 
 const csrfToken = document.querySelector("meta[name='csrf-token']").getAttribute("content")
@@ -334,10 +328,13 @@ const liveSocket = new LiveSocket("/live", Socket, {
 })
 
 // Show progress bar on live navigation and form submits
-topbar.config({barColors: {0: "#29d"}, shadowColor: "rgba(0, 0, 0, .3)"})
+const accentColor = getComputedStyle(document.documentElement).getPropertyValue("--color-accent").trim()
+topbar.config({barColors: {0: accentColor}, shadowColor: "transparent"})
 window.addEventListener("phx:page-loading-start", _info => topbar.show(300))
 window.addEventListener("phx:page-loading-stop", _info => topbar.hide())
 window.addEventListener("DOMContentLoaded", () => initPage())
+
+registerServiceWorker()
 
 // connect if there are any LiveViews on the page
 liveSocket.connect()

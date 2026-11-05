@@ -1,0 +1,68 @@
+<header class="navbar">
+  <nav
+    class="page flex flex-wrap items-center gap-x-3 gap-y-1 pt-2 lg:min-h-16 lg:gap-x-6 lg:py-3"
+    aria-label={gettext("Main")}
+  >
+    <a href={~p"/"} class="group flex shrink-0 items-center">
+      <.brand_logo class="h-6 w-auto sm:h-7 lg:h-8" />
+    </a>
+
+    <div class="navbar-scroll order-last flex items-center gap-0.5 lg:order-none lg:flex-wrap">
+      <a
+        :for={{key, label, path} <- browse_items()}
+        id={key == "tag" && "tags-link"}
+        href={path}
+        class="navbar-link"
+        aria-current={@active == key && "page"}
+      >
+        {label}
+      </a>
+      <a
+        :for={{key, label, path} <- more_items()}
+        href={path}
+        class="navbar-link lg:hidden"
+        aria-current={@active == key && "page"}
+      >
+        {label}
+      </a>
+      <details class="relative hidden lg:block" data-nav-more>
+        <summary class={[
+          "navbar-link cursor-pointer list-none gap-1 [&::-webkit-details-marker]:hidden",
+          @active in ["character", "language", "type"] && "bg-surface-2 text-fg"
+        ]}>
+          {gettext("More")} <.icon name="hero-chevron-down" class="size-4" />
+        </summary>
+        <div class="absolute top-full left-0 z-40 mt-1 grid w-48 gap-0.5 rounded-xl bg-surface p-1.5 shadow-xl">
+          <a
+            :for={{key, label, path} <- more_items()}
+            href={path}
+            class="navbar-link"
+            aria-current={@active == key && "page"}
+          >
+            {label}
+          </a>
+        </div>
+      </details>
+    </div>
+
+    <div class="flex min-w-0 flex-1 items-center justify-end gap-2 lg:ml-auto">
+      <div class="w-full max-w-sm">
+        <%= if @search != [] do %>
+          {render_slot(@search)}
+        <% else %>
+          <.global_search />
+        <% end %>
+      </div>
+      {render_slot(@actions)}
+      <a
+        :if={Scope.admin?(@current_scope) and !@admin_current}
+        id="admin-link"
+        href={~p"/admin"}
+        class="admin-theme btn btn-primary btn-sm shrink-0"
+      >
+        <.icon name="hero-shield-check-micro" class="size-4" />
+        <span class="sr-only sm:not-sr-only">{gettext("Admin")}</span>
+      </a>
+    </div>
+  </nav>
+</header>

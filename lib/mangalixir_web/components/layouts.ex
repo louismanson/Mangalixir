@@ -5,6 +5,8 @@ defmodule MangalixirWeb.Layouts do
   """
   use MangalixirWeb, :html
 
+  alias Mangalixir.Accounts.Scope
+
   # Embed all files in layouts/* within this module.
   # The default root.html.heex file contains the HTML
   # skeleton of your application, namely HTML headers
@@ -14,13 +16,14 @@ defmodule MangalixirWeb.Layouts do
   @doc """
   Renders your app layout.
 
-  This function is typically invoked from every template,
-  and it often contains your application menu, sidebar,
-  or similar.
+  `chrome` picks the frame around the page: `:site` renders the public top
+  navbar with search, `:admin` the admin sidebar, `:auth` centres the page
+  in a card for the account screens and `:none` leaves the page full-bleed,
+  as the reader needs.
 
   ## Examples
 
-      <Layouts.app flash={@flash}>
+      <Layouts.app flash={@flash} current_scope={@current_scope} active="library">
         <h1>Content</h1>
       </Layouts.app>
 
@@ -31,13 +34,63 @@ defmodule MangalixirWeb.Layouts do
     default: nil,
     doc: "the current [scope](https://hexdocs.pm/phoenix/scopes.html)"
 
+  attr :chrome, :atom, default: :site, values: [:site, :admin, :auth, :none]
+  attr :active, :string, default: nil, doc: "the navigation entry to mark as current"
+
+  slot :inner_block, required: true
+  slot :actions, doc: "extra controls at the right end of the top bar"
+  slot :search, doc: "replaces the default search field in the top bar"
+
+  def app(%{chrome: :none} = assigns), do: bare_layout(assigns)
+  def app(%{chrome: :auth} = assigns), do: auth_layout(assigns)
+  def app(%{chrome: :admin} = assigns), do: admin_layout(assigns)
+  def app(assigns), do: site_layout(assigns)
+
+  attr :current_scope, :map, default: nil
+  attr :active, :string, default: nil
+  attr :search, :list, default: []
+  attr :actions, :list, default: []
+  attr :admin_current, :boolean, default: false
+
+  def navbar(assigns)
+
+  attr :href, :string, required: true
+  attr :icon, :string, required: true
+  attr :current, :boolean, default: false
+  attr :id, :string, default: nil
   slot :inner_block, required: true
 
-  def app(assigns) do
-    ~H"""
-    {render_slot(@inner_block)}
-    <.flash_group flash={@flash} />
-    """
+  def nav_item(assigns)
+
+  defp browse_items do
+    [
+      {"library", gettext("Library"), ~p"/"},
+      {"original_series", gettext("Original series"), ~p"/original-series"},
+      {"series", gettext("Series"), ~p"/series"},
+      {"artist", gettext("Artists"), ~p"/artists"},
+      {"circle", gettext("Circles"), ~p"/circles"},
+      {"tag", gettext("Tags"), ~p"/tags"}
+    ]
+  end
+
+  defp more_items do
+    [
+      {"character", gettext("Characters"), ~p"/characters"},
+      {"language", gettext("Languages"), ~p"/languages"},
+      {"type", gettext("Types"), ~p"/types"}
+    ]
+  end
+
+  defp admin_items do
+    [
+      {"library", gettext("Dashboard"), "hero-squares-2x2", ~p"/admin"},
+      {"upload", gettext("Upload"), "hero-arrow-up-tray", ~p"/admin/mangas/new"},
+      {"import", gettext("Bulk import"), "hero-arrow-up-on-square-stack",
+       ~p"/admin/mangas/import"},
+      {"fields", gettext("Metadata"), "hero-tag", ~p"/admin/manga-fields"},
+      {"original_series", gettext("Original series"), "hero-book-open",
+       ~p"/admin/original-series"}
+    ]
   end
 
   @doc """
@@ -55,10 +108,10 @@ defmodule MangalixirWeb.Layouts do
     <div
       id={@id}
       aria-live="polite"
-      class="pointer-events-none fixed top-4 right-4 z-50 flex w-full max-w-sm flex-col gap-3 px-4 sm:top-5 sm:right-6 sm:max-w-md sm:px-0"
+      class="pointer-events-none fixed top-4 right-4 z-50 flex w-[calc(100%-2rem)] max-w-sm flex-col gap-2"
     >
-      <.flash kind={:info} flash={@flash} />
-      <.flash kind={:error} flash={@flash} />
+      <.flash kind={:info} flash={@flash} data-auto-dismiss="5000" />
+      <.flash kind={:error} flash={@flash} data-auto-dismiss="8000" />
 
       <.flash
         id="client-error"
@@ -83,43 +136,6 @@ defmodule MangalixirWeb.Layouts do
         {gettext("Attempting to reconnect")}
         <.icon name="hero-arrow-path" class="ml-1 size-3 motion-safe:animate-spin" />
       </.flash>
-    </div>
-    """
-  end
-
-  @doc """
-  Provides dark vs light theme toggle based on themes defined in app.css.
-
-  See <head> in root.html.heex which applies the theme before page load.
-  """
-  def theme_toggle(assigns) do
-    ~H"""
-    <div class="card relative flex flex-row items-center border-2 border-base-300 bg-base-300 rounded-full">
-      <div class="absolute w-1/3 h-full rounded-full border-1 border-base-200 bg-base-100 brightness-200 left-0 [[data-theme=light]_&]:left-1/3 [[data-theme=dark]_&]:left-2/3 transition-[left]" />
-
-      <button
-        class="flex p-2 cursor-pointer w-1/3"
-        phx-click={JS.dispatch("phx:set-theme")}
-        data-phx-theme="system"
-      >
-        <.icon name="hero-computer-desktop-micro" class="size-4 opacity-75 hover:opacity-100" />
-      </button>
-
-      <button
-        class="flex p-2 cursor-pointer w-1/3"
-        phx-click={JS.dispatch("phx:set-theme")}
-        data-phx-theme="light"
-      >
-        <.icon name="hero-sun-micro" class="size-4 opacity-75 hover:opacity-100" />
-      </button>
-
-      <button
-        class="flex p-2 cursor-pointer w-1/3"
-        phx-click={JS.dispatch("phx:set-theme")}
-        data-phx-theme="dark"
-      >
-        <.icon name="hero-moon-micro" class="size-4 opacity-75 hover:opacity-100" />
-      </button>
     </div>
     """
   end

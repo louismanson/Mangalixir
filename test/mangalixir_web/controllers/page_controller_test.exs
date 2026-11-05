@@ -45,6 +45,13 @@ defmodule MangalixirWeb.PageControllerTest do
     assert html |> LazyHTML.query_by_id("empty-admin-link") |> Enum.count() == 1
   end
 
+  test "GET / renders the site footer", %{conn: conn} do
+    conn = get(conn, ~p"/")
+    html = html_response(conn, 200) |> LazyHTML.from_fragment()
+
+    assert html |> LazyHTML.query_by_id("site-footer") |> Enum.count() == 1
+  end
+
   test "GET / renders mangas from the database", %{conn: conn} do
     manga = manga_fixture()
 
@@ -481,7 +488,6 @@ defmodule MangalixirWeb.PageControllerTest do
     assert html |> LazyHTML.query_by_id("manga-page-2") |> Enum.count() == 1
     assert html |> LazyHTML.query_by_id("manga-page-link-1") |> Enum.count() == 1
     assert html |> LazyHTML.query_by_id("manga-page-link-2") |> Enum.count() == 1
-    assert html |> LazyHTML.query_by_id("back-to-library-link") |> Enum.count() == 1
   end
 
   test "GET /mangas/:id paginates the manga gallery in groups of 40 pages", %{conn: conn} do
@@ -596,10 +602,16 @@ defmodule MangalixirWeb.PageControllerTest do
 
     assert html |> LazyHTML.query_by_id("admin-home") |> Enum.count() == 1
     assert html |> LazyHTML.query_by_id("new-manga-link") |> Enum.count() == 1
-    assert html |> LazyHTML.query_by_id("bulk-import-link") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("admin-link") |> Enum.count() == 0
+    assert html |> LazyHTML.query(".navbar a[href='/admin']") |> Enum.count() == 0
+    assert html |> LazyHTML.query_by_id("empty-bulk-import-link") |> Enum.count() == 1
     assert html |> LazyHTML.query_by_id("admin-settings-link") |> Enum.count() == 1
     assert html |> LazyHTML.query_by_id("admin-log-out-link") |> Enum.count() == 1
-    assert html |> LazyHTML.query_by_id("manage-manga-fields-admin-link") |> Enum.count() == 1
+
+    assert html |> LazyHTML.query(~s(.sidebar a[href="/admin/mangas/import"])) |> Enum.count() ==
+             1
+
+    assert html |> LazyHTML.query(~s(.sidebar a[href="/admin/manga-fields"])) |> Enum.count() == 1
     assert html |> LazyHTML.query_by_id("admin-empty-manga-list") |> Enum.count() == 1
     assert html |> LazyHTML.query_by_id("admin-manga-list") |> Enum.count() == 0
     assert html |> LazyHTML.query_by_id("manga-form") |> Enum.count() == 0
@@ -623,7 +635,6 @@ defmodule MangalixirWeb.PageControllerTest do
     assert html |> LazyHTML.query("#submit-manga[data-submitting-form-submit]") |> Enum.count() ==
              1
 
-    assert html |> LazyHTML.query_by_id("back-to-admin-link") |> Enum.count() == 1
     assert html |> LazyHTML.query_by_id("manage-manga-fields-link") |> Enum.count() == 1
   end
 
@@ -664,20 +675,30 @@ defmodule MangalixirWeb.PageControllerTest do
 
     assert html |> LazyHTML.query("#bulk-manga-import-form[data-submitting-form]") |> Enum.count() ==
              1
-
-    assert html |> LazyHTML.query_by_id("back-to-admin-from-import-link") |> Enum.count() == 1
   end
 
   test "GET /admin/manga-fields renders catalog management", %{admin_conn: conn} do
     field = manga_field_fixture(%{kind: "language", name: "spanish_language"})
 
-    conn = get(conn, ~p"/admin/manga-fields")
+    conn = get(conn, ~p"/admin/manga-fields?kind=language")
     html = html_response(conn, 200) |> LazyHTML.from_fragment()
 
     assert html |> LazyHTML.query_by_id("manga-fields-page") |> Enum.count() == 1
     assert html |> LazyHTML.query_by_id("manga-field-form") |> Enum.count() == 1
-    assert html |> LazyHTML.query_by_id("manga-field-gender") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("manga-field-search-form") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("manga-field-gender") |> Enum.count() == 0
     assert html |> LazyHTML.query_by_id("manga-field-list-language") |> Enum.count() == 1
+
+    assert html
+           |> LazyHTML.query(
+             "#manga-field-form input[name='manga_field[kind]'][value='language']"
+           )
+           |> Enum.count() == 1
+
+    assert html
+           |> LazyHTML.query("#manga-field-kind-tab-language[aria-current='page']")
+           |> Enum.count() == 1
+
     assert html |> LazyHTML.query_by_id("manga-field-#{field.id}") |> Enum.count() == 1
 
     assert html |> LazyHTML.query_by_id("manga-field-#{field.id}") |> text_content() =~
@@ -689,16 +710,12 @@ defmodule MangalixirWeb.PageControllerTest do
              1
 
     assert html |> LazyHTML.query_by_id("delete-manga-field-#{field.id}") |> Enum.count() == 1
-
-    assert html
-           |> LazyHTML.query("#back-to-admin-from-fields-link[href='/admin']")
-           |> Enum.count() == 1
   end
 
   test "GET /admin/manga-fields shows gender icons for gendered tags", %{admin_conn: conn} do
     field = manga_field_fixture(%{kind: "tag", name: "male:big_glasses"})
 
-    conn = get(conn, ~p"/admin/manga-fields")
+    conn = get(conn, ~p"/admin/manga-fields?kind=tag")
     html = html_response(conn, 200) |> LazyHTML.from_fragment()
 
     assert html |> LazyHTML.query_by_id("manga-field-#{field.id}") |> text_content() =~
@@ -711,13 +728,70 @@ defmodule MangalixirWeb.PageControllerTest do
     refute html |> LazyHTML.query_by_id("manga-field-#{field.id}") |> text_content() =~ "_"
   end
 
+  test "GET /admin/manga-fields shows only the selected list", %{admin_conn: conn} do
+    tag = manga_field_fixture(%{kind: "tag", name: "adventure"})
+    artist = manga_field_fixture(%{kind: "artist", name: "some_artist"})
+
+    conn = get(conn, ~p"/admin/manga-fields?kind=tag")
+    html = html_response(conn, 200) |> LazyHTML.from_fragment()
+
+    assert html |> LazyHTML.query_by_id("manga-field-#{tag.id}") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("manga-field-#{artist.id}") |> Enum.count() == 0
+    assert html |> LazyHTML.query_by_id("manga-field-gender") |> Enum.count() == 1
+  end
+
+  test "GET /admin/manga-fields falls back to the first list for unknown kinds", %{
+    admin_conn: conn
+  } do
+    conn = get(conn, ~p"/admin/manga-fields?kind=nope")
+    html = html_response(conn, 200) |> LazyHTML.from_fragment()
+
+    assert html |> LazyHTML.query_by_id("manga-field-list-artist") |> Enum.count() == 1
+  end
+
+  test "GET /admin/manga-fields searches within the list", %{admin_conn: conn} do
+    match = manga_field_fixture(%{kind: "tag", name: "female:big_glasses"})
+    other = manga_field_fixture(%{kind: "tag", name: "adventure"})
+
+    conn = get(conn, ~p"/admin/manga-fields?#{[kind: "tag", q: "Big Glasses"]}")
+    html = html_response(conn, 200) |> LazyHTML.from_fragment()
+
+    assert html |> LazyHTML.query_by_id("manga-field-#{match.id}") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("manga-field-#{other.id}") |> Enum.count() == 0
+  end
+
+  test "GET /admin/manga-fields paginates long lists", %{admin_conn: conn} do
+    for number <- 1..61 do
+      manga_field_fixture(%{
+        kind: "artist",
+        name: "artist_#{String.pad_leading("#{number}", 3, "0")}"
+      })
+    end
+
+    first_page = conn |> get(~p"/admin/manga-fields?kind=artist") |> html_response(200)
+    first_html = LazyHTML.from_fragment(first_page)
+
+    assert first_html |> LazyHTML.query("#manga-field-items > li") |> Enum.count() == 60
+    assert first_html |> LazyHTML.query_by_id("manga-field-next-page") |> Enum.count() == 1
+    assert first_html |> LazyHTML.query_by_id("manga-field-prev-page") |> Enum.count() == 0
+
+    second_page =
+      conn |> get(~p"/admin/manga-fields?kind=artist&page=2") |> html_response(200)
+
+    second_html = LazyHTML.from_fragment(second_page)
+
+    assert second_html |> LazyHTML.query("#manga-field-items > li") |> Enum.count() == 1
+    assert second_html |> LazyHTML.query_by_id("manga-field-prev-page") |> Enum.count() == 1
+    assert second_html |> LazyHTML.query_by_id("manga-field-next-page") |> Enum.count() == 0
+  end
+
   test "POST /admin/manga-fields creates a selectable field", %{admin_conn: conn} do
     conn =
       post(conn, ~p"/admin/manga-fields", %{
         "manga_field" => %{"kind" => "character", "name" => "Chizuru Ichinose"}
       })
 
-    assert redirected_to(conn) == ~p"/admin/manga-fields"
+    assert redirected_to(conn) == ~p"/admin/manga-fields?kind=character"
     assert [field] = MangaFields.list_manga_fields("character")
     assert field.name == "chizuru_ichinose"
   end
@@ -728,7 +802,7 @@ defmodule MangalixirWeb.PageControllerTest do
         "manga_field" => %{"kind" => "tag", "gender" => "female", "name" => "Big Glasses"}
       })
 
-    assert redirected_to(conn) == ~p"/admin/manga-fields"
+    assert redirected_to(conn) == ~p"/admin/manga-fields?kind=tag"
     assert [field] = MangaFields.list_manga_fields("tag")
     assert field.name == "female:big_glasses"
   end
@@ -739,7 +813,7 @@ defmodule MangalixirWeb.PageControllerTest do
         "manga_field" => %{"kind" => "tag", "gender" => "", "name" => "adventure"}
       })
 
-    assert redirected_to(conn) == ~p"/admin/manga-fields"
+    assert redirected_to(conn) == ~p"/admin/manga-fields?kind=tag"
     assert [field] = MangaFields.list_manga_fields("tag")
     assert field.name == "adventure"
   end
@@ -747,14 +821,15 @@ defmodule MangalixirWeb.PageControllerTest do
   test "DELETE /admin/manga-fields/:id deletes a selectable field", %{admin_conn: conn} do
     field = manga_field_fixture(%{kind: "tag", name: "adventure"})
 
-    conn = delete(conn, ~p"/admin/manga-fields/#{field}")
+    conn = delete(conn, ~p"/admin/manga-fields/#{field}", %{"q" => "adv", "page" => "2"})
 
-    assert redirected_to(conn) == ~p"/admin/manga-fields"
+    assert redirected_to(conn) == ~p"/admin/manga-fields?kind=tag&page=2&q=adv"
     assert MangaFields.list_manga_fields("tag") == []
   end
 
   test "GET /admin renders loaded mangas", %{admin_conn: conn} do
     manga = manga_fixture()
+    {:ok, _series} = Mangas.create_original_series(%{name: "Moon Saga"})
 
     conn = get(conn, ~p"/admin")
     html = html_response(conn, 200) |> LazyHTML.from_fragment()
@@ -763,6 +838,7 @@ defmodule MangalixirWeb.PageControllerTest do
     assert html |> LazyHTML.query_by_id("admin-manga-count") |> text_content() == "1"
     assert html |> LazyHTML.query_by_id("admin-page-count") |> text_content() == "1"
     assert html |> LazyHTML.query_by_id("admin-tag-count") |> text_content() == "1"
+    assert html |> LazyHTML.query_by_id("admin-series-count") |> text_content() == "1"
     assert html |> LazyHTML.query_by_id("admin-empty-manga-list") |> Enum.count() == 0
     assert html |> LazyHTML.query_by_id("admin-manga-list") |> Enum.count() == 1
     assert html |> LazyHTML.query_by_id("admin-manga-#{manga.id}") |> Enum.count() == 1
@@ -1442,6 +1518,40 @@ defmodule MangalixirWeb.PageControllerTest do
     # The individual chapters do NOT appear as standalone cards in the home grid
     assert html |> LazyHTML.query_by_id("manga-#{chapter1.id}") |> Enum.count() == 0
     assert html |> LazyHTML.query_by_id("manga-#{chapter2.id}") |> Enum.count() == 0
+
+    assert html
+           |> LazyHTML.query("#manga-list #library-series-#{series.id}")
+           |> Enum.count() == 1
+
+    assert html |> LazyHTML.query("#manga-list #manga-#{standalone.id}") |> Enum.count() == 1
+  end
+
+  test "GET / orders the library grid by the newest manga or series chapter", %{conn: conn} do
+    {:ok, series} = Mangas.create_original_series(%{name: "Frieren"})
+    older = manga_fixture(%{title: "Older Story"})
+
+    chapter = manga_fixture(%{title: "Chapter 1", original_series_id: series.id})
+    newer = manga_fixture(%{title: "Newer Story"})
+
+    timestamps = [
+      {older, ~U[2026-01-01 00:00:00Z]},
+      {chapter, ~U[2026-02-01 00:00:00Z]},
+      {newer, ~U[2026-03-01 00:00:00Z]}
+    ]
+
+    for {manga, inserted_at} <- timestamps do
+      manga |> Ecto.Changeset.change(inserted_at: inserted_at) |> Mangalixir.Repo.update!()
+    end
+
+    conn = get(conn, ~p"/")
+    html = html_response(conn, 200) |> LazyHTML.from_fragment()
+
+    ids =
+      html
+      |> LazyHTML.query("#manga-list > [id]")
+      |> LazyHTML.attribute("id")
+
+    assert ids == ["manga-#{newer.id}", "library-series-#{series.id}", "manga-#{older.id}"]
   end
 
   test "GET /original-series/:original_series_name shows original series header and chapters, with link to parodies",

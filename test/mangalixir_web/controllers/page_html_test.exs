@@ -1,0 +1,32 @@
+defmodule MangalixirWeb.PageHTMLTest do
+  use ExUnit.Case, async: true
+
+  alias MangalixirWeb.PageHTML
+
+  describe "chapter_number_text/1" do
+    test "drops the decimal from whole chapter numbers" do
+      assert PageHTML.chapter_number_text(Decimal.new("1.0")) == "1"
+      assert PageHTML.chapter_number_text(Decimal.new("10.0")) == "10"
+      assert PageHTML.chapter_number_text(Decimal.new("120")) == "120"
+    end
+
+    test "keeps the decimal when the chapter has one" do
+      assert PageHTML.chapter_number_text(Decimal.new("10.5")) == "10.5"
+      assert PageHTML.chapter_number_text(Decimal.new("0.5")) == "0.5"
+    end
+  end
+
+  describe "chapter_label/1" do
+    test "treats imported default titles with either number form as default" do
+      chapter = %{chapter_number: Decimal.new("3.0"), title: "Capítulo 3.0"}
+      assert PageHTML.chapter_label(chapter) == "Chapter 3"
+
+      assert PageHTML.chapter_label(%{chapter | title: "Capítulo 3"}) == "Chapter 3"
+    end
+
+    test "appends custom titles" do
+      chapter = %{chapter_number: Decimal.new("4.5"), title: "the_finale"}
+      assert PageHTML.chapter_label(chapter) =~ ~r/^Chapter 4\.5 - /
+    end
+  end
+end

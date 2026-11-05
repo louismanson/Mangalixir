@@ -1,180 +1,236 @@
-<Layouts.app flash={@flash}>
-  <div id="manga-fields-page" class="min-h-screen bg-zinc-50 text-zinc-950">
-    <header class="sticky top-0 z-30 border-b border-purple-950/20 bg-purple-700 text-white shadow-sm">
-      <nav class="mx-auto flex h-16 max-w-5xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        <a
-          href={~p"/admin"}
-          class="group flex items-center gap-3"
-          aria-label={gettext("Mangalixir admin")}
-        >
-          <.brand_logo tone="white" class="h-9 w-auto" />
-        </a>
-
-        <div class="flex items-center gap-2">
-          <a
-            id="back-to-admin-from-fields-link"
-            href={~p"/admin"}
-            class="inline-flex h-10 items-center gap-2 rounded-md bg-white/10 px-4 text-sm font-semibold text-white transition hover:bg-white/15"
-          >
-            <.icon name="hero-arrow-left" class="size-4" /> {gettext("Panel")}
-          </a>
-          <.link
-            id="admin-log-out-link"
-            href={~p"/users/log-out"}
-            method="delete"
-            class="inline-flex h-10 items-center gap-2 rounded-md bg-white/10 px-3 text-sm font-semibold text-white transition hover:bg-white/15"
-          >
-            <.icon name="hero-arrow-left-start-on-rectangle" class="size-4" />
-            <span class="hidden sm:inline">{gettext("Log out")}</span>
-          </.link>
-        </div>
-      </nav>
-    </header>
-
-    <main class="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8">
-      <div class="mb-8 border-b border-zinc-200 pb-6">
-        <p class="text-sm font-semibold uppercase tracking-wide text-purple-700">
-          {gettext("Admin")}
-        </p>
-        <h1 class="mt-3 text-4xl font-bold leading-tight text-zinc-950">
-          {gettext("Manga lists")}
-        </h1>
-        <p class="mt-3 max-w-2xl text-base leading-7 text-zinc-600">
+<Layouts.app flash={@flash} current_scope={@current_scope} chrome={:admin} active="fields">
+  <div id="manga-fields-page">
+    <main class="page pt-2 sm:pt-4">
+      <header>
+        <h1 class="text-3xl font-semibold tracking-tight sm:text-4xl">{gettext("Metadata")}</h1>
+        <p class="mt-1 max-w-[65ch] text-fg-soft">
           {gettext(
-            "Create artists, tags, circles, types, languages, and characters before loading mangas."
+            "The artists, tags, circles and other values you pick from when loading a manga."
           )}
         </p>
+      </header>
+
+      <div class="mt-6 -mx-4 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0">
+        <nav id="manga-field-kinds" class="segmented" aria-label={gettext("Metadata lists")}>
+          <a
+            :for={kind <- @kinds}
+            id={"manga-field-kind-tab-#{kind}"}
+            href={manga_fields_path(kind)}
+            aria-current={@kind == kind && "page"}
+            class="whitespace-nowrap"
+          >
+            {manga_kind_label(kind)}
+            <span class="tnum font-medium text-fg-soft">{Map.fetch!(@counts, kind)}</span>
+          </a>
+        </nav>
       </div>
 
-      <div class="grid gap-8 lg:grid-cols-[360px_minmax(0,1fr)]">
+      <section
+        id={"manga-field-list-#{@kind}"}
+        class="mt-6 grid gap-6 lg:grid-cols-[20rem_minmax(0,1fr)] lg:gap-10"
+      >
         <.form
           for={@form}
           id="manga-field-form"
           action={~p"/admin/manga-fields"}
           method="post"
-          class="rounded-lg border border-zinc-200 bg-white p-5 shadow-sm"
+          class="panel self-start p-5 lg:sticky lg:top-20"
         >
-          <h2 class="text-xl font-bold text-zinc-950">{gettext("Create field")}</h2>
+          <h2 class="font-semibold">
+            {gettext("Add %{kind}", kind: manga_kind_singular_label(@kind))}
+          </h2>
+          <p class="mt-1 text-sm text-fg-soft">
+            {gettext("It becomes available when uploading or editing mangas.")}
+          </p>
+
+          <input type="hidden" name={@form[:kind].name} value={@kind} />
 
           <div class="mt-5 grid gap-4">
-            <.input
-              field={@form[:kind]}
-              id="manga-field-kind"
-              type="select"
-              label={gettext("List")}
-              prompt={gettext("Select a list")}
-              options={Enum.map(@kinds, &{manga_kind_label(&1), &1})}
-              class={manga_input_class()}
-              error_class={manga_input_error_class()}
-            />
             <.input
               field={@form[:name]}
               id="manga-field-name"
               label={gettext("Name")}
-              class={manga_input_class()}
-              error_class={manga_input_error_class()}
               maxlength="120"
+              autocomplete="off"
               required
             />
-            <div
-              id="manga-field-gender-wrapper"
-              class={[
-                "grid gap-2",
-                @form[:kind].value != "tag" && "hidden"
+            <.input
+              :if={@kind == "tag"}
+              name="manga_field[gender]"
+              id="manga-field-gender"
+              type="select"
+              label={gettext("Gender")}
+              value=""
+              prompt={gettext("General tag")}
+              options={[
+                {gettext("Female"), "female"},
+                {gettext("Male"), "male"}
               ]}
-              data-manga-field-gender-wrapper
-            >
-              <.input
-                name="manga_field[gender]"
-                id="manga-field-gender"
-                type="select"
-                label={gettext("Gender")}
-                value=""
-                prompt={gettext("General tag")}
-                options={[
-                  {gettext("Female"), "female"},
-                  {gettext("Male"), "male"}
-                ]}
-                class={manga_input_class()}
-                error_class={manga_input_error_class()}
-              />
-            </div>
+            />
           </div>
 
-          <button
-            id="submit-manga-field"
-            type="submit"
-            class="mt-6 inline-flex h-11 w-full items-center justify-center gap-2 rounded-md bg-purple-700 px-5 text-sm font-semibold text-white shadow-sm transition hover:bg-purple-800 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2"
-          >
-            <.icon name="hero-plus" class="size-4" /> {gettext("Create field")}
+          <button id="submit-manga-field" type="submit" class="btn btn-primary mt-5 w-full">
+            <.icon name="hero-plus-micro" class="size-4" />
+            {gettext("Add %{kind}", kind: manga_kind_singular_label(@kind))}
           </button>
         </.form>
 
-        <section id="manga-fields-list" class="grid gap-4 sm:grid-cols-2">
-          <article
-            :for={kind <- @kinds}
-            id={"manga-field-list-#{kind}"}
-            class="rounded-lg border border-zinc-200 bg-white p-5 shadow-sm"
-          >
-            <h2 class="text-base font-bold text-zinc-950">{manga_kind_label(kind)}</h2>
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <form
+              id="manga-field-search-form"
+              action={~p"/admin/manga-fields"}
+              method="get"
+              role="search"
+              class="relative w-full sm:max-w-xs"
+            >
+              <input type="hidden" name="kind" value={@kind} />
+              <.icon
+                name="hero-magnifying-glass"
+                class="pointer-events-none absolute top-1/2 left-3.5 size-5 -translate-y-1/2 text-fg-faint"
+              />
+              <label for="manga-field-search-input" class="sr-only">
+                {gettext("Search %{list}", list: String.downcase(manga_kind_label(@kind)))}
+              </label>
+              <input
+                id="manga-field-search-input"
+                name="q"
+                type="search"
+                value={@search}
+                placeholder={
+                  gettext("Search %{list}…", list: String.downcase(manga_kind_label(@kind)))
+                }
+                autocomplete="off"
+                class="field-input pl-11"
+              />
+            </form>
 
-            <div class="mt-4 grid gap-2">
-              <span
-                :if={Enum.filter(@fields, &(&1.kind == kind)) == []}
-                class="text-sm text-zinc-500"
-              >
-                {gettext("No values yet")}
-              </span>
-              <div
-                :for={field <- Enum.filter(@fields, &(&1.kind == kind))}
-                id={"manga-field-#{field.id}"}
-                class="flex min-h-10 items-center justify-between gap-3 rounded-md border border-purple-100 bg-purple-50 px-3 py-2"
-              >
-                <span class="min-w-0 break-words text-sm font-semibold text-purple-800">
-                  {if kind == "tag", do: tag_label(field.name), else: manga_text(field.name)}
-                  <span
-                    :if={kind == "tag" and tag_gender(field.name)}
-                    id={"manga-field-gender-icon-#{field.id}"}
-                    class={[
-                      "text-sm leading-none",
-                      tag_gender_symbol_class(tag_gender(field.name))
-                    ]}
-                    title={tag_gender_label(tag_gender(field.name))}
-                    aria-label={tag_gender_label(tag_gender(field.name))}
-                  >
-                    {tag_gender_icon(tag_gender(field.name))}
-                  </span>
+            <p id="manga-field-range" class="tnum text-sm text-fg-soft">
+              <%= if @fields_page.total == 0 do %>
+                {gettext("No results")}
+              <% else %>
+                {gettext("%{first}–%{last} of %{total}",
+                  first: (@fields_page.page - 1) * @fields_page.per_page + 1,
+                  last:
+                    (@fields_page.page - 1) * @fields_page.per_page + length(@fields_page.entries),
+                  total: @fields_page.total
+                )}
+              <% end %>
+            </p>
+          </div>
+
+          <div :if={@fields_page.entries == []} class="mt-4">
+            <.empty_state
+              id="manga-field-empty"
+              icon={if @search != "", do: "hero-magnifying-glass", else: "hero-tag"}
+              title={
+                if @search != "",
+                  do: gettext("Nothing matches “%{search}”", search: @search),
+                  else: gettext("No %{list} yet", list: String.downcase(manga_kind_label(@kind)))
+              }
+            >
+              <%= if @search != "" do %>
+                {gettext("Try another spelling, or add it with the form.")}
+              <% else %>
+                {gettext("Add the first one with the form.")}
+              <% end %>
+              <:action :if={@search != ""}>
+                <a href={manga_fields_path(@kind)} class="btn btn-secondary btn-sm">
+                  {gettext("Clear search")}
+                </a>
+              </:action>
+            </.empty_state>
+          </div>
+
+          <ul
+            :if={@fields_page.entries != []}
+            id="manga-field-items"
+            class="mt-4 grid gap-1.5 sm:grid-cols-2 xl:grid-cols-3"
+          >
+            <li
+              :for={field <- @fields_page.entries}
+              id={"manga-field-#{field.id}"}
+              class="group flex min-h-11 items-center justify-between gap-2 rounded-lg bg-surface py-1 pr-1 pl-3.5"
+            >
+              <span class="flex min-w-0 items-baseline gap-1.5 font-medium">
+                <span class="truncate" title={manga_field_value_label(@kind, field.name)}>
+                  {manga_field_value_label(@kind, field.name)}
                 </span>
-                <.form
-                  for={delete_manga_field_form()}
-                  id={"delete-manga-field-form-#{field.id}"}
-                  action={~p"/admin/manga-fields/#{field}"}
-                  method="delete"
+                <span
+                  :if={@kind == "tag" and tag_gender(field.name)}
+                  id={"manga-field-gender-icon-#{field.id}"}
+                  class={[
+                    "shrink-0 text-sm leading-none",
+                    tag_gender_symbol_class(tag_gender(field.name))
+                  ]}
+                  title={tag_gender_label(tag_gender(field.name))}
+                  aria-label={tag_gender_label(tag_gender(field.name))}
                 >
-                  <button
-                    id={"delete-manga-field-#{field.id}"}
-                    type="submit"
-                    data-confirm={gettext("Delete this field from the catalog?")}
-                    class="inline-flex size-8 shrink-0 items-center justify-center rounded-md border border-rose-200 bg-white text-rose-700 transition hover:bg-rose-50 focus:outline-none focus:ring-2 focus:ring-rose-500 focus:ring-offset-2"
-                    title={gettext("Delete field")}
-                    aria-label={
-                      gettext("Delete %{name}",
-                        name:
-                          if(kind == "tag",
-                            do: tag_label(field.name),
-                            else: manga_text(field.name)
-                          )
-                      )
-                    }
-                  >
-                    <.icon name="hero-trash" class="size-4" />
-                  </button>
-                </.form>
-              </div>
-            </div>
-          </article>
-        </section>
-      </div>
+                  {tag_gender_icon(tag_gender(field.name))}
+                </span>
+              </span>
+              <.form
+                for={delete_manga_field_form()}
+                id={"delete-manga-field-form-#{field.id}"}
+                action={~p"/admin/manga-fields/#{field}"}
+                method="delete"
+              >
+                <input :if={@search != ""} type="hidden" name="q" value={@search} />
+                <input
+                  :if={@fields_page.page > 1}
+                  type="hidden"
+                  name="page"
+                  value={@fields_page.page}
+                />
+                <button
+                  id={"delete-manga-field-#{field.id}"}
+                  type="submit"
+                  data-confirm={gettext("Delete this field from the catalog?")}
+                  class="btn btn-ghost btn-sm btn-icon text-fg-faint opacity-100 transition-opacity hover:text-accent-soft sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
+                  title={gettext("Delete field")}
+                  aria-label={
+                    gettext("Delete %{name}", name: manga_field_value_label(@kind, field.name))
+                  }
+                >
+                  <.icon name="hero-trash" class="size-4" />
+                </button>
+              </.form>
+            </li>
+          </ul>
+
+          <nav
+            :if={@fields_page.total_pages > 1}
+            id="manga-field-pagination"
+            class="mt-6 flex items-center justify-between gap-3"
+            aria-label={gettext("Pages")}
+          >
+            <a
+              :if={@fields_page.page > 1}
+              id="manga-field-prev-page"
+              href={manga_fields_path(@kind, @search, @fields_page.page - 1)}
+              class="btn btn-secondary btn-sm"
+            >
+              <.icon name="hero-chevron-left" class="size-4" /> {gettext("Previous")}
+            </a>
+            <span :if={@fields_page.page == 1}></span>
+            <span class="tnum text-sm text-fg-soft">
+              {gettext("Page %{page} of %{total}",
+                page: @fields_page.page,
+                total: @fields_page.total_pages
+              )}
+            </span>
+            <a
+              :if={@fields_page.page < @fields_page.total_pages}
+              id="manga-field-next-page"
+              href={manga_fields_path(@kind, @search, @fields_page.page + 1)}
+              class="btn btn-secondary btn-sm"
+            >
+              {gettext("Next")} <.icon name="hero-chevron-right" class="size-4" />
+            </a>
+            <span :if={@fields_page.page == @fields_page.total_pages}></span>
+          </nav>
+        </div>
+      </section>
     </main>
   </div>
 </Layouts.app>

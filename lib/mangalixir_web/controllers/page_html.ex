@@ -6,17 +6,80 @@ defmodule MangalixirWeb.PageHTML do
   """
   use MangalixirWeb, :html
 
+  alias Mangalixir.Accounts.Scope
   alias Mangalixir.Mangas.OriginalSeries
 
   embed_templates "page_html/*"
+  embed_templates "page_html/components/*"
 
-  def collection_field_value(value) when is_list(value) do
-    Enum.join(value, "\n")
+  @doc """
+  One row of a manga's details: a label and its linked values.
+  """
+  attr :label, :string, required: true
+  attr :id, :string, default: nil
+  slot :inner_block, required: true
+
+  def info_row(assigns)
+
+  @doc """
+  An empty state: an icon, what is missing and what to do next.
+  """
+  attr :id, :string, required: true
+  attr :title, :string, required: true
+  attr :icon, :string, default: "hero-book-open"
+  slot :inner_block, required: true
+  slot :action
+
+  def empty_state(assigns)
+
+  @doc """
+  A manga cover card: cover with its badges, title and byline.
+  """
+  attr :manga, :map, required: true
+  attr :id, :string, required: true
+  attr :link_id, :string, default: nil
+  attr :rest, :global
+
+  def manga_card(assigns)
+
+  @doc """
+  An original series cover card linking to its chapters.
+  """
+  attr :original_series, :map, required: true
+  attr :id, :string, required: true
+  attr :rest, :global
+
+  def original_series_card(assigns)
+
+  @doc """
+  Standalone mangas and original series in one list, most recent first.
+
+  A series counts as recent as its newest chapter. Without series the mangas
+  keep their order, so chapter lists stay sorted by number.
+  """
+  def library_items(mangas, []), do: Enum.map(mangas, &{:manga, &1})
+
+  def library_items(mangas, original_series_list) do
+    (Enum.map(mangas, &{:manga, &1}) ++ Enum.map(original_series_list, &{:original_series, &1}))
+    |> Enum.sort_by(&library_item_date/1, {:desc, DateTime})
   end
 
-  def collection_field_value(value) when is_binary(value), do: value
+  defp library_item_date({:manga, manga}), do: manga.inserted_at
 
-  def collection_field_value(_value), do: ""
+  defp library_item_date({:original_series, %{latest_chapter_at: nil} = original_series}),
+    do: original_series.inserted_at
+
+  defp library_item_date({:original_series, original_series}),
+    do: DateTime.from_naive!(original_series.latest_chapter_at, "Etc/UTC")
+
+  def language_code(language) when is_binary(language) do
+    language
+    |> String.trim()
+    |> String.slice(0, 2)
+    |> String.upcase()
+  end
+
+  def language_code(_language), do: ""
 
   def manga_collection_text(value) when is_list(value) and value != [] do
     Enum.map_join(value, ", ", &manga_text/1)
@@ -39,16 +102,46 @@ defmodule MangalixirWeb.PageHTML do
 
   def manga_text(_value), do: gettext("N/A")
 
-  def manga_input_class do
-    "h-11 w-full rounded-md border border-zinc-300 bg-white px-3 text-sm text-zinc-950 shadow-sm outline-none transition placeholder:text-zinc-400 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20"
+  def manga_kind_label_text(manga) do
+    cond do
+      original_chapter?(manga) -> chapter_badge_label(manga)
+      manga.type not in [nil, ""] -> manga_text(manga.type)
+      true -> nil
+    end
   end
 
-  def manga_textarea_class do
-    "min-h-24 w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm leading-6 text-zinc-950 shadow-sm outline-none transition placeholder:text-zinc-400 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20"
+  @doc """
+  Groups gallery pages into two-page spreads, read right to left.
+
+  Page 1 faces the inside of the cover, so it sits alone on the left of the
+  first spread; every spread after it pairs an even page (right) with the
+  following odd page (left).
+  """
+  def manga_spreads(gallery_files) do
+    gallery_files
+    |> Enum.chunk_by(fn {_file, index} -> div(index, 2) end)
+    |> Enum.map(fn
+      [{_file, 1} = page] -> [:blank, page]
+      [page] -> [page, :blank]
+      pages -> pages
+    end)
   end
 
-  def manga_input_error_class do
-    "border-rose-500 focus:border-rose-500 focus:ring-rose-500/20"
+  @doc """
+  Groups metadata values under the first letter of their label, like the
+  index at the back of a book. Anything that is not a letter goes under "#".
+  """
+  def index_letters(fields, kind) do
+    fields
+    |> Enum.group_by(&index_letter(manga_field_value_label(kind, &1.name)))
+    |> Enum.sort_by(fn {letter, _fields} -> {letter == "#", letter} end)
+  end
+
+  defp index_letter(label) do
+    case Regex.run(~r/^\p{L}/u, String.upcase(label)) do
+      [letter] -> letter
+      nil -> "#"
+    end
   end
 
   @doc """
@@ -124,10 +217,19 @@ defmodule MangalixirWeb.PageHTML do
   def parody?(manga), do: Manga.parody?(manga)
 
   def chapter_badge_label(%{chapter_number: chapter_number}) when not is_nil(chapter_number) do
-    gettext("Chapter %{num}", num: chapter_number)
+    gettext("Chapter %{num}", num: chapter_number_text(chapter_number))
   end
 
   def chapter_badge_label(_), do: gettext("Chapter")
+
+  @doc """
+  A chapter number without trailing zeros: 1.0 reads "1", 10.5 stays "10.5".
+  """
+  def chapter_number_text(%Decimal{} = number) do
+    number
+    |> Decimal.normalize()
+    |> Decimal.to_string(:normal)
+  end
 
   def chapter_label(%{chapter_number: chapter_number, title: title})
       when not is_nil(chapter_number) do
@@ -141,14 +243,19 @@ defmodule MangalixirWeb.PageHTML do
 
   defp default_chapter_title?(title, _chapter_number) when title in [nil, ""], do: true
 
-  defp default_chapter_title?(title, chapter_number),
-    do: title in ["Capítulo #{chapter_number}", "Chapter #{chapter_number}"]
+  # Imports may have stored the title with either form of the number ("1.0" or "1")
+  defp default_chapter_title?(title, chapter_number) do
+    [to_string(chapter_number), chapter_number_text(chapter_number)]
+    |> Enum.flat_map(&["Capítulo #{&1}", "Chapter #{&1}"])
+    |> Enum.member?(title)
+  end
 
   defp chapter_label_text(true = _default_title?, chapter_number, _title),
-    do: gettext("Chapter %{number}", number: chapter_number)
+    do: gettext("Chapter %{number}", number: chapter_number_text(chapter_number))
 
   defp chapter_label_text(false = _default_title?, chapter_number, title),
-    do: "#{gettext("Chapter %{number}", number: chapter_number)} - #{manga_text(title)}"
+    do:
+      "#{gettext("Chapter %{number}", number: chapter_number_text(chapter_number))} - #{manga_text(title)}"
 
   def manga_field_option_label("tag", name), do: tag_label(name)
   def manga_field_option_label(_kind, name), do: manga_text(name)
@@ -200,9 +307,6 @@ defmodule MangalixirWeb.PageHTML do
     manga_field_index_path(kind) <> "/" <> URI.encode(name, &URI.char_unreserved?/1)
   end
 
-  def admin_scope?(%{user: %{role: :admin}}), do: true
-  def admin_scope?(_scope), do: false
-
   def manga_kind_label("artist"), do: "Artists"
   def manga_kind_label("tag"), do: "Tags"
   def manga_kind_label("circle"), do: "Circles"
@@ -222,26 +326,6 @@ defmodule MangalixirWeb.PageHTML do
   def manga_kind_singular_label("series"), do: gettext("series")
   def manga_kind_singular_label("original_series"), do: gettext("original series")
   def manga_kind_singular_label(kind), do: kind
-
-  def manga_kind_collection_title("artist"), do: gettext("Created artists")
-  def manga_kind_collection_title("tag"), do: gettext("Created tags")
-  def manga_kind_collection_title("circle"), do: gettext("Created circles")
-  def manga_kind_collection_title("type"), do: gettext("Created types")
-  def manga_kind_collection_title("language"), do: gettext("Created languages")
-  def manga_kind_collection_title("character"), do: gettext("Created characters")
-  def manga_kind_collection_title("series"), do: gettext("Series")
-  def manga_kind_collection_title("original_series"), do: gettext("Original series")
-  def manga_kind_collection_title(kind), do: manga_kind_label(kind)
-
-  def manga_kind_collection_description("tag") do
-    gettext("Review the tag catalog used to organize the manga library.")
-  end
-
-  def manga_kind_collection_description(kind) do
-    gettext("Review the %{kind} catalog used to organize the manga library.",
-      kind: manga_kind_singular_label(kind)
-    )
-  end
 
   def manga_kind_empty_title("artist"), do: gettext("No artists have been created yet")
   def manga_kind_empty_title("tag"), do: gettext("No tags have been created yet")
@@ -309,15 +393,6 @@ defmodule MangalixirWeb.PageHTML do
   def manga_kind_empty_dom_id(kind), do: "empty-#{manga_kind_route_prefix(kind)}-list"
   def manga_kind_empty_admin_dom_id(kind), do: "empty-#{manga_kind_route_prefix(kind)}-admin-link"
 
-  def manga_kind_back_dom_id("tag"), do: "back-to-library-from-tags-link"
-
-  def manga_kind_back_dom_id(kind),
-    do: "back-to-library-from-#{manga_kind_route_prefix(kind)}-link"
-
-  def tag_dom_id(name) when is_binary(name) do
-    manga_field_dom_id("tag", name)
-  end
-
   def manga_field_dom_id(kind, name) when is_binary(name) do
     name
     |> String.downcase()
@@ -352,98 +427,7 @@ defmodule MangalixirWeb.PageHTML do
   attr :form, Phoenix.HTML.Form, required: true
   attr :statuses, :list, required: true
 
-  def original_series_form_fields(assigns) do
-    ~H"""
-    <div class="grid gap-4">
-      <.input
-        field={@form[:name]}
-        id="original-series-name"
-        label={gettext("Name")}
-        placeholder={gettext("e.g. Kanojo Okarishimasu")}
-        class={manga_input_class()}
-        error_class={manga_input_error_class()}
-        maxlength="120"
-        required
-      />
-      <p class="-mt-2 text-xs leading-5 text-zinc-500">
-        {gettext(
-          "Parodies are linked by this name, exactly as it appears in the Series field of info.txt."
-        )}
-      </p>
-      <.input
-        field={@form[:display_title]}
-        id="original-series-display-title"
-        label={gettext("Display title")}
-        class={manga_input_class()}
-        error_class={manga_input_error_class()}
-        maxlength="160"
-      />
-      <.input
-        field={@form[:author]}
-        id="original-series-author"
-        label={gettext("Author")}
-        class={manga_input_class()}
-        error_class={manga_input_error_class()}
-        maxlength="120"
-      />
-      <.input
-        field={@form[:status]}
-        id="original-series-status"
-        type="select"
-        label={gettext("Status")}
-        options={Enum.map(@statuses, &{original_series_status_label(&1), &1})}
-        class={manga_input_class()}
-        error_class={manga_input_error_class()}
-      />
-      <div
-        id="original-series-cover-field"
-        class="flex items-start gap-4 rounded-lg border border-dashed border-purple-200 bg-purple-50/50 p-4"
-      >
-        <div class="aspect-[3/4] w-16 shrink-0 overflow-hidden rounded-md border border-zinc-200 bg-white shadow-sm">
-          <%= if @form[:cover].value not in [nil, ""] do %>
-            <img
-              id="original-series-current-cover"
-              src={@form[:cover].value}
-              alt={gettext("Current cover")}
-              class="h-full w-full object-cover"
-            />
-          <% else %>
-            <div class="grid h-full place-items-center text-purple-300">
-              <.icon name="hero-photo" class="size-6" />
-            </div>
-          <% end %>
-        </div>
-        <div class="min-w-0 flex-1">
-          <.input
-            field={@form[:cover_file]}
-            id="original-series-cover-file"
-            type="file"
-            label={gettext("Cover image")}
-            accept="image/jpeg,image/png,image/gif,image/webp,image/avif"
-            class="block w-full cursor-pointer rounded-md border border-purple-200 bg-white text-sm text-zinc-700 shadow-sm transition file:mr-3 file:h-10 file:cursor-pointer file:border-0 file:bg-purple-700 file:px-3 file:text-sm file:font-semibold file:text-white hover:file:bg-purple-800"
-            error_class={manga_input_error_class()}
-          />
-          <p class="text-xs leading-5 text-zinc-500">
-            <%= if @form[:cover].value not in [nil, ""] do %>
-              {gettext("Leave empty to keep the current cover.")}
-            <% else %>
-              {gettext("JPG, PNG, GIF, WebP or AVIF.")}
-            <% end %>
-          </p>
-        </div>
-      </div>
-      <.input
-        field={@form[:description]}
-        id="original-series-description"
-        type="textarea"
-        label={gettext("Description")}
-        class={manga_textarea_class()}
-        error_class={manga_input_error_class()}
-        rows="4"
-      />
-    </div>
-    """
-  end
+  def original_series_form_fields(assigns)
 
   def delete_manga_form do
     Phoenix.Component.to_form(%{}, as: :delete_manga)
@@ -451,5 +435,16 @@ defmodule MangalixirWeb.PageHTML do
 
   def delete_manga_field_form do
     Phoenix.Component.to_form(%{}, as: :delete_manga_field)
+  end
+
+  @doc """
+  The metadata admin URL for a list, search and page, leaving defaults out.
+  """
+  def manga_fields_path(kind, search \\ "", page \\ 1) do
+    query =
+      [kind: kind, q: search, page: page]
+      |> Enum.reject(fn {_key, value} -> value in ["", 1] end)
+
+    ~p"/admin/manga-fields?#{query}"
   end
 end

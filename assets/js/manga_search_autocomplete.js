@@ -2,10 +2,10 @@ const SELECTOR = "[data-manga-search-autocomplete]"
 
 const classes = {
   option:
-    "flex w-full items-center justify-between gap-3 rounded-md px-3 py-2 text-left text-sm text-zinc-700 transition hover:bg-emerald-50 hover:text-emerald-800 focus:bg-emerald-50 focus:text-emerald-800 focus:outline-none",
-  value: "min-w-0 truncate font-semibold",
-  kind: "shrink-0 rounded-md bg-stone-100 px-2 py-1 text-xs font-semibold text-zinc-500",
-  empty: "px-3 py-2 text-sm text-zinc-500",
+    "flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-left text-[0.9375rem] text-fg transition-colors hover:bg-surface-3 focus:bg-surface-3 focus:outline-none",
+  value: "min-w-0 truncate font-medium",
+  kind: "shrink-0 rounded-md bg-surface px-2 py-0.5 text-xs font-medium text-fg-soft",
+  empty: "px-3 py-2.5 text-[0.9375rem] text-fg-soft",
 }
 
 const normalize = value => value.trim().toLowerCase()

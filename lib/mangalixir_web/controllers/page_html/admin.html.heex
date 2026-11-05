@@ -1,337 +1,166 @@
-<Layouts.app flash={@flash}>
-  <div id="admin-home" class="min-h-screen bg-zinc-50 text-zinc-950">
-    <header class="sticky top-0 z-30 border-b border-purple-950/20 bg-purple-700 text-white shadow-sm">
-      <nav class="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        <a
-          href={~p"/admin"}
-          class="group flex items-center gap-3"
-          aria-label={gettext("Mangalixir admin")}
-        >
-          <.brand_logo tone="white" class="h-9 w-auto" />
-        </a>
+<Layouts.app flash={@flash} current_scope={@current_scope} chrome={:admin} active="library">
+  <:actions>
+    <a id="new-manga-link" href={~p"/admin/mangas/new"} class="btn btn-primary btn-sm">
+      <.icon name="hero-plus-micro" class="size-4" />
+      <span class="hidden sm:inline">{gettext("New manga")}</span>
+    </a>
+  </:actions>
 
-        <div class="hidden items-center gap-1 md:flex">
-          <a
-            href={~p"/admin"}
-            class="rounded-md px-3 py-2 text-sm font-medium text-white hover:bg-white/10"
-          >
-            {gettext("Library")}
-          </a>
-          <a
-            href={~p"/admin/mangas/new"}
-            class="rounded-md px-3 py-2 text-sm font-medium text-purple-100 hover:bg-white/10 hover:text-white"
-          >
-            {gettext("Upload manga")}
-          </a>
-          <a
-            href={~p"/admin/mangas/import"}
-            class="rounded-md px-3 py-2 text-sm font-medium text-purple-100 hover:bg-white/10 hover:text-white"
-          >
-            {gettext("Bulk import")}
-          </a>
-          <a
-            href={~p"/admin/manga-fields"}
-            class="rounded-md px-3 py-2 text-sm font-medium text-purple-100 hover:bg-white/10 hover:text-white"
-          >
-            {gettext("Manga fields")}
-          </a>
-          <a
-            id="admin-original-series-nav-link"
-            href={~p"/admin/original-series"}
-            class="rounded-md px-3 py-2 text-sm font-medium text-purple-100 hover:bg-white/10 hover:text-white"
-          >
-            {gettext("Original series")}
-          </a>
-          <a
-            href={~p"/"}
-            class="rounded-md px-3 py-2 text-sm font-medium text-purple-100 hover:bg-white/10 hover:text-white"
-          >
-            {gettext("Explore")}
-          </a>
+  <main id="admin-home" class="page pt-2 sm:pt-4">
+    <h1 class="sr-only">{gettext("Dashboard")}</h1>
+
+    <div class="grid grid-cols-2 gap-2 sm:gap-3 xl:grid-cols-4">
+      <div class="panel flex items-center gap-3 p-3 sm:gap-4 sm:p-5">
+        <.icon name="hero-book-open" class="size-8 shrink-0 text-accent sm:size-10" />
+        <dl class="flex min-w-0 flex-col-reverse">
+          <dt class="text-sm text-fg-soft">{gettext("Mangas")}</dt>
+          <dd id="admin-manga-count" class="tnum text-2xl font-semibold sm:text-3xl">
+            {@manga_count}
+          </dd>
+        </dl>
+      </div>
+      <div class="panel flex items-center gap-3 p-3 sm:gap-4 sm:p-5">
+        <.icon name="hero-document-text" class="size-8 shrink-0 text-accent sm:size-10" />
+        <dl class="flex min-w-0 flex-col-reverse">
+          <dt class="text-sm text-fg-soft">{gettext("Pages")}</dt>
+          <dd id="admin-page-count" class="tnum text-2xl font-semibold sm:text-3xl">
+            {@page_count}
+          </dd>
+        </dl>
+      </div>
+      <div class="panel flex items-center gap-3 p-3 sm:gap-4 sm:p-5">
+        <.icon name="hero-tag" class="size-8 shrink-0 text-accent sm:size-10" />
+        <dl class="flex min-w-0 flex-col-reverse">
+          <dt class="text-sm text-fg-soft">{gettext("Tags")}</dt>
+          <dd id="admin-tag-count" class="tnum text-2xl font-semibold sm:text-3xl">
+            {@tag_count}
+          </dd>
+        </dl>
+      </div>
+      <div class="panel flex items-center gap-3 p-3 sm:gap-4 sm:p-5">
+        <.icon name="hero-rectangle-stack" class="size-8 shrink-0 text-accent sm:size-10" />
+        <dl class="flex min-w-0 flex-col-reverse">
+          <dt class="text-sm text-fg-soft">{gettext("Series")}</dt>
+          <dd id="admin-series-count" class="tnum text-2xl font-semibold sm:text-3xl">
+            {@series_count}
+          </dd>
+        </dl>
+      </div>
+    </div>
+
+    <section class="mt-10">
+      <h2 class="text-lg font-semibold tracking-tight">{gettext("Recent mangas")}</h2>
+
+      <%= if @mangas == [] do %>
+        <div class="mt-3">
+          <.empty_state id="admin-empty-manga-list" title={gettext("No mangas loaded yet")}>
+            {gettext(
+              "Upload a manga to see its cover, metadata, page count, and reader link here."
+            )}
+            <:action>
+              <a id="empty-new-manga-link" href={~p"/admin/mangas/new"} class="btn btn-primary">
+                {gettext("New manga")}
+              </a>
+            </:action>
+            <:action>
+              <a
+                id="empty-bulk-import-link"
+                href={~p"/admin/mangas/import"}
+                class="btn btn-secondary"
+              >
+                {gettext("Bulk import")}
+              </a>
+            </:action>
+          </.empty_state>
         </div>
-
-        <div class="flex items-center gap-2">
-          <.link
-            id="admin-settings-link"
-            href={~p"/users/settings"}
-            class="hidden h-10 items-center gap-2 rounded-md bg-white/10 px-3 text-sm font-semibold text-white transition hover:bg-white/15 sm:inline-flex"
-          >
-            <.icon name="hero-user-circle" class="size-4" /> {gettext("Settings")}
-          </.link>
-          <.link
-            id="admin-log-out-link"
-            href={~p"/users/log-out"}
-            method="delete"
-            class="inline-flex h-10 items-center gap-2 rounded-md bg-white/10 px-3 text-sm font-semibold text-white transition hover:bg-white/15"
-          >
-            <.icon name="hero-arrow-left-start-on-rectangle" class="size-4" />
-            <span class="hidden sm:inline">{gettext("Log out")}</span>
-          </.link>
-          <a
-            id="new-manga-link"
-            href={~p"/admin/mangas/new"}
-            class="inline-flex h-10 items-center rounded-md bg-white px-4 text-sm font-semibold text-purple-700 shadow-sm hover:bg-purple-50"
-          >
-            {gettext("New manga")}
-          </a>
-        </div>
-      </nav>
-    </header>
-
-    <main>
-      <section class="border-b border-zinc-200 bg-white">
-        <div class="mx-auto grid max-w-7xl gap-8 px-4 py-12 sm:px-6 lg:grid-cols-[1fr_360px] lg:px-8 lg:py-16">
-          <div class="max-w-3xl">
-            <p class="text-sm font-semibold uppercase tracking-wide text-purple-700">
-              {gettext("Digital library")}
-            </p>
-            <h1 class="mt-3 text-4xl font-bold leading-tight text-zinc-950 sm:text-5xl">
-              {gettext("Upload, organize, and view your mangas from Mangalixir.")}
-            </h1>
-            <p class="mt-4 max-w-2xl text-base leading-7 text-zinc-600">
-              {gettext(
-                "This will be the starting point for managing mangas, chapters, and pages inside the app."
-              )}
-            </p>
+      <% else %>
+        <div id="admin-manga-list" class="panel mt-3 p-1.5">
+          <div class="hidden grid-cols-[3rem_minmax(0,1fr)_7rem_7rem_6rem_10rem] gap-4 px-3 py-2 text-sm text-fg-faint xl:grid">
+            <div>{gettext("Cover")}</div>
+            <div>{gettext("Manga")}</div>
+            <div>{gettext("Type")}</div>
+            <div>{gettext("Language")}</div>
+            <div>{gettext("Pages")}</div>
+            <div class="text-right">{gettext("Options")}</div>
           </div>
 
-          <div class="rounded-lg border border-zinc-200 bg-zinc-50 p-5">
-            <div class="flex items-center justify-between">
-              <h2 class="text-sm font-semibold text-zinc-900">{gettext("Library status")}</h2>
-              <span class="rounded-md bg-emerald-100 px-2 py-1 text-xs font-semibold text-emerald-700">
-                {gettext("Live")}
-              </span>
-            </div>
-            <dl class="mt-5 grid grid-cols-3 gap-3 text-center">
-              <div class="rounded-md bg-white p-3 shadow-xs">
-                <dt class="text-xs text-zinc-500">{gettext("Mangas")}</dt>
-                <dd id="admin-manga-count" class="mt-1 text-2xl font-bold text-zinc-950">
-                  {@manga_count}
-                </dd>
-              </div>
-              <div class="rounded-md bg-white p-3 shadow-xs">
-                <dt class="text-xs text-zinc-500">{gettext("Pages")}</dt>
-                <dd id="admin-page-count" class="mt-1 text-2xl font-bold text-zinc-950">
-                  {@page_count}
-                </dd>
-              </div>
-              <div class="rounded-md bg-white p-3 shadow-xs">
-                <dt class="text-xs text-zinc-500">{gettext("Tags")}</dt>
-                <dd id="admin-tag-count" class="mt-1 text-2xl font-bold text-zinc-950">
-                  {@tag_count}
-                </dd>
-              </div>
-            </dl>
-          </div>
-        </div>
-      </section>
-
-      <section class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-        <div class="flex flex-col gap-3 border-b border-zinc-200 pb-5 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <h2 class="text-2xl font-bold text-zinc-950">{gettext("Recent mangas")}</h2>
-            <p class="mt-1 text-sm text-zinc-600">
-              {gettext("Review the latest uploads and open their public reader pages.")}
-            </p>
-          </div>
-          <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
-            <a
-              id="manage-original-series-admin-link"
-              href={~p"/admin/original-series"}
-              class="inline-flex h-10 items-center justify-center gap-2 rounded-md border border-zinc-300 bg-white px-4 text-sm font-semibold text-zinc-700 transition hover:bg-zinc-100"
-            >
-              <.icon name="hero-film" class="size-4" /> {gettext("Manage original series")}
-            </a>
-            <a
-              id="manage-manga-fields-admin-link"
-              href={~p"/admin/manga-fields"}
-              class="inline-flex h-10 items-center justify-center gap-2 rounded-md border border-zinc-300 bg-white px-4 text-sm font-semibold text-zinc-700 transition hover:bg-zinc-100"
-            >
-              <.icon name="hero-list-bullet" class="size-4" /> {gettext("Manage lists")}
-            </a>
-            <a
-              id="prepare-upload-link"
-              href={~p"/admin/mangas/new"}
-              class="inline-flex h-10 items-center justify-center gap-2 rounded-md border border-purple-200 px-4 text-sm font-semibold text-purple-700 transition hover:bg-purple-50"
-            >
-              <.icon name="hero-arrow-up-tray" class="size-4" /> {gettext("Prepare upload")}
-            </a>
-            <a
-              id="bulk-import-link"
-              href={~p"/admin/mangas/import"}
-              class="inline-flex h-10 items-center justify-center gap-2 rounded-md bg-purple-700 px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-purple-800"
-            >
-              <.icon name="hero-folder-plus" class="size-4" /> {gettext("Bulk import")}
-            </a>
-          </div>
-        </div>
-
-        <%= if @mangas == [] do %>
           <div
-            id="admin-empty-manga-list"
-            class="mt-8 flex min-h-72 flex-col items-center justify-center rounded-lg border border-dashed border-zinc-300 bg-white p-8 text-center"
+            :for={manga <- @mangas}
+            id={"admin-manga-#{manga.id}"}
+            class="grid grid-cols-[3rem_minmax(0,1fr)_auto] items-center gap-3 rounded-lg p-2 transition-colors hover:bg-surface-2 sm:px-3 xl:grid-cols-[3rem_minmax(0,1fr)_7rem_7rem_6rem_10rem] xl:gap-4"
           >
-            <div class="grid size-14 place-items-center rounded-md bg-purple-50 text-purple-700">
-              <.icon name="hero-book-open" class="size-7" />
-            </div>
-            <h3 class="mt-5 text-xl font-bold text-zinc-950">
-              {gettext("No mangas loaded yet")}
-            </h3>
-            <p class="mt-2 max-w-md text-sm leading-6 text-zinc-600">
-              {gettext(
-                "Upload a manga to see its cover, metadata, page count, and reader link here."
-              )}
-            </p>
             <a
-              id="empty-new-manga-link"
-              href={~p"/admin/mangas/new"}
-              class="mt-6 inline-flex h-10 items-center gap-2 rounded-md bg-purple-700 px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-purple-800"
+              id={"admin-manga-link-#{manga.id}"}
+              href={~p"/mangas/#{manga}"}
+              class="cover rounded-md"
             >
-              <.icon name="hero-plus" class="size-4" /> {gettext("New manga")}
+              <img
+                :if={manga.files != []}
+                src={Enum.at(manga.files, 0)}
+                alt={gettext("Cover for %{title}", title: manga.title)}
+                loading="lazy"
+              />
             </a>
-            <a
-              id="empty-bulk-import-link"
-              href={~p"/admin/mangas/import"}
-              class="mt-3 inline-flex h-10 items-center gap-2 rounded-md border border-purple-200 px-4 text-sm font-semibold text-purple-700 transition hover:bg-purple-50"
-            >
-              <.icon name="hero-folder-plus" class="size-4" /> {gettext("Bulk import")}
-            </a>
-          </div>
-        <% else %>
-          <div
-            id="admin-manga-list"
-            class="mt-8 overflow-hidden rounded-lg border border-zinc-200 bg-white shadow-sm"
-          >
-            <div class="hidden grid-cols-[72px_minmax(0,1fr)_120px_120px_140px_180px] gap-4 border-b border-zinc-200 bg-zinc-50 px-4 py-3 text-xs font-semibold uppercase tracking-wide text-zinc-500 lg:grid">
-              <div>{gettext("Cover")}</div>
-              <div>{gettext("Manga")}</div>
-              <div>{gettext("Type")}</div>
-              <div>{gettext("Language")}</div>
-              <div>{gettext("Pages")}</div>
-              <div class="text-right">{gettext("Options")}</div>
-            </div>
 
-            <div
-              :for={manga <- @mangas}
-              id={"admin-manga-#{manga.id}"}
-              class="grid gap-4 border-b border-zinc-100 px-4 py-4 last:border-b-0 lg:grid-cols-[72px_minmax(0,1fr)_120px_120px_140px_180px] lg:items-center"
-            >
-              <div class="flex items-start gap-4 lg:block">
-                <a
-                  id={"admin-manga-link-#{manga.id}"}
-                  href={~p"/mangas/#{manga}"}
-                  class="block h-24 w-16 shrink-0 overflow-hidden rounded-md bg-zinc-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-600 focus-visible:ring-offset-2"
-                >
-                  <%= if manga.files != [] do %>
-                    <img
-                      src={Enum.at(manga.files, 0)}
-                      alt={gettext("Cover for %{title}", title: manga.title)}
-                      class="h-full w-full object-cover transition duration-300 hover:scale-105"
-                    />
-                  <% else %>
-                    <div class="grid h-full place-items-center bg-gradient-to-br from-purple-50 via-zinc-100 to-teal-50 text-purple-700">
-                      <.icon name="hero-book-open" class="size-7" />
-                    </div>
-                  <% end %>
-                </a>
-
-                <div class="min-w-0 lg:hidden">
-                  <a
-                    href={~p"/mangas/#{manga}"}
-                    class="line-clamp-2 text-base font-bold leading-6 text-zinc-950 transition hover:text-purple-700"
-                  >
-                    {manga_text(manga.title)}
-                  </a>
-                  <p class="mt-1 line-clamp-1 text-sm text-zinc-600">
-                    <%= cond do %>
-                      <% manga.artists != [] -> %>
-                        {manga_collection_text(manga.artists)}
-                      <% manga.circle not in [nil, ""] -> %>
-                        {manga_text(manga.circle)}
-                      <% true -> %>
-                        {gettext("Unknown author")}
-                    <% end %>
-                  </p>
-                  <div class="mt-3 flex flex-wrap gap-2 text-xs font-medium text-zinc-700">
-                    <span class="rounded-md bg-zinc-100 px-2 py-1">{manga_text(manga.type)}</span>
-                    <span class="rounded-md bg-zinc-100 px-2 py-1">
-                      {manga_text(manga.language)}
-                    </span>
-                    <span class="rounded-md bg-purple-50 px-2 py-1 text-purple-700">
-                      {ngettext("1 page", "%{count} pages", length(manga.files))}
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              <div class="hidden min-w-0 lg:block">
-                <a
-                  href={~p"/mangas/#{manga}"}
-                  class="line-clamp-1 text-sm font-bold text-zinc-950 transition hover:text-purple-700"
-                >
-                  {manga_text(manga.title)}
-                </a>
-                <p class="mt-1 line-clamp-1 text-sm text-zinc-600">
-                  <%= cond do %>
-                    <% manga.artists != [] -> %>
-                      {manga_collection_text(manga.artists)}
-                    <% manga.circle not in [nil, ""] -> %>
-                      {manga_text(manga.circle)}
-                    <% true -> %>
-                      {gettext("Unknown author")}
-                  <% end %>
-                </p>
-                <div :if={manga.tags != []} class="mt-2 flex flex-wrap gap-1.5">
-                  <a
-                    :for={tag <- Enum.take(manga.tags, 3)}
-                    href={tag_path(tag)}
-                    class="rounded-md bg-zinc-100 px-2 py-1 text-xs font-medium text-zinc-700 transition hover:bg-emerald-50 hover:text-emerald-800"
-                  >
-                    {tag_label(tag)}
-                  </a>
-                </div>
-              </div>
-
-              <div class="hidden text-sm font-medium text-zinc-700 lg:block">
-                {manga_text(manga.type)}
-              </div>
-              <div class="hidden text-sm font-medium text-zinc-700 lg:block">
-                {manga_text(manga.language)}
-              </div>
-              <div class="hidden lg:block">
-                <span class="inline-flex rounded-md bg-purple-50 px-2 py-1 text-xs font-semibold text-purple-700">
-                  {ngettext("1 page", "%{count} pages", length(manga.files))}
+            <div class="min-w-0">
+              <a
+                href={~p"/mangas/#{manga}"}
+                class="line-clamp-1 font-medium hover:text-accent-soft"
+              >
+                {manga_text(manga.title)}
+              </a>
+              <p class="line-clamp-1 text-sm text-fg-soft">
+                <%= cond do %>
+                  <% manga.artists != [] -> %>
+                    {manga_collection_text(manga.artists)}
+                  <% manga.circle not in [nil, ""] -> %>
+                    {manga_text(manga.circle)}
+                  <% true -> %>
+                    {gettext("Unknown author")}
+                <% end %>
+                <span class="xl:hidden">
+                  · {ngettext("1 page", "%{count} pages", length(manga.files))}
                 </span>
-              </div>
+              </p>
+            </div>
 
-              <div class="flex flex-wrap gap-2 lg:justify-end">
-                <a
-                  id={"admin-edit-manga-#{manga.id}"}
-                  href={~p"/admin/mangas/#{manga}/edit"}
-                  class="inline-flex h-9 items-center justify-center gap-2 rounded-md border border-zinc-300 bg-white px-3 text-sm font-semibold text-zinc-700 transition hover:bg-zinc-100"
+            <div class="hidden text-sm text-fg-soft xl:block">{manga_text(manga.type)}</div>
+            <div class="hidden text-sm text-fg-soft xl:block">{manga_text(manga.language)}</div>
+            <div class="tnum hidden text-sm text-fg-soft xl:block">
+              {ngettext("1 page", "%{count} pages", length(manga.files))}
+            </div>
+
+            <div class="flex gap-1.5 xl:justify-end">
+              <a
+                id={"admin-edit-manga-#{manga.id}"}
+                href={~p"/admin/mangas/#{manga}/edit"}
+                class="btn btn-secondary btn-sm"
+                aria-label={gettext("Edit")}
+              >
+                <.icon name="hero-pencil-square" class="size-4" />
+                <span class="hidden sm:inline">{gettext("Edit")}</span>
+              </a>
+              <.form
+                for={delete_manga_form()}
+                id={"admin-delete-manga-form-#{manga.id}"}
+                action={~p"/admin/mangas/#{manga}"}
+                method="delete"
+              >
+                <button
+                  id={"admin-delete-manga-#{manga.id}"}
+                  type="submit"
+                  data-confirm={gettext("Delete this manga entry?")}
+                  class="btn btn-danger btn-sm btn-icon"
+                  aria-label={gettext("Delete")}
+                  title={gettext("Delete")}
                 >
-                  <.icon name="hero-pencil-square" class="size-4" /> {gettext("Edit")}
-                </a>
-                <.form
-                  for={delete_manga_form()}
-                  id={"admin-delete-manga-form-#{manga.id}"}
-                  action={~p"/admin/mangas/#{manga}"}
-                  method="delete"
-                >
-                  <button
-                    id={"admin-delete-manga-#{manga.id}"}
-                    type="submit"
-                    data-confirm={gettext("Delete this manga entry?")}
-                    class="inline-flex h-9 items-center justify-center gap-2 rounded-md border border-rose-200 bg-white px-3 text-sm font-semibold text-rose-700 transition hover:bg-rose-50"
-                  >
-                    <.icon name="hero-trash" class="size-4" /> {gettext("Delete")}
-                  </button>
-                </.form>
-              </div>
+                  <.icon name="hero-trash" class="size-4" />
+                </button>
+              </.form>
             </div>
           </div>
-        <% end %>
-      </section>
-    </main>
-  </div>
+        </div>
+      <% end %>
+    </section>
+  </main>
 </Layouts.app>

@@ -35,6 +35,8 @@ defmodule Mangalixir.Mangas do
     |> Repo.all()
   end
 
+  def count_original_series, do: Repo.aggregate(OriginalSeries, :count)
+
   def get_original_series!(id), do: Repo.get!(OriginalSeries, id)
 
   def get_original_series_by_name(name) when is_binary(name) do
@@ -148,6 +150,13 @@ defmodule Mangalixir.Mangas do
             from(manga in Manga,
               where: parent_as(:original_series).name in manga.series,
               select: count()
+            )
+          ),
+        latest_chapter_at:
+          subquery(
+            from(manga in Manga,
+              where: manga.original_series_id == parent_as(:original_series).id,
+              select: max(manga.inserted_at)
             )
           )
       }

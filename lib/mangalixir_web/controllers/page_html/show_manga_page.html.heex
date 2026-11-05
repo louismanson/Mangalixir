@@ -1,47 +1,57 @@
-<Layouts.app flash={@flash}>
+<Layouts.app flash={@flash} current_scope={@current_scope} chrome={:none}>
   <div
     id="manga-reader"
-    class="min-h-screen bg-zinc-950 text-white"
+    class="flex min-h-dvh flex-col bg-surface-2 text-fg"
     data-next-page-url={if @next_page, do: ~p"/mangas/#{@manga}/pages/#{@next_page}"}
     data-previous-page-url={if @previous_page, do: ~p"/mangas/#{@manga}/pages/#{@previous_page}"}
+    data-reading-id={@manga.id}
+    data-reading-title={chapter_label(@manga)}
+    data-reading-cover={Enum.at(@manga.files, 0)}
+    data-reading-page={@page_number}
+    data-reading-count={@page_count}
+    data-reading-url={~p"/mangas/#{@manga}/pages/#{@page_number}"}
   >
-    <header class="sticky top-0 z-30 border-b border-white/10 bg-zinc-950/95 backdrop-blur">
-      <nav class="mx-auto flex h-12 max-w-7xl items-center justify-between gap-3 px-2 sm:h-14 sm:px-4 lg:px-6">
-        <div class="flex min-w-0 flex-1 items-center">
-          <a
-            id="reader-back-link"
-            href={~p"/mangas/#{@manga}"}
-            class="inline-flex size-9 shrink-0 items-center justify-center rounded-md border border-white/15 bg-white/10 text-white transition hover:bg-white/15 sm:h-9 sm:w-auto sm:px-3"
-            aria-label={gettext("Manga info")}
-          >
-            <.icon name="hero-arrow-left" class="size-4" />
-            <span class="hidden sm:ml-2 sm:inline">{gettext("Manga info")}</span>
-          </a>
-        </div>
+    <header class="navbar">
+      <nav
+        class="flex h-14 items-center gap-2 px-2 sm:px-4"
+        aria-label={gettext("Reader")}
+      >
+        <a
+          id="reader-back-link"
+          href={~p"/mangas/#{@manga}"}
+          class="btn btn-ghost btn-sm btn-icon shrink-0"
+          aria-label={gettext("Manga info")}
+          title={gettext("Manga info")}
+        >
+          <.icon name="hero-chevron-left" class="size-5" />
+        </a>
 
-        <div class="min-w-0 flex-[2] text-center">
-          <h1 id="reader-title" class="truncate text-sm font-bold text-white sm:text-base">
+        <div class="min-w-0 flex-1">
+          <h1 id="reader-title" class="truncate text-[0.9375rem] font-semibold">
             {manga_text(@manga.title)}
           </h1>
+          <p class="tnum text-xs text-fg-soft">
+            {gettext("Page %{page} of %{count}", page: @page_number, count: @page_count)}
+          </p>
         </div>
 
-        <div class="flex min-w-0 flex-1 items-center justify-end gap-2">
+        <div class="flex shrink-0 items-center gap-1.5">
           <a
             :if={@next_page}
             id="reader-next-link"
             href={~p"/mangas/#{@manga}/pages/#{@next_page}"}
             aria-keyshortcuts="ArrowLeft"
-            class="hidden h-9 items-center gap-2 rounded-md bg-emerald-400 px-3 text-sm font-semibold text-zinc-950 shadow-sm transition hover:bg-emerald-300 sm:inline-flex"
+            class="btn btn-primary btn-sm hidden sm:inline-flex"
           >
-            <.icon name="hero-chevron-left" class="size-4" /> {gettext("Next")}
+            <.icon name="hero-arrow-left" class="size-4" /> {gettext("Next")}
           </a>
-
           <span
             :if={is_nil(@next_page)}
             id="reader-next-disabled"
-            class="hidden h-9 cursor-not-allowed items-center gap-2 rounded-md border border-white/10 bg-white/5 px-3 text-sm font-semibold text-white/40 sm:inline-flex"
+            class="btn btn-secondary btn-sm hidden sm:inline-flex"
+            aria-disabled="true"
           >
-            <.icon name="hero-chevron-left" class="size-4" /> {gettext("Next")}
+            <.icon name="hero-arrow-left" class="size-4" /> {gettext("Next")}
           </span>
 
           <a
@@ -49,53 +59,66 @@
             id="reader-previous-link"
             href={~p"/mangas/#{@manga}/pages/#{@previous_page}"}
             aria-keyshortcuts="ArrowRight"
-            class="hidden h-9 items-center gap-2 rounded-md border border-white/15 bg-white px-3 text-sm font-semibold text-zinc-950 transition hover:bg-zinc-200 sm:inline-flex"
+            class="btn btn-secondary btn-sm hidden sm:inline-flex"
           >
-            {gettext("Previous")} <.icon name="hero-chevron-right" class="size-4" />
+            {gettext("Previous")} <.icon name="hero-arrow-right" class="size-4" />
           </a>
-
           <span
             :if={is_nil(@previous_page)}
             id="reader-previous-disabled"
-            class="hidden h-9 cursor-not-allowed items-center gap-2 rounded-md border border-white/10 bg-white/5 px-3 text-sm font-semibold text-white/40 sm:inline-flex"
+            class="btn btn-secondary btn-sm hidden sm:inline-flex"
+            aria-disabled="true"
           >
-            {gettext("Previous")} <.icon name="hero-chevron-right" class="size-4" />
+            {gettext("Previous")} <.icon name="hero-arrow-right" class="size-4" />
           </span>
         </div>
       </nav>
     </header>
 
-    <main class="mx-auto flex max-w-7xl justify-center px-2 py-2 sm:px-4 sm:py-3 lg:px-6">
-      <figure id="reader-page" class="w-full">
+    <main class="flex flex-1 flex-col items-center justify-center px-1 py-3 sm:px-4">
+      <figure id="reader-page" class="flex w-full flex-col items-center">
         <img
           id="reader-page-image"
           src={@page_file}
           alt={gettext("Page %{number} of %{title}", number: @page_number, title: @manga.title)}
           class={[
-            "mx-auto max-h-[calc(100dvh-6.5rem)] w-auto max-w-full rounded-md bg-zinc-900 object-contain shadow-2xl shadow-black/40 sm:max-h-[calc(100vh-7rem)]",
-            @next_page && "cursor-pointer"
+            "reader-image mx-auto max-h-[calc(100dvh-8rem)] w-auto max-w-full bg-surface object-contain shadow-lg",
+            @next_page && "cursor-w-resize"
           ]}
-          loading="lazy"
           title={if @next_page, do: gettext("Next page")}
         />
-        <figcaption class="mx-auto mt-2 max-w-3xl text-center text-xs font-medium text-zinc-400 sm:mt-3 sm:text-sm">
+        <figcaption class="sr-only">
           {gettext("Page %{page} of %{count}", page: @page_number, count: @page_count)}
         </figcaption>
 
         <div
           :if={@page_number == @page_count and @next_chapter}
-          class="mt-6 flex justify-center pb-6"
+          class="mt-6 flex justify-center pb-4"
         >
           <a
             id="reader-next-chapter-link"
             href={~p"/mangas/#{@next_chapter}/pages/1"}
-            class="inline-flex items-center gap-2 rounded-lg bg-emerald-500 px-5 py-2.5 text-sm font-bold text-zinc-950 shadow-lg transition hover:bg-emerald-400"
+            class="btn btn-primary"
           >
-            <span>{gettext("Next chapter: %{title}", title: chapter_label(@next_chapter))}</span>
-            <.icon name="hero-arrow-right" class="size-4" />
+            <.icon name="hero-arrow-left" class="size-4" />
+            {gettext("Next chapter: %{title}", title: chapter_label(@next_chapter))}
           </a>
         </div>
       </figure>
     </main>
+
+    <footer class="bg-surface px-3 py-2 sm:px-5">
+      <nav id="reader-page-rule" class="page-rule" aria-label={gettext("Pages")}>
+        <a
+          :for={page <- 1..@page_count}
+          href={~p"/mangas/#{@manga}/pages/#{page}"}
+          class={[page < @page_number && "is-read", page == @page_number && "is-current"]}
+          aria-label={gettext("Page %{number}", number: page)}
+          aria-current={page == @page_number && "page"}
+          title={gettext("Page %{number}", number: page)}
+        >
+        </a>
+      </nav>
+    </footer>
   </div>
 </Layouts.app>
