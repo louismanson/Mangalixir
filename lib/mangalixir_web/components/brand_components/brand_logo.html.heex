@@ -3,6 +3,14 @@
   alt="Mangalixir"
   width="632"
   height="132"
-  class={["transition duration-200 group-hover:-translate-y-0.5", @class]}
+  class={["transition duration-200 group-hover:-translate-y-0.5 dark:hidden", @class]}
+  {@rest}
+/>
+<img
+  src={~p"/images/brand/logo-on-dark.svg"}
+  alt="Mangalixir"
+  width="632"
+  height="132"
+  class={["hidden transition duration-200 group-hover:-translate-y-0.5 dark:block", @class]}
   {@rest}
 />

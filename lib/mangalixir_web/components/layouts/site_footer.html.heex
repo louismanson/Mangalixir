@@ -23,6 +23,12 @@
             <.locale_links options={@locale_options} id_prefix="footer-locale" />
           </div>
         </details>
+        <.theme_toggle
+          id="footer-theme-toggle"
+          class="grid size-8 place-items-center rounded-full transition-colors hover:bg-surface-2 hover:text-fg"
+          icon_class="size-4"
+          label_class="sr-only"
+        />
         <a
           :if={!@current_scope}
           id="footer-log-in-link"

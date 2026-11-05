@@ -101,6 +101,18 @@ defmodule MangalixirWeb.Layouts do
 
   def current_locale_name(assigns)
 
+  @doc """
+  Renders the button that switches between light and dark mode. `theme.js`
+  handles the click, and the `dark` variant shows the icon and label for the
+  mode it switches to, so the server doesn't need to know the current theme.
+  """
+  attr :id, :string, required: true
+  attr :class, :string, required: true
+  attr :icon_class, :string, required: true
+  attr :label_class, :string, default: nil
+
+  def theme_toggle(assigns)
+
   # Twice the largest rendered size, for high-density screens.
   defp avatar_pixels(:md), do: 72
   defp avatar_pixels(:lg), do: 192

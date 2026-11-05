@@ -6,7 +6,7 @@ const classes = {
     "flex min-h-11 w-full cursor-text flex-wrap items-center gap-1.5 rounded-[0.625rem] border border-transparent bg-surface-2 px-2 py-1.5 text-[0.9375rem] text-fg transition-colors focus-within:border-accent",
   chip: "inline-flex max-w-full items-center gap-1 rounded-full bg-surface-3 py-1 pr-1 pl-2.5 text-sm font-medium text-fg",
   chipText: "truncate",
-  chipButton: "grid size-5 shrink-0 place-items-center rounded-full text-fg-soft transition-colors hover:bg-accent hover:text-white",
+  chipButton: "grid size-5 shrink-0 place-items-center rounded-full text-fg-soft transition-colors hover:bg-accent hover:text-on-accent",
   search:
     "min-h-8 min-w-24 flex-1 border-0 bg-transparent px-1 text-[0.9375rem] text-fg outline-none placeholder:text-fg-soft focus:ring-0",
   dropdown:

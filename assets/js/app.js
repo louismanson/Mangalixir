@@ -36,6 +36,7 @@ import {
   recordReading,
   registerServiceWorker,
 } from "./library"
+import {initTheme} from "./theme"
 import topbar from "../vendor/topbar"
 
 const isTypingTarget = element => {
@@ -328,14 +329,18 @@ const liveSocket = new LiveSocket("/live", Socket, {
   hooks: {...colocatedHooks},
 })
 
-// Show progress bar on live navigation and form submits
-const accentColor = getComputedStyle(document.documentElement).getPropertyValue("--color-accent").trim()
-topbar.config({barColors: {0: accentColor}, shadowColor: "transparent"})
-window.addEventListener("phx:page-loading-start", _info => topbar.show(300))
+// Show progress bar on live navigation and form submits, in the current theme's accent
+const accentColor = () => getComputedStyle(document.documentElement).getPropertyValue("--color-accent").trim()
+topbar.config({shadowColor: "transparent"})
+window.addEventListener("phx:page-loading-start", _info => {
+  topbar.config({barColors: {0: accentColor()}})
+  topbar.show(300)
+})
 window.addEventListener("phx:page-loading-stop", _info => topbar.hide())
 window.addEventListener("DOMContentLoaded", () => initPage())
 
 initAvatars()
+initTheme()
 registerServiceWorker()
 
 // connect if there are any LiveViews on the page

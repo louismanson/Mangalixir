@@ -1,0 +1,6 @@
+<button type="button" id={@id} class={["cursor-pointer", @class]} data-theme-toggle>
+  <.icon name="hero-moon" class={["dark:hidden", @icon_class]} />
+  <.icon name="hero-sun" class={["hidden dark:block", @icon_class]} />
+  <span class={["dark:hidden", @label_class]}>{gettext("Dark mode")}</span>
+  <span class={["hidden dark:inline", @label_class]}>{gettext("Light mode")}</span>
+</button>
