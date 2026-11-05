@@ -5,6 +5,20 @@ defmodule MangalixirWeb.LayoutsTest do
 
   alias MangalixirWeb.Layouts
 
+  describe "user_avatar/1" do
+    test "points at the Gravatar of the normalized email" do
+      src =
+        render_component(&Layouts.user_avatar/1, email: "  Test@Example.COM ")
+        |> LazyHTML.from_fragment()
+        |> LazyHTML.query("img")
+        |> LazyHTML.attribute("src")
+
+      assert src == [
+               "https://www.gravatar.com/avatar/973dfe463ec85785f5f95af5ba3906eedb2d931c24e69824a89ea65dba4e813b?s=48&d=mp"
+             ]
+    end
+  end
+
   describe "flash_group/1" do
     test "server messages dismiss themselves" do
       html =

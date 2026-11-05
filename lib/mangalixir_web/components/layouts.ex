@@ -62,6 +62,23 @@ defmodule MangalixirWeb.Layouts do
 
   def nav_item(assigns)
 
+  @doc """
+  Renders the Gravatar image for an email, falling back to Gravatar's generic
+  silhouette. It is decorative, so always show the email next to it.
+  """
+  attr :email, :string, required: true
+
+  def user_avatar(assigns)
+
+  defp gravatar_url(email) do
+    email
+    |> String.trim()
+    |> String.downcase()
+    |> then(&:crypto.hash(:sha256, &1))
+    |> Base.encode16(case: :lower)
+    |> then(&"https://www.gravatar.com/avatar/#{&1}?s=48&d=mp")
+  end
+
   defp browse_items do
     [
       {"library", gettext("Library"), ~p"/"},

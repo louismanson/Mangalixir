@@ -15,7 +15,10 @@
       </nav>
 
       <div :if={@current_scope} class="mt-auto grid gap-0.5">
-        <p class="nav-group-label truncate">{@current_scope.user.email}</p>
+        <div id="admin-user" class="nav-group-label flex min-w-0 items-center gap-2">
+          <.user_avatar email={@current_scope.user.email} />
+          <span class="min-w-0 truncate">{@current_scope.user.email}</span>
+        </div>
         <.nav_item id="admin-settings-link" href={~p"/users/settings"} icon="hero-cog-6-tooth">
           {gettext("Settings")}
         </.nav_item>

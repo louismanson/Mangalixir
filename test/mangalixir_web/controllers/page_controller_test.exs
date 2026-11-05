@@ -596,6 +596,23 @@ defmodule MangalixirWeb.PageControllerTest do
     assert redirected_to(conn) == ~p"/"
   end
 
+  test "GET /admin shows the Gravatar next to the email and allows it in the CSP", %{
+    admin_conn: conn
+  } do
+    conn = get(conn, ~p"/admin")
+    html = html_response(conn, 200) |> LazyHTML.from_fragment()
+    [csp] = get_resp_header(conn, "content-security-policy")
+
+    assert html
+           |> LazyHTML.query(~s(#admin-user img[src^="https://www.gravatar.com/avatar/"]))
+           |> Enum.count() == 1
+
+    assert html |> LazyHTML.query("#admin-user span") |> LazyHTML.text() ==
+             conn.assigns.current_scope.user.email
+
+    assert csp =~ ~r/img-src [^;]*https:\/\/www\.gravatar\.com/
+  end
+
   test "GET /admin renders the admin home", %{admin_conn: conn} do
     conn = get(conn, ~p"/admin")
     html = html_response(conn, 200) |> LazyHTML.from_fragment()
