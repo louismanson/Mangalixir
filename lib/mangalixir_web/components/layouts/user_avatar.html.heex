@@ -1,8 +1,16 @@
-<img
-  src={gravatar_url(@email)}
-  alt=""
-  width="36"
-  height="36"
-  referrerpolicy="no-referrer"
-  class="size-9 rounded-full"
-/>
+<span class={[
+  "relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-surface-2",
+  avatar_size_class(@size),
+  @class
+]}>
+  <.icon name="hero-user-solid" class="size-2/3 text-fg-faint" />
+  <img
+    src={gravatar_url(@email, avatar_pixels(@size) * 2)}
+    alt=""
+    width={avatar_pixels(@size)}
+    height={avatar_pixels(@size)}
+    referrerpolicy="no-referrer"
+    data-avatar
+    class="absolute inset-0 size-full object-cover"
+  />
+</span>

@@ -166,6 +166,23 @@ export function registerServiceWorker() {
   })
 }
 
+// A failed image would paint the browser's broken-image icon over the avatar's
+// placeholder. Errors don't bubble, so listen during capture, and check images
+// that already failed before this script ran.
+export function initAvatars() {
+  document.querySelectorAll("img[data-avatar]").forEach(image => {
+    if (image.complete && image.naturalWidth === 0) image.hidden = true
+  })
+
+  document.addEventListener(
+    "error",
+    event => {
+      if (event.target.matches?.("img[data-avatar]")) event.target.hidden = true
+    },
+    true,
+  )
+}
+
 export function initNavMenus() {
   const menus = Array.from(document.querySelectorAll("details[data-nav-more]"))
   if (menus.length === 0) return

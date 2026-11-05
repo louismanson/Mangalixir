@@ -30,6 +30,7 @@ import {initSearchableMultiselects} from "./searchable_multiselect"
 import {
   initContinueReading,
   initIndexFilter,
+  initAvatars,
   initNavMenus,
   initReveal,
   recordReading,
@@ -318,6 +319,7 @@ const initPage = () => {
   initContinueReading()
   initIndexFilter()
   initNavMenus()
+  initAvatars()
 }
 
 const csrfToken = document.querySelector("meta[name='csrf-token']").getAttribute("content")

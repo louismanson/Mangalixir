@@ -655,6 +655,13 @@ defmodule MangalixirWeb.PageControllerTest do
       |> html_response(200)
       |> LazyHTML.from_fragment()
 
+    assert html
+           |> LazyHTML.query(~s(#settings-page img[src^="https://www.gravatar.com/avatar/"]))
+           |> Enum.count() == 1
+
+    assert html |> LazyHTML.query("#user-menu-settings-link") |> LazyHTML.text() =~
+             "Account settings"
+
     assert html |> LazyHTML.query(~s(a[href="/users/log-out"])) |> Enum.count() == 1
     assert html |> LazyHTML.query_by_id("user-menu-log-out-link") |> Enum.count() == 1
   end
