@@ -67,7 +67,7 @@
             <% original_chapter?(@manga) -> %>
               <span
                 id="manga-chapter-badge"
-                class="chip min-h-7 bg-accent text-[0.8125rem] text-white"
+                class="chip min-h-7 bg-accent text-[0.8125rem] text-on-accent"
               >
                 {if @manga.chapter_number,
                   do: gettext("Chapter %{num}", num: chapter_number_text(@manga.chapter_number)),
@@ -188,7 +188,7 @@
                 :for={orig_series <- @original_series}
                 id={"original-series-link-#{orig_series.id}"}
                 href={~p"/original-series/#{orig_series.name}"}
-                class="chip bg-accent text-white hover:bg-accent-hover"
+                class="chip bg-accent text-on-accent hover:bg-accent-hover"
               >
                 {original_series_title(orig_series)}
                 <.icon name="hero-arrow-right" class="size-3.5" />

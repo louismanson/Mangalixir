@@ -42,8 +42,8 @@ msgstr "Acciones"
 msgid "Admin"
 msgstr "Admin"
 
-#: lib/mangalixir_web/components/layouts.ex:179
 #: lib/mangalixir_web/components/layouts.ex:191
+#: lib/mangalixir_web/components/layouts.ex:203
 #, elixir-autogen, elixir-format
 msgid "Attempting to reconnect"
 msgstr "Intentando reconectar"
@@ -62,7 +62,7 @@ msgstr "Portada de %{title}"
 msgid "Go to admin"
 msgstr "Ir a administración"
 
-#: lib/mangalixir_web/components/layouts.ex:122
+#: lib/mangalixir_web/components/layouts.ex:134
 #: lib/mangalixir_web/controllers/page_html/home.html.heex:116
 #, elixir-autogen, elixir-format
 msgid "Library"
@@ -108,7 +108,7 @@ msgstr "Páginas"
 msgid "Recent mangas"
 msgstr "Mangas recientes"
 
-#: lib/mangalixir_web/components/layouts.ex:186
+#: lib/mangalixir_web/components/layouts.ex:198
 #, elixir-autogen, elixir-format
 msgid "Something went wrong!"
 msgstr "¡Algo salió mal!"
@@ -119,7 +119,7 @@ msgstr "¡Algo salió mal!"
 msgid "Unknown author"
 msgstr "Autor desconocido"
 
-#: lib/mangalixir_web/components/layouts.ex:174
+#: lib/mangalixir_web/components/layouts.ex:186
 #, elixir-autogen, elixir-format
 msgid "We can't find the internet"
 msgstr "No encontramos conexión a internet"
@@ -316,7 +316,7 @@ msgstr "Un archivo opcional"
 msgid "Artist"
 msgstr "Artista"
 
-#: lib/mangalixir_web/components/layouts.ex:125
+#: lib/mangalixir_web/components/layouts.ex:137
 #: lib/mangalixir_web/controllers/page_html.ex:310
 #: lib/mangalixir_web/controllers/page_html/new_manga.html.heex:141
 #: lib/mangalixir_web/controllers/page_html/show_manga.html.heex:150
@@ -334,7 +334,7 @@ msgstr "Los artistas se toman del autor de la serie original, si tiene uno."
 msgid "Author"
 msgstr "Autor"
 
-#: lib/mangalixir_web/components/layouts/site_footer.html.heex:34
+#: lib/mangalixir_web/components/layouts/site_footer.html.heex:40
 #, elixir-autogen, elixir-format
 msgid "Back to top"
 msgstr "Volver arriba"
@@ -344,7 +344,7 @@ msgstr "Volver arriba"
 msgid "Base works that official chapters belong to. Mangas whose Series field references it by name are linked automatically as parodies once it exists."
 msgstr "Obras base a las que pertenecen los capítulos oficiales. Los mangas cuyo campo Serie la mencione por nombre se vinculan automáticamente como parodias en cuanto exista."
 
-#: lib/mangalixir_web/components/layouts.ex:143
+#: lib/mangalixir_web/components/layouts.ex:155
 #: lib/mangalixir_web/controllers/page_html/admin.html.heex:77
 #, elixir-autogen, elixir-format
 msgid "Bulk import"
@@ -405,7 +405,7 @@ msgstr "Los capítulos subidos para esta serie aparecerán aquí."
 msgid "Character"
 msgstr "Personaje"
 
-#: lib/mangalixir_web/components/layouts.ex:133
+#: lib/mangalixir_web/components/layouts.ex:145
 #: lib/mangalixir_web/controllers/page_html.ex:315
 #: lib/mangalixir_web/controllers/page_html/new_manga.html.heex:161
 #: lib/mangalixir_web/controllers/page_html/show_manga.html.heex:213
@@ -435,7 +435,7 @@ msgstr "Elige si este dispositivo debe mantener tu sesión al continuar."
 msgid "Circle"
 msgstr "Círculo"
 
-#: lib/mangalixir_web/components/layouts.ex:126
+#: lib/mangalixir_web/components/layouts.ex:138
 #: lib/mangalixir_web/controllers/page_html.ex:312
 #, elixir-autogen, elixir-format
 msgid "Circles"
@@ -581,7 +581,7 @@ msgstr "Creando cuenta..."
 msgid "Current cover"
 msgstr "Portada actual"
 
-#: lib/mangalixir_web/components/layouts.ex:141
+#: lib/mangalixir_web/components/layouts.ex:153
 #: lib/mangalixir_web/controllers/page_html/admin.html.heex:16
 #, elixir-autogen, elixir-format
 msgid "Dashboard"
@@ -803,7 +803,7 @@ msgstr "Mantener la sesión iniciada en este dispositivo"
 msgid "Language"
 msgstr "Idioma"
 
-#: lib/mangalixir_web/components/layouts.ex:134
+#: lib/mangalixir_web/components/layouts.ex:146
 #: lib/mangalixir_web/controllers/page_html.ex:314
 #, elixir-autogen, elixir-format
 msgid "Languages"
@@ -838,7 +838,7 @@ msgstr "Carga los metadatos del manga y selecciona la carpeta que contiene sus p
 msgid "Local mail adapter is active."
 msgstr "El adaptador de correo local está activo."
 
-#: lib/mangalixir_web/components/layouts/site_footer.html.heex:32
+#: lib/mangalixir_web/components/layouts/site_footer.html.heex:38
 #: lib/mangalixir_web/controllers/user_session_html/confirm.html.heex:60
 #: lib/mangalixir_web/controllers/user_session_html/new.html.heex:8
 #, elixir-autogen, elixir-format
@@ -875,7 +875,7 @@ msgstr "Iniciar sesión con correo"
 msgid "Log me in only this time"
 msgstr "Iniciar sesión solo esta vez"
 
-#: lib/mangalixir_web/components/layouts/user_menu.html.heex:40
+#: lib/mangalixir_web/components/layouts/user_menu.html.heex:41
 #, elixir-autogen, elixir-format
 msgid "Log out"
 msgstr "Cerrar sesión"
@@ -964,7 +964,7 @@ msgstr "Manga actualizado correctamente."
 msgid "Mangalixir home"
 msgstr "Inicio de Mangalixir"
 
-#: lib/mangalixir_web/components/layouts.ex:145
+#: lib/mangalixir_web/components/layouts.ex:157
 #: lib/mangalixir_web/controllers/page_html/manga_fields.html.heex:11
 #, elixir-autogen, elixir-format
 msgid "Metadata"
@@ -1173,8 +1173,8 @@ msgstr "Capítulo original"
 msgid "Original chapters"
 msgstr "Capítulos originales"
 
-#: lib/mangalixir_web/components/layouts.ex:123
-#: lib/mangalixir_web/components/layouts.ex:146
+#: lib/mangalixir_web/components/layouts.ex:135
+#: lib/mangalixir_web/components/layouts.ex:158
 #: lib/mangalixir_web/controllers/page_html.ex:317
 #: lib/mangalixir_web/controllers/page_html/admin_original_series.html.heex:11
 #: lib/mangalixir_web/controllers/page_html/edit_original_series.html.heex:15
@@ -1408,7 +1408,7 @@ msgstr "Selecciona un idioma"
 msgid "Select a type"
 msgstr "Selecciona un tipo"
 
-#: lib/mangalixir_web/components/layouts.ex:124
+#: lib/mangalixir_web/components/layouts.ex:136
 #: lib/mangalixir_web/controllers/page_html.ex:316
 #: lib/mangalixir_web/controllers/page_html/admin.html.heex:49
 #: lib/mangalixir_web/controllers/page_html/components/original_series_card.html.heex:15
@@ -1439,7 +1439,7 @@ msgstr "Estado"
 msgid "Tag"
 msgstr "Etiqueta"
 
-#: lib/mangalixir_web/components/layouts.ex:127
+#: lib/mangalixir_web/components/layouts.ex:139
 #: lib/mangalixir_web/controllers/page_html.ex:311
 #: lib/mangalixir_web/controllers/page_html/admin.html.heex:40
 #: lib/mangalixir_web/controllers/page_html/new_manga.html.heex:151
@@ -1512,7 +1512,7 @@ msgstr "Prueba con otro título, artista, círculo, etiqueta o metadato."
 msgid "Type"
 msgstr "Tipo"
 
-#: lib/mangalixir_web/components/layouts.ex:135
+#: lib/mangalixir_web/components/layouts.ex:147
 #: lib/mangalixir_web/controllers/page_html.ex:313
 #, elixir-autogen, elixir-format
 msgid "Types"
@@ -1530,7 +1530,7 @@ msgstr "Instrucciones para cambiar el correo"
 msgid "Update metadata or replace the current image pages with a new folder."
 msgstr "Actualiza los metadatos o reemplaza las páginas actuales con una carpeta nueva."
 
-#: lib/mangalixir_web/components/layouts.ex:142
+#: lib/mangalixir_web/components/layouts.ex:154
 #, elixir-autogen, elixir-format
 msgid "Upload"
 msgstr "Subir"
@@ -1694,3 +1694,13 @@ msgstr "tipo"
 #, elixir-autogen, elixir-format
 msgid "with title, artists, tags and the rest of the metadata."
 msgstr "con título, artistas, etiquetas y el resto de los metadatos."
+
+#: lib/mangalixir_web/components/layouts/theme_toggle.html.heex:4
+#, elixir-autogen, elixir-format
+msgid "Dark mode"
+msgstr "Modo oscuro"
+
+#: lib/mangalixir_web/components/layouts/theme_toggle.html.heex:5
+#, elixir-autogen, elixir-format
+msgid "Light mode"
+msgstr "Modo claro"

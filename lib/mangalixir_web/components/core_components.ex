@@ -56,8 +56,9 @@ defmodule MangalixirWeb.CoreComponents do
       role="alert"
       class={[
         "pointer-events-auto relative flex w-full cursor-pointer items-start gap-3 rounded-xl p-4 shadow-xl transition-opacity duration-200",
-        @kind == :info && "bg-emerald-100 text-emerald-900",
-        @kind == :error && "bg-rose-100 text-rose-900"
+        @kind == :info &&
+          "bg-emerald-100 text-emerald-900 dark:bg-dracula-green dark:text-dracula-bg",
+        @kind == :error && "bg-rose-100 text-rose-900 dark:bg-dracula-red dark:text-dracula-bg"
       ]}
       {@rest}
     >
