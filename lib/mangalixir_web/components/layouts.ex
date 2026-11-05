@@ -62,6 +62,35 @@ defmodule MangalixirWeb.Layouts do
 
   def nav_item(assigns)
 
+  @doc """
+  Renders the Gravatar image for an email. A placeholder sits behind the image,
+  visible until it loads or if it fails.
+  """
+  attr :email, :string, required: true
+  attr :size, :atom, default: :md, values: [:md, :lg]
+
+  def user_avatar(assigns)
+
+  attr :email, :string, required: true
+
+  def user_menu(assigns)
+
+  # Twice the largest rendered size, for high-density screens.
+  defp avatar_pixels(:md), do: 72
+  defp avatar_pixels(:lg), do: 192
+
+  defp avatar_size_class(:md), do: "size-9"
+  defp avatar_size_class(:lg), do: "size-20 sm:size-24"
+
+  defp gravatar_url(email, pixels) do
+    email
+    |> String.trim()
+    |> String.downcase()
+    |> then(&:crypto.hash(:sha256, &1))
+    |> Base.encode16(case: :lower)
+    |> then(&"https://www.gravatar.com/avatar/#{&1}?s=#{pixels}&d=mp")
+  end
+
   defp browse_items do
     [
       {"library", gettext("Library"), ~p"/"},

@@ -596,6 +596,75 @@ defmodule MangalixirWeb.PageControllerTest do
     assert redirected_to(conn) == ~p"/"
   end
 
+  test "GET /admin moves the account options to the navbar menu", %{admin_conn: conn} do
+    conn = get(conn, ~p"/admin")
+    html = html_response(conn, 200) |> LazyHTML.from_fragment()
+    [csp] = get_resp_header(conn, "content-security-policy")
+
+    assert html
+           |> LazyHTML.query(
+             ~s(.navbar #user-menu summary img[src^="https://www.gravatar.com/avatar/"])
+           )
+           |> Enum.count() == 1
+
+    assert html |> LazyHTML.query("#user-menu-email") |> LazyHTML.text() ==
+             conn.assigns.current_scope.user.email
+
+    assert html |> LazyHTML.query_by_id("user-menu-settings-link") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("user-menu-log-out-link") |> Enum.count() == 1
+    assert html |> LazyHTML.query(~s(.sidebar a[href="/users/settings"])) |> Enum.count() == 0
+    assert html |> LazyHTML.query(~s(a[href="/users/log-out"])) |> Enum.count() == 1
+    assert csp =~ ~r/img-src [^;]*https:\/\/www\.gravatar\.com/
+  end
+
+  test "GET / shows the account menu only to signed-in users", %{conn: conn} do
+    anonymous = conn |> get(~p"/") |> html_response(200) |> LazyHTML.from_fragment()
+    assert anonymous |> LazyHTML.query_by_id("user-menu") |> Enum.count() == 0
+
+    signed_in =
+      Phoenix.ConnTest.build_conn()
+      |> log_in_user(user_fixture())
+      |> get(~p"/")
+      |> html_response(200)
+      |> LazyHTML.from_fragment()
+
+    assert signed_in |> LazyHTML.query_by_id("user-menu") |> Enum.count() == 1
+  end
+
+  test "GET /users/settings links to admin only for admins", %{admin_conn: admin_conn} do
+    admin_html =
+      admin_conn |> get(~p"/users/settings") |> html_response(200) |> LazyHTML.from_fragment()
+
+    user_html =
+      Phoenix.ConnTest.build_conn()
+      |> log_in_user(user_fixture())
+      |> get(~p"/users/settings")
+      |> html_response(200)
+      |> LazyHTML.from_fragment()
+
+    assert admin_html |> LazyHTML.query(~s(a[href="/admin"])) |> Enum.count() == 1
+    assert user_html |> LazyHTML.query(~s(a[href="/admin"])) |> Enum.count() == 0
+  end
+
+  test "GET /users/settings shows the avatar and logs out only from the account menu" do
+    html =
+      Phoenix.ConnTest.build_conn()
+      |> log_in_user(user_fixture())
+      |> get(~p"/users/settings")
+      |> html_response(200)
+      |> LazyHTML.from_fragment()
+
+    assert html
+           |> LazyHTML.query(~s(#settings-page img[src^="https://www.gravatar.com/avatar/"]))
+           |> Enum.count() == 1
+
+    assert html |> LazyHTML.query("#user-menu-settings-link") |> LazyHTML.text() =~
+             "Account settings"
+
+    assert html |> LazyHTML.query(~s(a[href="/users/log-out"])) |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("user-menu-log-out-link") |> Enum.count() == 1
+  end
+
   test "GET /admin renders the admin home", %{admin_conn: conn} do
     conn = get(conn, ~p"/admin")
     html = html_response(conn, 200) |> LazyHTML.from_fragment()
@@ -605,8 +674,6 @@ defmodule MangalixirWeb.PageControllerTest do
     assert html |> LazyHTML.query_by_id("admin-link") |> Enum.count() == 0
     assert html |> LazyHTML.query(".navbar a[href='/admin']") |> Enum.count() == 0
     assert html |> LazyHTML.query_by_id("empty-bulk-import-link") |> Enum.count() == 1
-    assert html |> LazyHTML.query_by_id("admin-settings-link") |> Enum.count() == 1
-    assert html |> LazyHTML.query_by_id("admin-log-out-link") |> Enum.count() == 1
 
     assert html |> LazyHTML.query(~s(.sidebar a[href="/admin/mangas/import"])) |> Enum.count() ==
              1

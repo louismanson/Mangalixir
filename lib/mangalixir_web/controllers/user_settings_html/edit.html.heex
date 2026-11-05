@@ -1,29 +1,14 @@
 <Layouts.app flash={@flash} current_scope={@current_scope} active="settings">
-  <:actions>
-    <a
-      id="settings-admin-link"
-      href={~p"/admin"}
-      class="btn btn-ghost btn-sm hidden sm:inline-flex"
-    >
-      {gettext("Admin")}
-    </a>
-    <.link
-      id="settings-log-out-link"
-      href={~p"/users/log-out"}
-      method="delete"
-      class="btn btn-secondary btn-sm"
-    >
-      Log out
-    </.link>
-  </:actions>
-
   <main id="settings-page">
     <section class="page pt-2 sm:pt-4">
-      <div class="mb-6">
-        <h1 class="text-3xl font-semibold tracking-tight sm:text-4xl">Account Settings</h1>
-        <p class="mt-1 text-fg-soft">
-          Manage your account email address and password settings.
-        </p>
+      <div class="mb-6 flex items-center gap-4">
+        <Layouts.user_avatar email={@current_scope.user.email} size={:lg} />
+        <div>
+          <h1 class="text-3xl font-semibold tracking-tight sm:text-4xl">Account Settings</h1>
+          <p class="mt-1 text-fg-soft">
+            Manage your account email address and password settings.
+          </p>
+        </div>
       </div>
 
       <div class="grid gap-2 lg:grid-cols-2">

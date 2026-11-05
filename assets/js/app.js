@@ -28,6 +28,7 @@ import {initMangaFolderMetadata} from "./manga_folder_metadata"
 import {initMangaSearchAutocomplete} from "./manga_search_autocomplete"
 import {initSearchableMultiselects} from "./searchable_multiselect"
 import {
+  initAvatars,
   initContinueReading,
   initIndexFilter,
   initNavMenus,
@@ -334,6 +335,7 @@ window.addEventListener("phx:page-loading-start", _info => topbar.show(300))
 window.addEventListener("phx:page-loading-stop", _info => topbar.hide())
 window.addEventListener("DOMContentLoaded", () => initPage())
 
+initAvatars()
 registerServiceWorker()
 
 // connect if there are any LiveViews on the page

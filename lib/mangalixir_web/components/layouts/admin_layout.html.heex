@@ -13,22 +13,6 @@
           {label}
         </.nav_item>
       </nav>
-
-      <div :if={@current_scope} class="mt-auto grid gap-0.5">
-        <p class="nav-group-label truncate">{@current_scope.user.email}</p>
-        <.nav_item id="admin-settings-link" href={~p"/users/settings"} icon="hero-cog-6-tooth">
-          {gettext("Settings")}
-        </.nav_item>
-        <.link
-          id="admin-log-out-link"
-          href={~p"/users/log-out"}
-          method="delete"
-          class="nav-item"
-        >
-          <.icon name="hero-arrow-right-start-on-rectangle" class="nav-icon size-5" />
-          {gettext("Log out")}
-        </.link>
-      </div>
     </aside>
 
     <div class="min-w-0 flex-1 pb-16">
@@ -48,15 +32,6 @@
         </nav>
         <div class="ml-auto flex shrink-0 items-center gap-2">
           {render_slot(@actions)}
-          <.link
-            :if={@current_scope}
-            id="admin-log-out-link-compact"
-            href={~p"/users/log-out"}
-            method="delete"
-            class="btn btn-ghost btn-sm lg:hidden"
-          >
-            {gettext("Log out")}
-          </.link>
         </div>
       </header>
 

@@ -166,6 +166,22 @@ export function registerServiceWorker() {
   })
 }
 
+// Hides failed avatars so the broken-image icon doesn't cover the placeholder.
+// Image errors don't bubble, and some fire before this script runs.
+export function initAvatars() {
+  document.querySelectorAll("img[data-avatar]").forEach(image => {
+    if (image.complete && image.naturalWidth === 0) image.hidden = true
+  })
+
+  document.addEventListener(
+    "error",
+    event => {
+      if (event.target.matches("img[data-avatar]")) event.target.hidden = true
+    },
+    true,
+  )
+}
+
 export function initNavMenus() {
   const menus = Array.from(document.querySelectorAll("details[data-nav-more]"))
   if (menus.length === 0) return
