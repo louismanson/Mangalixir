@@ -32,7 +32,10 @@
     </aside>
 
     <div class="min-w-0 flex-1 pb-16">
-      <header class="topbar page flex min-h-16 flex-wrap items-center gap-2 py-3">
+      <header class={[
+        "topbar page flex min-h-16 flex-wrap items-center gap-2 py-3",
+        @actions == [] && "lg:hidden"
+      ]}>
         <nav class="flex flex-wrap items-center gap-1 lg:hidden" aria-label={gettext("Admin")}>
           <a
             :for={{key, label, _icon, path} <- admin_items()}

@@ -217,7 +217,7 @@
               </a>
             </:action>
             <:action :if={@search_query == "" && Scope.admin?(@current_scope)}>
-              <a id="empty-admin-link" href={~p"/admin"} class="btn btn-primary">
+              <a id="empty-admin-link" href={~p"/admin"} class="admin-theme btn btn-primary">
                 {gettext("Go to admin")}
               </a>
             </:action>

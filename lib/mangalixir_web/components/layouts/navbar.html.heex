@@ -55,16 +55,12 @@
       </div>
       {render_slot(@actions)}
       <a
-        :if={Scope.admin?(@current_scope)}
-        id={!@admin_current && "admin-link"}
+        :if={Scope.admin?(@current_scope) and !@admin_current}
+        id="admin-link"
         href={~p"/admin"}
-        class={[
-          "btn btn-sm shrink-0",
-          @admin_current && "btn-primary",
-          !@admin_current && "btn-secondary"
-        ]}
+        class="admin-theme btn btn-primary btn-sm shrink-0"
       >
-        <.icon name="hero-squares-2x2" class="size-4" />
+        <.icon name="hero-shield-check-micro" class="size-4" />
         <span class="sr-only sm:not-sr-only">{gettext("Admin")}</span>
       </a>
     </div>

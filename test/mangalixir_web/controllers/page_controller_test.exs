@@ -488,7 +488,6 @@ defmodule MangalixirWeb.PageControllerTest do
     assert html |> LazyHTML.query_by_id("manga-page-2") |> Enum.count() == 1
     assert html |> LazyHTML.query_by_id("manga-page-link-1") |> Enum.count() == 1
     assert html |> LazyHTML.query_by_id("manga-page-link-2") |> Enum.count() == 1
-    assert html |> LazyHTML.query_by_id("back-to-library-link") |> Enum.count() == 1
   end
 
   test "GET /mangas/:id paginates the manga gallery in groups of 40 pages", %{conn: conn} do
@@ -603,6 +602,8 @@ defmodule MangalixirWeb.PageControllerTest do
 
     assert html |> LazyHTML.query_by_id("admin-home") |> Enum.count() == 1
     assert html |> LazyHTML.query_by_id("new-manga-link") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("admin-link") |> Enum.count() == 0
+    assert html |> LazyHTML.query(".navbar a[href='/admin']") |> Enum.count() == 0
     assert html |> LazyHTML.query_by_id("empty-bulk-import-link") |> Enum.count() == 1
     assert html |> LazyHTML.query_by_id("admin-settings-link") |> Enum.count() == 1
     assert html |> LazyHTML.query_by_id("admin-log-out-link") |> Enum.count() == 1
@@ -634,7 +635,6 @@ defmodule MangalixirWeb.PageControllerTest do
     assert html |> LazyHTML.query("#submit-manga[data-submitting-form-submit]") |> Enum.count() ==
              1
 
-    assert html |> LazyHTML.query_by_id("back-to-admin-link") |> Enum.count() == 1
     assert html |> LazyHTML.query_by_id("manage-manga-fields-link") |> Enum.count() == 1
   end
 
@@ -675,8 +675,6 @@ defmodule MangalixirWeb.PageControllerTest do
 
     assert html |> LazyHTML.query("#bulk-manga-import-form[data-submitting-form]") |> Enum.count() ==
              1
-
-    assert html |> LazyHTML.query_by_id("back-to-admin-from-import-link") |> Enum.count() == 1
   end
 
   test "GET /admin/manga-fields renders catalog management", %{admin_conn: conn} do
@@ -712,10 +710,6 @@ defmodule MangalixirWeb.PageControllerTest do
              1
 
     assert html |> LazyHTML.query_by_id("delete-manga-field-#{field.id}") |> Enum.count() == 1
-
-    assert html
-           |> LazyHTML.query("#back-to-admin-from-fields-link[href='/admin']")
-           |> Enum.count() == 1
   end
 
   test "GET /admin/manga-fields shows gender icons for gendered tags", %{admin_conn: conn} do

@@ -393,11 +393,6 @@ defmodule MangalixirWeb.PageHTML do
   def manga_kind_empty_dom_id(kind), do: "empty-#{manga_kind_route_prefix(kind)}-list"
   def manga_kind_empty_admin_dom_id(kind), do: "empty-#{manga_kind_route_prefix(kind)}-admin-link"
 
-  def manga_kind_back_dom_id("tag"), do: "back-to-library-from-tags-link"
-
-  def manga_kind_back_dom_id(kind),
-    do: "back-to-library-from-#{manga_kind_route_prefix(kind)}-link"
-
   def manga_field_dom_id(kind, name) when is_binary(name) do
     name
     |> String.downcase()
