@@ -75,7 +75,7 @@
         </div>
       <% else %>
         <div id="admin-manga-list" class="panel mt-3 p-1.5">
-          <div class="hidden grid-cols-[3rem_minmax(0,1fr)_7rem_7rem_6rem_10rem] gap-4 px-3 py-2 text-sm text-fg-faint lg:grid">
+          <div class="hidden grid-cols-[3rem_minmax(0,1fr)_7rem_7rem_6rem_10rem] gap-4 px-3 py-2 text-sm text-fg-faint xl:grid">
             <div>{gettext("Cover")}</div>
             <div>{gettext("Manga")}</div>
             <div>{gettext("Type")}</div>
@@ -87,7 +87,7 @@
           <div
             :for={manga <- @mangas}
             id={"admin-manga-#{manga.id}"}
-            class="grid grid-cols-[3rem_minmax(0,1fr)_auto] items-center gap-3 rounded-lg p-2 transition-colors hover:bg-surface-2 sm:px-3 lg:grid-cols-[3rem_minmax(0,1fr)_7rem_7rem_6rem_10rem] lg:gap-4"
+            class="grid grid-cols-[3rem_minmax(0,1fr)_auto] items-center gap-3 rounded-lg p-2 transition-colors hover:bg-surface-2 sm:px-3 xl:grid-cols-[3rem_minmax(0,1fr)_7rem_7rem_6rem_10rem] xl:gap-4"
           >
             <a
               id={"admin-manga-link-#{manga.id}"}
@@ -118,19 +118,19 @@
                   <% true -> %>
                     {gettext("Unknown author")}
                 <% end %>
-                <span class="lg:hidden">
+                <span class="xl:hidden">
                   · {ngettext("1 page", "%{count} pages", length(manga.files))}
                 </span>
               </p>
             </div>
 
-            <div class="hidden text-sm text-fg-soft lg:block">{manga_text(manga.type)}</div>
-            <div class="hidden text-sm text-fg-soft lg:block">{manga_text(manga.language)}</div>
-            <div class="tnum hidden text-sm text-fg-soft lg:block">
+            <div class="hidden text-sm text-fg-soft xl:block">{manga_text(manga.type)}</div>
+            <div class="hidden text-sm text-fg-soft xl:block">{manga_text(manga.language)}</div>
+            <div class="tnum hidden text-sm text-fg-soft xl:block">
               {ngettext("1 page", "%{count} pages", length(manga.files))}
             </div>
 
-            <div class="flex gap-1.5 lg:justify-end">
+            <div class="flex gap-1.5 xl:justify-end">
               <a
                 id={"admin-edit-manga-#{manga.id}"}
                 href={~p"/admin/mangas/#{manga}/edit"}
