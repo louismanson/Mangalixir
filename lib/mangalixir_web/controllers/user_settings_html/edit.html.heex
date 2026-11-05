@@ -1,22 +1,4 @@
 <Layouts.app flash={@flash} current_scope={@current_scope} active="settings">
-  <:actions>
-    <a
-      id="settings-admin-link"
-      href={~p"/admin"}
-      class="btn btn-ghost btn-sm hidden sm:inline-flex"
-    >
-      {gettext("Admin")}
-    </a>
-    <.link
-      id="settings-log-out-link"
-      href={~p"/users/log-out"}
-      method="delete"
-      class="btn btn-secondary btn-sm"
-    >
-      Log out
-    </.link>
-  </:actions>
-
   <main id="settings-page">
     <section class="page pt-2 sm:pt-4">
       <div class="mb-6">

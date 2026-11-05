@@ -14,7 +14,7 @@ defmodule MangalixirWeb.LayoutsTest do
         |> LazyHTML.attribute("src")
 
       assert src == [
-               "https://www.gravatar.com/avatar/973dfe463ec85785f5f95af5ba3906eedb2d931c24e69824a89ea65dba4e813b?s=48&d=mp"
+               "https://www.gravatar.com/avatar/973dfe463ec85785f5f95af5ba3906eedb2d931c24e69824a89ea65dba4e813b?s=72&d=mp"
              ]
     end
   end

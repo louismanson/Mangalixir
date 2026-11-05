@@ -70,13 +70,20 @@ defmodule MangalixirWeb.Layouts do
 
   def user_avatar(assigns)
 
+  @doc """
+  Renders the avatar that opens the account menu.
+  """
+  attr :email, :string, required: true
+
+  def user_menu(assigns)
+
   defp gravatar_url(email) do
     email
     |> String.trim()
     |> String.downcase()
     |> then(&:crypto.hash(:sha256, &1))
     |> Base.encode16(case: :lower)
-    |> then(&"https://www.gravatar.com/avatar/#{&1}?s=48&d=mp")
+    |> then(&"https://www.gravatar.com/avatar/#{&1}?s=72&d=mp")
   end
 
   defp browse_items do

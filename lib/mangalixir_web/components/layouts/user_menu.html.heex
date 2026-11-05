@@ -1,0 +1,23 @@
+<details id="user-menu" class="group relative shrink-0" data-nav-more>
+  <summary
+    aria-label={gettext("Account menu")}
+    class="block cursor-pointer list-none rounded-full transition-shadow hover:ring-2 hover:ring-surface-2 group-open:ring-2 group-open:ring-surface-2 [&::-webkit-details-marker]:hidden"
+  >
+    <.user_avatar email={@email} />
+  </summary>
+  <div class="absolute top-full right-0 z-40 mt-2 grid w-64 gap-0.5 rounded-xl bg-surface p-1.5 shadow-xl">
+    <p id="user-menu-email" class="nav-group-label truncate pt-1.5">{@email}</p>
+    <.nav_item id="user-menu-settings-link" href={~p"/users/settings"} icon="hero-cog-6-tooth">
+      {gettext("Settings")}
+    </.nav_item>
+    <.link
+      id="user-menu-log-out-link"
+      href={~p"/users/log-out"}
+      method="delete"
+      class="nav-item"
+    >
+      <.icon name="hero-arrow-right-start-on-rectangle" class="nav-icon size-5" />
+      {gettext("Log out")}
+    </.link>
+  </div>
+</details>

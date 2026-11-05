@@ -63,6 +63,7 @@
         <.icon name="hero-shield-check-micro" class="size-4" />
         <span class="sr-only sm:not-sr-only">{gettext("Admin")}</span>
       </a>
+      <.user_menu :if={@current_scope} email={@current_scope.user.email} />
     </div>
   </nav>
 </header>

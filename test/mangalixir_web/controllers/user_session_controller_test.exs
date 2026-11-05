@@ -85,12 +85,12 @@ defmodule MangalixirWeb.UserSessionControllerTest do
       assert get_session(conn, :user_token)
       assert redirected_to(conn) == ~p"/"
 
-      # Public routes stay free of session controls, even after login.
+      # Public routes show the account menu after login.
       conn = get(conn, ~p"/")
       response = html_response(conn, 200)
-      refute response =~ user.email
-      refute response =~ ~p"/users/settings"
-      refute response =~ ~p"/users/log-out"
+      assert response =~ user.email
+      assert response =~ ~p"/users/settings"
+      assert response =~ ~p"/users/log-out"
     end
 
     test "logs the user in with remember me", %{conn: conn, user: user} do
@@ -160,12 +160,12 @@ defmodule MangalixirWeb.UserSessionControllerTest do
       assert get_session(conn, :user_token)
       assert redirected_to(conn) == ~p"/"
 
-      # Public routes stay free of session controls, even after login.
+      # Public routes show the account menu after login.
       conn = get(conn, ~p"/")
       response = html_response(conn, 200)
-      refute response =~ user.email
-      refute response =~ ~p"/users/settings"
-      refute response =~ ~p"/users/log-out"
+      assert response =~ user.email
+      assert response =~ ~p"/users/settings"
+      assert response =~ ~p"/users/log-out"
     end
 
     test "confirms unconfirmed user", %{conn: conn, unconfirmed_user: user} do
@@ -184,12 +184,12 @@ defmodule MangalixirWeb.UserSessionControllerTest do
 
       assert Accounts.get_user!(user.id).confirmed_at
 
-      # Public routes stay free of session controls, even after login.
+      # Public routes show the account menu after login.
       conn = get(conn, ~p"/")
       response = html_response(conn, 200)
-      refute response =~ user.email
-      refute response =~ ~p"/users/settings"
-      refute response =~ ~p"/users/log-out"
+      assert response =~ user.email
+      assert response =~ ~p"/users/settings"
+      assert response =~ ~p"/users/log-out"
     end
 
     test "emits error message when magic link is invalid", %{conn: conn} do
