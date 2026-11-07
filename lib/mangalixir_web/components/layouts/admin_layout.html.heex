@@ -1,5 +1,10 @@
 <div class="admin-theme">
-  <.navbar current_scope={@current_scope} locale_options={@locale_options} admin_current />
+  <.navbar
+    current_scope={@current_scope}
+    locale_options={@locale_options}
+    brand={@brand}
+    admin_current
+  />
   <div class="flex min-h-[calc(100dvh-4rem)]">
     <aside class="sidebar hidden lg:flex" aria-label={gettext("Admin")}>
       <nav class="grid gap-0.5">

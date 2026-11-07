@@ -27,6 +27,7 @@ defmodule MangalixirWeb.Layouts do
         flash={@flash}
         current_scope={@current_scope}
         locale_options={@locale_options}
+        brand={@brand}
         active="library"
       >
         <h1>Content</h1>
@@ -43,6 +44,11 @@ defmodule MangalixirWeb.Layouts do
     required: true,
     doc: "the languages for the account menu, assigned by `MangalixirWeb.Locale`"
 
+  attr :brand, :atom,
+    required: true,
+    values: MangalixirWeb.BrandComponents.brands(),
+    doc: "the brand artwork, assigned by `MangalixirWeb.Brand`"
+
   attr :chrome, :atom, default: :site, values: [:site, :admin, :auth, :none]
   attr :active, :string, default: nil, doc: "the navigation entry to mark as current"
 
@@ -57,6 +63,7 @@ defmodule MangalixirWeb.Layouts do
 
   attr :current_scope, :map, default: nil
   attr :locale_options, :list, required: true
+  attr :brand, :atom, required: true, values: MangalixirWeb.BrandComponents.brands()
   attr :active, :string, default: nil
   attr :search, :list, default: []
   attr :actions, :list, default: []
@@ -88,6 +95,7 @@ defmodule MangalixirWeb.Layouts do
 
   attr :current_scope, :map, default: nil
   attr :locale_options, :list, required: true
+  attr :brand, :atom, required: true, values: MangalixirWeb.BrandComponents.brands()
 
   def site_footer(assigns)
 
