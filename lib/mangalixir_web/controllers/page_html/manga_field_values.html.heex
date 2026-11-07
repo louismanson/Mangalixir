@@ -3,16 +3,17 @@
   current_scope={@current_scope}
   locale_options={@locale_options}
   brand={@brand}
+  adult_mode={@adult_mode}
   active={@field_kind}
 >
   <main id={manga_kind_page_dom_id(@field_kind)} class="page pt-2 sm:pt-4">
     <header class="flex flex-wrap items-end justify-between gap-4">
       <div>
         <h1 class="text-3xl font-semibold tracking-tight sm:text-4xl">
-          {manga_kind_label(@field_kind)}
+          {manga_kind_label(@field_kind, @adult_mode)}
         </h1>
         <p id={manga_kind_count_dom_id(@field_kind)} class="tnum mt-1 text-fg-soft">
-          {manga_kind_count_label(@field_kind, length(@fields))}
+          {manga_kind_count_label(@field_kind, @adult_mode, length(@fields))}
         </p>
       </div>
       <div
@@ -28,7 +29,9 @@
           id="index-filter"
           type="search"
           placeholder={
-            gettext("Filter %{kind}", kind: String.downcase(manga_kind_label(@field_kind)))
+            gettext("Filter %{kind}",
+              kind: String.downcase(manga_kind_label(@field_kind, @adult_mode))
+            )
           }
           autocomplete="off"
           data-filter-input={manga_kind_list_dom_id(@field_kind)}
@@ -43,9 +46,9 @@
           <.empty_state
             id={manga_kind_empty_dom_id(@field_kind)}
             icon={manga_kind_icon(@field_kind)}
-            title={manga_kind_empty_title(@field_kind)}
+            title={manga_kind_empty_title(@field_kind, @adult_mode)}
           >
-            {manga_kind_empty_description(@field_kind)}
+            {manga_kind_empty_description(@field_kind, @adult_mode)}
             <:action :if={Scope.admin?(@current_scope)}>
               <a
                 id={manga_kind_empty_admin_dom_id(@field_kind)}

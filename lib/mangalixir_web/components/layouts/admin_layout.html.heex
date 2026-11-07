@@ -3,6 +3,7 @@
     current_scope={@current_scope}
     locale_options={@locale_options}
     brand={@brand}
+    adult_mode={@adult_mode}
     admin_current
   />
   <div class="flex min-h-[calc(100dvh-4rem)]">
@@ -10,7 +11,7 @@
       <nav class="grid gap-0.5">
         <p class="nav-group-label">{gettext("Admin")}</p>
         <.nav_item
-          :for={{key, label, icon, path} <- admin_items()}
+          :for={{key, label, icon, path} <- admin_items(@adult_mode)}
           href={path}
           icon={icon}
           current={@active == key}
@@ -27,7 +28,7 @@
       ]}>
         <nav class="flex flex-wrap items-center gap-1 lg:hidden" aria-label={gettext("Admin")}>
           <a
-            :for={{key, label, _icon, path} <- admin_items()}
+            :for={{key, label, _icon, path} <- admin_items(@adult_mode)}
             href={path}
             class="navbar-link"
             aria-current={@active == key && "page"}

@@ -8,7 +8,7 @@ defmodule MangalixirWeb.Router do
     plug :fetch_session
     plug :fetch_live_flash
     plug MangalixirWeb.Locale
-    plug MangalixirWeb.Brand
+    plug MangalixirWeb.AdultMode
     plug :put_root_layout, html: {MangalixirWeb.Layouts, :root}
     plug :protect_from_forgery
 

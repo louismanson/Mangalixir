@@ -3,6 +3,7 @@
   current_scope={@current_scope}
   locale_options={@locale_options}
   brand={@brand}
+  adult_mode={@adult_mode}
   active="library"
 >
   <main
@@ -76,7 +77,7 @@
               </span>
             <% parody?(@manga) -> %>
               <span id="manga-parody-badge" class="chip min-h-7 text-[0.8125rem]">
-                {gettext("Parody")}
+                {parody_label(@adult_mode)}
               </span>
             <% true -> %>
           <% end %>

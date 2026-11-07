@@ -317,6 +317,12 @@ defmodule MangalixirWeb.PageHTML do
   def manga_kind_label("original_series"), do: gettext("Original series")
   def manga_kind_label(kind), do: kind
 
+  # Adult mode calls the original series "Series" and the series "Doujinshi".
+  # The second argument is `@adult_mode`.
+  def manga_kind_label("series", true), do: pgettext("plural", "Doujinshi")
+  def manga_kind_label("original_series", true), do: gettext("Series")
+  def manga_kind_label(kind, _adult_mode), do: manga_kind_label(kind)
+
   def manga_kind_singular_label("artist"), do: gettext("artist")
   def manga_kind_singular_label("tag"), do: gettext("tag")
   def manga_kind_singular_label("circle"), do: gettext("circle")
@@ -326,6 +332,10 @@ defmodule MangalixirWeb.PageHTML do
   def manga_kind_singular_label("series"), do: gettext("series")
   def manga_kind_singular_label("original_series"), do: gettext("original series")
   def manga_kind_singular_label(kind), do: kind
+
+  def manga_kind_singular_label("series", true), do: gettext("doujinshi")
+  def manga_kind_singular_label("original_series", true), do: gettext("series")
+  def manga_kind_singular_label(kind, _adult_mode), do: manga_kind_singular_label(kind)
 
   def manga_kind_empty_title("artist"), do: gettext("No artists have been created yet")
   def manga_kind_empty_title("tag"), do: gettext("No tags have been created yet")
@@ -341,9 +351,13 @@ defmodule MangalixirWeb.PageHTML do
   def manga_kind_empty_title(kind),
     do: gettext("No %{kind} values have been created yet", kind: kind)
 
-  def manga_kind_empty_description(kind) do
+  def manga_kind_empty_title("series", true), do: gettext("No doujinshi have been created yet")
+  def manga_kind_empty_title("original_series", true), do: manga_kind_empty_title("series")
+  def manga_kind_empty_title(kind, _adult_mode), do: manga_kind_empty_title(kind)
+
+  def manga_kind_empty_description(kind, adult_mode) do
     gettext("Create %{kind} fields from the admin catalog to make them available here.",
-      kind: manga_kind_singular_label(kind)
+      kind: manga_kind_singular_label(kind, adult_mode)
     )
   end
 
@@ -356,6 +370,9 @@ defmodule MangalixirWeb.PageHTML do
   def manga_kind_create_label("series"), do: gettext("Create series")
   def manga_kind_create_label("original_series"), do: gettext("Create original series")
   def manga_kind_create_label(kind), do: gettext("Create %{kind}", kind: kind)
+
+  def manga_kind_create_label("original_series", true), do: manga_kind_create_label("series")
+  def manga_kind_create_label(kind, _adult_mode), do: manga_kind_create_label(kind)
 
   def manga_kind_count_label("artist", count), do: ngettext("1 artist", "%{count} artists", count)
 
@@ -376,6 +393,14 @@ defmodule MangalixirWeb.PageHTML do
 
   def manga_kind_count_label(_kind, count),
     do: ngettext("1 value", "%{count} values", count)
+
+  def manga_kind_count_label("series", true, count),
+    do: ngettext("1 doujinshi", "%{count} doujinshi", count)
+
+  def manga_kind_count_label("original_series", true, count),
+    do: manga_kind_count_label("series", count)
+
+  def manga_kind_count_label(kind, _adult_mode, count), do: manga_kind_count_label(kind, count)
 
   def manga_kind_icon("artist"), do: "hero-user"
   def manga_kind_icon("tag"), do: "hero-tag"
@@ -426,8 +451,67 @@ defmodule MangalixirWeb.PageHTML do
 
   attr :form, Phoenix.HTML.Form, required: true
   attr :statuses, :list, required: true
+  attr :adult_mode, :boolean, required: true
 
   def original_series_form_fields(assigns)
+
+  # Adult mode calls parodies doujinshi. The first argument is `@adult_mode`.
+  # English uses "doujinshi" for one and many, the contexts let other languages
+  # tell them apart.
+
+  def parody_label(true), do: pgettext("singular", "Doujinshi")
+  def parody_label(false), do: gettext("Parody")
+
+  def parodies_label(true), do: pgettext("plural", "Doujinshi")
+  def parodies_label(false), do: gettext("Parodies")
+
+  def parody_count_label(true, count), do: ngettext("1 doujinshi", "%{count} doujinshi", count)
+  def parody_count_label(false, count), do: ngettext("1 parody", "%{count} parodies", count)
+
+  def no_parodies_title(true), do: gettext("No doujinshi for this series yet")
+  def no_parodies_title(false), do: gettext("No parodies for this series yet")
+
+  def no_parodies_description(true),
+    do:
+      gettext(
+        "There are no independent doujinshi registered for this series. You can read the original manga chapters directly."
+      )
+
+  def no_parodies_description(false),
+    do:
+      gettext(
+        "There are no independent parodies registered for this series. You can read the original manga chapters directly."
+      )
+
+  def original_series_intro(true),
+    do:
+      gettext(
+        "Base works that official chapters belong to. Mangas whose Series field references it by name are linked automatically as doujinshi once it exists."
+      )
+
+  def original_series_intro(false),
+    do:
+      gettext(
+        "Base works that official chapters belong to. Mangas whose Series field references it by name are linked automatically as parodies once it exists."
+      )
+
+  def empty_original_series_description(true),
+    do: gettext("Create one to group its official chapters and the doujinshi that reference it.")
+
+  def empty_original_series_description(false),
+    do: gettext("Create one to group its official chapters and the parodies that reference it.")
+
+  def original_series_name_hint(true),
+    do:
+      gettext(
+        "Doujinshi are linked by this name, exactly as it appears in the Series field of info.txt."
+      )
+
+  def original_series_name_hint(false),
+    do:
+      gettext(
+        "Parodies are linked by this name, exactly as it appears in the Series field of info.txt."
+      )
 
   def delete_manga_form do
     Phoenix.Component.to_form(%{}, as: :delete_manga)

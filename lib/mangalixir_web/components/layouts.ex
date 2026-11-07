@@ -28,6 +28,7 @@ defmodule MangalixirWeb.Layouts do
         current_scope={@current_scope}
         locale_options={@locale_options}
         brand={@brand}
+        adult_mode={@adult_mode}
         active="library"
       >
         <h1>Content</h1>
@@ -47,7 +48,11 @@ defmodule MangalixirWeb.Layouts do
   attr :brand, :atom,
     required: true,
     values: MangalixirWeb.BrandComponents.brands(),
-    doc: "the brand artwork, assigned by `MangalixirWeb.Brand`"
+    doc: "the brand artwork, assigned by `MangalixirWeb.AdultMode`"
+
+  attr :adult_mode, :boolean,
+    required: true,
+    doc: "whether to use the adult wording, assigned by `MangalixirWeb.AdultMode`"
 
   attr :chrome, :atom, default: :site, values: [:site, :admin, :auth, :none]
   attr :active, :string, default: nil, doc: "the navigation entry to mark as current"
@@ -64,6 +69,7 @@ defmodule MangalixirWeb.Layouts do
   attr :current_scope, :map, default: nil
   attr :locale_options, :list, required: true
   attr :brand, :atom, required: true, values: MangalixirWeb.BrandComponents.brands()
+  attr :adult_mode, :boolean, required: true
   attr :active, :string, default: nil
   attr :search, :list, default: []
   attr :actions, :list, default: []
@@ -137,16 +143,23 @@ defmodule MangalixirWeb.Layouts do
     |> then(&"https://www.gravatar.com/avatar/#{&1}?s=#{pixels}&d=mp")
   end
 
-  defp browse_items do
+  # Adult mode calls the original series "Series" and the series "Doujinshi".
+  defp browse_items(adult_mode) do
     [
       {"library", gettext("Library"), ~p"/"},
-      {"original_series", gettext("Original series"), ~p"/original-series"},
-      {"series", gettext("Series"), ~p"/series"},
+      {"original_series", original_series_label(adult_mode), ~p"/original-series"},
+      {"series", series_label(adult_mode), ~p"/series"},
       {"artist", gettext("Artists"), ~p"/artists"},
       {"circle", gettext("Circles"), ~p"/circles"},
       {"tag", gettext("Tags"), ~p"/tags"}
     ]
   end
+
+  defp original_series_label(true), do: gettext("Series")
+  defp original_series_label(false), do: gettext("Original series")
+
+  defp series_label(true), do: pgettext("plural", "Doujinshi")
+  defp series_label(false), do: gettext("Series")
 
   defp more_items do
     [
@@ -156,14 +169,14 @@ defmodule MangalixirWeb.Layouts do
     ]
   end
 
-  defp admin_items do
+  defp admin_items(adult_mode) do
     [
       {"library", gettext("Dashboard"), "hero-squares-2x2", ~p"/admin"},
       {"upload", gettext("Upload"), "hero-arrow-up-tray", ~p"/admin/mangas/new"},
       {"import", gettext("Bulk import"), "hero-arrow-up-on-square-stack",
        ~p"/admin/mangas/import"},
       {"fields", gettext("Metadata"), "hero-tag", ~p"/admin/manga-fields"},
-      {"original_series", gettext("Original series"), "hero-book-open",
+      {"original_series", original_series_label(adult_mode), "hero-book-open",
        ~p"/admin/original-series"},
       {"settings", gettext("Settings"), "hero-cog-6-tooth", ~p"/admin/settings"}
     ]

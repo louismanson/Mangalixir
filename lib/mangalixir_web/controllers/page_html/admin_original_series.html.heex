@@ -3,18 +3,17 @@
   current_scope={@current_scope}
   locale_options={@locale_options}
   brand={@brand}
+  adult_mode={@adult_mode}
   chrome={:admin}
   active="original_series"
 >
   <main id="admin-original-series-page" class="page pt-2 sm:pt-4">
     <header class="mb-6">
       <h1 class="text-3xl font-semibold tracking-tight sm:text-4xl">
-        {gettext("Original series")}
+        {manga_kind_label("original_series", @adult_mode)}
       </h1>
       <p class="mt-1 max-w-[65ch] text-fg-soft">
-        {gettext(
-          "Base works that official chapters belong to. Mangas whose Series field references it by name are linked automatically as parodies once it exists."
-        )}
+        {original_series_intro(@adult_mode)}
       </p>
     </header>
 
@@ -27,10 +26,15 @@
         multipart
         class="panel self-start p-5 sm:p-6 lg:sticky lg:top-20"
       >
-        <h2 class="mb-5 font-semibold">{gettext("Create original series")}</h2>
-        <.original_series_form_fields form={@form} statuses={@statuses} />
+        <h2 class="mb-5 font-semibold">
+          {manga_kind_create_label("original_series", @adult_mode)}
+        </h2>
+        <.original_series_form_fields form={@form} statuses={@statuses} adult_mode={@adult_mode} />
         <button id="submit-original-series-form" type="submit" class="btn btn-primary mt-5 w-full">
-          <.icon name="hero-plus-micro" class="size-4" /> {gettext("Create original series")}
+          <.icon name="hero-plus-micro" class="size-4" /> {manga_kind_create_label(
+            "original_series",
+            @adult_mode
+          )}
         </button>
       </.form>
 
@@ -39,11 +43,9 @@
           <.empty_state
             id="empty-admin-original-series-list"
             icon="hero-book-open"
-            title={gettext("No original series have been created yet")}
+            title={manga_kind_empty_title("original_series", @adult_mode)}
           >
-            {gettext(
-              "Create one to group its official chapters and the parodies that reference it."
-            )}
+            {empty_original_series_description(@adult_mode)}
           </.empty_state>
         <% else %>
           <ul id="admin-original-series-list" class="panel grid gap-0.5 p-1.5">
@@ -69,9 +71,8 @@
                   </span>
                 </p>
                 <p class="tnum mt-0.5 text-[0.8125rem] text-fg-faint">
-                  {ngettext("1 chapter", "%{count} chapters", original_series.chapter_count)} · {ngettext(
-                    "1 parody",
-                    "%{count} parodies",
+                  {ngettext("1 chapter", "%{count} chapters", original_series.chapter_count)} · {parody_count_label(
+                    @adult_mode,
                     original_series.parody_count
                   )}
                 </p>
