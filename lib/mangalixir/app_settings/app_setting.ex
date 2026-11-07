@@ -1,0 +1,92 @@
+defmodule Mangalixir.AppSettings.AppSetting do
+  @moduledoc """
+  The global settings of the app. The table holds a single row, so the primary
+  key is fixed, and the defaults below apply until the first save.
+  """
+  use Ecto.Schema
+
+  import Ecto.Changeset
+
+  alias Mangalixir.MangaFields.MangaField
+
+  @languages ~w(en es ko)
+  @themes ~w(system light dark)
+  @reader_directions ~w(rtl ltr)
+  @reader_page_modes ~w(single double)
+  @fields ~w(adult_mode adult_logo show_adult_alert blacklisted_tags default_language
+             default_theme public_library show_continue_reading show_series mangas_per_page
+             reader_direction reader_page_mode upload_path)a
+
+  @primary_key {:id, :integer, autogenerate: false, default: 1}
+  @timestamps_opts [type: :utc_datetime]
+
+  schema "app_settings" do
+    field :adult_mode, :boolean, default: false
+    field :adult_logo, :boolean, default: false
+    field :show_adult_alert, :boolean, default: true
+    field :blacklisted_tags, {:array, :string}, default: []
+    field :default_language, :string, default: Application.compile_env!(:gettext, :default_locale)
+    field :default_theme, :string, default: "system"
+    field :public_library, :boolean, default: true
+    field :show_continue_reading, :boolean, default: true
+    field :show_series, :boolean, default: true
+    field :mangas_per_page, :integer, default: 60
+    field :reader_direction, :string, default: "rtl"
+    field :reader_page_mode, :string, default: "single"
+    field :upload_path, :string, default: "priv/static/uploads"
+
+    timestamps()
+  end
+
+  def languages, do: @languages
+  def themes, do: @themes
+  def reader_directions, do: @reader_directions
+  def reader_page_modes, do: @reader_page_modes
+
+  def changeset(app_setting, attrs) do
+    app_setting
+    # Without `empty_values: []`, a blank field would silently go back to its default.
+    |> cast(attrs, @fields, empty_values: [])
+    |> update_change(:blacklisted_tags, &normalize_tags/1)
+    |> update_change(:upload_path, &normalize_path/1)
+    |> validate_required(@fields)
+    |> validate_inclusion(:default_language, @languages)
+    |> validate_inclusion(:default_theme, @themes)
+    |> validate_inclusion(:reader_direction, @reader_directions)
+    |> validate_inclusion(:reader_page_mode, @reader_page_modes)
+    |> validate_number(:mangas_per_page,
+      greater_than_or_equal_to: 1,
+      less_than_or_equal_to: 200
+    )
+    |> validate_length(:upload_path, max: 255)
+    |> validate_change(:upload_path, &validate_path/2)
+  end
+
+  defp normalize_tags(nil), do: nil
+
+  defp normalize_tags(tags) do
+    tags
+    |> Enum.map(&MangaField.normalize_name/1)
+    |> Enum.reject(&(&1 == ""))
+    |> Enum.uniq()
+  end
+
+  defp normalize_path(nil), do: nil
+
+  defp normalize_path(path) do
+    path
+    |> String.trim()
+    |> blank_to_nil()
+  end
+
+  # `validate_required` only sees nil as missing, because `cast` has no empty values.
+  defp blank_to_nil(""), do: nil
+  defp blank_to_nil(path), do: path
+
+  defp validate_path(field, path) do
+    path_errors(field, String.contains?(path, "\0") or ".." in Path.split(path))
+  end
+
+  defp path_errors(field, true), do: [{field, "must be a valid path without parent directories"}]
+  defp path_errors(_field, false), do: []
+end

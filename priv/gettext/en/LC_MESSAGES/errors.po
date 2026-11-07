@@ -39,6 +39,10 @@ msgstr ""
 msgid "already exists for this series and language"
 msgstr ""
 
+## From the schema changesets
+msgid "must be a valid path without parent directories"
+msgstr ""
+
 ## From Ecto.Changeset.cast/4
 msgid "can't be blank"
 msgstr ""

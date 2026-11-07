@@ -1,0 +1,26 @@
+defmodule Mangalixir.Repo.Migrations.CreateAppSettings do
+  use Ecto.Migration
+
+  def change do
+    create table(:app_settings, primary_key: false) do
+      add :id, :integer, primary_key: true
+      add :adult_mode, :boolean, null: false
+      add :adult_logo, :boolean, null: false
+      add :show_adult_alert, :boolean, null: false
+      add :blacklisted_tags, {:array, :string}, null: false
+      add :default_language, :string, null: false
+      add :default_theme, :string, null: false
+      add :public_library, :boolean, null: false
+      add :show_continue_reading, :boolean, null: false
+      add :show_series, :boolean, null: false
+      add :mangas_per_page, :integer, null: false
+      add :reader_direction, :string, null: false
+      add :reader_page_mode, :string, null: false
+      add :upload_path, :string, null: false
+
+      timestamps(type: :utc_datetime)
+    end
+
+    create constraint(:app_settings, :single_row, check: "id = 1")
+  end
+end

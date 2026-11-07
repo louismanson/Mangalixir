@@ -66,6 +66,8 @@ defmodule MangalixirWeb.Router do
     put "/mangas/:id", PageController, :update_manga
     patch "/mangas/:id", PageController, :update_manga
     delete "/mangas/:id", PageController, :delete_manga
+    get "/settings", AppSettingsController, :edit
+    put "/settings", AppSettingsController, :update
   end
 
   # Other scopes may use custom stacks.
