@@ -1,0 +1,10 @@
+<div>
+  <.input
+    field={@field}
+    type="checkbox"
+    label={@label}
+    class="field-switch"
+    aria-describedby={"#{@field.id}-hint"}
+  />
+  <p id={"#{@field.id}-hint"} class="pl-12 text-sm text-fg-soft">{@hint}</p>
+</div>

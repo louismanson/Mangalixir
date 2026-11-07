@@ -1,0 +1,155 @@
+<Layouts.app
+  flash={@flash}
+  current_scope={@current_scope}
+  locale_options={@locale_options}
+  chrome={:admin}
+  active="settings"
+>
+  <main id="app-settings-page" class="page pt-2 sm:pt-4">
+    <header>
+      <h1 class="text-3xl font-semibold tracking-tight sm:text-4xl">{gettext("Settings")}</h1>
+      <p class="mt-1 max-w-[65ch] text-fg-soft">
+        {gettext("These options apply to the whole app and to everyone who uses it.")}
+      </p>
+    </header>
+
+    <.form
+      for={@form}
+      id="app-settings-form"
+      data-multiselect-search={gettext("Search {label}")}
+      data-multiselect-any={gettext("options")}
+      data-multiselect-remove={gettext("Remove {option}")}
+      data-multiselect-empty={gettext("No options")}
+      action={~p"/admin/settings"}
+      method="put"
+      class="mt-6 grid gap-2"
+    >
+      <.settings_section
+        id="app-settings-content"
+        title={gettext("Content")}
+        description={gettext("What the app shows and how it treats adult content.")}
+      >
+        <.setting_switch
+          field={@form[:adult_mode]}
+          label={gettext("Adult mode")}
+          hint={gettext("Allows adult content in the app.")}
+        />
+        <.setting_switch
+          field={@form[:adult_logo]}
+          label={gettext("Adult logo")}
+          hint={gettext("Replaces the logo with its adult version.")}
+        />
+        <.setting_switch
+          field={@form[:show_adult_alert]}
+          label={gettext("Adult content alert")}
+          hint={gettext("Warns visitors before they see adult content.")}
+        />
+        <div>
+          <%!-- A multiple select sends nothing when empty, and removing every tag must save. --%>
+          <input type="hidden" name={@form[:blacklisted_tags].name <> "[]"} value="" />
+          <.input
+            field={@form[:blacklisted_tags]}
+            type="select"
+            label={gettext("Blacklisted tags")}
+            options={blacklisted_tag_options(@catalog_tags, @form[:blacklisted_tags].value)}
+            multiple
+            data-searchable-multiselect="true"
+            aria-describedby="app-settings-blacklisted-tags-hint"
+          />
+          <p id="app-settings-blacklisted-tags-hint" class="mt-1 text-sm text-fg-soft">
+            {gettext("Mangas with any of these tags stay hidden.")}
+          </p>
+        </div>
+      </.settings_section>
+
+      <.settings_section
+        id="app-settings-appearance"
+        title={gettext("Language and appearance")}
+        description={gettext("What people get until they choose for themselves.")}
+      >
+        <.input
+          field={@form[:default_language]}
+          type="select"
+          label={gettext("Default language")}
+          options={language_options()}
+        />
+        <.input
+          field={@form[:default_theme]}
+          type="select"
+          label={gettext("Default theme")}
+          options={theme_options()}
+        />
+      </.settings_section>
+
+      <.settings_section
+        id="app-settings-library"
+        title={gettext("Library")}
+        description={gettext("Who can browse the library and what it shows.")}
+      >
+        <.setting_switch
+          field={@form[:public_library]}
+          label={gettext("Public library")}
+          hint={gettext("Anyone can browse without an account. When off, people must log in.")}
+        />
+        <.setting_switch
+          field={@form[:show_continue_reading]}
+          label={gettext("Continue reading")}
+          hint={gettext("Shows the mangas in progress on the home page.")}
+        />
+        <.setting_switch
+          field={@form[:show_series]}
+          label={gettext("Series")}
+          hint={gettext("Shows the series section.")}
+        />
+        <.input
+          field={@form[:mangas_per_page]}
+          type="number"
+          label={gettext("Mangas per page")}
+          min="1"
+          max="200"
+          required
+        />
+      </.settings_section>
+
+      <.settings_section
+        id="app-settings-reader"
+        title={gettext("Reader")}
+        description={gettext("How pages are shown when a manga opens.")}
+      >
+        <.input
+          field={@form[:reader_direction]}
+          type="select"
+          label={gettext("Default reading direction")}
+          options={reader_direction_options()}
+        />
+        <.input
+          field={@form[:reader_page_mode]}
+          type="select"
+          label={gettext("Default page layout")}
+          options={reader_page_mode_options()}
+        />
+      </.settings_section>
+
+      <.settings_section
+        id="app-settings-storage"
+        title={gettext("Storage")}
+        description={gettext("Where the app keeps uploaded files.")}
+      >
+        <.input
+          field={@form[:upload_path]}
+          label={gettext("Upload path")}
+          maxlength="255"
+          autocomplete="off"
+          spellcheck="false"
+          required
+        />
+      </.settings_section>
+
+      <div class="mt-4 flex justify-end">
+        <button id="save-app-settings" type="submit" class="btn btn-primary">
+          {gettext("Save settings")}
+        </button>
+      </div>
+    </.form>
+  </main>
+</Layouts.app>

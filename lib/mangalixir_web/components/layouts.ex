@@ -156,7 +156,8 @@ defmodule MangalixirWeb.Layouts do
        ~p"/admin/mangas/import"},
       {"fields", gettext("Metadata"), "hero-tag", ~p"/admin/manga-fields"},
       {"original_series", gettext("Original series"), "hero-book-open",
-       ~p"/admin/original-series"}
+       ~p"/admin/original-series"},
+      {"settings", gettext("Settings"), "hero-cog-6-tooth", ~p"/admin/settings"}
     ]
   end
 

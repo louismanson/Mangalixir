@@ -26,6 +26,9 @@ msgstr "requiere una serie original"
 msgid "already exists for this series and language"
 msgstr "ya existe para esta serie e idioma"
 
+msgid "must be a valid path without parent directories"
+msgstr "debe ser una ruta válida sin directorios superiores"
+
 msgid "can't be blank"
 msgstr "no puede estar vacío"
 

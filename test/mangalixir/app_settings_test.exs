@@ -1,0 +1,134 @@
+defmodule Mangalixir.AppSettingsTest do
+  use Mangalixir.DataCase, async: true
+
+  alias Mangalixir.AppSettings
+  alias Mangalixir.AppSettings.AppSetting
+  alias Mangalixir.Repo
+  alias MangalixirWeb.Locale
+
+  describe "get_settings/0" do
+    test "returns the defaults before the first save" do
+      assert %AppSetting{
+               adult_mode: false,
+               adult_logo: false,
+               show_adult_alert: true,
+               blacklisted_tags: [],
+               default_language: "en",
+               default_theme: "system",
+               public_library: true,
+               show_continue_reading: true,
+               show_series: true,
+               mangas_per_page: 60,
+               reader_direction: "rtl",
+               reader_page_mode: "single",
+               upload_path: "priv/static/uploads"
+             } = AppSettings.get_settings()
+    end
+  end
+
+  describe "update_settings/1" do
+    test "persists every setting" do
+      attrs = %{
+        adult_mode: true,
+        adult_logo: true,
+        show_adult_alert: false,
+        blacklisted_tags: ["gore"],
+        default_language: "es",
+        default_theme: "dark",
+        public_library: false,
+        show_continue_reading: false,
+        show_series: false,
+        mangas_per_page: 24,
+        reader_direction: "ltr",
+        reader_page_mode: "double",
+        upload_path: "/srv/mangas"
+      }
+
+      assert {:ok, _app_setting} = AppSettings.update_settings(attrs)
+
+      saved = AppSettings.get_settings()
+      assert Map.take(saved, Map.keys(attrs)) == attrs
+    end
+
+    test "keeps a single row across saves" do
+      assert {:ok, _app_setting} = AppSettings.update_settings(%{adult_mode: true})
+      assert {:ok, _app_setting} = AppSettings.update_settings(%{show_series: false})
+
+      assert Repo.aggregate(AppSetting, :count) == 1
+      assert %AppSetting{adult_mode: true, show_series: false} = AppSettings.get_settings()
+    end
+
+    test "normalizes blacklisted tags like catalog names" do
+      assert {:ok, %AppSetting{blacklisted_tags: ["female:big_glasses", "gore"]}} =
+               AppSettings.update_settings(%{
+                 blacklisted_tags: ["", " Female : Big Glasses ", "gore", "GORE"]
+               })
+    end
+
+    test "clears blacklisted tags" do
+      assert {:ok, _app_setting} = AppSettings.update_settings(%{blacklisted_tags: ["gore"]})
+
+      assert {:ok, %AppSetting{blacklisted_tags: []}} =
+               AppSettings.update_settings(%{blacklisted_tags: [""]})
+    end
+
+    test "rejects a language or theme the app doesn't have" do
+      assert {:error, changeset} =
+               AppSettings.update_settings(%{default_language: "fr", default_theme: "sepia"})
+
+      assert %{default_language: [_error], default_theme: [_other_error]} = errors_on(changeset)
+    end
+
+    test "rejects a reader direction or page layout the reader doesn't have" do
+      assert {:error, changeset} =
+               AppSettings.update_settings(%{
+                 reader_direction: "vertical",
+                 reader_page_mode: "triple"
+               })
+
+      assert %{reader_direction: [_error], reader_page_mode: [_other_error]} =
+               errors_on(changeset)
+    end
+
+    test "accepts mangas per page only between 1 and 200" do
+      for mangas_per_page <- [1, 200] do
+        assert {:ok, %AppSetting{mangas_per_page: ^mangas_per_page}} =
+                 AppSettings.update_settings(%{mangas_per_page: mangas_per_page})
+      end
+
+      for mangas_per_page <- [0, 201, "many", ""] do
+        assert {:error, changeset} =
+                 AppSettings.update_settings(%{mangas_per_page: mangas_per_page})
+
+        assert %{mangas_per_page: [_error]} = errors_on(changeset)
+      end
+    end
+
+    test "rejects a blank upload path instead of restoring the default" do
+      for path <- ["", "   ", nil] do
+        assert {:error, changeset} = AppSettings.update_settings(%{upload_path: path})
+
+        assert %{upload_path: ["can't be blank"]} = errors_on(changeset)
+      end
+    end
+
+    test "rejects missing blacklisted tags" do
+      assert {:error, changeset} = AppSettings.update_settings(%{blacklisted_tags: nil})
+
+      assert %{blacklisted_tags: ["can't be blank"]} = errors_on(changeset)
+    end
+
+    test "rejects upload paths that climb out of a directory or hold a null byte" do
+      for path <- ["../secrets", "/srv/../etc", "/srv/man\0gas"] do
+        assert {:error, changeset} = AppSettings.update_settings(%{upload_path: path})
+
+        assert %{upload_path: ["must be a valid path without parent directories"]} =
+                 errors_on(changeset)
+      end
+    end
+  end
+
+  test "offers the same languages as the locale switcher" do
+    assert AppSettings.languages() == Enum.map(Locale.locales(), &elem(&1, 0))
+  end
+end

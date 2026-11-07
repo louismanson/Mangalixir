@@ -1,0 +1,13 @@
+<section
+  id={@id}
+  aria-labelledby={"#{@id}-title"}
+  class="panel grid gap-5 p-5 sm:p-6 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-10"
+>
+  <div>
+    <h2 id={"#{@id}-title"} class="font-semibold">{@title}</h2>
+    <p class="mt-1 text-sm text-fg-soft">{@description}</p>
+  </div>
+  <div class="grid min-w-0 gap-5">
+    {render_slot(@inner_block)}
+  </div>
+</section>
