@@ -4,6 +4,7 @@
   locale_options={@locale_options}
   brand={@brand}
   adult_mode={@adult_mode}
+  show_parodies={@show_parodies}
   active={@selected_field_kind || "library"}
 >
   <:search>
@@ -44,7 +45,7 @@
                 )}
               </span>
               <span
-                :if={@current_original_series.parody_count > 0}
+                :if={@show_parodies and @current_original_series.parody_count > 0}
                 class="chip min-h-7 text-[0.8125rem]"
               >
                 {parody_count_label(@adult_mode, @current_original_series.parody_count)}
@@ -65,7 +66,7 @@
           </div>
         </section>
 
-        <nav class="segmented mt-6" aria-label={gettext("Series view")}>
+        <nav :if={@show_parodies} class="segmented mt-6" aria-label={gettext("Series view")}>
           <%= if @view_mode == :original_chapters do %>
             <span aria-current="page">
               {gettext("Original chapters")}

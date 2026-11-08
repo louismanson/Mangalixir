@@ -4,6 +4,7 @@
   locale_options={@locale_options}
   brand={@brand}
   adult_mode={@adult_mode}
+  show_parodies={@show_parodies}
   chrome={:admin}
   active="settings"
 >
@@ -45,6 +46,11 @@
           field={@form[:show_adult_alert]}
           label={gettext("Adult content alert")}
           hint={gettext("Warns visitors before they see adult content.")}
+        />
+        <.setting_switch
+          field={@form[:show_parodies]}
+          label={gettext("Parodies/Doujinshi")}
+          hint={parodies_setting_hint(@adult_mode)}
         />
         <div>
           <%!-- A multiple select sends nothing when empty, and removing every tag must save. --%>

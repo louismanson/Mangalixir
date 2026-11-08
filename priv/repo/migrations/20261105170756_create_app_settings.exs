@@ -13,6 +13,7 @@ defmodule Mangalixir.Repo.Migrations.CreateAppSettings do
       add :public_library, :boolean, null: false
       add :show_continue_reading, :boolean, null: false
       add :show_series, :boolean, null: false
+      add :show_parodies, :boolean, null: false
       add :mangas_per_page, :integer, null: false
       add :reader_direction, :string, null: false
       add :reader_page_mode, :string, null: false

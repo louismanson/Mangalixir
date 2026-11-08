@@ -1,12 +1,15 @@
-defmodule MangalixirWeb.AdultMode do
+defmodule MangalixirWeb.SettingsAssigns do
   @moduledoc """
-  Reads the adult settings of each browser request into two assigns:
+  Reads the app settings that change the page chrome into assigns, once per
+  browser request:
 
     * `:adult_mode` is true while adult mode is on, so the templates can use
-      the adult wording, such as doujin for parodies.
+      the adult wording, such as doujinshi for parodies.
     * `:brand` picks the artwork: `:cheeky`, from
       `priv/static/images/brand/cheeky`, when adult mode and the adult logo are
       both on, `:standard` otherwise.
+    * `:show_parodies` is false when the parodies are turned off, which hides
+      them from the navbar, the original series and the mangas.
   """
   @behaviour Plug
 
@@ -24,6 +27,7 @@ defmodule MangalixirWeb.AdultMode do
     conn
     |> assign(:adult_mode, settings.adult_mode)
     |> assign(:brand, brand(settings))
+    |> assign(:show_parodies, settings.show_parodies)
   end
 
   defp brand(%{adult_mode: true, adult_logo: true}), do: :cheeky

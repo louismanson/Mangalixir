@@ -5,7 +5,7 @@ defmodule MangalixirWeb.BrandComponents do
   The artwork is exported to `priv/static/images/brand` from the brand studio
   kept in `docs/brand/mangalixir-brand.html`, which also holds the other
   logo proposals. The cheeky set in `priv/static/images/brand/cheeky` replaces
-  it while adult mode and the adult logo are on, see `MangalixirWeb.AdultMode`.
+  it while adult mode and the adult logo are on, see `MangalixirWeb.SettingsAssigns`.
   """
   use Phoenix.Component
 
@@ -16,7 +16,7 @@ defmodule MangalixirWeb.BrandComponents do
   @brands [:standard, :cheeky]
 
   @doc """
-  The brands `MangalixirWeb.AdultMode` can pick.
+  The brands `MangalixirWeb.SettingsAssigns` can pick.
   """
   def brands, do: @brands
 

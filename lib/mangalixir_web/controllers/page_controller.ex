@@ -12,6 +12,8 @@ defmodule MangalixirWeb.PageController do
 
   @manga_gallery_page_size 40
 
+  plug :require_parodies when action in [:series, :series_mangas]
+
   def home(conn, params) do
     search_query = manga_search_query(params)
     mangas = Mangas.search_mangas(search_query, standalone_only: true)
@@ -90,7 +92,7 @@ defmodule MangalixirWeb.PageController do
 
   def original_series_show(conn, %{"original_series_name" => name} = params) do
     original_series = Mangas.get_original_series_by_name!(name)
-    view_mode = original_series_view_mode(params["view"])
+    view_mode = original_series_view_mode(params["view"], conn.assigns.show_parodies)
 
     render(conn, :home,
       mangas: original_series_mangas(original_series, view_mode),
@@ -104,8 +106,8 @@ defmodule MangalixirWeb.PageController do
     )
   end
 
-  defp original_series_view_mode("parodies"), do: :parodies
-  defp original_series_view_mode(_view), do: :original_chapters
+  defp original_series_view_mode("parodies", true), do: :parodies
+  defp original_series_view_mode(_view, _show_parodies), do: :original_chapters
 
   defp original_series_mangas(original_series, :original_chapters), do: original_series.chapters
 
@@ -453,6 +455,19 @@ defmodule MangalixirWeb.PageController do
       form_method: Keyword.fetch!(opts, :form_method),
       submit_label: Keyword.fetch!(opts, :submit_label)
     )
+  end
+
+  # The series pages list the parodied works, so they don't exist while the
+  # parodies are turned off in the app settings.
+  defp require_parodies(%{assigns: %{show_parodies: true}} = conn, _opts), do: conn
+
+  defp require_parodies(conn, _opts) do
+    conn
+    |> put_root_layout(false)
+    |> put_status(:not_found)
+    |> put_view(html: MangalixirWeb.ErrorHTML)
+    |> render(:"404")
+    |> halt()
   end
 
   defp manga_search_query(%{"q" => query}) when is_binary(query) do

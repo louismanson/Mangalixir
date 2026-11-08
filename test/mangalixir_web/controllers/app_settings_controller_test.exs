@@ -44,6 +44,7 @@ defmodule MangalixirWeb.AppSettingsControllerTest do
       assert query_count(html, "#app-settings-content #app_setting_adult_mode") == 1
       assert query_count(html, "#app-settings-content #app_setting_adult_logo") == 1
       assert query_count(html, "#app-settings-content #app_setting_show_adult_alert") == 1
+      assert query_count(html, "#app-settings-content #app_setting_show_parodies") == 1
       assert query_count(html, "#app-settings-content #app_setting_blacklisted_tags") == 1
       assert query_count(html, "#app-settings-appearance #app_setting_default_language") == 1
       assert query_count(html, "#app-settings-appearance #app_setting_default_theme") == 1
@@ -86,6 +87,7 @@ defmodule MangalixirWeb.AppSettingsControllerTest do
           app_setting: %{
             adult_mode: "true",
             show_series: "false",
+            show_parodies: "false",
             blacklisted_tags: ["", "gore"],
             default_language: "es",
             default_theme: "dark",
@@ -103,6 +105,7 @@ defmodule MangalixirWeb.AppSettingsControllerTest do
 
       assert query_count(html, "#app_setting_adult_mode[checked]") == 1
       assert query_count(html, "#app_setting_show_series[checked]") == 0
+      assert query_count(html, "#app_setting_show_parodies[checked]") == 0
       assert query_count(html, ~s(#app_setting_blacklisted_tags option[selected])) == 1
 
       assert query_count(html, ~s(#app_setting_default_language option[value="es"][selected])) ==

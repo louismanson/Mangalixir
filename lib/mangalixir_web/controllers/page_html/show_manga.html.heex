@@ -4,6 +4,7 @@
   locale_options={@locale_options}
   brand={@brand}
   adult_mode={@adult_mode}
+  show_parodies={@show_parodies}
   active="library"
 >
   <main
@@ -75,7 +76,7 @@
                   do: gettext("Chapter %{num}", num: chapter_number_text(@manga.chapter_number)),
                   else: gettext("Original Chapter")}
               </span>
-            <% parody?(@manga) -> %>
+            <% @show_parodies and parody?(@manga) -> %>
               <span id="manga-parody-badge" class="chip min-h-7 text-[0.8125rem]">
                 {parody_label(@adult_mode)}
               </span>
@@ -173,7 +174,7 @@
             <% end %>
           </.info_row>
 
-          <.info_row label={gettext("Series")}>
+          <.info_row :if={@show_parodies} label={gettext("Series")}>
             <%= if @manga.series == [] do %>
               <span class="pt-1.5 text-sm text-fg-faint">{gettext("N/A")}</span>
             <% else %>

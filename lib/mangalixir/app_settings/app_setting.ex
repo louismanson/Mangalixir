@@ -14,7 +14,7 @@ defmodule Mangalixir.AppSettings.AppSetting do
   @reader_directions ~w(rtl ltr)
   @reader_page_modes ~w(single double)
   @fields ~w(adult_mode adult_logo show_adult_alert blacklisted_tags default_language
-             default_theme public_library show_continue_reading show_series mangas_per_page
+             default_theme public_library show_continue_reading show_series show_parodies mangas_per_page
              reader_direction reader_page_mode upload_path)a
 
   @primary_key {:id, :integer, autogenerate: false, default: 1}
@@ -30,6 +30,7 @@ defmodule Mangalixir.AppSettings.AppSetting do
     field :public_library, :boolean, default: true
     field :show_continue_reading, :boolean, default: true
     field :show_series, :boolean, default: true
+    field :show_parodies, :boolean, default: true
     field :mangas_per_page, :integer, default: 60
     field :reader_direction, :string, default: "rtl"
     field :reader_page_mode, :string, default: "single"

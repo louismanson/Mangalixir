@@ -21,6 +21,12 @@ defmodule MangalixirWeb.AppSettingsHTML do
 
   def setting_switch(assigns)
 
+  defp parodies_setting_hint(true),
+    do: gettext("Shows the doujinshi in the navbar, in each original series and in each manga.")
+
+  defp parodies_setting_hint(false),
+    do: gettext("Shows the parodies in the navbar, in each original series and in each manga.")
+
   defp language_options do
     Enum.map(Locale.locales(), fn {code, name} -> {name, code} end)
   end

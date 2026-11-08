@@ -29,6 +29,7 @@ defmodule MangalixirWeb.Layouts do
         locale_options={@locale_options}
         brand={@brand}
         adult_mode={@adult_mode}
+        show_parodies={@show_parodies}
         active="library"
       >
         <h1>Content</h1>
@@ -48,11 +49,15 @@ defmodule MangalixirWeb.Layouts do
   attr :brand, :atom,
     required: true,
     values: MangalixirWeb.BrandComponents.brands(),
-    doc: "the brand artwork, assigned by `MangalixirWeb.AdultMode`"
+    doc: "the brand artwork, assigned by `MangalixirWeb.SettingsAssigns`"
 
   attr :adult_mode, :boolean,
     required: true,
-    doc: "whether to use the adult wording, assigned by `MangalixirWeb.AdultMode`"
+    doc: "whether to use the adult wording, assigned by `MangalixirWeb.SettingsAssigns`"
+
+  attr :show_parodies, :boolean,
+    required: true,
+    doc: "whether the navbar links the parodies, assigned by `MangalixirWeb.SettingsAssigns`"
 
   attr :chrome, :atom, default: :site, values: [:site, :admin, :auth, :none]
   attr :active, :string, default: nil, doc: "the navigation entry to mark as current"
@@ -70,6 +75,7 @@ defmodule MangalixirWeb.Layouts do
   attr :locale_options, :list, required: true
   attr :brand, :atom, required: true, values: MangalixirWeb.BrandComponents.brands()
   attr :adult_mode, :boolean, required: true
+  attr :show_parodies, :boolean, required: true
   attr :active, :string, default: nil
   attr :search, :list, default: []
   attr :actions, :list, default: []
@@ -144,7 +150,8 @@ defmodule MangalixirWeb.Layouts do
   end
 
   # Adult mode calls the original series "Series" and the series "Doujinshi".
-  defp browse_items(adult_mode) do
+  # The series are the parodied works, so they go away with the parodies.
+  defp browse_items(adult_mode, show_parodies) do
     [
       {"library", gettext("Library"), ~p"/"},
       {"original_series", original_series_label(adult_mode), ~p"/original-series"},
@@ -153,7 +160,11 @@ defmodule MangalixirWeb.Layouts do
       {"circle", gettext("Circles"), ~p"/circles"},
       {"tag", gettext("Tags"), ~p"/tags"}
     ]
+    |> Enum.reject(&hidden_browse_item?(&1, show_parodies))
   end
+
+  defp hidden_browse_item?({"series", _label, _path}, false), do: true
+  defp hidden_browse_item?(_item, _show_parodies), do: false
 
   defp original_series_label(true), do: gettext("Series")
   defp original_series_label(false), do: gettext("Original series")
