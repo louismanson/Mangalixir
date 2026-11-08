@@ -15,8 +15,9 @@ defmodule Mangalixir.Mangas do
   @search_text_fields [:title, :alternative_title, :circle, :description, :type, :language]
   @search_array_fields [:artists, :tags, :series, :characters]
 
-  def list_mangas do
+  def list_mangas(opts \\ []) when is_list(opts) do
     Manga
+    |> filter_parodies(Keyword.get(opts, :include_parodies, true))
     |> preload(:original_series)
     |> order_by([manga], desc: manga.inserted_at)
     |> Repo.all()
@@ -196,6 +197,7 @@ defmodule Mangalixir.Mangas do
     opts
     |> Keyword.get(:standalone_only, false)
     |> search_base_query()
+    |> filter_parodies(Keyword.get(opts, :include_parodies, true))
     |> filter_by_search_terms(search_terms(query))
     |> preload(:original_series)
     |> order_by([manga], desc: manga.inserted_at)
@@ -219,51 +221,60 @@ defmodule Mangalixir.Mangas do
     list_mangas_by_field("tag", tag)
   end
 
-  def list_mangas_by_field("artist", value) when is_binary(value) do
-    list_mangas_by_array_field(:artists, value)
+  @doc """
+  Lists the mangas that use `value` in the `kind` field. Pass
+  `include_parodies: false` to leave the parodies out of artists, tags,
+  circles, types, languages and characters.
+  """
+  def list_mangas_by_field(kind, value, opts \\ [])
+
+  def list_mangas_by_field("artist", value, opts) when is_binary(value) do
+    list_mangas_by_array_field(:artists, value, opts)
   end
 
-  def list_mangas_by_field("tag", value) when is_binary(value) do
-    list_mangas_by_array_field(:tags, value)
+  def list_mangas_by_field("tag", value, opts) when is_binary(value) do
+    list_mangas_by_array_field(:tags, value, opts)
   end
 
-  def list_mangas_by_field("circle", value) when is_binary(value) do
-    list_mangas_by_text_field(:circle, value)
+  def list_mangas_by_field("circle", value, opts) when is_binary(value) do
+    list_mangas_by_text_field(:circle, value, opts)
   end
 
-  def list_mangas_by_field("type", value) when is_binary(value) do
-    list_mangas_by_text_field(:type, value)
+  def list_mangas_by_field("type", value, opts) when is_binary(value) do
+    list_mangas_by_text_field(:type, value, opts)
   end
 
-  def list_mangas_by_field("language", value) when is_binary(value) do
-    list_mangas_by_text_field(:language, value)
+  def list_mangas_by_field("language", value, opts) when is_binary(value) do
+    list_mangas_by_text_field(:language, value, opts)
   end
 
-  def list_mangas_by_field("character", value) when is_binary(value) do
-    list_mangas_by_array_field(:characters, value)
+  def list_mangas_by_field("character", value, opts) when is_binary(value) do
+    list_mangas_by_array_field(:characters, value, opts)
   end
 
-  def list_mangas_by_field("series", value) when is_binary(value) do
+  def list_mangas_by_field("series", value, _opts) when is_binary(value) do
     list_mangas_by_series(value)
   end
 
-  def list_mangas_by_field("original_series", value) when is_binary(value) do
+  def list_mangas_by_field("original_series", value, _opts) when is_binary(value) do
     case get_original_series_by_name(value) do
       %OriginalSeries{} = original_series -> list_chapters_for_original_series(original_series)
       nil -> []
     end
   end
 
-  defp list_mangas_by_array_field(field_name, value) do
+  defp list_mangas_by_array_field(field_name, value, opts) do
     Manga
+    |> filter_parodies(Keyword.get(opts, :include_parodies, true))
     |> preload(:original_series)
     |> where([manga], ^value in field(manga, ^field_name))
     |> order_by([manga], desc: manga.inserted_at)
     |> Repo.all()
   end
 
-  defp list_mangas_by_text_field(field_name, value) do
+  defp list_mangas_by_text_field(field_name, value, opts) do
     Manga
+    |> filter_parodies(Keyword.get(opts, :include_parodies, true))
     |> preload(:original_series)
     |> where([manga], field(manga, ^field_name) == ^value)
     |> order_by([manga], desc: manga.inserted_at)
@@ -375,6 +386,12 @@ defmodule Mangalixir.Mangas do
   end
 
   defp search_base_query(false = _standalone_only?), do: Manga
+
+  # A parody lists the original series it parodies in `series`, see `Manga.parody?/1`.
+  defp filter_parodies(query, true = _include_parodies?), do: query
+
+  defp filter_parodies(query, false = _include_parodies?),
+    do: where(query, [manga], fragment("cardinality(?) = 0", manga.series))
 
   defp filter_by_search_terms(query, []), do: query
   defp filter_by_search_terms(query, search_terms), do: where(query, ^search_filter(search_terms))

@@ -2,6 +2,7 @@ defmodule MangalixirWeb.ParodiesSettingTest do
   use MangalixirWeb.ConnCase, async: true
 
   alias Mangalixir.AppSettings
+  alias Mangalixir.MangaFields
   alias Mangalixir.Mangas
 
   defp document(conn) do
@@ -32,10 +33,31 @@ defmodule MangalixirWeb.ParodiesSettingTest do
       Mangas.create_manga(%{
         title: "Star Fan Comic",
         files: ["/uploads/page-1.jpg"],
-        series: ["star_saga", "comet_saga"]
+        series: ["star_saga", "comet_saga"],
+        tags: ["stargazing"],
+        circle: "starlight_circle"
       })
 
-    %{chapter: chapter, parody: parody}
+    {:ok, standalone} =
+      Mangas.create_manga(%{
+        title: "Star Oneshot",
+        files: ["/uploads/page-1.jpg"],
+        tags: ["stargazing"],
+        circle: "starlight_circle"
+      })
+
+    {:ok, _tag} = MangaFields.create_manga_field(%{kind: "tag", name: "stargazing"})
+
+    %{chapter: chapter, parody: parody, standalone: standalone}
+  end
+
+  defp stargazing_count(conn) do
+    conn
+    |> get(~p"/tags")
+    |> Map.fetch!(:assigns)
+    |> Map.fetch!(:fields)
+    |> Enum.find(&(&1.name == "stargazing"))
+    |> Map.fetch!(:manga_count)
   end
 
   describe "with the parodies on" do
@@ -50,6 +72,10 @@ defmodule MangalixirWeb.ParodiesSettingTest do
       manga_page = get(conn, ~p"/mangas/#{parody.id}")
       assert count(manga_page, "#manga-parody-badge") == 1
       assert count(manga_page, "a[href='/series/comet_saga']") == 1
+
+      assert conn |> get(~p"/") |> count("#manga-#{parody.id}") == 1
+      assert conn |> get(~p"/tags/stargazing") |> count("#manga-#{parody.id}") == 1
+      assert stargazing_count(conn) == 2
     end
   end
 
@@ -95,8 +121,34 @@ defmodule MangalixirWeb.ParodiesSettingTest do
       assert count(manga_page, "[id^='original-series-link-']") == 0
     end
 
-    test "still lists the parodies in the library", %{conn: conn, parody: parody} do
-      assert conn |> get(~p"/") |> count("#manga-#{parody.id}") == 1
+    test "leaves the parodies out of all mangas", %{
+      conn: conn,
+      parody: parody,
+      standalone: standalone
+    } do
+      library = get(conn, ~p"/")
+      assert count(library, "#manga-#{parody.id}") == 0
+      assert count(library, "#manga-#{standalone.id}") == 1
+
+      search = get(conn, ~p"/?q=star")
+      assert count(search, "#manga-#{parody.id}") == 0
+      assert count(search, "#manga-#{standalone.id}") == 1
+    end
+
+    test "leaves the parodies out of the tag, artist and circle pages", %{
+      conn: conn,
+      parody: parody,
+      standalone: standalone
+    } do
+      tag_page = get(conn, ~p"/tags/stargazing")
+      assert count(tag_page, "#manga-#{parody.id}") == 0
+      assert count(tag_page, "#manga-#{standalone.id}") == 1
+
+      circle_page = get(conn, ~p"/circles/starlight_circle")
+      assert count(circle_page, "#manga-#{parody.id}") == 0
+      assert count(circle_page, "#manga-#{standalone.id}") == 1
+
+      assert stargazing_count(conn) == 1
     end
   end
 end

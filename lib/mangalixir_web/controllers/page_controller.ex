@@ -16,7 +16,13 @@ defmodule MangalixirWeb.PageController do
 
   def home(conn, params) do
     search_query = manga_search_query(params)
-    mangas = Mangas.search_mangas(search_query, standalone_only: true)
+
+    mangas =
+      Mangas.search_mangas(search_query,
+        standalone_only: true,
+        include_parodies: conn.assigns.show_parodies
+      )
+
     original_series_list = Mangas.search_original_series(search_query)
 
     render(conn, :home,
@@ -547,7 +553,8 @@ defmodule MangalixirWeb.PageController do
 
   defp render_manga_field_values(conn, kind) do
     usage_counts =
-      Mangas.list_mangas()
+      [include_parodies: conn.assigns.show_parodies]
+      |> Mangas.list_mangas()
       |> Enum.flat_map(&manga_field_values(&1, kind))
       |> Enum.frequencies()
 
@@ -562,7 +569,8 @@ defmodule MangalixirWeb.PageController do
   end
 
   defp render_mangas_by_field(conn, kind, value) do
-    mangas = Mangas.list_mangas_by_field(kind, value)
+    mangas =
+      Mangas.list_mangas_by_field(kind, value, include_parodies: conn.assigns.show_parodies)
 
     render(conn, :home,
       mangas: mangas,
