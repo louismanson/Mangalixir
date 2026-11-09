@@ -1157,14 +1157,14 @@ defmodule MangalixirWeb.PageControllerTest do
           "title" => "",
           "original_series_id" => "",
           "chapter_number" => "",
-          "page_files" => [page_upload_fixture("ch01.png", "Capítulo 7/001.png")]
+          "page_files" => [page_upload_fixture("ch01.png", "Watch Ch. 7 /001.png")]
         }
       })
 
     assert redirected_to(conn) == ~p"/admin"
     assert [manga] = Mangas.list_mangas()
     assert manga.chapter_number == nil
-    assert manga.title == "Capítulo 7"
+    assert manga.title == "Watch Ch. 7"
   end
 
   test "POST /admin/mangas names a chapter without title after its series and number", %{
@@ -1400,7 +1400,7 @@ defmodule MangalixirWeb.PageControllerTest do
       post(conn, ~p"/admin/mangas/import", %{
         "manga_import" => %{
           "original_series_id" => "",
-          "page_files" => [page_upload_fixture("ch5-01.png", "Library/Capítulo 5/01.png")]
+          "page_files" => [page_upload_fixture("ch5-01.png", "Library/Chapter 5/01.png")]
         }
       })
 
@@ -1408,7 +1408,7 @@ defmodule MangalixirWeb.PageControllerTest do
     assert [manga] = Mangas.list_mangas()
     assert manga.original_series_id == nil
     assert manga.chapter_number == nil
-    assert manga.title == "Capítulo 5"
+    assert manga.title == "Chapter 5"
   end
 
   test "GET /admin/original-series lists series with chapter and parody counts", %{

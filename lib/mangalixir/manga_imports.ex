@@ -378,7 +378,7 @@ defmodule Mangalixir.MangaImports do
         result
 
       chapter = parse_chapter_number(folder_name) ->
-        %{chapter_number: chapter, chapter_folder_title: "Capítulo #{chapter}"}
+        %{chapter_number: chapter, chapter_folder_title: String.trim(folder_name)}
 
       String.trim(folder_name) != "" ->
         %{title: String.trim(folder_name)}

@@ -77,9 +77,9 @@ const parseFolderName = folderName => {
   const chapterMatch =
     trimmed.match(/^\s*(?:cap(?:[íi]tulo)?|ch(?:apter)?\.?)\s*(\d+(?:\.\d+)?)\s*$/iu) ||
     trimmed.match(/^\s*(\d+(?:\.\d+)?)\s*$/u)
-  // A chapter folder carries no real title: the server names official chapters
-  // after their series ("Naruto 5") and other uploads "Capítulo N".
-  if (chapterMatch) return {chapter_number: chapterMatch[1]}
+  // Left out of the title field: the server names official chapters after their
+  // series ("Naruto 5") and other uploads after the folder.
+  if (chapterMatch) return {chapter_number: chapterMatch[1], folder_title: trimmed}
 
   return {title: trimmed}
 }
@@ -192,18 +192,22 @@ const defaultChapterTitle = (originalSeriesSelect, chapterNumber) => {
   return `${option.textContent.trim()} ${numberText}`
 }
 
-// Shows the title an official chapter gets when the title is left blank.
-const initDefaultChapterTitlePlaceholder = (titleInput, chapterInput, originalSeriesSelect) => {
-  if (!chapterInput || !originalSeriesSelect) return
-
+// Shows the title the server gives an upload whose title is left blank: the
+// series name and chapter number for an official chapter, else the folder name.
+const initDefaultTitlePlaceholder = (titleInput, chapterInput, originalSeriesSelect) => {
   const updatePlaceholder = () => {
-    titleInput.placeholder = defaultChapterTitle(originalSeriesSelect, chapterInput.value)
+    titleInput.placeholder =
+      defaultChapterTitle(originalSeriesSelect, chapterInput?.value) ||
+      titleInput.dataset.folderTitle ||
+      ""
   }
 
-  originalSeriesSelect.addEventListener("change", updatePlaceholder)
-  chapterInput.addEventListener("input", updatePlaceholder)
-  chapterInput.addEventListener("change", updatePlaceholder)
+  originalSeriesSelect?.addEventListener("change", updatePlaceholder)
+  chapterInput?.addEventListener("input", updatePlaceholder)
+  chapterInput?.addEventListener("change", updatePlaceholder)
   updatePlaceholder()
+
+  return updatePlaceholder
 }
 
 export const initMangaFolderMetadata = () => {
@@ -215,12 +219,16 @@ export const initMangaFolderMetadata = () => {
 
   if (!titleInput) return
 
-  initDefaultChapterTitlePlaceholder(titleInput, chapterInput, originalSeriesSelect)
+  const updateTitlePlaceholder =
+    initDefaultTitlePlaceholder(titleInput, chapterInput, originalSeriesSelect)
 
   if (!pageFilesInput) return
 
   pageFilesInput.addEventListener("change", async () => {
     const metadata = await mangaMetadataFromFiles(pageFilesInput.files)
+
+    titleInput.dataset.folderTitle = metadata.folder_title || ""
+    updateTitlePlaceholder()
 
     if (Object.keys(metadata).length === 0) return
 
