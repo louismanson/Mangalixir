@@ -469,7 +469,11 @@ defmodule MangalixirWeb.PageControllerTest do
 
     assert html |> LazyHTML.query_by_id("manga-finished-status") |> text_content() == "Finished"
     assert html |> LazyHTML.query_by_id("manga-type") |> text_content() == "Manga"
-    assert html |> LazyHTML.query_by_id("manga-language") |> text_content() == "English"
+    assert html |> LazyHTML.query("#manga-language > span") |> text_content() == "🇺🇸"
+
+    assert html |> LazyHTML.query_by_id("manga-language") |> text_content() |> String.split() ==
+             ["🇺🇸", "English"]
+
     assert html |> LazyHTML.query_by_id("manga-info") |> Enum.count() == 1
     assert html |> LazyHTML.query_by_id("manga-tags") |> Enum.count() == 1
     assert html |> LazyHTML.query("#manga-info #manga-tags") |> Enum.count() == 1

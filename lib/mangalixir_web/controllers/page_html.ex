@@ -81,6 +81,140 @@ defmodule MangalixirWeb.PageHTML do
 
   def language_code(_language), do: ""
 
+  @doc """
+  The flag shown next to a manga's language, if the language is known.
+  """
+  attr :language, :string, default: nil
+  attr :id, :string, default: nil
+  attr :class, :any, default: nil
+
+  def language_flag(assigns)
+
+  # Language names, in English, Spanish or native script, and ISO codes mapped
+  # to the country whose flag best stands for them. Languages spoken across the
+  # Americas use an American flag; the European variants keep their own. Keys
+  # are normalized by `normalize_language/1`.
+  @language_countries %{
+    "english" => "US",
+    "ingles" => "US",
+    "en" => "US",
+    "eng" => "US",
+    "en-us" => "US",
+    "british english" => "GB",
+    "ingles britanico" => "GB",
+    "en-gb" => "GB",
+    "spanish" => "MX",
+    "espanol" => "MX",
+    "es" => "MX",
+    "spa" => "MX",
+    "castellano" => "ES",
+    "espanol de espana" => "ES",
+    "es-es" => "ES",
+    "latino" => "MX",
+    "espanol latino" => "MX",
+    "latin american spanish" => "MX",
+    "es-la" => "MX",
+    "es-419" => "MX",
+    "es-mx" => "MX",
+    "japanese" => "JP",
+    "japones" => "JP",
+    "日本語" => "JP",
+    "ja" => "JP",
+    "jp" => "JP",
+    "korean" => "KR",
+    "coreano" => "KR",
+    "한국어" => "KR",
+    "ko" => "KR",
+    "kr" => "KR",
+    "chinese" => "CN",
+    "chino" => "CN",
+    "中文" => "CN",
+    "zh" => "CN",
+    "french" => "FR",
+    "frances" => "FR",
+    "francais" => "FR",
+    "fr" => "FR",
+    "german" => "DE",
+    "aleman" => "DE",
+    "deutsch" => "DE",
+    "de" => "DE",
+    "italian" => "IT",
+    "italiano" => "IT",
+    "it" => "IT",
+    "portuguese" => "BR",
+    "portugues" => "BR",
+    "pt" => "BR",
+    "portugues de portugal" => "PT",
+    "european portuguese" => "PT",
+    "pt-pt" => "PT",
+    "brazilian portuguese" => "BR",
+    "portugues brasileno" => "BR",
+    "portugues de brasil" => "BR",
+    "pt-br" => "BR",
+    "russian" => "RU",
+    "ruso" => "RU",
+    "ru" => "RU",
+    "thai" => "TH",
+    "tailandes" => "TH",
+    "th" => "TH",
+    "vietnamese" => "VN",
+    "vietnamita" => "VN",
+    "vi" => "VN",
+    "indonesian" => "ID",
+    "indonesio" => "ID",
+    "id" => "ID",
+    "filipino" => "PH",
+    "tagalog" => "PH",
+    "polish" => "PL",
+    "polaco" => "PL",
+    "pl" => "PL",
+    "turkish" => "TR",
+    "turco" => "TR",
+    "tr" => "TR",
+    "ukrainian" => "UA",
+    "ucraniano" => "UA",
+    "dutch" => "NL",
+    "neerlandes" => "NL",
+    "holandes" => "NL",
+    "nl" => "NL",
+    "arabic" => "SA",
+    "arabe" => "SA",
+    "ar" => "SA"
+  }
+
+  def language_flag_emoji(language) when is_binary(language) do
+    @language_countries
+    |> Map.get(normalize_language(language))
+    |> country_flag_emoji()
+  end
+
+  def language_flag_emoji(_language), do: nil
+
+  # Lowercases, drops accents and collapses spaces, so "Español", "español"
+  # and " espanol " match the same key. NFC afterwards puts Hangul back
+  # together after the NFD split.
+  defp normalize_language(language) do
+    language
+    |> String.trim()
+    |> String.downcase()
+    |> String.replace("_", " ")
+    |> String.split(~r/\s+/u, trim: true)
+    |> Enum.join(" ")
+    |> :unicode.characters_to_nfd_binary()
+    |> String.replace(~r/\p{Mn}/u, "")
+    |> :unicode.characters_to_nfc_binary()
+  end
+
+  # A flag emoji is the country code spelled with regional indicator symbols.
+  defp country_flag_emoji(nil), do: nil
+
+  defp country_flag_emoji(country_code) do
+    country_code
+    |> String.to_charlist()
+    |> Enum.map(&(&1 - ?A + 0x1F1E6))
+    |> List.to_string()
+  end
+
   def manga_collection_text(value) when is_list(value) and value != [] do
     Enum.map_join(value, ", ", &manga_text/1)
   end

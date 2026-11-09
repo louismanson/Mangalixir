@@ -100,6 +100,11 @@
               {manga_kind_singular_label(@selected_field_kind, @adult_mode) |> String.capitalize()}
             </p>
             <h1 class="mt-1 text-3xl font-semibold tracking-tight break-words sm:text-4xl">
+              <.language_flag
+                :if={@selected_field_kind == "language"}
+                language={@selected_field_value}
+                class="mr-2 align-[-0.05em]"
+              />
               {manga_field_value_label(@selected_field_kind, @selected_field_value)}
             </h1>
             <p id="manga-count" class="mt-1 text-fg-soft">
