@@ -20,10 +20,11 @@ defmodule MangalixirWeb.PageController do
     mangas =
       Mangas.search_mangas(search_query,
         standalone_only: true,
-        include_parodies: conn.assigns.show_parodies
+        include_parodies: conn.assigns.show_parodies,
+        exclude_tags: conn.assigns.blacklisted_tags
       )
 
-    original_series_list = Mangas.search_original_series(search_query)
+    original_series_list = Mangas.search_original_series(search_query, library_opts(conn))
 
     render(conn, :home,
       mangas: mangas,
@@ -33,7 +34,7 @@ defmodule MangalixirWeb.PageController do
       selected_field_kind: nil,
       selected_field_value: nil,
       search_query: search_query,
-      manga_field_suggestions: manga_field_suggestions()
+      manga_field_suggestions: manga_field_suggestions(conn.assigns.blacklisted_tags)
     )
   end
 
@@ -70,7 +71,9 @@ defmodule MangalixirWeb.PageController do
 
   def series(conn, _params) do
     fields =
-      Mangas.list_series_names_with_counts()
+      conn
+      |> library_opts()
+      |> Mangas.list_series_names_with_counts()
       |> Enum.map(&Map.take(&1, [:name, :manga_count]))
 
     render(conn, :manga_field_values, field_kind: "series", fields: fields)
@@ -90,18 +93,20 @@ defmodule MangalixirWeb.PageController do
 
   def original_series(conn, _params) do
     fields =
-      Mangas.list_original_series_with_counts()
+      conn
+      |> library_opts()
+      |> Mangas.list_original_series_with_counts()
       |> Enum.map(&%{name: &1.name, manga_count: &1.chapter_count, cover: &1.cover})
 
     render(conn, :manga_field_values, field_kind: "original_series", fields: fields)
   end
 
   def original_series_show(conn, %{"original_series_name" => name} = params) do
-    original_series = Mangas.get_original_series_by_name!(name)
+    original_series = Mangas.get_original_series_by_name!(name, library_opts(conn))
     view_mode = original_series_view_mode(params["view"], conn.assigns.show_parodies)
 
     render(conn, :home,
-      mangas: original_series_mangas(original_series, view_mode),
+      mangas: original_series_mangas(original_series, view_mode, library_opts(conn)),
       original_series_list: [],
       current_original_series: original_series,
       view_mode: view_mode,
@@ -115,16 +120,17 @@ defmodule MangalixirWeb.PageController do
   defp original_series_view_mode("parodies", true), do: :parodies
   defp original_series_view_mode(_view, _show_parodies), do: :original_chapters
 
-  defp original_series_mangas(original_series, :original_chapters), do: original_series.chapters
+  defp original_series_mangas(original_series, :original_chapters, _opts),
+    do: original_series.chapters
 
-  defp original_series_mangas(original_series, :parodies),
-    do: Mangas.list_parodies_for_original_series(original_series)
+  defp original_series_mangas(original_series, :parodies, opts),
+    do: Mangas.list_parodies_for_original_series(original_series, opts)
 
   def show_manga(conn, %{"id" => id} = params) do
-    manga = Mangas.get_manga!(id)
+    manga = Mangas.get_manga!(id, library_opts(conn))
     gallery_page_number = gallery_page_number(params["page"], manga.files)
     gallery_page_count = gallery_page_count(manga.files)
-    {prev_chapter, next_chapter} = Mangas.get_adjacent_chapters(manga)
+    {prev_chapter, next_chapter} = Mangas.get_adjacent_chapters(manga, library_opts(conn))
     original_series = Mangas.get_original_series_for_manga(manga)
 
     render(conn, :show_manga,
@@ -142,9 +148,9 @@ defmodule MangalixirWeb.PageController do
   end
 
   def show_manga_page(conn, %{"id" => id, "page" => page}) do
-    manga = Mangas.get_manga!(id)
+    manga = Mangas.get_manga!(id, library_opts(conn))
     page_count = length(manga.files)
-    {prev_chapter, next_chapter} = Mangas.get_adjacent_chapters(manga)
+    {prev_chapter, next_chapter} = Mangas.get_adjacent_chapters(manga, library_opts(conn))
 
     with {page_number, ""} <- Integer.parse(page),
          true <- page_count > 0,
@@ -484,8 +490,9 @@ defmodule MangalixirWeb.PageController do
 
   defp manga_search_query(_params), do: ""
 
-  defp manga_field_suggestions do
+  defp manga_field_suggestions(blacklisted_tags) do
     MangaFields.list_manga_fields()
+    |> Enum.reject(&blacklisted_tag?(&1, blacklisted_tags))
     |> Enum.map(fn manga_field ->
       %{
         value: manga_field.name,
@@ -494,6 +501,11 @@ defmodule MangalixirWeb.PageController do
       }
     end)
   end
+
+  defp blacklisted_tag?(%{kind: "tag", name: name}, blacklisted_tags),
+    do: name in blacklisted_tags
+
+  defp blacklisted_tag?(_manga_field, _blacklisted_tags), do: false
 
   defp manga_field_suggestion_label(%{kind: "tag", name: "female:" <> name}) do
     gettext("Female: %{name}", name: manga_field_name_label(name))
@@ -553,7 +565,9 @@ defmodule MangalixirWeb.PageController do
 
   defp render_manga_field_values(conn, kind) do
     usage_counts =
-      [include_parodies: conn.assigns.show_parodies]
+      conn
+      |> library_opts()
+      |> Keyword.put(:include_parodies, conn.assigns.show_parodies)
       |> Mangas.list_mangas()
       |> Enum.flat_map(&manga_field_values(&1, kind))
       |> Enum.frequencies()
@@ -561,6 +575,7 @@ defmodule MangalixirWeb.PageController do
     fields =
       kind
       |> MangaFields.list_manga_fields()
+      |> Enum.reject(&blacklisted_tag?(&1, conn.assigns.blacklisted_tags))
       |> Enum.map(fn field ->
         %{name: field.name, manga_count: Map.get(usage_counts, field.name, 0)}
       end)
@@ -570,7 +585,10 @@ defmodule MangalixirWeb.PageController do
 
   defp render_mangas_by_field(conn, kind, value) do
     mangas =
-      Mangas.list_mangas_by_field(kind, value, include_parodies: conn.assigns.show_parodies)
+      conn
+      |> library_opts()
+      |> Keyword.put(:include_parodies, conn.assigns.show_parodies)
+      |> then(&Mangas.list_mangas_by_field(kind, value, &1))
 
     render(conn, :home,
       mangas: mangas,
@@ -583,6 +601,9 @@ defmodule MangalixirWeb.PageController do
       manga_field_suggestions: []
     )
   end
+
+  # Leaves out the mangas with a blacklisted tag, see `MangalixirWeb.SettingsAssigns`.
+  defp library_opts(conn), do: [exclude_tags: conn.assigns.blacklisted_tags]
 
   defp manga_field_values(manga, "artist"), do: manga.artists
   defp manga_field_values(manga, "tag"), do: manga.tags

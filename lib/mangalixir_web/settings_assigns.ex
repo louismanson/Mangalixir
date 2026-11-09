@@ -10,6 +10,8 @@ defmodule MangalixirWeb.SettingsAssigns do
       both on, `:standard` otherwise.
     * `:show_parodies` is false when the parodies are turned off, which hides
       them from the navbar, the original series and the mangas.
+    * `:blacklisted_tags` are the tags whose mangas stay out of the library,
+      the searches and the manga pages.
     * `:adult_alert` is true while the root layout must ask the visitor to
       confirm they are an adult: adult mode and the adult content alert are on,
       and the visitor hasn't accepted yet, see `MangalixirWeb.AdultAlertController`.
@@ -41,6 +43,7 @@ defmodule MangalixirWeb.SettingsAssigns do
     |> assign(:adult_mode, settings.adult_mode)
     |> assign(:brand, brand(settings))
     |> assign(:show_parodies, settings.show_parodies)
+    |> assign(:blacklisted_tags, settings.blacklisted_tags)
     |> assign(:adult_alert, adult_alert?(settings, conn.cookies))
     |> assign(:adult_alert_fallback_url, settings.adult_alert_fallback_url)
     |> assign(:adult_alert_return_to, return_to(conn))

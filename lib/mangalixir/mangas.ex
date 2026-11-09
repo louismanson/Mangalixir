@@ -15,9 +15,15 @@ defmodule Mangalixir.Mangas do
   @search_text_fields [:title, :alternative_title, :circle, :description, :type, :language]
   @search_array_fields [:artists, :tags, :series, :characters]
 
+  @doc """
+  Lists every manga, newest first. Pass `include_parodies: false` to leave the
+  parodies out, and `exclude_tags: tags` to leave out the mangas that have any
+  of `tags`. The queries below that list mangas take the same options.
+  """
   def list_mangas(opts \\ []) when is_list(opts) do
     Manga
     |> filter_parodies(Keyword.get(opts, :include_parodies, true))
+    |> exclude_tags(opts)
     |> preload(:original_series)
     |> order_by([manga], desc: manga.inserted_at)
     |> Repo.all()
@@ -29,9 +35,9 @@ defmodule Mangalixir.Mangas do
     |> Repo.all()
   end
 
-  def list_original_series_with_counts do
+  def list_original_series_with_counts(opts \\ []) do
     OriginalSeries
-    |> with_original_series_counts()
+    |> with_original_series_counts(opts)
     |> order_by([original_series], asc: original_series.name)
     |> Repo.all()
   end
@@ -46,11 +52,11 @@ defmodule Mangalixir.Mangas do
     |> then(&Repo.get_by(OriginalSeries, name: &1))
   end
 
-  def get_original_series_by_name!(name) when is_binary(name) do
+  def get_original_series_by_name!(name, opts \\ []) when is_binary(name) do
     OriginalSeries
     |> where([original_series], original_series.name == ^OriginalSeries.normalize_name(name))
-    |> with_original_series_counts()
-    |> preload(chapters: ^chapters_query())
+    |> with_original_series_counts(opts)
+    |> preload(chapters: ^exclude_tags(chapters_query(), opts))
     |> Repo.one!()
   end
 
@@ -90,23 +96,27 @@ defmodule Mangalixir.Mangas do
     OriginalSeries.changeset(original_series, attrs)
   end
 
-  def list_chapters_for_original_series(series_id) when is_integer(series_id) do
+  def list_chapters_for_original_series(series, opts \\ [])
+
+  def list_chapters_for_original_series(series_id, opts) when is_integer(series_id) do
     chapters_query()
     |> where([manga], manga.original_series_id == ^series_id)
+    |> exclude_tags(opts)
     |> preload(:original_series)
     |> Repo.all()
   end
 
-  def list_chapters_for_original_series(%OriginalSeries{id: id}),
-    do: list_chapters_for_original_series(id)
+  def list_chapters_for_original_series(%OriginalSeries{id: id}, opts),
+    do: list_chapters_for_original_series(id, opts)
 
-  def list_parodies_for_original_series(%OriginalSeries{name: name}),
-    do: list_mangas_by_series(name)
+  def list_parodies_for_original_series(%OriginalSeries{name: name}, opts \\ []),
+    do: list_mangas_by_series(name, opts)
 
-  def list_mangas_by_series(name) when is_binary(name) do
+  def list_mangas_by_series(name, opts \\ []) when is_binary(name) do
     name
     |> OriginalSeries.normalize_name()
     |> then(&where(Manga, [manga], ^&1 in manga.series))
+    |> exclude_tags(opts)
     |> order_by([manga], desc: manga.inserted_at)
     |> preload(:original_series)
     |> Repo.all()
@@ -116,8 +126,9 @@ defmodule Mangalixir.Mangas do
   Returns every name used in `Manga.series` with how many mangas parody it,
   and the original series with that name when it exists.
   """
-  def list_series_names_with_counts do
+  def list_series_names_with_counts(opts \\ []) do
     from(manga in Manga, select: %{name: fragment("unnest(?)", manga.series)})
+    |> exclude_tags(opts)
     |> subquery()
     |> then(
       &from(series in &1,
@@ -135,27 +146,29 @@ defmodule Mangalixir.Mangas do
     from(manga in Manga, order_by: [asc: manga.chapter_number, asc: manga.inserted_at])
   end
 
-  defp with_original_series_counts(query) do
+  defp with_original_series_counts(query, opts) do
+    visible_mangas = exclude_tags(Manga, opts)
+
     from(original_series in query,
       as: :original_series,
       select_merge: %{
         chapter_count:
           subquery(
-            from(manga in Manga,
+            from(manga in visible_mangas,
               where: manga.original_series_id == parent_as(:original_series).id,
               select: count()
             )
           ),
         parody_count:
           subquery(
-            from(manga in Manga,
+            from(manga in visible_mangas,
               where: parent_as(:original_series).name in manga.series,
               select: count()
             )
           ),
         latest_chapter_at:
           subquery(
-            from(manga in Manga,
+            from(manga in visible_mangas,
               where: manga.original_series_id == parent_as(:original_series).id,
               select: max(manga.inserted_at)
             )
@@ -167,13 +180,15 @@ defmodule Mangalixir.Mangas do
   def original_chapter?(manga), do: Manga.original_chapter?(manga)
   def parody?(manga), do: Manga.parody?(manga)
 
-  def get_adjacent_chapters(%Manga{original_series_id: series_id} = current_manga)
+  def get_adjacent_chapters(manga, opts \\ [])
+
+  def get_adjacent_chapters(%Manga{original_series_id: series_id} = current_manga, opts)
       when not is_nil(series_id) do
-    chapters = list_chapters_for_original_series(series_id)
+    chapters = list_chapters_for_original_series(series_id, opts)
     find_adjacent_chapters(chapters, current_manga.id)
   end
 
-  def get_adjacent_chapters(_manga), do: {nil, nil}
+  def get_adjacent_chapters(_manga, _opts), do: {nil, nil}
 
   defp find_adjacent_chapters(chapters, current_id) do
     case Enum.find_index(chapters, &(&1.id == current_id)) do
@@ -198,6 +213,7 @@ defmodule Mangalixir.Mangas do
     |> Keyword.get(:standalone_only, false)
     |> search_base_query()
     |> filter_parodies(Keyword.get(opts, :include_parodies, true))
+    |> exclude_tags(opts)
     |> filter_by_search_terms(search_terms(query))
     |> preload(:original_series)
     |> order_by([manga], desc: manga.inserted_at)
@@ -206,25 +222,28 @@ defmodule Mangalixir.Mangas do
 
   def search_mangas(_query, opts), do: search_mangas("", opts)
 
-  def search_original_series(query) when is_binary(query) do
+  def search_original_series(query, opts \\ [])
+
+  def search_original_series(query, opts) when is_binary(query) do
     query
     |> String.trim()
     |> original_series_search_query()
-    |> with_original_series_counts()
+    |> with_original_series_counts(opts)
     |> order_by([original_series], asc: original_series.name)
     |> Repo.all()
   end
 
-  def search_original_series(_query), do: list_original_series_with_counts()
+  def search_original_series(_query, opts), do: list_original_series_with_counts(opts)
 
-  def list_mangas_by_tag(tag) when is_binary(tag) do
-    list_mangas_by_field("tag", tag)
+  def list_mangas_by_tag(tag, opts \\ []) when is_binary(tag) do
+    list_mangas_by_field("tag", tag, opts)
   end
 
   @doc """
   Lists the mangas that use `value` in the `kind` field. Pass
   `include_parodies: false` to leave the parodies out of artists, tags,
-  circles, types, languages and characters.
+  circles, types, languages and characters. `exclude_tags` applies to every
+  kind, see `list_mangas/1`.
   """
   def list_mangas_by_field(kind, value, opts \\ [])
 
@@ -252,20 +271,25 @@ defmodule Mangalixir.Mangas do
     list_mangas_by_array_field(:characters, value, opts)
   end
 
-  def list_mangas_by_field("series", value, _opts) when is_binary(value) do
-    list_mangas_by_series(value)
+  def list_mangas_by_field("series", value, opts) when is_binary(value) do
+    list_mangas_by_series(value, Keyword.take(opts, [:exclude_tags]))
   end
 
-  def list_mangas_by_field("original_series", value, _opts) when is_binary(value) do
-    case get_original_series_by_name(value) do
-      %OriginalSeries{} = original_series -> list_chapters_for_original_series(original_series)
-      nil -> []
-    end
+  def list_mangas_by_field("original_series", value, opts) when is_binary(value) do
+    value
+    |> get_original_series_by_name()
+    |> original_series_chapters(Keyword.take(opts, [:exclude_tags]))
   end
+
+  defp original_series_chapters(%OriginalSeries{} = original_series, opts),
+    do: list_chapters_for_original_series(original_series, opts)
+
+  defp original_series_chapters(nil, _opts), do: []
 
   defp list_mangas_by_array_field(field_name, value, opts) do
     Manga
     |> filter_parodies(Keyword.get(opts, :include_parodies, true))
+    |> exclude_tags(opts)
     |> preload(:original_series)
     |> where([manga], ^value in field(manga, ^field_name))
     |> order_by([manga], desc: manga.inserted_at)
@@ -275,15 +299,21 @@ defmodule Mangalixir.Mangas do
   defp list_mangas_by_text_field(field_name, value, opts) do
     Manga
     |> filter_parodies(Keyword.get(opts, :include_parodies, true))
+    |> exclude_tags(opts)
     |> preload(:original_series)
     |> where([manga], field(manga, ^field_name) == ^value)
     |> order_by([manga], desc: manga.inserted_at)
     |> Repo.all()
   end
 
-  def get_manga!(id) do
+  @doc """
+  Gets a manga by id. With `exclude_tags: tags`, a manga that has any of `tags`
+  raises `Ecto.NoResultsError` too, so its page answers as not found.
+  """
+  def get_manga!(id, opts \\ []) do
     Manga
     |> preload(:original_series)
+    |> exclude_tags(opts)
     |> Repo.get!(id)
   end
 
@@ -392,6 +422,23 @@ defmodule Mangalixir.Mangas do
 
   defp filter_parodies(query, false = _include_parodies?),
     do: where(query, [manga], fragment("cardinality(?) = 0", manga.series))
+
+  defp exclude_tags(query, opts) do
+    opts
+    |> Keyword.get(:exclude_tags, [])
+    |> filter_tags(query)
+  end
+
+  defp filter_tags([], query), do: query
+
+  # `&&` is true when the two arrays share any value.
+  defp filter_tags(tags, query) when is_list(tags) do
+    where(
+      query,
+      [manga],
+      not fragment("? && ?", manga.tags, type(^tags, {:array, :string}))
+    )
+  end
 
   defp filter_by_search_terms(query, []), do: query
   defp filter_by_search_terms(query, search_terms), do: where(query, ^search_filter(search_terms))

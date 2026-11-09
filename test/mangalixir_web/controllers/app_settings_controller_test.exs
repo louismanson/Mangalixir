@@ -50,6 +50,12 @@ defmodule MangalixirWeb.AppSettingsControllerTest do
 
       assert query_count(html, "#app-settings-content #app_setting_show_parodies") == 1
       assert query_count(html, "#app-settings-content #app_setting_blacklisted_tags") == 1
+
+      assert query_count(
+               html,
+               ~s(#app_setting_blacklisted_tags[data-multiselect-creatable="true"])
+             ) == 1
+
       assert query_count(html, "#app-settings-appearance #app_setting_default_language") == 1
       assert query_count(html, "#app-settings-appearance #app_setting_default_theme") == 1
       assert query_count(html, "#app-settings-library #app_setting_public_library") == 1
@@ -122,6 +128,23 @@ defmodule MangalixirWeb.AppSettingsControllerTest do
 
   describe "PUT /admin/settings" do
     setup :admin_conn
+
+    test "adds blacklisted tags typed in that aren't in the catalog", %{conn: conn} do
+      conn =
+        put(conn, ~p"/admin/settings", %{
+          app_setting: %{blacklisted_tags: ["", "Female : Big Glasses", "gore"]}
+        })
+
+      assert redirected_to(conn) == ~p"/admin/settings"
+      assert AppSettings.get_settings().blacklisted_tags == ["female:big_glasses", "gore"]
+
+      html = conn |> get(~p"/admin/settings") |> html_response(200) |> LazyHTML.from_fragment()
+
+      assert query_count(
+               html,
+               ~s(#app_setting_blacklisted_tags option[value="female:big_glasses"][selected])
+             ) == 1
+    end
 
     test "saves the settings and shows them again", %{conn: conn} do
       conn =
