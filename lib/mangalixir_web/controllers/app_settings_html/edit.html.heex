@@ -54,11 +54,30 @@
             {gettext("Turn on adult mode to use these options.")}
           </p>
           <div class="grid gap-5 transition-opacity duration-200 group-disabled:opacity-45">
-            <.setting_switch
-              field={@form[:adult_logo]}
-              label={gettext("Adult logo")}
-              hint={gettext("Replaces the logo with its adult version.")}
-            />
+            <div id="app-settings-adult-logo" class="group/logo grid gap-3">
+              <.setting_switch
+                field={@form[:adult_logo]}
+                label={gettext("Adult logo")}
+                hint={gettext("Replaces the logo with its adult version.")}
+              />
+              <div
+                id="app-settings-logo-preview"
+                role="group"
+                aria-label={gettext("Logo preview")}
+                class="grid max-w-md grid-cols-2 gap-2 sm:ml-12"
+              >
+                <.logo_preview
+                  id="app-settings-logo-preview-standard"
+                  brand={:standard}
+                  label={gettext("Standard logo")}
+                />
+                <.logo_preview
+                  id="app-settings-logo-preview-cheeky"
+                  brand={:cheeky}
+                  label={gettext("Adult logo")}
+                />
+              </div>
+            </div>
             <.setting_switch
               field={@form[:show_adult_alert]}
               label={gettext("Adult content alert")}

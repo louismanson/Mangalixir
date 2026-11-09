@@ -22,6 +22,17 @@ defmodule MangalixirWeb.AppSettingsHTML do
 
   def setting_switch(assigns)
 
+  @doc """
+  One of the logos the adult logo switch picks between. It lights up while the
+  switch inside the enclosing `group/logo` matches it, so the choice shows
+  before saving.
+  """
+  attr :id, :string, required: true
+  attr :brand, :atom, required: true, values: MangalixirWeb.BrandComponents.brands()
+  attr :label, :string, required: true
+
+  def logo_preview(assigns)
+
   # The saved value, or the one just posted when the form comes back with errors.
   defp adult_mode_on?(form),
     do: Form.normalize_value("checkbox", form[:adult_mode].value)

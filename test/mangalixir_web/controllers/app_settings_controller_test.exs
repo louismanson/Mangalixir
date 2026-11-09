@@ -74,6 +74,22 @@ defmodule MangalixirWeb.AppSettingsControllerTest do
       assert query_count(html, "#app-settings-adult-options #app_setting_show_parodies") == 0
     end
 
+    test "previews both logos next to the adult logo switch", %{conn: conn} do
+      html = conn |> get(~p"/admin/settings") |> html_response(200) |> LazyHTML.from_fragment()
+
+      assert query_count(html, "#app-settings-adult-logo #app_setting_adult_logo") == 1
+
+      assert query_count(
+               html,
+               ~s(#app-settings-logo-preview-standard img[src="/images/brand/logo.svg"])
+             ) == 1
+
+      assert query_count(
+               html,
+               ~s(#app-settings-logo-preview-cheeky img[src="/images/brand/cheeky/logo.svg"])
+             ) == 1
+    end
+
     test "enables the adult options while adult mode is on", %{conn: conn} do
       {:ok, _settings} = AppSettings.update_settings(%{adult_mode: true})
 
