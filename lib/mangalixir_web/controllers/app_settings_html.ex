@@ -4,6 +4,7 @@ defmodule MangalixirWeb.AppSettingsHTML do
   alias Mangalixir.AppSettings
   alias MangalixirWeb.Locale
   alias MangalixirWeb.PageHTML
+  alias Phoenix.HTML.Form
 
   embed_templates "app_settings_html/*"
   embed_templates "app_settings_html/components/*"
@@ -20,6 +21,10 @@ defmodule MangalixirWeb.AppSettingsHTML do
   attr :hint, :string, required: true
 
   def setting_switch(assigns)
+
+  # The saved value, or the one just posted when the form comes back with errors.
+  defp adult_mode_on?(form),
+    do: Form.normalize_value("checkbox", form[:adult_mode].value)
 
   defp parodies_setting_hint(true),
     do: gettext("Shows the doujinshi in the navbar, in each original series and in each manga.")

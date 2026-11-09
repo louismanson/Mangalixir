@@ -63,7 +63,7 @@ msgid "Go to admin"
 msgstr "Ir a administración"
 
 #: lib/mangalixir_web/components/layouts.ex:156
-#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:94
+#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:127
 #: lib/mangalixir_web/controllers/page_html/home.html.heex:121
 #, elixir-autogen, elixir-format
 msgid "Library"
@@ -86,9 +86,9 @@ msgstr "Mangas"
 msgid "N/A"
 msgstr "N/D"
 
-#: lib/mangalixir_web/controllers/page_controller.ex:179
-#: lib/mangalixir_web/controllers/page_controller.ex:241
-#: lib/mangalixir_web/controllers/page_controller.ex:258
+#: lib/mangalixir_web/controllers/page_controller.ex:185
+#: lib/mangalixir_web/controllers/page_controller.ex:247
+#: lib/mangalixir_web/controllers/page_controller.ex:264
 #: lib/mangalixir_web/controllers/page_html/admin.html.heex:14
 #: lib/mangalixir_web/controllers/page_html/admin.html.heex:71
 #, elixir-autogen, elixir-format
@@ -181,14 +181,14 @@ msgid_plural "%{count} languages"
 msgstr[0] "1 idioma"
 msgstr[1] "%{count} idiomas"
 
-#: lib/mangalixir_web/controllers/page_controller.ex:282
+#: lib/mangalixir_web/controllers/page_controller.ex:288
 #, elixir-autogen, elixir-format
 msgid "1 manga imported successfully."
 msgid_plural "%{count} mangas imported successfully."
 msgstr[0] "1 manga importado correctamente."
 msgstr[1] "%{count} mangas importados correctamente."
 
-#: lib/mangalixir_web/controllers/page_controller.ex:295
+#: lib/mangalixir_web/controllers/page_controller.ex:301
 #, elixir-autogen, elixir-format
 msgid "1 manga imported successfully. %{skipped_count} folder skipped."
 msgid_plural "%{count} mangas imported successfully. %{skipped_count} folders skipped."
@@ -311,7 +311,7 @@ msgstr "Enviamos un correo a %{email}; ábrelo para confirmar tu cuenta."
 msgid "An optional"
 msgstr "Un archivo opcional"
 
-#: lib/mangalixir_web/controllers/page_controller.ex:509
+#: lib/mangalixir_web/controllers/page_controller.ex:515
 #, elixir-autogen, elixir-format
 msgid "Artist"
 msgstr "Artista"
@@ -400,7 +400,7 @@ msgstr "Número de capítulo"
 msgid "Chapters uploaded for this series will appear here."
 msgstr "Los capítulos subidos para esta serie aparecerán aquí."
 
-#: lib/mangalixir_web/controllers/page_controller.ex:514
+#: lib/mangalixir_web/controllers/page_controller.ex:520
 #, elixir-autogen, elixir-format
 msgid "Character"
 msgstr "Personaje"
@@ -428,7 +428,7 @@ msgstr "Elige una carpeta principal. Cada carpeta que contenga se convierte en s
 msgid "Choose whether this device should keep your session after you continue."
 msgstr "Elige si este dispositivo debe mantener tu sesión al continuar."
 
-#: lib/mangalixir_web/controllers/page_controller.ex:511
+#: lib/mangalixir_web/controllers/page_controller.ex:517
 #: lib/mangalixir_web/controllers/page_html/new_manga.html.heex:135
 #: lib/mangalixir_web/controllers/page_html/show_manga.html.heex:167
 #, elixir-autogen, elixir-format
@@ -484,7 +484,7 @@ msgstr "Confirmando..."
 msgid "Continue"
 msgstr "Continuar"
 
-#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:104
+#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:137
 #: lib/mangalixir_web/controllers/page_html/home.html.heex:141
 #, elixir-autogen, elixir-format
 msgid "Continue reading"
@@ -635,9 +635,9 @@ msgstr "Editar"
 msgid "Edit %{title}"
 msgstr "Editar %{title}"
 
-#: lib/mangalixir_web/controllers/page_controller.ex:380
-#: lib/mangalixir_web/controllers/page_controller.ex:407
-#: lib/mangalixir_web/controllers/page_controller.ex:422
+#: lib/mangalixir_web/controllers/page_controller.ex:386
+#: lib/mangalixir_web/controllers/page_controller.ex:413
+#: lib/mangalixir_web/controllers/page_controller.ex:428
 #, elixir-autogen, elixir-format
 msgid "Edit manga"
 msgstr "Editar manga"
@@ -671,17 +671,17 @@ msgstr "Correo cambiado correctamente."
 msgid "Female"
 msgstr "Femenino"
 
-#: lib/mangalixir_web/controllers/page_controller.ex:493
+#: lib/mangalixir_web/controllers/page_controller.ex:499
 #, elixir-autogen, elixir-format
 msgid "Female: %{name}"
 msgstr "Femenino: %{name}"
 
-#: lib/mangalixir_web/controllers/page_controller.ex:200
+#: lib/mangalixir_web/controllers/page_controller.ex:206
 #, elixir-autogen, elixir-format
 msgid "Field created successfully."
 msgstr "Campo creado correctamente."
 
-#: lib/mangalixir_web/controllers/page_controller.ex:219
+#: lib/mangalixir_web/controllers/page_controller.ex:225
 #, elixir-autogen, elixir-format
 msgid "Field deleted successfully."
 msgstr "Campo eliminado correctamente."
@@ -795,7 +795,7 @@ msgstr "Mantener la sesión iniciada en este dispositivo"
 
 #: lib/mangalixir_web/components/layouts/site_footer.html.heex:15
 #: lib/mangalixir_web/components/layouts/user_menu.html.heex:19
-#: lib/mangalixir_web/controllers/page_controller.ex:513
+#: lib/mangalixir_web/controllers/page_controller.ex:519
 #: lib/mangalixir_web/controllers/page_html/admin.html.heex:91
 #: lib/mangalixir_web/controllers/page_html/new_manga.html.heex:125
 #, elixir-autogen, elixir-format
@@ -818,16 +818,16 @@ msgstr "Déjalo vacío para conservar la portada actual."
 msgid "Leave this empty to keep the current pages. Select a new folder to replace them."
 msgstr "Déjalo vacío para conservar las páginas actuales. Selecciona una carpeta nueva para reemplazarlas."
 
-#: lib/mangalixir_web/controllers/page_controller.ex:184
-#: lib/mangalixir_web/controllers/page_controller.ex:248
-#: lib/mangalixir_web/controllers/page_controller.ex:265
+#: lib/mangalixir_web/controllers/page_controller.ex:190
+#: lib/mangalixir_web/controllers/page_controller.ex:254
+#: lib/mangalixir_web/controllers/page_controller.ex:271
 #, elixir-autogen, elixir-format
 msgid "Load manga"
 msgstr "Cargar manga"
 
-#: lib/mangalixir_web/controllers/page_controller.ex:181
-#: lib/mangalixir_web/controllers/page_controller.ex:243
-#: lib/mangalixir_web/controllers/page_controller.ex:260
+#: lib/mangalixir_web/controllers/page_controller.ex:187
+#: lib/mangalixir_web/controllers/page_controller.ex:249
+#: lib/mangalixir_web/controllers/page_controller.ex:266
 #, elixir-autogen, elixir-format
 msgid "Load the manga metadata and select the folder that contains its image pages."
 msgstr "Carga los metadatos del manga y selecciona la carpeta que contiene sus páginas."
@@ -907,7 +907,7 @@ msgstr "Principal"
 msgid "Male"
 msgstr "Masculino"
 
-#: lib/mangalixir_web/controllers/page_controller.ex:497
+#: lib/mangalixir_web/controllers/page_controller.ex:503
 #, elixir-autogen, elixir-format
 msgid "Male: %{name}"
 msgstr "Masculino: %{name}"
@@ -927,7 +927,7 @@ msgstr "Administra el correo y la contraseña de tu cuenta."
 msgid "Manga"
 msgstr "Manga"
 
-#: lib/mangalixir_web/controllers/page_controller.ex:437
+#: lib/mangalixir_web/controllers/page_controller.ex:443
 #, elixir-autogen, elixir-format
 msgid "Manga deleted successfully."
 msgstr "Manga eliminado correctamente."
@@ -943,7 +943,7 @@ msgstr "Carpeta de imágenes del manga"
 msgid "Manga info"
 msgstr "Información del manga"
 
-#: lib/mangalixir_web/controllers/page_controller.ex:232
+#: lib/mangalixir_web/controllers/page_controller.ex:238
 #, elixir-autogen, elixir-format
 msgid "Manga loaded successfully."
 msgstr "Manga cargado correctamente."
@@ -953,7 +953,7 @@ msgstr "Manga cargado correctamente."
 msgid "Manga page sections"
 msgstr "Secciones de páginas del manga"
 
-#: lib/mangalixir_web/controllers/page_controller.ex:398
+#: lib/mangalixir_web/controllers/page_controller.ex:404
 #, elixir-autogen, elixir-format
 msgid "Manga updated successfully."
 msgstr "Manga actualizado correctamente."
@@ -1180,7 +1180,7 @@ msgstr "Capítulos originales"
 msgid "Original series"
 msgstr "Series originales"
 
-#: lib/mangalixir_web/controllers/page_controller.ex:322
+#: lib/mangalixir_web/controllers/page_controller.ex:328
 #, elixir-autogen, elixir-format
 msgid "Original series created successfully."
 msgstr "Serie original creada correctamente."
@@ -1195,7 +1195,7 @@ msgstr "Serie original en el servidor:"
 msgid "Original series this manga parodies without being part of the original work."
 msgstr "Serie original que este manga parodia sin formar parte de la obra original."
 
-#: lib/mangalixir_web/controllers/page_controller.ex:347
+#: lib/mangalixir_web/controllers/page_controller.ex:353
 #, elixir-autogen, elixir-format
 msgid "Original series updated successfully."
 msgstr "Serie original actualizada correctamente."
@@ -1259,21 +1259,21 @@ msgstr "Contraseña"
 msgid "Password updated successfully."
 msgstr "Contraseña actualizada correctamente."
 
-#: lib/mangalixir_web/controllers/page_controller.ex:205
+#: lib/mangalixir_web/controllers/page_controller.ex:211
 #, elixir-autogen, elixir-format
 msgid "Please review the field details."
 msgstr "Revisa los datos del campo."
 
-#: lib/mangalixir_web/controllers/page_controller.ex:237
-#: lib/mangalixir_web/controllers/page_controller.ex:254
-#: lib/mangalixir_web/controllers/page_controller.ex:403
-#: lib/mangalixir_web/controllers/page_controller.ex:418
+#: lib/mangalixir_web/controllers/page_controller.ex:243
+#: lib/mangalixir_web/controllers/page_controller.ex:260
+#: lib/mangalixir_web/controllers/page_controller.ex:409
+#: lib/mangalixir_web/controllers/page_controller.ex:424
 #, elixir-autogen, elixir-format
 msgid "Please review the manga details."
 msgstr "Revisa los datos del manga."
 
-#: lib/mangalixir_web/controllers/page_controller.ex:327
-#: lib/mangalixir_web/controllers/page_controller.ex:352
+#: lib/mangalixir_web/controllers/page_controller.ex:333
+#: lib/mangalixir_web/controllers/page_controller.ex:358
 #, elixir-autogen, elixir-format
 msgid "Please review the original series details."
 msgstr "Revisa los datos de la serie original."
@@ -1302,7 +1302,7 @@ msgstr "Anterior"
 msgid "Read"
 msgstr "Leer"
 
-#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:124
+#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:157
 #: lib/mangalixir_web/controllers/page_html/show_manga_page.html.heex:25
 #, elixir-autogen, elixir-format
 msgid "Reader"
@@ -1334,9 +1334,9 @@ msgstr "Resultados de “%{query}”"
 msgid "Save Password"
 msgstr "Guardar contraseña"
 
-#: lib/mangalixir_web/controllers/page_controller.ex:385
-#: lib/mangalixir_web/controllers/page_controller.ex:412
-#: lib/mangalixir_web/controllers/page_controller.ex:427
+#: lib/mangalixir_web/controllers/page_controller.ex:391
+#: lib/mangalixir_web/controllers/page_controller.ex:418
+#: lib/mangalixir_web/controllers/page_controller.ex:433
 #: lib/mangalixir_web/controllers/page_html/edit_original_series.html.heex:47
 #, elixir-autogen, elixir-format
 msgid "Save changes"
@@ -1390,8 +1390,8 @@ msgstr "Buscar {label}"
 msgid "Select a circle"
 msgstr "Selecciona un círculo"
 
-#: lib/mangalixir_web/controllers/page_controller.ex:274
-#: lib/mangalixir_web/controllers/page_controller.ex:309
+#: lib/mangalixir_web/controllers/page_controller.ex:280
+#: lib/mangalixir_web/controllers/page_controller.ex:315
 #, elixir-autogen, elixir-format
 msgid "Select a folder that contains manga folders."
 msgstr "Selecciona una carpeta que contenga carpetas de mangas."
@@ -1408,7 +1408,7 @@ msgstr "Selecciona un tipo"
 
 #: lib/mangalixir_web/components/layouts.ex:169
 #: lib/mangalixir_web/components/layouts.ex:173
-#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:109
+#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:142
 #: lib/mangalixir_web/controllers/page_html.ex:316
 #: lib/mangalixir_web/controllers/page_html.ex:323
 #: lib/mangalixir_web/controllers/page_html/admin.html.heex:52
@@ -1435,7 +1435,7 @@ msgstr "Se muestran a doble página, de derecha a izquierda · hasta %{count} po
 msgid "Status"
 msgstr "Estado"
 
-#: lib/mangalixir_web/controllers/page_controller.ex:510
+#: lib/mangalixir_web/controllers/page_controller.ex:516
 #, elixir-autogen, elixir-format
 msgid "Tag"
 msgstr "Etiqueta"
@@ -1449,7 +1449,7 @@ msgstr "Etiqueta"
 msgid "Tags"
 msgstr "Etiquetas"
 
-#: lib/mangalixir_web/controllers/page_controller.ex:160
+#: lib/mangalixir_web/controllers/page_controller.ex:166
 #, elixir-autogen, elixir-format
 msgid "That page is not available."
 msgstr "Esa página no está disponible."
@@ -1506,7 +1506,7 @@ msgstr "Prueba con otra ortografía o agrégalo con el formulario."
 msgid "Try another title, artist, circle, tag, or metadata term."
 msgstr "Prueba con otro título, artista, círculo, etiqueta o metadato."
 
-#: lib/mangalixir_web/controllers/page_controller.ex:512
+#: lib/mangalixir_web/controllers/page_controller.ex:518
 #: lib/mangalixir_web/controllers/page_html/admin.html.heex:90
 #: lib/mangalixir_web/controllers/page_html/new_manga.html.heex:117
 #, elixir-autogen, elixir-format
@@ -1524,9 +1524,9 @@ msgstr "Tipos"
 msgid "Update email instructions"
 msgstr "Instrucciones para cambiar el correo"
 
-#: lib/mangalixir_web/controllers/page_controller.ex:382
-#: lib/mangalixir_web/controllers/page_controller.ex:409
-#: lib/mangalixir_web/controllers/page_controller.ex:424
+#: lib/mangalixir_web/controllers/page_controller.ex:388
+#: lib/mangalixir_web/controllers/page_controller.ex:415
+#: lib/mangalixir_web/controllers/page_controller.ex:430
 #, elixir-autogen, elixir-format
 msgid "Update metadata or replace the current image pages with a new folder."
 msgstr "Actualiza los metadatos o reemplaza las páginas actuales con una carpeta nueva."
@@ -1708,12 +1708,12 @@ msgstr "Modo oscuro"
 msgid "Light mode"
 msgstr "Modo claro"
 
-#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:47
+#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:64
 #, elixir-autogen, elixir-format
 msgid "Adult content alert"
 msgstr "Aviso de contenido para adultos"
 
-#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:42
+#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:59
 #, elixir-autogen, elixir-format
 msgid "Adult logo"
 msgstr "Logo para adultos"
@@ -1728,7 +1728,7 @@ msgstr "Modo adulto"
 msgid "Allows adult content in the app."
 msgstr "Permite el contenido para adultos en la app."
 
-#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:61
+#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:94
 #, elixir-autogen, elixir-format
 msgid "Blacklisted tags"
 msgstr "Etiquetas bloqueadas"
@@ -1738,37 +1738,37 @@ msgstr "Etiquetas bloqueadas"
 msgid "Content"
 msgstr "Contenido"
 
-#: lib/mangalixir_web/controllers/app_settings_html.ex:40
+#: lib/mangalixir_web/controllers/app_settings_html.ex:43
 #, elixir-autogen, elixir-format
 msgid "Dark"
 msgstr "Oscuro"
 
-#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:81
+#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:114
 #, elixir-autogen, elixir-format
 msgid "Default language"
 msgstr "Idioma predeterminado"
 
-#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:87
+#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:120
 #, elixir-autogen, elixir-format
 msgid "Default theme"
 msgstr "Tema predeterminado"
 
-#: lib/mangalixir_web/controllers/app_settings_html.ex:38
+#: lib/mangalixir_web/controllers/app_settings_html.ex:41
 #, elixir-autogen, elixir-format
 msgid "Follow the device"
 msgstr "Según el dispositivo"
 
-#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:75
+#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:108
 #, elixir-autogen, elixir-format
 msgid "Language and appearance"
 msgstr "Idioma y apariencia"
 
-#: lib/mangalixir_web/controllers/app_settings_html.ex:39
+#: lib/mangalixir_web/controllers/app_settings_html.ex:42
 #, elixir-autogen, elixir-format
 msgid "Light"
 msgstr "Claro"
 
-#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:68
+#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:101
 #, elixir-autogen, elixir-format
 msgid "Mangas with any of these tags stay hidden."
 msgstr "Los mangas con alguna de estas etiquetas quedan ocultos."
@@ -1778,12 +1778,12 @@ msgstr "Los mangas con alguna de estas etiquetas quedan ocultos."
 msgid "Please review the settings."
 msgstr "Revisa la configuración."
 
-#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:43
+#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:60
 #, elixir-autogen, elixir-format
 msgid "Replaces the logo with its adult version."
 msgstr "Cambia el logo por su versión para adultos."
 
-#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:158
+#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:191
 #, elixir-autogen, elixir-format
 msgid "Save settings"
 msgstr "Guardar configuración"
@@ -1799,17 +1799,17 @@ msgstr "Configuración"
 msgid "Settings saved."
 msgstr "Configuración guardada."
 
-#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:105
+#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:138
 #, elixir-autogen, elixir-format
 msgid "Shows the mangas in progress on the home page."
 msgstr "Muestra en el inicio los mangas que se están leyendo."
 
-#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:110
+#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:143
 #, elixir-autogen, elixir-format
 msgid "Shows the series section."
 msgstr "Muestra la sección de series."
 
-#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:143
+#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:176
 #, elixir-autogen, elixir-format
 msgid "Storage"
 msgstr "Almacenamiento"
@@ -1819,17 +1819,17 @@ msgstr "Almacenamiento"
 msgid "These options apply to the whole app and to everyone who uses it."
 msgstr "Estas opciones se aplican a toda la app y a todas las personas que la usan."
 
-#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:148
+#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:181
 #, elixir-autogen, elixir-format
 msgid "Upload path"
 msgstr "Ruta de subida"
 
-#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:48
+#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:65
 #, elixir-autogen, elixir-format
 msgid "Warns visitors before they see adult content."
 msgstr "Avisa a los visitantes antes de ver contenido para adultos."
 
-#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:76
+#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:109
 #, elixir-autogen, elixir-format
 msgid "What people get until they choose for themselves."
 msgstr "Lo que se usa hasta que cada persona elija el suyo."
@@ -1839,62 +1839,62 @@ msgstr "Lo que se usa hasta que cada persona elija el suyo."
 msgid "What the app shows and how it treats adult content."
 msgstr "Qué muestra la app y cómo trata el contenido para adultos."
 
-#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:144
+#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:177
 #, elixir-autogen, elixir-format
 msgid "Where the app keeps uploaded files."
 msgstr "Dónde guarda la app los archivos subidos."
 
-#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:100
+#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:133
 #, elixir-autogen, elixir-format
 msgid "Anyone can browse without an account. When off, people must log in."
 msgstr "Cualquiera puede explorar sin cuenta. Si se apaga, hay que iniciar sesión."
 
-#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:136
+#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:169
 #, elixir-autogen, elixir-format
 msgid "Default page layout"
 msgstr "Diseño de página predeterminado"
 
-#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:130
+#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:163
 #, elixir-autogen, elixir-format
 msgid "Default reading direction"
 msgstr "Dirección de lectura predeterminada"
 
-#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:125
+#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:158
 #, elixir-autogen, elixir-format
 msgid "How pages are shown when a manga opens."
 msgstr "Cómo se muestran las páginas al abrir un manga."
 
-#: lib/mangalixir_web/controllers/app_settings_html.ex:47
+#: lib/mangalixir_web/controllers/app_settings_html.ex:50
 #, elixir-autogen, elixir-format
 msgid "Left to right"
 msgstr "De izquierda a derecha"
 
-#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:115
+#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:148
 #, elixir-autogen, elixir-format
 msgid "Mangas per page"
 msgstr "Mangas por página"
 
-#: lib/mangalixir_web/controllers/app_settings_html.ex:53
+#: lib/mangalixir_web/controllers/app_settings_html.ex:56
 #, elixir-autogen, elixir-format
 msgid "One page"
 msgstr "Una página"
 
-#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:99
+#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:132
 #, elixir-autogen, elixir-format
 msgid "Public library"
 msgstr "Biblioteca pública"
 
-#: lib/mangalixir_web/controllers/app_settings_html.ex:46
+#: lib/mangalixir_web/controllers/app_settings_html.ex:49
 #, elixir-autogen, elixir-format
 msgid "Right to left"
 msgstr "De derecha a izquierda"
 
-#: lib/mangalixir_web/controllers/app_settings_html.ex:54
+#: lib/mangalixir_web/controllers/app_settings_html.ex:57
 #, elixir-autogen, elixir-format
 msgid "Two pages"
 msgstr "Dos páginas"
 
-#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:95
+#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:128
 #, elixir-autogen, elixir-format
 msgid "Who can browse the library and what it shows."
 msgstr "Quién puede explorar la biblioteca y qué muestra."
@@ -1956,17 +1956,57 @@ msgctxt "singular"
 msgid "Doujinshi"
 msgstr "Doujinshi"
 
-#: lib/mangalixir_web/controllers/app_settings_html.ex:25
+#: lib/mangalixir_web/controllers/app_settings_html.ex:28
 #, elixir-autogen, elixir-format
 msgid "Shows the doujinshi in the navbar, in each original series and in each manga."
 msgstr "Muestra los doujinshis en la barra de navegación, en cada serie original y en cada manga."
 
-#: lib/mangalixir_web/controllers/app_settings_html.ex:28
+#: lib/mangalixir_web/controllers/app_settings_html.ex:31
 #, elixir-autogen, elixir-format
 msgid "Shows the parodies in the navbar, in each original series and in each manga."
 msgstr "Muestra las parodias en la barra de navegación, en cada serie original y en cada manga."
 
-#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:52
+#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:85
 #, elixir-autogen, elixir-format
 msgid "Parodies/Doujinshi"
 msgstr "Parodias/Doujinshis"
+
+#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:73
+#, elixir-autogen, elixir-format
+msgid "Alert fallback address"
+msgstr "Dirección de salida de la alerta"
+
+#: lib/mangalixir_web/components/layouts/adult_alert.html.heex:40
+#, elixir-autogen, elixir-format
+msgid "I'm 18 or older, enter"
+msgstr "Tengo 18 años o más, entrar"
+
+#: lib/mangalixir_web/components/layouts/adult_alert.html.heex:37
+#, elixir-autogen, elixir-format
+msgid "I'm under 18, leave"
+msgstr "Soy menor de 18, salir"
+
+#: lib/mangalixir_web/components/layouts/adult_alert.html.heex:20
+#, elixir-autogen, elixir-format
+msgid "It includes sexually explicit material meant only for adults. By entering, you declare that you are at least 18 years old and that viewing this content is legal where you live."
+msgstr "Incluye material sexualmente explícito solo para adultos. Al entrar, declaras que tienes al menos 18 años y que ver este contenido es legal donde vives."
+
+#: lib/mangalixir_web/components/layouts/adult_alert.html.heex:17
+#, elixir-autogen, elixir-format
+msgid "This site contains adult content"
+msgstr "Este sitio tiene contenido para adultos"
+
+#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:78
+#, elixir-autogen, elixir-format
+msgid "Where the alert sends visitors who don't confirm they are 18 or older."
+msgstr "A dónde envía la alerta a quienes no confirman tener 18 años o más."
+
+#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:48
+#, elixir-autogen, elixir-format
+msgid "Adult mode options"
+msgstr "Opciones del modo adulto"
+
+#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:54
+#, elixir-autogen, elixir-format
+msgid "Turn on adult mode to use these options."
+msgstr "Activa el modo adulto para usar estas opciones."

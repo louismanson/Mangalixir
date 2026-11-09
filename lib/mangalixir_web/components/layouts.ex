@@ -239,4 +239,18 @@ defmodule MangalixirWeb.Layouts do
     </div>
     """
   end
+
+  @doc """
+  Asks the visitor to confirm they are an adult before they see the site,
+  while `MangalixirWeb.SettingsAssigns` sets `:adult_alert`.
+
+  The dialog is open in the markup, so it covers the page even before app.js
+  runs; app.js then reopens it as a modal, which makes the page behind inert.
+  Accepting posts to `MangalixirWeb.AdultAlertController`, declining follows
+  the fallback address.
+  """
+  attr :fallback_url, :string, required: true
+  attr :return_to, :string, required: true
+
+  def adult_alert(assigns)
 end

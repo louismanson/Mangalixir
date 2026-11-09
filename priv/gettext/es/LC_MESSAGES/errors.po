@@ -29,6 +29,10 @@ msgstr "ya existe para esta serie e idioma"
 msgid "must be a valid path without parent directories"
 msgstr "debe ser una ruta válida sin directorios superiores"
 
+## From the schema changesets
+msgid "must be a valid web address"
+msgstr "debe ser una dirección web válida"
+
 msgid "can't be blank"
 msgstr "no puede estar vacío"
 

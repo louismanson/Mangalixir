@@ -12,6 +12,7 @@ defmodule Mangalixir.AppSettingsTest do
                adult_mode: false,
                adult_logo: false,
                show_adult_alert: true,
+               adult_alert_fallback_url: "https://www.google.com",
                blacklisted_tags: [],
                default_language: "en",
                default_theme: "system",
@@ -33,6 +34,7 @@ defmodule Mangalixir.AppSettingsTest do
         adult_mode: true,
         adult_logo: true,
         show_adult_alert: false,
+        adult_alert_fallback_url: "https://example.com/safe",
         blacklisted_tags: ["gore"],
         default_language: "es",
         default_theme: "dark",
@@ -111,6 +113,26 @@ defmodule Mangalixir.AppSettingsTest do
         assert {:error, changeset} = AppSettings.update_settings(%{upload_path: path})
 
         assert %{upload_path: ["can't be blank"]} = errors_on(changeset)
+      end
+    end
+
+    test "adds https to a fallback address without a scheme" do
+      assert {:ok, %AppSetting{adult_alert_fallback_url: "https://duckduckgo.com"}} =
+               AppSettings.update_settings(%{adult_alert_fallback_url: "  duckduckgo.com "})
+
+      assert {:ok, %AppSetting{adult_alert_fallback_url: "http://example.com"}} =
+               AppSettings.update_settings(%{adult_alert_fallback_url: "http://example.com"})
+    end
+
+    test "rejects a fallback address that isn't a web address" do
+      assert {:error, changeset} = AppSettings.update_settings(%{adult_alert_fallback_url: ""})
+      assert %{adult_alert_fallback_url: ["can't be blank"]} = errors_on(changeset)
+
+      for url <- ["not a url", "javascript:alert(1)", "ftp://example.com"] do
+        assert {:error, changeset} = AppSettings.update_settings(%{adult_alert_fallback_url: url})
+
+        assert %{adult_alert_fallback_url: ["must be a valid web address"]} =
+                 errors_on(changeset)
       end
     end
 

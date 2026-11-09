@@ -61,7 +61,7 @@ msgid "Go to admin"
 msgstr "관리자 페이지로 이동"
 
 #: lib/mangalixir_web/components/layouts.ex:156
-#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:94
+#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:127
 #: lib/mangalixir_web/controllers/page_html/home.html.heex:121
 #, elixir-autogen, elixir-format
 msgid "Library"
@@ -84,9 +84,9 @@ msgstr "만화"
 msgid "N/A"
 msgstr "없음"
 
-#: lib/mangalixir_web/controllers/page_controller.ex:179
-#: lib/mangalixir_web/controllers/page_controller.ex:241
-#: lib/mangalixir_web/controllers/page_controller.ex:258
+#: lib/mangalixir_web/controllers/page_controller.ex:185
+#: lib/mangalixir_web/controllers/page_controller.ex:247
+#: lib/mangalixir_web/controllers/page_controller.ex:264
 #: lib/mangalixir_web/controllers/page_html/admin.html.heex:14
 #: lib/mangalixir_web/controllers/page_html/admin.html.heex:71
 #, elixir-autogen, elixir-format
@@ -174,13 +174,13 @@ msgid "1 language"
 msgid_plural "%{count} languages"
 msgstr[0] "언어 %{count}개"
 
-#: lib/mangalixir_web/controllers/page_controller.ex:282
+#: lib/mangalixir_web/controllers/page_controller.ex:288
 #, elixir-autogen, elixir-format
 msgid "1 manga imported successfully."
 msgid_plural "%{count} mangas imported successfully."
 msgstr[0] "만화 %{count}편을 가져왔습니다."
 
-#: lib/mangalixir_web/controllers/page_controller.ex:295
+#: lib/mangalixir_web/controllers/page_controller.ex:301
 #, elixir-autogen, elixir-format
 msgid "1 manga imported successfully. %{skipped_count} folder skipped."
 msgid_plural "%{count} mangas imported successfully. %{skipped_count} folders skipped."
@@ -295,7 +295,7 @@ msgstr "%{email}(으)로 이메일을 보냈습니다. 이메일을 열어 계�
 msgid "An optional"
 msgstr "선택 사항:"
 
-#: lib/mangalixir_web/controllers/page_controller.ex:509
+#: lib/mangalixir_web/controllers/page_controller.ex:515
 #, elixir-autogen, elixir-format
 msgid "Artist"
 msgstr "작가"
@@ -384,7 +384,7 @@ msgstr "챕터 번호"
 msgid "Chapters uploaded for this series will appear here."
 msgstr "이 시리즈에 업로드한 챕터가 여기에 표시됩니다."
 
-#: lib/mangalixir_web/controllers/page_controller.ex:514
+#: lib/mangalixir_web/controllers/page_controller.ex:520
 #, elixir-autogen, elixir-format
 msgid "Character"
 msgstr "캐릭터"
@@ -412,7 +412,7 @@ msgstr "상위 폴더를 하나 선택하세요. 그 안의 각 폴더는 별도
 msgid "Choose whether this device should keep your session after you continue."
 msgstr "계속한 후 이 기기에서 세션을 유지할지 선택하세요."
 
-#: lib/mangalixir_web/controllers/page_controller.ex:511
+#: lib/mangalixir_web/controllers/page_controller.ex:517
 #: lib/mangalixir_web/controllers/page_html/new_manga.html.heex:135
 #: lib/mangalixir_web/controllers/page_html/show_manga.html.heex:167
 #, elixir-autogen, elixir-format
@@ -468,7 +468,7 @@ msgstr "확인하는 중..."
 msgid "Continue"
 msgstr "계속"
 
-#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:104
+#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:137
 #: lib/mangalixir_web/controllers/page_html/home.html.heex:141
 #, elixir-autogen, elixir-format
 msgid "Continue reading"
@@ -619,9 +619,9 @@ msgstr "편집"
 msgid "Edit %{title}"
 msgstr "%{title} 편집"
 
-#: lib/mangalixir_web/controllers/page_controller.ex:380
-#: lib/mangalixir_web/controllers/page_controller.ex:407
-#: lib/mangalixir_web/controllers/page_controller.ex:422
+#: lib/mangalixir_web/controllers/page_controller.ex:386
+#: lib/mangalixir_web/controllers/page_controller.ex:413
+#: lib/mangalixir_web/controllers/page_controller.ex:428
 #, elixir-autogen, elixir-format
 msgid "Edit manga"
 msgstr "만화 편집"
@@ -655,17 +655,17 @@ msgstr "이메일을 변경했습니다."
 msgid "Female"
 msgstr "여성"
 
-#: lib/mangalixir_web/controllers/page_controller.ex:493
+#: lib/mangalixir_web/controllers/page_controller.ex:499
 #, elixir-autogen, elixir-format
 msgid "Female: %{name}"
 msgstr "여성: %{name}"
 
-#: lib/mangalixir_web/controllers/page_controller.ex:200
+#: lib/mangalixir_web/controllers/page_controller.ex:206
 #, elixir-autogen, elixir-format
 msgid "Field created successfully."
 msgstr "항목을 만들었습니다."
 
-#: lib/mangalixir_web/controllers/page_controller.ex:219
+#: lib/mangalixir_web/controllers/page_controller.ex:225
 #, elixir-autogen, elixir-format
 msgid "Field deleted successfully."
 msgstr "항목을 삭제했습니다."
@@ -779,7 +779,7 @@ msgstr "이 기기에서 로그인 유지"
 
 #: lib/mangalixir_web/components/layouts/site_footer.html.heex:15
 #: lib/mangalixir_web/components/layouts/user_menu.html.heex:19
-#: lib/mangalixir_web/controllers/page_controller.ex:513
+#: lib/mangalixir_web/controllers/page_controller.ex:519
 #: lib/mangalixir_web/controllers/page_html/admin.html.heex:91
 #: lib/mangalixir_web/controllers/page_html/new_manga.html.heex:125
 #, elixir-autogen, elixir-format
@@ -802,16 +802,16 @@ msgstr "현재 표지를 유지하려면 비워 두세요."
 msgid "Leave this empty to keep the current pages. Select a new folder to replace them."
 msgstr "현재 페이지를 유지하려면 비워 두세요. 교체하려면 새 폴더를 선택하세요."
 
-#: lib/mangalixir_web/controllers/page_controller.ex:184
-#: lib/mangalixir_web/controllers/page_controller.ex:248
-#: lib/mangalixir_web/controllers/page_controller.ex:265
+#: lib/mangalixir_web/controllers/page_controller.ex:190
+#: lib/mangalixir_web/controllers/page_controller.ex:254
+#: lib/mangalixir_web/controllers/page_controller.ex:271
 #, elixir-autogen, elixir-format
 msgid "Load manga"
 msgstr "만화 불러오기"
 
-#: lib/mangalixir_web/controllers/page_controller.ex:181
-#: lib/mangalixir_web/controllers/page_controller.ex:243
-#: lib/mangalixir_web/controllers/page_controller.ex:260
+#: lib/mangalixir_web/controllers/page_controller.ex:187
+#: lib/mangalixir_web/controllers/page_controller.ex:249
+#: lib/mangalixir_web/controllers/page_controller.ex:266
 #, elixir-autogen, elixir-format
 msgid "Load the manga metadata and select the folder that contains its image pages."
 msgstr "만화 메타데이터를 불러오고 페이지 이미지가 들어 있는 폴더를 선택하세요."
@@ -891,7 +891,7 @@ msgstr "메인"
 msgid "Male"
 msgstr "남성"
 
-#: lib/mangalixir_web/controllers/page_controller.ex:497
+#: lib/mangalixir_web/controllers/page_controller.ex:503
 #, elixir-autogen, elixir-format
 msgid "Male: %{name}"
 msgstr "남성: %{name}"
@@ -911,7 +911,7 @@ msgstr "계정의 이메일 주소와 비밀번호를 관리합니다."
 msgid "Manga"
 msgstr "만화"
 
-#: lib/mangalixir_web/controllers/page_controller.ex:437
+#: lib/mangalixir_web/controllers/page_controller.ex:443
 #, elixir-autogen, elixir-format
 msgid "Manga deleted successfully."
 msgstr "만화를 삭제했습니다."
@@ -927,7 +927,7 @@ msgstr "만화 이미지 폴더"
 msgid "Manga info"
 msgstr "만화 정보"
 
-#: lib/mangalixir_web/controllers/page_controller.ex:232
+#: lib/mangalixir_web/controllers/page_controller.ex:238
 #, elixir-autogen, elixir-format
 msgid "Manga loaded successfully."
 msgstr "만화를 불러왔습니다."
@@ -937,7 +937,7 @@ msgstr "만화를 불러왔습니다."
 msgid "Manga page sections"
 msgstr "만화 페이지 구간"
 
-#: lib/mangalixir_web/controllers/page_controller.ex:398
+#: lib/mangalixir_web/controllers/page_controller.ex:404
 #, elixir-autogen, elixir-format
 msgid "Manga updated successfully."
 msgstr "만화를 수정했습니다."
@@ -1164,7 +1164,7 @@ msgstr "원작 챕터"
 msgid "Original series"
 msgstr "원작 시리즈"
 
-#: lib/mangalixir_web/controllers/page_controller.ex:322
+#: lib/mangalixir_web/controllers/page_controller.ex:328
 #, elixir-autogen, elixir-format
 msgid "Original series created successfully."
 msgstr "원작 시리즈를 만들었습니다."
@@ -1179,7 +1179,7 @@ msgstr "서버의 원작 시리즈:"
 msgid "Original series this manga parodies without being part of the original work."
 msgstr "이 만화가 원작에 속하지 않고 패러디하는 원작 시리즈입니다."
 
-#: lib/mangalixir_web/controllers/page_controller.ex:347
+#: lib/mangalixir_web/controllers/page_controller.ex:353
 #, elixir-autogen, elixir-format
 msgid "Original series updated successfully."
 msgstr "원작 시리즈를 수정했습니다."
@@ -1243,21 +1243,21 @@ msgstr "비밀번호"
 msgid "Password updated successfully."
 msgstr "비밀번호를 변경했습니다."
 
-#: lib/mangalixir_web/controllers/page_controller.ex:205
+#: lib/mangalixir_web/controllers/page_controller.ex:211
 #, elixir-autogen, elixir-format
 msgid "Please review the field details."
 msgstr "항목 정보를 확인해 주세요."
 
-#: lib/mangalixir_web/controllers/page_controller.ex:237
-#: lib/mangalixir_web/controllers/page_controller.ex:254
-#: lib/mangalixir_web/controllers/page_controller.ex:403
-#: lib/mangalixir_web/controllers/page_controller.ex:418
+#: lib/mangalixir_web/controllers/page_controller.ex:243
+#: lib/mangalixir_web/controllers/page_controller.ex:260
+#: lib/mangalixir_web/controllers/page_controller.ex:409
+#: lib/mangalixir_web/controllers/page_controller.ex:424
 #, elixir-autogen, elixir-format
 msgid "Please review the manga details."
 msgstr "만화 정보를 확인해 주세요."
 
-#: lib/mangalixir_web/controllers/page_controller.ex:327
-#: lib/mangalixir_web/controllers/page_controller.ex:352
+#: lib/mangalixir_web/controllers/page_controller.ex:333
+#: lib/mangalixir_web/controllers/page_controller.ex:358
 #, elixir-autogen, elixir-format
 msgid "Please review the original series details."
 msgstr "원작 시리즈 정보를 확인해 주세요."
@@ -1286,7 +1286,7 @@ msgstr "이전"
 msgid "Read"
 msgstr "읽기"
 
-#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:124
+#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:157
 #: lib/mangalixir_web/controllers/page_html/show_manga_page.html.heex:25
 #, elixir-autogen, elixir-format
 msgid "Reader"
@@ -1318,9 +1318,9 @@ msgstr "“%{query}” 검색 결과"
 msgid "Save Password"
 msgstr "비밀번호 저장"
 
-#: lib/mangalixir_web/controllers/page_controller.ex:385
-#: lib/mangalixir_web/controllers/page_controller.ex:412
-#: lib/mangalixir_web/controllers/page_controller.ex:427
+#: lib/mangalixir_web/controllers/page_controller.ex:391
+#: lib/mangalixir_web/controllers/page_controller.ex:418
+#: lib/mangalixir_web/controllers/page_controller.ex:433
 #: lib/mangalixir_web/controllers/page_html/edit_original_series.html.heex:47
 #, elixir-autogen, elixir-format
 msgid "Save changes"
@@ -1374,8 +1374,8 @@ msgstr "{label} 검색"
 msgid "Select a circle"
 msgstr "서클 선택"
 
-#: lib/mangalixir_web/controllers/page_controller.ex:274
-#: lib/mangalixir_web/controllers/page_controller.ex:309
+#: lib/mangalixir_web/controllers/page_controller.ex:280
+#: lib/mangalixir_web/controllers/page_controller.ex:315
 #, elixir-autogen, elixir-format
 msgid "Select a folder that contains manga folders."
 msgstr "만화 폴더가 들어 있는 폴더를 선택하세요."
@@ -1392,7 +1392,7 @@ msgstr "유형 선택"
 
 #: lib/mangalixir_web/components/layouts.ex:169
 #: lib/mangalixir_web/components/layouts.ex:173
-#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:109
+#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:142
 #: lib/mangalixir_web/controllers/page_html.ex:316
 #: lib/mangalixir_web/controllers/page_html.ex:323
 #: lib/mangalixir_web/controllers/page_html/admin.html.heex:52
@@ -1419,7 +1419,7 @@ msgstr "오른쪽에서 왼쪽으로 펼침면 표시 · 구간당 최대 %{coun
 msgid "Status"
 msgstr "상태"
 
-#: lib/mangalixir_web/controllers/page_controller.ex:510
+#: lib/mangalixir_web/controllers/page_controller.ex:516
 #, elixir-autogen, elixir-format
 msgid "Tag"
 msgstr "태그"
@@ -1433,7 +1433,7 @@ msgstr "태그"
 msgid "Tags"
 msgstr "태그"
 
-#: lib/mangalixir_web/controllers/page_controller.ex:160
+#: lib/mangalixir_web/controllers/page_controller.ex:166
 #, elixir-autogen, elixir-format
 msgid "That page is not available."
 msgstr "해당 페이지를 사용할 수 없습니다."
@@ -1490,7 +1490,7 @@ msgstr "다른 철자로 시도하거나 양식으로 추가하세요."
 msgid "Try another title, artist, circle, tag, or metadata term."
 msgstr "다른 제목, 작가, 서클, 태그 또는 메타데이터 용어로 시도해 보세요."
 
-#: lib/mangalixir_web/controllers/page_controller.ex:512
+#: lib/mangalixir_web/controllers/page_controller.ex:518
 #: lib/mangalixir_web/controllers/page_html/admin.html.heex:90
 #: lib/mangalixir_web/controllers/page_html/new_manga.html.heex:117
 #, elixir-autogen, elixir-format
@@ -1508,9 +1508,9 @@ msgstr "유형"
 msgid "Update email instructions"
 msgstr "이메일 변경 안내"
 
-#: lib/mangalixir_web/controllers/page_controller.ex:382
-#: lib/mangalixir_web/controllers/page_controller.ex:409
-#: lib/mangalixir_web/controllers/page_controller.ex:424
+#: lib/mangalixir_web/controllers/page_controller.ex:388
+#: lib/mangalixir_web/controllers/page_controller.ex:415
+#: lib/mangalixir_web/controllers/page_controller.ex:430
 #, elixir-autogen, elixir-format
 msgid "Update metadata or replace the current image pages with a new folder."
 msgstr "메타데이터를 수정하거나 새 폴더로 현재 페이지 이미지를 교체하세요."
@@ -1691,12 +1691,12 @@ msgstr "다크 모드"
 msgid "Light mode"
 msgstr "라이트 모드"
 
-#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:47
+#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:64
 #, elixir-autogen, elixir-format
 msgid "Adult content alert"
 msgstr "성인 콘텐츠 경고"
 
-#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:42
+#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:59
 #, elixir-autogen, elixir-format
 msgid "Adult logo"
 msgstr "성인용 로고"
@@ -1711,7 +1711,7 @@ msgstr "성인 모드"
 msgid "Allows adult content in the app."
 msgstr "앱에서 성인 콘텐츠를 허용합니다."
 
-#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:61
+#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:94
 #, elixir-autogen, elixir-format
 msgid "Blacklisted tags"
 msgstr "차단된 태그"
@@ -1721,37 +1721,37 @@ msgstr "차단된 태그"
 msgid "Content"
 msgstr "콘텐츠"
 
-#: lib/mangalixir_web/controllers/app_settings_html.ex:40
+#: lib/mangalixir_web/controllers/app_settings_html.ex:43
 #, elixir-autogen, elixir-format
 msgid "Dark"
 msgstr "다크"
 
-#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:81
+#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:114
 #, elixir-autogen, elixir-format
 msgid "Default language"
 msgstr "기본 언어"
 
-#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:87
+#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:120
 #, elixir-autogen, elixir-format
 msgid "Default theme"
 msgstr "기본 테마"
 
-#: lib/mangalixir_web/controllers/app_settings_html.ex:38
+#: lib/mangalixir_web/controllers/app_settings_html.ex:41
 #, elixir-autogen, elixir-format
 msgid "Follow the device"
 msgstr "기기 설정 따르기"
 
-#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:75
+#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:108
 #, elixir-autogen, elixir-format
 msgid "Language and appearance"
 msgstr "언어 및 화면"
 
-#: lib/mangalixir_web/controllers/app_settings_html.ex:39
+#: lib/mangalixir_web/controllers/app_settings_html.ex:42
 #, elixir-autogen, elixir-format
 msgid "Light"
 msgstr "라이트"
 
-#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:68
+#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:101
 #, elixir-autogen, elixir-format
 msgid "Mangas with any of these tags stay hidden."
 msgstr "이 태그가 하나라도 있는 만화는 숨겨집니다."
@@ -1761,12 +1761,12 @@ msgstr "이 태그가 하나라도 있는 만화는 숨겨집니다."
 msgid "Please review the settings."
 msgstr "설정을 확인해 주세요."
 
-#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:43
+#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:60
 #, elixir-autogen, elixir-format
 msgid "Replaces the logo with its adult version."
 msgstr "로고를 성인용 버전으로 바꿉니다."
 
-#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:158
+#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:191
 #, elixir-autogen, elixir-format
 msgid "Save settings"
 msgstr "설정 저장"
@@ -1782,17 +1782,17 @@ msgstr "설정"
 msgid "Settings saved."
 msgstr "설정을 저장했습니다."
 
-#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:105
+#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:138
 #, elixir-autogen, elixir-format
 msgid "Shows the mangas in progress on the home page."
 msgstr "읽고 있는 만화를 홈 화면에 표시합니다."
 
-#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:110
+#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:143
 #, elixir-autogen, elixir-format
 msgid "Shows the series section."
 msgstr "시리즈 섹션을 표시합니다."
 
-#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:143
+#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:176
 #, elixir-autogen, elixir-format
 msgid "Storage"
 msgstr "저장소"
@@ -1802,17 +1802,17 @@ msgstr "저장소"
 msgid "These options apply to the whole app and to everyone who uses it."
 msgstr "이 옵션은 앱 전체와 모든 사용자에게 적용됩니다."
 
-#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:148
+#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:181
 #, elixir-autogen, elixir-format
 msgid "Upload path"
 msgstr "업로드 경로"
 
-#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:48
+#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:65
 #, elixir-autogen, elixir-format
 msgid "Warns visitors before they see adult content."
 msgstr "성인 콘텐츠를 보기 전에 방문자에게 경고합니다."
 
-#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:76
+#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:109
 #, elixir-autogen, elixir-format
 msgid "What people get until they choose for themselves."
 msgstr "각자 직접 선택하기 전까지 적용되는 값입니다."
@@ -1822,62 +1822,62 @@ msgstr "각자 직접 선택하기 전까지 적용되는 값입니다."
 msgid "What the app shows and how it treats adult content."
 msgstr "앱에 표시할 내용과 성인 콘텐츠 처리 방식입니다."
 
-#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:144
+#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:177
 #, elixir-autogen, elixir-format
 msgid "Where the app keeps uploaded files."
 msgstr "앱이 업로드된 파일을 보관하는 위치입니다."
 
-#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:100
+#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:133
 #, elixir-autogen, elixir-format
 msgid "Anyone can browse without an account. When off, people must log in."
 msgstr "계정 없이 누구나 둘러볼 수 있습니다. 끄면 로그인해야 합니다."
 
-#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:136
+#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:169
 #, elixir-autogen, elixir-format
 msgid "Default page layout"
 msgstr "기본 페이지 레이아웃"
 
-#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:130
+#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:163
 #, elixir-autogen, elixir-format
 msgid "Default reading direction"
 msgstr "기본 읽기 방향"
 
-#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:125
+#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:158
 #, elixir-autogen, elixir-format
 msgid "How pages are shown when a manga opens."
 msgstr "만화를 열 때 페이지를 표시하는 방식입니다."
 
-#: lib/mangalixir_web/controllers/app_settings_html.ex:47
+#: lib/mangalixir_web/controllers/app_settings_html.ex:50
 #, elixir-autogen, elixir-format
 msgid "Left to right"
 msgstr "왼쪽에서 오른쪽으로"
 
-#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:115
+#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:148
 #, elixir-autogen, elixir-format
 msgid "Mangas per page"
 msgstr "페이지당 만화 수"
 
-#: lib/mangalixir_web/controllers/app_settings_html.ex:53
+#: lib/mangalixir_web/controllers/app_settings_html.ex:56
 #, elixir-autogen, elixir-format
 msgid "One page"
 msgstr "한 페이지"
 
-#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:99
+#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:132
 #, elixir-autogen, elixir-format
 msgid "Public library"
 msgstr "공개 라이브러리"
 
-#: lib/mangalixir_web/controllers/app_settings_html.ex:46
+#: lib/mangalixir_web/controllers/app_settings_html.ex:49
 #, elixir-autogen, elixir-format
 msgid "Right to left"
 msgstr "오른쪽에서 왼쪽으로"
 
-#: lib/mangalixir_web/controllers/app_settings_html.ex:54
+#: lib/mangalixir_web/controllers/app_settings_html.ex:57
 #, elixir-autogen, elixir-format
 msgid "Two pages"
 msgstr "두 페이지"
 
-#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:95
+#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:128
 #, elixir-autogen, elixir-format
 msgid "Who can browse the library and what it shows."
 msgstr "라이브러리를 둘러볼 수 있는 사람과 표시할 내용입니다."
@@ -1938,17 +1938,57 @@ msgctxt "singular"
 msgid "Doujinshi"
 msgstr "동인지"
 
-#: lib/mangalixir_web/controllers/app_settings_html.ex:25
+#: lib/mangalixir_web/controllers/app_settings_html.ex:28
 #, elixir-autogen, elixir-format
 msgid "Shows the doujinshi in the navbar, in each original series and in each manga."
 msgstr "내비게이션 바, 각 원작 시리즈와 각 만화에 동인지를 표시합니다."
 
-#: lib/mangalixir_web/controllers/app_settings_html.ex:28
+#: lib/mangalixir_web/controllers/app_settings_html.ex:31
 #, elixir-autogen, elixir-format
 msgid "Shows the parodies in the navbar, in each original series and in each manga."
 msgstr "내비게이션 바, 각 원작 시리즈와 각 만화에 패러디를 표시합니다."
 
-#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:52
+#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:85
 #, elixir-autogen, elixir-format
 msgid "Parodies/Doujinshi"
 msgstr "패러디/동인지"
+
+#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:73
+#, elixir-autogen, elixir-format
+msgid "Alert fallback address"
+msgstr "경고 거절 시 이동할 주소"
+
+#: lib/mangalixir_web/components/layouts/adult_alert.html.heex:40
+#, elixir-autogen, elixir-format
+msgid "I'm 18 or older, enter"
+msgstr "18세 이상입니다, 입장"
+
+#: lib/mangalixir_web/components/layouts/adult_alert.html.heex:37
+#, elixir-autogen, elixir-format
+msgid "I'm under 18, leave"
+msgstr "18세 미만입니다, 나가기"
+
+#: lib/mangalixir_web/components/layouts/adult_alert.html.heex:20
+#, elixir-autogen, elixir-format
+msgid "It includes sexually explicit material meant only for adults. By entering, you declare that you are at least 18 years old and that viewing this content is legal where you live."
+msgstr "성인만을 위한 노골적인 성적 콘텐츠가 포함되어 있습니다. 입장하면 만 18세 이상이며 거주 지역에서 이 콘텐츠를 보는 것이 합법임을 확인하는 것입니다."
+
+#: lib/mangalixir_web/components/layouts/adult_alert.html.heex:17
+#, elixir-autogen, elixir-format
+msgid "This site contains adult content"
+msgstr "이 사이트에는 성인 콘텐츠가 있습니다"
+
+#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:78
+#, elixir-autogen, elixir-format
+msgid "Where the alert sends visitors who don't confirm they are 18 or older."
+msgstr "18세 이상임을 확인하지 않은 방문자를 경고가 보낼 주소입니다."
+
+#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:48
+#, elixir-autogen, elixir-format
+msgid "Adult mode options"
+msgstr "성인 모드 옵션"
+
+#: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:54
+#, elixir-autogen, elixir-format
+msgid "Turn on adult mode to use these options."
+msgstr "이 옵션을 사용하려면 성인 모드를 켜세요."

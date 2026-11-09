@@ -34,6 +34,11 @@
     </script>
   </head>
   <body>
+    <.adult_alert
+      :if={@adult_alert}
+      fallback_url={@adult_alert_fallback_url}
+      return_to={@adult_alert_return_to}
+    />
     {@inner_content}
   </body>
 </html>

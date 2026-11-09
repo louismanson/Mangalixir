@@ -13,7 +13,7 @@ defmodule Mangalixir.AppSettings.AppSetting do
   @themes ~w(system light dark)
   @reader_directions ~w(rtl ltr)
   @reader_page_modes ~w(single double)
-  @fields ~w(adult_mode adult_logo show_adult_alert blacklisted_tags default_language
+  @fields ~w(adult_mode adult_logo show_adult_alert adult_alert_fallback_url blacklisted_tags default_language
              default_theme public_library show_continue_reading show_series show_parodies mangas_per_page
              reader_direction reader_page_mode upload_path)a
 
@@ -24,6 +24,8 @@ defmodule Mangalixir.AppSettings.AppSetting do
     field :adult_mode, :boolean, default: false
     field :adult_logo, :boolean, default: false
     field :show_adult_alert, :boolean, default: true
+    # Where the adult content alert sends visitors who don't confirm they are adults.
+    field :adult_alert_fallback_url, :string, default: "https://www.google.com"
     field :blacklisted_tags, {:array, :string}, default: []
     field :default_language, :string, default: Application.compile_env!(:gettext, :default_locale)
     field :default_theme, :string, default: "system"
@@ -50,6 +52,7 @@ defmodule Mangalixir.AppSettings.AppSetting do
     |> cast(attrs, @fields, empty_values: [])
     |> update_change(:blacklisted_tags, &normalize_tags/1)
     |> update_change(:upload_path, &normalize_path/1)
+    |> update_change(:adult_alert_fallback_url, &normalize_url/1)
     |> validate_required(@fields)
     |> validate_inclusion(:default_language, @languages)
     |> validate_inclusion(:default_theme, @themes)
@@ -61,6 +64,8 @@ defmodule Mangalixir.AppSettings.AppSetting do
     )
     |> validate_length(:upload_path, max: 255)
     |> validate_change(:upload_path, &validate_path/2)
+    |> validate_length(:adult_alert_fallback_url, max: 255)
+    |> validate_change(:adult_alert_fallback_url, &validate_url/2)
   end
 
   defp normalize_tags(nil), do: nil
@@ -79,6 +84,40 @@ defmodule Mangalixir.AppSettings.AppSetting do
     |> String.trim()
     |> blank_to_nil()
   end
+
+  # Takes "google.com" as "https://google.com", as the browser address bar would.
+  defp normalize_url(nil), do: nil
+
+  defp normalize_url(url) do
+    url
+    |> String.trim()
+    |> blank_to_nil()
+    |> with_scheme()
+  end
+
+  defp with_scheme(nil), do: nil
+
+  defp with_scheme(url) do
+    url
+    |> String.contains?("://")
+    |> put_scheme(url)
+  end
+
+  # Another scheme, such as ftp://, stays as is for `validate_url/2` to reject.
+  defp put_scheme(true = _scheme?, url), do: url
+  defp put_scheme(false = _scheme?, url), do: "https://" <> url
+
+  defp validate_url(field, url) do
+    url
+    |> URI.new()
+    |> url_errors(field)
+  end
+
+  defp url_errors({:ok, %URI{scheme: scheme, host: host}}, _field)
+       when scheme in ["http", "https"] and host not in [nil, ""],
+       do: []
+
+  defp url_errors(_uri, field), do: [{field, "must be a valid web address"}]
 
   # `validate_required` only sees nil as missing, because `cast` has no empty values.
   defp blank_to_nil(""), do: nil

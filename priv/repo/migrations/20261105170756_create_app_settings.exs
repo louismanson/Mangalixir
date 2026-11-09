@@ -7,6 +7,7 @@ defmodule Mangalixir.Repo.Migrations.CreateAppSettings do
       add :adult_mode, :boolean, null: false
       add :adult_logo, :boolean, null: false
       add :show_adult_alert, :boolean, null: false
+      add :adult_alert_fallback_url, :string, null: false
       add :blacklisted_tags, {:array, :string}, null: false
       add :default_language, :string, null: false
       add :default_theme, :string, null: false

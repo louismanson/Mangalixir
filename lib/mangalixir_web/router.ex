@@ -46,6 +46,7 @@ defmodule MangalixirWeb.Router do
     get "/tags/:tag_name", PageController, :tag
     get "/mangas/:id", PageController, :show_manga
     get "/mangas/:id/pages/:page", PageController, :show_manga_page
+    post "/adult-alert", AdultAlertController, :accept
   end
 
   scope "/admin", MangalixirWeb do

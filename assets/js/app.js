@@ -23,6 +23,8 @@ import "phoenix_html"
 import {Socket} from "phoenix"
 import {LiveSocket} from "phoenix_live_view"
 import {hooks as colocatedHooks} from "phoenix-colocated/mangalixir"
+import {initAdultAlert} from "./adult_alert"
+import {initDependentSettings} from "./dependent_settings"
 import {initFlashAutoDismiss} from "./flash_auto_dismiss"
 import {initMangaFolderMetadata} from "./manga_folder_metadata"
 import {initMangaSearchAutocomplete} from "./manga_search_autocomplete"
@@ -306,6 +308,8 @@ const initSubmittingForms = () => {
 }
 
 const initPage = () => {
+  initAdultAlert()
+  initDependentSettings()
   initFlashAutoDismiss()
   initSearchableMultiselects()
   initMangaReaderKeyboard()
