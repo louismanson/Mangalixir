@@ -47,12 +47,22 @@ export function recordReading() {
   const reader = document.getElementById("manga-reader")
   if (!reader || !reader.dataset.readingId) return
 
-  const {readingId, readingTitle, readingCover, readingPage, readingCount, readingUrl} =
-    reader.dataset
+  const {
+    readingId,
+    readingTitle,
+    readingName,
+    readingNumber,
+    readingCover,
+    readingPage,
+    readingCount,
+    readingUrl,
+  } = reader.dataset
 
   const entry = {
     id: readingId,
     title: readingTitle,
+    name: readingName || readingTitle,
+    number: readingNumber || null,
     cover: readingCover || null,
     page: Number(readingPage),
     count: Number(readingCount),
@@ -89,9 +99,22 @@ const continueCard = entry => {
   const text = document.createElement("span")
   text.className = "min-w-0"
 
+  // Only the name is cut short, so the chapter number stays visible
   const title = document.createElement("span")
-  title.className = "card-title line-clamp-1"
-  title.textContent = entry.title
+  title.className = "card-title flex min-w-0 gap-x-[0.3em]"
+  title.title = entry.title
+
+  const name = document.createElement("span")
+  name.className = "min-w-0 truncate"
+  name.textContent = entry.name || entry.title
+  title.append(name)
+
+  if (entry.number) {
+    const number = document.createElement("span")
+    number.className = "tnum shrink-0"
+    number.textContent = entry.number
+    title.append(number)
+  }
 
   const meta = document.createElement("span")
   meta.className = "card-meta tnum line-clamp-1"

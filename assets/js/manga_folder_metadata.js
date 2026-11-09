@@ -77,10 +77,9 @@ const parseFolderName = folderName => {
   const chapterMatch =
     trimmed.match(/^\s*(?:cap(?:[íi]tulo)?|ch(?:apter)?\.?)\s*(\d+(?:\.\d+)?)\s*$/iu) ||
     trimmed.match(/^\s*(\d+(?:\.\d+)?)\s*$/u)
-  if (chapterMatch) {
-    const chapterNumber = chapterMatch[1]
-    return {chapter_number: chapterNumber, title: `Capítulo ${chapterNumber}`}
-  }
+  // Left out of the title field: the server names official chapters after their
+  // series ("Naruto 5") and other uploads after the folder.
+  if (chapterMatch) return {chapter_number: chapterMatch[1], folder_title: trimmed}
 
   return {title: trimmed}
 }
@@ -177,6 +176,40 @@ const setMultiSelectIfBlank = (select, values, kind) => {
   )
 }
 
+// "12.0" reads "12", like the default title the server builds
+const chapterNumberText = value => {
+  const number = Number.parseFloat(value)
+
+  return Number.isFinite(number) ? String(number) : ""
+}
+
+const defaultChapterTitle = (originalSeriesSelect, chapterNumber) => {
+  const option = originalSeriesSelect?.selectedOptions[0]
+  const numberText = chapterNumberText(chapterNumber || "")
+
+  if (!option?.value || !numberText) return ""
+
+  return `${option.textContent.trim()} ${numberText}`
+}
+
+// Shows the title the server gives an upload whose title is left blank: the
+// series name and chapter number for an official chapter, else the folder name.
+const initDefaultTitlePlaceholder = (titleInput, chapterInput, originalSeriesSelect) => {
+  const updatePlaceholder = () => {
+    titleInput.placeholder =
+      defaultChapterTitle(originalSeriesSelect, chapterInput?.value) ||
+      titleInput.dataset.folderTitle ||
+      ""
+  }
+
+  originalSeriesSelect?.addEventListener("change", updatePlaceholder)
+  chapterInput?.addEventListener("input", updatePlaceholder)
+  chapterInput?.addEventListener("change", updatePlaceholder)
+  updatePlaceholder()
+
+  return updatePlaceholder
+}
+
 export const initMangaFolderMetadata = () => {
   const pageFilesInput = document.getElementById("manga-page-files")
   const titleInput = document.getElementById("manga-title")
@@ -184,10 +217,18 @@ export const initMangaFolderMetadata = () => {
   const chapterInput = document.getElementById("manga-chapter-number")
   const originalSeriesSelect = document.getElementById("manga-original-series")
 
-  if (!pageFilesInput || !titleInput) return
+  if (!titleInput) return
+
+  const updateTitlePlaceholder =
+    initDefaultTitlePlaceholder(titleInput, chapterInput, originalSeriesSelect)
+
+  if (!pageFilesInput) return
 
   pageFilesInput.addEventListener("change", async () => {
     const metadata = await mangaMetadataFromFiles(pageFilesInput.files)
+
+    titleInput.dataset.folderTitle = metadata.folder_title || ""
+    updateTitlePlaceholder()
 
     if (Object.keys(metadata).length === 0) return
 

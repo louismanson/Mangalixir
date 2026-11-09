@@ -52,6 +52,22 @@ defmodule MangalixirWeb.PageHTML do
   def original_series_card(assigns)
 
   @doc """
+  A manga or chapter label on one line. When it ends with the chapter number,
+  only the name is cut short, so "Naruto 5" reads "Nar… 5" in narrow spaces.
+  """
+  attr :manga, :map, required: true
+  attr :id, :string, default: nil
+  attr :class, :any, default: nil
+
+  def chapter_title(assigns) do
+    {name, number} = chapter_label_parts(assigns.manga)
+
+    assigns
+    |> assign(label: chapter_label(assigns.manga), name: name, number: number)
+    |> chapter_title_parts()
+  end
+
+  @doc """
   Standalone mangas and original series in one list, most recent first.
 
   A series counts as recent as its newest chapter. Without series the mangas
@@ -368,26 +384,76 @@ defmodule MangalixirWeb.PageHTML do
   def chapter_label(%{chapter_number: chapter_number, title: title})
       when not is_nil(chapter_number) do
     title
-    |> default_chapter_title?(chapter_number)
+    |> chapter_title_kind(chapter_number)
     |> chapter_label_text(chapter_number, title)
   end
 
   def chapter_label(%{title: title}), do: manga_text(title)
   def chapter_label(_), do: ""
 
-  defp default_chapter_title?(title, _chapter_number) when title in [nil, ""], do: true
+  @doc """
+  Splits `chapter_label/1` into the name and the trailing chapter number, so
+  the name can be truncated while the number stays visible. Custom chapter
+  titles and standalone mangas have no trailing number: `{label, nil}`.
+  """
+  def chapter_label_parts(%{chapter_number: chapter_number, title: title} = manga)
+      when not is_nil(chapter_number) do
+    title
+    |> chapter_title_kind(chapter_number)
+    |> split_chapter_label(chapter_label(manga))
+  end
 
-  # Imports may have stored the title with either form of the number ("1.0" or "1")
-  defp default_chapter_title?(title, chapter_number) do
-    [to_string(chapter_number), chapter_number_text(chapter_number)]
+  def chapter_label_parts(manga), do: {chapter_label(manga), nil}
+
+  defp split_chapter_label(:custom, label), do: {label, nil}
+
+  defp split_chapter_label(_generic_or_numbered, label) do
+    label
+    |> String.split(~r/\s+/u, trim: true)
+    |> Enum.split(-1)
+    |> chapter_label_split(label)
+  end
+
+  defp chapter_label_split({[_ | _] = words, [number]}, _label),
+    do: {Enum.join(words, " "), number}
+
+  defp chapter_label_split(_single_word, label), do: {label, nil}
+
+  defp chapter_title_kind(title, _chapter_number) when title in [nil, ""], do: :generic
+
+  defp chapter_title_kind(title, chapter_number) do
+    number_texts = chapter_number_texts(chapter_number)
+
+    cond do
+      generic_chapter_title?(title, number_texts) -> :generic
+      numbered_chapter_title?(title, number_texts) -> :numbered
+      true -> :custom
+    end
+  end
+
+  # Imports may have stored the number in either form ("1.0" or "1")
+  defp chapter_number_texts(chapter_number),
+    do: Enum.uniq([to_string(chapter_number), chapter_number_text(chapter_number)])
+
+  defp generic_chapter_title?(title, number_texts) do
+    number_texts
     |> Enum.flat_map(&["Capítulo #{&1}", "Chapter #{&1}"])
     |> Enum.member?(title)
   end
 
-  defp chapter_label_text(true = _default_title?, chapter_number, _title),
+  # A title that already ends with its chapter number, such as the default
+  # "Naruto 5", reads fine on its own.
+  defp numbered_chapter_title?(title, number_texts) do
+    trimmed_title = String.trim(title)
+    Enum.any?(number_texts, &String.ends_with?(trimmed_title, " #{&1}"))
+  end
+
+  defp chapter_label_text(:generic, chapter_number, _title),
     do: gettext("Chapter %{number}", number: chapter_number_text(chapter_number))
 
-  defp chapter_label_text(false = _default_title?, chapter_number, title),
+  defp chapter_label_text(:numbered, _chapter_number, title), do: manga_text(title)
+
+  defp chapter_label_text(:custom, chapter_number, title),
     do:
       "#{gettext("Chapter %{number}", number: chapter_number_text(chapter_number))} - #{manga_text(title)}"
 

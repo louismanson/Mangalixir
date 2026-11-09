@@ -1144,8 +1144,65 @@ defmodule MangalixirWeb.PageControllerTest do
     assert [manga] = Mangas.list_mangas()
     assert manga.original_series_id == series.id
     assert Decimal.equal?(manga.chapter_number, Decimal.new(1))
-    assert manga.title == "Capítulo 1"
+    assert manga.title == "Bleach 1"
     assert length(manga.files) == 1
+  end
+
+  test "POST /admin/mangas titles a chapter folder without a series after the folder", %{
+    admin_conn: conn
+  } do
+    conn =
+      post(conn, ~p"/admin/mangas", %{
+        "manga" => %{
+          "title" => "",
+          "original_series_id" => "",
+          "chapter_number" => "",
+          "page_files" => [page_upload_fixture("ch01.png", "Watch Ch. 7 /001.png")]
+        }
+      })
+
+    assert redirected_to(conn) == ~p"/admin"
+    assert [manga] = Mangas.list_mangas()
+    assert manga.chapter_number == nil
+    assert manga.title == "Watch Ch. 7"
+  end
+
+  test "POST /admin/mangas names a chapter without title after its series and number", %{
+    admin_conn: conn
+  } do
+    series = series_fixture(%{name: "one_piece", display_title: "One Piece"})
+
+    conn =
+      post(conn, ~p"/admin/mangas", %{
+        "manga" => %{
+          "title" => "  ",
+          "original_series_id" => Integer.to_string(series.id),
+          "chapter_number" => "12.0"
+        }
+      })
+
+    assert redirected_to(conn) == ~p"/admin"
+    assert [manga] = Mangas.list_mangas()
+    assert manga.title == "One Piece 12"
+  end
+
+  test "POST /admin/mangas keeps the title the user typed for a chapter", %{
+    admin_conn: conn
+  } do
+    series = series_fixture(%{name: "Bleach"})
+
+    conn =
+      post(conn, ~p"/admin/mangas", %{
+        "manga" => %{
+          "title" => "The Death and the Strawberry",
+          "original_series_id" => Integer.to_string(series.id),
+          "chapter_number" => "1"
+        }
+      })
+
+    assert redirected_to(conn) == ~p"/admin"
+    assert [manga] = Mangas.list_mangas()
+    assert manga.title == "The Death and the Strawberry"
   end
 
   test "POST /admin/mangas infers artist and title from folders without ids", %{
@@ -1330,6 +1387,8 @@ defmodule MangalixirWeb.PageControllerTest do
     assert [chapter4, chapter5] = Mangas.list_chapters_for_original_series(series)
     assert Decimal.equal?(chapter4.chapter_number, 4)
     assert Decimal.equal?(chapter5.chapter_number, 5)
+    assert chapter4.title == "Naruto 4"
+    assert chapter5.title == "Naruto 5"
     assert chapter4.series == []
     assert Mangas.list_parodies_for_original_series(series) == []
   end
@@ -1341,7 +1400,7 @@ defmodule MangalixirWeb.PageControllerTest do
       post(conn, ~p"/admin/mangas/import", %{
         "manga_import" => %{
           "original_series_id" => "",
-          "page_files" => [page_upload_fixture("ch5-01.png", "Library/Capítulo 5/01.png")]
+          "page_files" => [page_upload_fixture("ch5-01.png", "Library/Chapter 5/01.png")]
         }
       })
 
@@ -1349,6 +1408,7 @@ defmodule MangalixirWeb.PageControllerTest do
     assert [manga] = Mangas.list_mangas()
     assert manga.original_series_id == nil
     assert manga.chapter_number == nil
+    assert manga.title == "Chapter 5"
   end
 
   test "GET /admin/original-series lists series with chapter and parody counts", %{

@@ -46,6 +46,7 @@ defmodule Mangalixir.MangaImports do
     |> put_if_present_and_blank("title", metadata[:title])
     |> put_if_present_and_blank("alternative_title", metadata[:alternative_title])
     |> put_chapter_number_if_blank(metadata[:chapter_number])
+    |> put_chapter_folder_title_if_blank(metadata[:chapter_folder_title])
     |> put_collection_if_blank("artists", catalog_values(metadata, :artists, "artist"))
     |> put_single_value_if_blank("circle", catalog_values(metadata, :groups, "circle"))
     |> put_single_value_if_blank("type", catalog_values(metadata, :types, "type"))
@@ -102,7 +103,7 @@ defmodule Mangalixir.MangaImports do
         "page_files" => uploads
       }
       |> apply_metadata()
-      |> put_if_present_and_blank("title", folder_name)
+      |> put_folder_title_if_blank(folder_name)
 
     with {:ok, manga} <- Mangas.create_manga(normalize_params(manga_params)),
          {:ok, _manga} <- persist_page_uploads(manga, uploads) do
@@ -377,7 +378,7 @@ defmodule Mangalixir.MangaImports do
         result
 
       chapter = parse_chapter_number(folder_name) ->
-        %{chapter_number: chapter, title: "Capítulo #{chapter}"}
+        %{chapter_number: chapter, chapter_folder_title: String.trim(folder_name)}
 
       String.trim(folder_name) != "" ->
         %{title: String.trim(folder_name)}
@@ -451,6 +452,27 @@ defmodule Mangalixir.MangaImports do
   defp put_if_present_and_blank(params, _key, value) when value in [nil, ""], do: params
 
   defp put_if_present_and_blank(params, key, value), do: put_if_blank(params, key, value)
+
+  # Official chapters get their default title from the original series instead
+  # of the folder name, see `default_chapter_title/1`.
+  defp put_folder_title_if_blank(%{"chapter_number" => %Decimal{}} = params, _folder_name),
+    do: params
+
+  defp put_folder_title_if_blank(params, folder_name),
+    do: put_if_present_and_blank(params, "title", folder_name)
+
+  defp put_chapter_folder_title_if_blank(params, chapter_folder_title) do
+    params
+    |> Map.get("original_series_id")
+    |> blank_param?()
+    |> put_chapter_folder_title(params, chapter_folder_title)
+  end
+
+  defp put_chapter_folder_title(true = _no_original_series?, params, chapter_folder_title),
+    do: put_if_present_and_blank(params, "title", chapter_folder_title)
+
+  defp put_chapter_folder_title(false = _no_original_series?, params, _chapter_folder_title),
+    do: params
 
   defp put_chapter_number_if_blank(params, chapter_number) do
     params
@@ -659,13 +681,32 @@ defmodule Mangalixir.MangaImports do
     end
   end
 
-  defp default_chapter_title(%{"title" => title} = params) when title in ["", nil] do
-    case Map.get(params, "chapter_number") do
-      %Decimal{} = num -> Map.put(params, "title", "Capítulo #{num}")
-      val when is_binary(val) and val != "" -> Map.put(params, "title", "Capítulo #{val}")
-      _ -> params
-    end
+  # An official chapter uploaded without a title is named after its original
+  # series and chapter number.
+  defp default_chapter_title(
+         %{"chapter_number" => %Decimal{} = chapter_number, "original_series_id" => series_id} =
+           params
+       )
+       when is_integer(series_id) do
+    params
+    |> Map.get("title")
+    |> blank_param?()
+    |> put_default_chapter_title(params, series_id, chapter_number)
   end
 
   defp default_chapter_title(params), do: params
+
+  defp put_default_chapter_title(false = _blank_title?, params, _series_id, _chapter_number),
+    do: params
+
+  defp put_default_chapter_title(true = _blank_title?, params, series_id, chapter_number) do
+    series_id
+    |> Mangas.get_original_series()
+    |> put_series_chapter_title(params, chapter_number)
+  end
+
+  defp put_series_chapter_title(nil, params, _chapter_number), do: params
+
+  defp put_series_chapter_title(original_series, params, chapter_number),
+    do: Map.put(params, "title", Manga.default_chapter_title(original_series, chapter_number))
 end

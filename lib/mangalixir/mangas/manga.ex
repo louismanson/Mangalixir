@@ -101,6 +101,25 @@ defmodule Mangalixir.Mangas.Manga do
     end
   end
 
+  @doc """
+  Title given to an official chapter uploaded without one: the original
+  series title followed by the chapter number, e.g. "Naruto 5".
+  """
+  def default_chapter_title(%OriginalSeries{} = original_series, %Decimal{} = chapter_number) do
+    "#{original_series_title(original_series)} #{chapter_number_text(chapter_number)}"
+  end
+
+  defp original_series_title(%OriginalSeries{display_title: title}) when title not in [nil, ""],
+    do: title
+
+  defp original_series_title(%OriginalSeries{name: name}), do: name
+
+  defp chapter_number_text(chapter_number) do
+    chapter_number
+    |> Decimal.normalize()
+    |> Decimal.to_string(:normal)
+  end
+
   def original_chapter?(%__MODULE__{original_series_id: id}) when not is_nil(id), do: true
   def original_chapter?(_), do: false
 

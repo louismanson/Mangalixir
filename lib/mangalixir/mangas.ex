@@ -46,6 +46,8 @@ defmodule Mangalixir.Mangas do
 
   def get_original_series!(id), do: Repo.get!(OriginalSeries, id)
 
+  def get_original_series(id), do: Repo.get(OriginalSeries, id)
+
   def get_original_series_by_name(name) when is_binary(name) do
     name
     |> OriginalSeries.normalize_name()

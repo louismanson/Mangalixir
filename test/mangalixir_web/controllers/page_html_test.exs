@@ -53,6 +53,25 @@ defmodule MangalixirWeb.PageHTMLTest do
       assert PageHTML.chapter_label(%{chapter | title: "Capítulo 3"}) == "Chapter 3"
     end
 
+    test "shows titles that already end with the chapter number as they are" do
+      chapter = %{chapter_number: Decimal.new("5.0"), title: "Naruto 5"}
+      assert PageHTML.chapter_label(chapter) == "Naruto 5"
+    end
+
+    test "splits the trailing chapter number off so only the name is truncated" do
+      chapter = %{chapter_number: Decimal.new("12"), title: "kaguya-sama_wa_kokurasetai 12"}
+      assert PageHTML.chapter_label_parts(chapter) == {"Kaguya-sama Wa Kokurasetai", "12"}
+
+      assert PageHTML.chapter_label_parts(%{chapter | title: "Capítulo 12"}) ==
+               {"Chapter", "12"}
+
+      assert PageHTML.chapter_label_parts(%{chapter | title: "the_finale"}) ==
+               {"Chapter 12 - The Finale", nil}
+
+      assert PageHTML.chapter_label_parts(%{chapter_number: nil, title: "Dawn Runner"}) ==
+               {"Dawn Runner", nil}
+    end
+
     test "appends custom titles" do
       chapter = %{chapter_number: Decimal.new("4.5"), title: "the_finale"}
       assert PageHTML.chapter_label(chapter) =~ ~r/^Chapter 4\.5 - /
