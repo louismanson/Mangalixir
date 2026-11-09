@@ -113,6 +113,12 @@
                   class="group flex min-h-14 items-center justify-between gap-4 rounded-xl bg-surface px-4 transition-colors hover:bg-surface-2"
                 >
                   <span class="min-w-0 truncate font-medium">
+                    <.language_flag
+                      :if={@field_kind == "language"}
+                      id={"#{manga_field_dom_id(@field_kind, field.name)}-flag"}
+                      language={field.name}
+                      class="mr-1.5 text-lg align-[-0.125em]"
+                    />
                     {manga_field_value_label(@field_kind, field.name)}
                     <span
                       :if={@field_kind == "tag" and tag_gender(field.name)}

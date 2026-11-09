@@ -3,6 +3,35 @@ defmodule MangalixirWeb.PageHTMLTest do
 
   alias MangalixirWeb.PageHTML
 
+  describe "language_flag_emoji/1" do
+    test "matches language names regardless of case, accents and spacing" do
+      assert PageHTML.language_flag_emoji("english") == "🇺🇸"
+      assert PageHTML.language_flag_emoji("Español") == "🇲🇽"
+      assert PageHTML.language_flag_emoji(" espanol ") == "🇲🇽"
+      assert PageHTML.language_flag_emoji("Español  Latino") == "🇲🇽"
+      assert PageHTML.language_flag_emoji("Japonés") == "🇯🇵"
+    end
+
+    test "matches native names and ISO codes" do
+      assert PageHTML.language_flag_emoji("한국어") == "🇰🇷"
+      assert PageHTML.language_flag_emoji("pt-BR") == "🇧🇷"
+      assert PageHTML.language_flag_emoji("ko") == "🇰🇷"
+    end
+
+    test "uses American flags unless the European variant is named" do
+      assert PageHTML.language_flag_emoji("Portugués") == "🇧🇷"
+      assert PageHTML.language_flag_emoji("en-GB") == "🇬🇧"
+      assert PageHTML.language_flag_emoji("Castellano") == "🇪🇸"
+      assert PageHTML.language_flag_emoji("pt-PT") == "🇵🇹"
+    end
+
+    test "returns nil for unknown or missing languages" do
+      assert PageHTML.language_flag_emoji("klingon") == nil
+      assert PageHTML.language_flag_emoji("") == nil
+      assert PageHTML.language_flag_emoji(nil) == nil
+    end
+  end
+
   describe "chapter_number_text/1" do
     test "drops the decimal from whole chapter numbers" do
       assert PageHTML.chapter_number_text(Decimal.new("1.0")) == "1"

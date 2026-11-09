@@ -18,7 +18,12 @@
       >
         {manga_kind_label_text(@manga)}
       </span>
-      <span :if={@manga.language not in [nil, ""]} class="badge">
+      <span
+        :if={@manga.language not in [nil, ""]}
+        class="badge gap-1"
+        title={manga_text(@manga.language)}
+      >
+        <.language_flag language={@manga.language} class="text-[0.875rem]" />
         {language_code(@manga.language)}
       </span>
     </span>

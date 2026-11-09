@@ -134,7 +134,10 @@
             </div>
 
             <div class="hidden text-sm text-fg-soft xl:block">{manga_text(manga.type)}</div>
-            <div class="hidden text-sm text-fg-soft xl:block">{manga_text(manga.language)}</div>
+            <div class="hidden items-center gap-1.5 text-sm text-fg-soft xl:flex">
+              <.language_flag language={manga.language} class="text-base" />
+              {manga_text(manga.language)}
+            </div>
             <div class="tnum hidden text-sm text-fg-soft xl:block">
               {ngettext("1 page", "%{count} pages", length(manga.files))}
             </div>
