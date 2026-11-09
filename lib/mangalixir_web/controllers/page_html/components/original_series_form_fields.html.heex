@@ -8,9 +8,7 @@
     required
   />
   <p class="-mt-2 text-sm text-fg-soft">
-    {gettext(
-      "Parodies are linked by this name, exactly as it appears in the Series field of info.txt."
-    )}
+    {original_series_name_hint(@adult_mode)}
   </p>
   <.input
     field={@form[:display_title]}

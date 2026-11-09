@@ -4,12 +4,12 @@
     aria-label={gettext("Main")}
   >
     <a href={~p"/"} class="group flex shrink-0 items-center">
-      <.brand_logo class="h-6 w-auto sm:h-7 lg:h-8" />
+      <.brand_logo brand={@brand} class="h-7 w-auto sm:h-8 lg:h-10" />
     </a>
 
     <div class="navbar-scroll order-last flex items-center gap-0.5 lg:order-none lg:flex-wrap">
       <a
-        :for={{key, label, path} <- browse_items()}
+        :for={{key, label, path} <- browse_items(@adult_mode, @show_parodies)}
         id={key == "tag" && "tags-link"}
         href={path}
         class="navbar-link"

@@ -31,6 +31,10 @@ msgstr ""
 msgid "must be a valid path without parent directories"
 msgstr ""
 
+## From the schema changesets
+msgid "must be a valid web address"
+msgstr ""
+
 ## From Ecto.Changeset.cast/4
 msgid "can't be blank"
 msgstr ""

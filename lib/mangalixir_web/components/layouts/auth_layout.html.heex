@@ -1,7 +1,7 @@
 <main class="grid min-h-dvh place-items-center px-4 py-10">
   <div class="w-full max-w-md">
     <a href={~p"/"} class="group mb-8 flex justify-center">
-      <.brand_logo class="h-11 w-auto" />
+      <.brand_logo brand={@brand} class="h-11 w-auto" />
     </a>
     <div class="panel p-6 sm:p-8">{render_slot(@inner_block)}</div>
   </div>

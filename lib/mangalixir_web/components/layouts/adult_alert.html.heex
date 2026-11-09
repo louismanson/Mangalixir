@@ -1,0 +1,44 @@
+<dialog
+  id="adult-alert"
+  open
+  class="fixed inset-0 z-100 m-0 grid h-dvh max-h-none w-full max-w-none place-items-center overflow-y-auto border-0 bg-shade/75 p-4 text-fg backdrop-blur-xl transition-opacity duration-300 backdrop:bg-transparent starting:opacity-0"
+  aria-labelledby="adult-alert-title"
+  aria-describedby="adult-alert-description"
+  data-adult-alert
+>
+  <div class="panel w-full max-w-md p-6 text-center shadow-2xl transition duration-300 starting:translate-y-3 starting:scale-95 sm:p-8">
+    <span
+      class="mx-auto grid size-16 place-items-center rounded-full bg-accent text-xl font-bold tracking-tight text-on-accent ring-8 ring-accent/15"
+      aria-hidden="true"
+    >
+      18+
+    </span>
+    <h2 id="adult-alert-title" class="mt-5 text-2xl font-semibold tracking-tight text-balance">
+      {gettext("This site contains adult content")}
+    </h2>
+    <p id="adult-alert-description" class="mt-3 text-[0.9375rem] text-fg-soft text-pretty">
+      {gettext(
+        "It includes sexually explicit material meant only for adults. By entering, you declare that you are at least 18 years old and that viewing this content is legal where you live."
+      )}
+    </p>
+    <.form
+      for={%{}}
+      id="adult-alert-form"
+      action={~p"/adult-alert"}
+      class="mt-7 flex flex-col-reverse gap-2 sm:flex-row sm:justify-center"
+    >
+      <input type="hidden" name="return_to" value={@return_to} />
+      <a
+        id="adult-alert-decline"
+        href={@fallback_url}
+        rel="noreferrer"
+        class="btn btn-secondary sm:flex-1"
+      >
+        {gettext("I'm under 18, leave")}
+      </a>
+      <button id="adult-alert-accept" type="submit" class="btn btn-primary sm:flex-1" autofocus>
+        {gettext("I'm 18 or older, enter")}
+      </button>
+    </.form>
+  </div>
+</dialog>

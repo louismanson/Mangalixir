@@ -442,6 +442,23 @@ defmodule Mangalixir.MangasTest do
       assert results == [standalone]
     end
 
+    test "search_mangas with include_parodies: false excludes parodies" do
+      standalone = manga_fixture(%{title: "Bleach Oneshot", series: []})
+      _parody = manga_fixture(%{title: "Bleach Doujin", series: ["bleach"]})
+
+      assert Mangas.search_mangas("bleach", include_parodies: false) == [standalone]
+      assert length(Mangas.search_mangas("bleach")) == 2
+    end
+
+    test "list_mangas_by_field with include_parodies: false excludes parodies" do
+      standalone = manga_fixture(%{title: "Oneshot", tags: ["swords"], series: []})
+      _parody = manga_fixture(%{title: "Doujin", tags: ["swords"], series: ["bleach"]})
+
+      assert Mangas.list_mangas_by_field("tag", "swords", include_parodies: false) == [standalone]
+      assert length(Mangas.list_mangas_by_field("tag", "swords")) == 2
+      assert Mangas.list_mangas(include_parodies: false) == [standalone]
+    end
+
     test "series is normalized and does not create series" do
       manga =
         manga_fixture(%{

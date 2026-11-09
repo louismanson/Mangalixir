@@ -44,6 +44,11 @@ defmodule MangalixirWeb.AppSettingsControllerTest do
       assert query_count(html, "#app-settings-content #app_setting_adult_mode") == 1
       assert query_count(html, "#app-settings-content #app_setting_adult_logo") == 1
       assert query_count(html, "#app-settings-content #app_setting_show_adult_alert") == 1
+
+      assert query_count(html, "#app-settings-content #app_setting_adult_alert_fallback_url") ==
+               1
+
+      assert query_count(html, "#app-settings-content #app_setting_show_parodies") == 1
       assert query_count(html, "#app-settings-content #app_setting_blacklisted_tags") == 1
       assert query_count(html, "#app-settings-appearance #app_setting_default_language") == 1
       assert query_count(html, "#app-settings-appearance #app_setting_default_theme") == 1
@@ -54,6 +59,44 @@ defmodule MangalixirWeb.AppSettingsControllerTest do
       assert query_count(html, "#app-settings-reader #app_setting_reader_direction") == 1
       assert query_count(html, "#app-settings-reader #app_setting_reader_page_mode") == 1
       assert query_count(html, "#app-settings-storage #app_setting_upload_path") == 1
+    end
+
+    test "disables the adult options while adult mode is off", %{conn: conn} do
+      html = conn |> get(~p"/admin/settings") |> html_response(200) |> LazyHTML.from_fragment()
+
+      assert query_count(html, "#app-settings-adult-options[disabled]") == 1
+
+      for field <- ~w(adult_logo show_adult_alert adult_alert_fallback_url) do
+        assert query_count(html, "#app-settings-adult-options #app_setting_#{field}") == 1
+      end
+
+      assert query_count(html, "#app-settings-adult-options #app_setting_adult_mode") == 0
+      assert query_count(html, "#app-settings-adult-options #app_setting_show_parodies") == 0
+    end
+
+    test "previews both logos next to the adult logo switch", %{conn: conn} do
+      html = conn |> get(~p"/admin/settings") |> html_response(200) |> LazyHTML.from_fragment()
+
+      assert query_count(html, "#app-settings-adult-logo #app_setting_adult_logo") == 1
+
+      assert query_count(
+               html,
+               ~s(#app-settings-logo-preview-standard img[src="/images/brand/logo.svg"])
+             ) == 1
+
+      assert query_count(
+               html,
+               ~s(#app-settings-logo-preview-cheeky img[src="/images/brand/cheeky/logo.svg"])
+             ) == 1
+    end
+
+    test "enables the adult options while adult mode is on", %{conn: conn} do
+      {:ok, _settings} = AppSettings.update_settings(%{adult_mode: true})
+
+      html = conn |> get(~p"/admin/settings") |> html_response(200) |> LazyHTML.from_fragment()
+
+      assert query_count(html, "#app-settings-adult-options") == 1
+      assert query_count(html, "#app-settings-adult-options[disabled]") == 0
     end
 
     test "links the page from the admin sidebar", %{conn: conn} do
@@ -86,6 +129,8 @@ defmodule MangalixirWeb.AppSettingsControllerTest do
           app_setting: %{
             adult_mode: "true",
             show_series: "false",
+            show_parodies: "false",
+            adult_alert_fallback_url: "duckduckgo.com",
             blacklisted_tags: ["", "gore"],
             default_language: "es",
             default_theme: "dark",
@@ -103,6 +148,13 @@ defmodule MangalixirWeb.AppSettingsControllerTest do
 
       assert query_count(html, "#app_setting_adult_mode[checked]") == 1
       assert query_count(html, "#app_setting_show_series[checked]") == 0
+      assert query_count(html, "#app_setting_show_parodies[checked]") == 0
+
+      assert query_count(
+               html,
+               ~s(#app_setting_adult_alert_fallback_url[value="https://duckduckgo.com"])
+             ) == 1
+
       assert query_count(html, ~s(#app_setting_blacklisted_tags option[selected])) == 1
 
       assert query_count(html, ~s(#app_setting_default_language option[value="es"][selected])) ==
@@ -121,6 +173,36 @@ defmodule MangalixirWeb.AppSettingsControllerTest do
              ) == 1
 
       assert query_count(html, ~s(#app_setting_upload_path[value="/srv/mangas"])) == 1
+    end
+
+    test "keeps the adult options when adult mode is turned off", %{conn: conn} do
+      {:ok, _settings} =
+        AppSettings.update_settings(%{
+          adult_mode: true,
+          adult_logo: true,
+          adult_alert_fallback_url: "https://example.com/safe"
+        })
+
+      # The disabled fieldset sends only the adult mode switch.
+      conn = put(conn, ~p"/admin/settings", %{app_setting: %{adult_mode: "false"}})
+
+      assert redirected_to(conn) == ~p"/admin/settings"
+
+      assert %{
+               adult_mode: false,
+               adult_logo: true,
+               adult_alert_fallback_url: "https://example.com/safe"
+             } = AppSettings.get_settings()
+    end
+
+    test "disables the adult options again when the form comes back with errors", %{conn: conn} do
+      html =
+        conn
+        |> put(~p"/admin/settings", %{app_setting: %{adult_mode: "true", upload_path: ""}})
+        |> html_response(422)
+        |> LazyHTML.from_fragment()
+
+      assert query_count(html, "#app-settings-adult-options[disabled]") == 0
     end
 
     test "shows the errors and saves nothing when a value is invalid", %{conn: conn} do

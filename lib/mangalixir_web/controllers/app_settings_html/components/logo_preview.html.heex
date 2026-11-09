@@ -1,0 +1,39 @@
+<figure
+  id={@id}
+  data-brand={@brand}
+  class={[
+    "grid gap-2 rounded-2xl p-1.5 ring-2 transition duration-200",
+    @brand == :standard &&
+      "ring-accent group-has-[.field-switch:checked]/logo:opacity-50 group-has-[.field-switch:checked]/logo:ring-transparent",
+    @brand == :cheeky &&
+      "opacity-50 ring-transparent group-has-[.field-switch:checked]/logo:opacity-100 group-has-[.field-switch:checked]/logo:ring-accent"
+  ]}
+>
+  <div class="grid h-24 place-items-center rounded-xl bg-bg px-3">
+    <img
+      src={brand_asset(@brand, "logo.svg")}
+      alt=""
+      width="632"
+      height="132"
+      class="h-10 w-auto max-w-full dark:hidden"
+    />
+    <img
+      src={brand_asset(@brand, "logo-on-dark.svg")}
+      alt=""
+      width="632"
+      height="132"
+      class="hidden h-10 w-auto max-w-full dark:block"
+    />
+  </div>
+  <figcaption class="flex items-center justify-center gap-1.5 pb-1 text-sm text-fg-soft">
+    <.icon
+      name="hero-check-circle-mini"
+      class={[
+        "size-4 text-accent",
+        @brand == :standard && "group-has-[.field-switch:checked]/logo:invisible",
+        @brand == :cheeky && "invisible group-has-[.field-switch:checked]/logo:visible"
+      ]}
+    />
+    {@label}
+  </figcaption>
+</figure>

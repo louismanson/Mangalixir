@@ -2,6 +2,9 @@
   flash={@flash}
   current_scope={@current_scope}
   locale_options={@locale_options}
+  brand={@brand}
+  adult_mode={@adult_mode}
+  show_parodies={@show_parodies}
   active={@selected_field_kind || "library"}
 >
   <:search>
@@ -42,10 +45,10 @@
                 )}
               </span>
               <span
-                :if={@current_original_series.parody_count > 0}
+                :if={@show_parodies and @current_original_series.parody_count > 0}
                 class="chip min-h-7 text-[0.8125rem]"
               >
-                {ngettext("1 parody", "%{count} parodies", @current_original_series.parody_count)}
+                {parody_count_label(@adult_mode, @current_original_series.parody_count)}
               </span>
             </div>
             <h1 class="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
@@ -63,7 +66,7 @@
           </div>
         </section>
 
-        <nav class="segmented mt-6" aria-label={gettext("Series view")}>
+        <nav :if={@show_parodies} class="segmented mt-6" aria-label={gettext("Series view")}>
           <%= if @view_mode == :original_chapters do %>
             <span aria-current="page">
               {gettext("Original chapters")}
@@ -73,7 +76,7 @@
               id="series-view-parodies-link"
               href={~p"/original-series/#{@current_original_series.name}?view=parodies"}
             >
-              {gettext("Parodies")}
+              {parodies_label(@adult_mode)}
               <span class="tnum text-fg-soft">{@current_original_series.parody_count}</span>
             </a>
           <% else %>
@@ -85,7 +88,7 @@
               <span class="tnum text-fg-soft">{@current_original_series.chapter_count}</span>
             </a>
             <span aria-current="page">
-              {gettext("Parodies")}
+              {parodies_label(@adult_mode)}
               <span class="tnum text-fg-soft">{@current_original_series.parody_count}</span>
             </span>
           <% end %>
@@ -94,7 +97,7 @@
         <header class="flex flex-wrap items-end justify-between gap-4">
           <div class="min-w-0">
             <p class="text-sm font-medium text-fg-soft">
-              {manga_kind_singular_label(@selected_field_kind) |> String.capitalize()}
+              {manga_kind_singular_label(@selected_field_kind, @adult_mode) |> String.capitalize()}
             </p>
             <h1 class="mt-1 text-3xl font-semibold tracking-tight break-words sm:text-4xl">
               {manga_field_value_label(@selected_field_kind, @selected_field_value)}
@@ -104,7 +107,9 @@
             </p>
           </div>
           <a href={manga_field_index_path(@selected_field_kind)} class="btn btn-secondary btn-sm">
-            {gettext("All %{kind}", kind: String.downcase(manga_kind_label(@selected_field_kind)))}
+            {gettext("All %{kind}",
+              kind: String.downcase(manga_kind_label(@selected_field_kind, @adult_mode))
+            )}
           </a>
         </header>
       <% true -> %>
@@ -171,11 +176,9 @@
           <.empty_state
             id="empty-series-parodies"
             icon="hero-film"
-            title={gettext("No parodies for this series yet")}
+            title={no_parodies_title(@adult_mode)}
           >
-            {gettext(
-              "There are no independent parodies registered for this series. You can read the original manga chapters directly."
-            )}
+            {no_parodies_description(@adult_mode)}
             <:action>
               <a
                 id="empty-parodies-view-original-link"

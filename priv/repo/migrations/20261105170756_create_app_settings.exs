@@ -7,12 +7,14 @@ defmodule Mangalixir.Repo.Migrations.CreateAppSettings do
       add :adult_mode, :boolean, null: false
       add :adult_logo, :boolean, null: false
       add :show_adult_alert, :boolean, null: false
+      add :adult_alert_fallback_url, :string, null: false
       add :blacklisted_tags, {:array, :string}, null: false
       add :default_language, :string, null: false
       add :default_theme, :string, null: false
       add :public_library, :boolean, null: false
       add :show_continue_reading, :boolean, null: false
       add :show_series, :boolean, null: false
+      add :show_parodies, :boolean, null: false
       add :mangas_per_page, :integer, null: false
       add :reader_direction, :string, null: false
       add :reader_page_mode, :string, null: false

@@ -27,6 +27,9 @@ defmodule MangalixirWeb.Layouts do
         flash={@flash}
         current_scope={@current_scope}
         locale_options={@locale_options}
+        brand={@brand}
+        adult_mode={@adult_mode}
+        show_parodies={@show_parodies}
         active="library"
       >
         <h1>Content</h1>
@@ -43,6 +46,19 @@ defmodule MangalixirWeb.Layouts do
     required: true,
     doc: "the languages for the account menu, assigned by `MangalixirWeb.Locale`"
 
+  attr :brand, :atom,
+    required: true,
+    values: MangalixirWeb.BrandComponents.brands(),
+    doc: "the brand artwork, assigned by `MangalixirWeb.SettingsAssigns`"
+
+  attr :adult_mode, :boolean,
+    required: true,
+    doc: "whether to use the adult wording, assigned by `MangalixirWeb.SettingsAssigns`"
+
+  attr :show_parodies, :boolean,
+    required: true,
+    doc: "whether the navbar links the parodies, assigned by `MangalixirWeb.SettingsAssigns`"
+
   attr :chrome, :atom, default: :site, values: [:site, :admin, :auth, :none]
   attr :active, :string, default: nil, doc: "the navigation entry to mark as current"
 
@@ -57,6 +73,9 @@ defmodule MangalixirWeb.Layouts do
 
   attr :current_scope, :map, default: nil
   attr :locale_options, :list, required: true
+  attr :brand, :atom, required: true, values: MangalixirWeb.BrandComponents.brands()
+  attr :adult_mode, :boolean, required: true
+  attr :show_parodies, :boolean, required: true
   attr :active, :string, default: nil
   attr :search, :list, default: []
   attr :actions, :list, default: []
@@ -88,6 +107,7 @@ defmodule MangalixirWeb.Layouts do
 
   attr :current_scope, :map, default: nil
   attr :locale_options, :list, required: true
+  attr :brand, :atom, required: true, values: MangalixirWeb.BrandComponents.brands()
 
   def site_footer(assigns)
 
@@ -129,16 +149,28 @@ defmodule MangalixirWeb.Layouts do
     |> then(&"https://www.gravatar.com/avatar/#{&1}?s=#{pixels}&d=mp")
   end
 
-  defp browse_items do
+  # Adult mode calls the original series "Series" and the series "Doujinshi".
+  # The series are the parodied works, so they go away with the parodies.
+  defp browse_items(adult_mode, show_parodies) do
     [
       {"library", gettext("Library"), ~p"/"},
-      {"original_series", gettext("Original series"), ~p"/original-series"},
-      {"series", gettext("Series"), ~p"/series"},
+      {"original_series", original_series_label(adult_mode), ~p"/original-series"},
+      {"series", series_label(adult_mode), ~p"/series"},
       {"artist", gettext("Artists"), ~p"/artists"},
       {"circle", gettext("Circles"), ~p"/circles"},
       {"tag", gettext("Tags"), ~p"/tags"}
     ]
+    |> Enum.reject(&hidden_browse_item?(&1, show_parodies))
   end
+
+  defp hidden_browse_item?({"series", _label, _path}, false), do: true
+  defp hidden_browse_item?(_item, _show_parodies), do: false
+
+  defp original_series_label(true), do: gettext("Series")
+  defp original_series_label(false), do: gettext("Original series")
+
+  defp series_label(true), do: pgettext("plural", "Doujinshi")
+  defp series_label(false), do: gettext("Series")
 
   defp more_items do
     [
@@ -148,14 +180,14 @@ defmodule MangalixirWeb.Layouts do
     ]
   end
 
-  defp admin_items do
+  defp admin_items(adult_mode) do
     [
       {"library", gettext("Dashboard"), "hero-squares-2x2", ~p"/admin"},
       {"upload", gettext("Upload"), "hero-arrow-up-tray", ~p"/admin/mangas/new"},
       {"import", gettext("Bulk import"), "hero-arrow-up-on-square-stack",
        ~p"/admin/mangas/import"},
       {"fields", gettext("Metadata"), "hero-tag", ~p"/admin/manga-fields"},
-      {"original_series", gettext("Original series"), "hero-book-open",
+      {"original_series", original_series_label(adult_mode), "hero-book-open",
        ~p"/admin/original-series"},
       {"settings", gettext("Settings"), "hero-cog-6-tooth", ~p"/admin/settings"}
     ]
@@ -207,4 +239,18 @@ defmodule MangalixirWeb.Layouts do
     </div>
     """
   end
+
+  @doc """
+  Asks the visitor to confirm they are an adult before they see the site,
+  while `MangalixirWeb.SettingsAssigns` sets `:adult_alert`.
+
+  The dialog is open in the markup, so it covers the page even before app.js
+  runs; app.js then reopens it as a modal, which makes the page behind inert.
+  Accepting posts to `MangalixirWeb.AdultAlertController`, declining follows
+  the fallback address.
+  """
+  attr :fallback_url, :string, required: true
+  attr :return_to, :string, required: true
+
+  def adult_alert(assigns)
 end

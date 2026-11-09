@@ -1,11 +1,18 @@
 <div class="admin-theme">
-  <.navbar current_scope={@current_scope} locale_options={@locale_options} admin_current />
+  <.navbar
+    current_scope={@current_scope}
+    locale_options={@locale_options}
+    brand={@brand}
+    adult_mode={@adult_mode}
+    show_parodies={@show_parodies}
+    admin_current
+  />
   <div class="flex min-h-[calc(100dvh-4rem)]">
     <aside class="sidebar hidden lg:flex" aria-label={gettext("Admin")}>
       <nav class="grid gap-0.5">
         <p class="nav-group-label">{gettext("Admin")}</p>
         <.nav_item
-          :for={{key, label, icon, path} <- admin_items()}
+          :for={{key, label, icon, path} <- admin_items(@adult_mode)}
           href={path}
           icon={icon}
           current={@active == key}
@@ -22,7 +29,7 @@
       ]}>
         <nav class="flex flex-wrap items-center gap-1 lg:hidden" aria-label={gettext("Admin")}>
           <a
-            :for={{key, label, _icon, path} <- admin_items()}
+            :for={{key, label, _icon, path} <- admin_items(@adult_mode)}
             href={path}
             class="navbar-link"
             aria-current={@active == key && "page"}

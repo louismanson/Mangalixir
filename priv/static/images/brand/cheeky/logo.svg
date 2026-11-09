@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="632.4" height="132.2" viewBox="22 22 632.4 132.2">
+<defs>
+  <linearGradient id="mlx-cheeky-logo" x1="200" y1="472" x2="300" y2="38" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#8A2BE2"/>
+    <stop offset=".55" stop-color="#FF2A85"/>
+  </linearGradient>
+</defs>
+<g transform="translate(62.71 80) scale(0.258) translate(-256 -255)">
+  <path fill="url(#mlx-cheeky-logo)" fill-rule="evenodd" d="M290 38C276 96 106 196 106 322C106 405 173 472 256 472C339 472 406 405 406 322C406 228 318 168 296 112C288 92 286 64 290 38Z M253 448A126 126 0 0 1 133.2 294C135.2 256 162 224 192 224C224 224 251 248 253 296Z M259 448A126 126 0 0 0 378.8 294C376.8 256 350 224 320 224C288 224 261 248 259 296Z"/>
+<path fill="none" stroke="url(#mlx-cheeky-logo)" stroke-width="7" stroke-linecap="round" d="M162.4 359.6A40 40 0 0 0 214.4 392 M349.6 359.6A40 40 0 0 1 297.6 392"/>
+<path fill="url(#mlx-cheeky-logo)" d="M186 354A16 16 0 1 0 218 354A16 16 0 1 0 186 354Z M294 354A16 16 0 1 0 326 354A16 16 0 1 0 294 354Z"/>
+</g>
+<g transform="translate(132.419 123.6) scale(1.3)">
+  <g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+    <path stroke="#1A1025" d="M0 -40V0M0 -27A13 13 0 0 1 26 -27V0M26 -27A13 13 0 0 1 52 -27V0 M106 -40V0M106 -20A20 20 0 1 1 66 -20A20 20 0 1 1 106 -20 M120 -40V0M120 -22A18 18 0 0 1 156 -22V0 M210 -40V4A18 18 0 0 1 192 22H182M210 -20A20 20 0 1 1 170 -20A20 20 0 1 1 210 -20 M264 -40V0M264 -20A20 20 0 1 1 224 -20A20 20 0 1 1 264 -20"/>
+    <path stroke="#FF2A85" d="M280 -62V0 M296 -40V0 M312 -40L342 0M342 -40L312 0 M358 -40V0 M374 -40V0M374 -20A20 20 0 0 1 394 -40H400"/>
+  </g>
+  <path fill="#FF2A85" d="M296 -49C293 -51.5 290 -54 290 -57C290 -59.5 292 -61 294 -61C295 -61 296 -60 296 -59C296 -60 297 -61 298 -61C300 -61 302 -59.5 302 -57C302 -54 299 -51.5 296 -49Z M358 -49C355 -51.5 352 -54 352 -57C352 -59.5 354 -61 356 -61C357 -61 358 -60 358 -59C358 -60 359 -61 360 -61C362 -61 364 -59.5 364 -57C364 -54 361 -51.5 358 -49Z"/>
+</g>
+</svg>

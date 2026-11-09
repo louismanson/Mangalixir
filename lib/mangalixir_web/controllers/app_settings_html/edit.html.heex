@@ -2,6 +2,9 @@
   flash={@flash}
   current_scope={@current_scope}
   locale_options={@locale_options}
+  brand={@brand}
+  adult_mode={@adult_mode}
+  show_parodies={@show_parodies}
   chrome={:admin}
   active="settings"
 >
@@ -34,15 +37,72 @@
           label={gettext("Adult mode")}
           hint={gettext("Allows adult content in the app.")}
         />
+        <%!-- Off without adult mode, so the options don't look like they do something.
+             A disabled fieldset sends none of its fields, which keeps their saved values. --%>
+        <fieldset
+          id="app-settings-adult-options"
+          class="group grid min-w-0 gap-4"
+          disabled={not adult_mode_on?(@form)}
+          data-enabled-by={@form[:adult_mode].id}
+        >
+          <legend class="sr-only">{gettext("Adult mode options")}</legend>
+          <p
+            id="app-settings-adult-options-note"
+            class="hidden items-center gap-2 rounded-xl bg-surface-2 px-3 py-2 text-sm text-fg-soft group-disabled:flex"
+          >
+            <.icon name="hero-lock-closed" class="size-4 shrink-0" />
+            {gettext("Turn on adult mode to use these options.")}
+          </p>
+          <div class="grid gap-5 transition-opacity duration-200 group-disabled:opacity-45">
+            <div id="app-settings-adult-logo" class="group/logo grid gap-3">
+              <.setting_switch
+                field={@form[:adult_logo]}
+                label={gettext("Adult logo")}
+                hint={gettext("Replaces the logo with its adult version.")}
+              />
+              <div
+                id="app-settings-logo-preview"
+                role="group"
+                aria-label={gettext("Logo preview")}
+                class="grid max-w-md grid-cols-2 gap-2 sm:ml-12"
+              >
+                <.logo_preview
+                  id="app-settings-logo-preview-standard"
+                  brand={:standard}
+                  label={gettext("Standard logo")}
+                />
+                <.logo_preview
+                  id="app-settings-logo-preview-cheeky"
+                  brand={:cheeky}
+                  label={gettext("Adult logo")}
+                />
+              </div>
+            </div>
+            <.setting_switch
+              field={@form[:show_adult_alert]}
+              label={gettext("Adult content alert")}
+              hint={gettext("Warns visitors before they see adult content.")}
+            />
+            <div>
+              <.input
+                field={@form[:adult_alert_fallback_url]}
+                type="text"
+                inputmode="url"
+                autocomplete="url"
+                label={gettext("Alert fallback address")}
+                placeholder="https://www.google.com"
+                aria-describedby="app-settings-adult-alert-fallback-url-hint"
+              />
+              <p id="app-settings-adult-alert-fallback-url-hint" class="mt-1 text-sm text-fg-soft">
+                {gettext("Where the alert sends visitors who don't confirm they are 18 or older.")}
+              </p>
+            </div>
+          </div>
+        </fieldset>
         <.setting_switch
-          field={@form[:adult_logo]}
-          label={gettext("Adult logo")}
-          hint={gettext("Replaces the logo with its adult version.")}
-        />
-        <.setting_switch
-          field={@form[:show_adult_alert]}
-          label={gettext("Adult content alert")}
-          hint={gettext("Warns visitors before they see adult content.")}
+          field={@form[:show_parodies]}
+          label={gettext("Parodies/Doujinshi")}
+          hint={parodies_setting_hint(@adult_mode)}
         />
         <div>
           <%!-- A multiple select sends nothing when empty, and removing every tag must save. --%>

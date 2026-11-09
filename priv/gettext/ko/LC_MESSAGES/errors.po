@@ -29,6 +29,10 @@ msgstr "이 시리즈와 언어에 이미 존재합니다"
 msgid "must be a valid path without parent directories"
 msgstr "상위 디렉터리가 없는 올바른 경로여야 합니다"
 
+## From the schema changesets
+msgid "must be a valid web address"
+msgstr "올바른 웹 주소여야 합니다"
+
 msgid "can't be blank"
 msgstr "비워 둘 수 없습니다"
 

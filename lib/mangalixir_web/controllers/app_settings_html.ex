@@ -4,6 +4,7 @@ defmodule MangalixirWeb.AppSettingsHTML do
   alias Mangalixir.AppSettings
   alias MangalixirWeb.Locale
   alias MangalixirWeb.PageHTML
+  alias Phoenix.HTML.Form
 
   embed_templates "app_settings_html/*"
   embed_templates "app_settings_html/components/*"
@@ -20,6 +21,27 @@ defmodule MangalixirWeb.AppSettingsHTML do
   attr :hint, :string, required: true
 
   def setting_switch(assigns)
+
+  @doc """
+  One of the logos the adult logo switch picks between. It lights up while the
+  switch inside the enclosing `group/logo` matches it, so the choice shows
+  before saving.
+  """
+  attr :id, :string, required: true
+  attr :brand, :atom, required: true, values: MangalixirWeb.BrandComponents.brands()
+  attr :label, :string, required: true
+
+  def logo_preview(assigns)
+
+  # The saved value, or the one just posted when the form comes back with errors.
+  defp adult_mode_on?(form),
+    do: Form.normalize_value("checkbox", form[:adult_mode].value)
+
+  defp parodies_setting_hint(true),
+    do: gettext("Shows the doujinshi in the navbar, in each original series and in each manga.")
+
+  defp parodies_setting_hint(false),
+    do: gettext("Shows the parodies in the navbar, in each original series and in each manga.")
 
   defp language_options do
     Enum.map(Locale.locales(), fn {code, name} -> {name, code} end)

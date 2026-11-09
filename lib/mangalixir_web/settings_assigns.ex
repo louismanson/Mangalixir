@@ -1,0 +1,61 @@
+defmodule MangalixirWeb.SettingsAssigns do
+  @moduledoc """
+  Reads the app settings that change the page chrome into assigns, once per
+  browser request:
+
+    * `:adult_mode` is true while adult mode is on, so the templates can use
+      the adult wording, such as doujinshi for parodies.
+    * `:brand` picks the artwork: `:cheeky`, from
+      `priv/static/images/brand/cheeky`, when adult mode and the adult logo are
+      both on, `:standard` otherwise.
+    * `:show_parodies` is false when the parodies are turned off, which hides
+      them from the navbar, the original series and the mangas.
+    * `:adult_alert` is true while the root layout must ask the visitor to
+      confirm they are an adult: adult mode and the adult content alert are on,
+      and the visitor hasn't accepted yet, see `MangalixirWeb.AdultAlertController`.
+      `:adult_alert_fallback_url` is where the alert sends those who don't, and
+      `:adult_alert_return_to` the page to come back to after accepting.
+  """
+  @behaviour Plug
+
+  import Plug.Conn
+
+  alias Mangalixir.AppSettings
+
+  @accepted_cookie "mangalixir_adult_alert"
+
+  @doc """
+  The cookie that remembers the visitor accepted the adult content alert.
+  """
+  def accepted_cookie, do: @accepted_cookie
+
+  @impl Plug
+  def init(opts), do: opts
+
+  @impl Plug
+  def call(conn, _opts) do
+    settings = AppSettings.get_settings()
+    conn = fetch_cookies(conn)
+
+    conn
+    |> assign(:adult_mode, settings.adult_mode)
+    |> assign(:brand, brand(settings))
+    |> assign(:show_parodies, settings.show_parodies)
+    |> assign(:adult_alert, adult_alert?(settings, conn.cookies))
+    |> assign(:adult_alert_fallback_url, settings.adult_alert_fallback_url)
+    |> assign(:adult_alert_return_to, return_to(conn))
+  end
+
+  defp brand(%{adult_mode: true, adult_logo: true}), do: :cheeky
+  defp brand(_settings), do: :standard
+
+  defp adult_alert?(%{adult_mode: true, show_adult_alert: true}, %{@accepted_cookie => "accepted"}),
+       do: false
+
+  defp adult_alert?(%{adult_mode: true, show_adult_alert: true}, _cookies), do: true
+  defp adult_alert?(_settings, _cookies), do: false
+
+  # A page that answers a form post can't be reloaded with GET, so it goes home.
+  defp return_to(%{method: "GET"} = conn), do: Phoenix.Controller.current_path(conn)
+  defp return_to(_conn), do: "/"
+end
