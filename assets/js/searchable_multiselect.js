@@ -12,6 +12,8 @@ const classes = {
   dropdown:
     "absolute left-0 right-0 z-40 mt-1.5 max-h-56 overflow-y-auto rounded-xl bg-surface-2 p-1.5 shadow-xl",
   option: "flex w-full items-center rounded-lg px-2.5 py-2 text-left text-[0.9375rem] text-fg transition-colors hover:bg-surface-3",
+  createOption:
+    "flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[0.9375rem] font-medium text-accent transition-colors hover:bg-surface-3",
   empty: "px-2.5 py-2 text-[0.9375rem] text-fg-soft",
 }
 
@@ -25,14 +27,37 @@ function allOptions(select) {
 
 function availableOptions(select, selected, query) {
   const normalizedQuery = query.trim().toLowerCase()
+  const valueQuery = normalizeValue(query)
 
   return allOptions(select).filter(option => {
     if (selected.has(option.value)) {
       return false
     }
 
-    return option.text.toLowerCase().includes(normalizedQuery)
+    return option.text.toLowerCase().includes(normalizedQuery) || option.value.includes(valueQuery)
   })
+}
+
+// Same rules as `MangaField.normalize_name/1`, so a typed value matches the saved one.
+function normalizeValue(text) {
+  return text.trim().toLowerCase().replace(/\s*:\s*/g, ":").replace(/\s+/g, "_")
+}
+
+function creatable(select) {
+  return select.dataset.multiselectCreatable === "true"
+}
+
+// The value a creatable select would add for the query, or null when it adds nothing new.
+function newValue(select, query) {
+  const value = normalizeValue(query)
+  if (!creatable(select) || value === "") return null
+
+  const lowerQuery = query.trim().toLowerCase()
+  const exists = allOptions(select).some(option =>
+    option.value === value || option.text.trim().toLowerCase() === lowerQuery
+  )
+
+  return exists ? null : value
 }
 
 function texts(select) {
@@ -148,9 +173,33 @@ function initSelect(select) {
     control.append(search)
   }
 
+  function selectValue(value, label) {
+    addOption(select, value, label)
+    selected.add(value)
+    search.value = ""
+    syncSelected(select, selected)
+    render()
+    openDropdown()
+    search.focus()
+  }
+
+  function createItem(value) {
+    const item = makeButton(texts(select).multiselectAdd.replace("{option}", search.value.trim()), classes.createOption)
+    item.setAttribute("role", "option")
+    item.dataset.multiselectCreate = "true"
+    item.addEventListener("mousedown", event => event.preventDefault())
+    item.addEventListener("click", () => selectValue(value, search.value.trim()))
+    return item
+  }
+
   function renderDropdown() {
     dropdown.replaceChildren()
     const matches = availableOptions(select, selected, search.value)
+    const value = newValue(select, search.value)
+
+    if (value) dropdown.append(createItem(value))
+
+    if (matches.length === 0 && value) return
 
     if (matches.length === 0) {
       const empty = document.createElement("p")
@@ -164,14 +213,7 @@ function initSelect(select) {
       const item = makeButton(option.text, classes.option)
       item.setAttribute("role", "option")
       item.addEventListener("mousedown", event => event.preventDefault())
-      item.addEventListener("click", () => {
-        selected.add(option.value)
-        search.value = ""
-        syncSelected(select, selected)
-        render()
-        openDropdown()
-        search.focus()
-      })
+      item.addEventListener("click", () => selectValue(option.value, option.text))
       dropdown.append(item)
     })
   }
@@ -203,7 +245,21 @@ function initSelect(select) {
     if (event.key === "Escape") {
       closeDropdown()
     }
+
+    // In a creatable select, Enter adds what was typed instead of submitting the form.
+    if (event.key === "Enter" && creatable(select) && search.value.trim() !== "") {
+      event.preventDefault()
+      enterValue()
+    }
   })
+
+  function enterValue() {
+    const value = newValue(select, search.value)
+    if (value) return selectValue(value, search.value.trim())
+
+    const [match] = availableOptions(select, selected, search.value)
+    if (match) selectValue(match.value, match.text)
+  }
 
   select.addEventListener("mangalixir:select-values", event => {
     const values = Array.isArray(event.detail?.values) ? event.detail.values : []

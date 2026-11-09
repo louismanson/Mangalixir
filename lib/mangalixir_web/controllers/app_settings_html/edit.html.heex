@@ -23,6 +23,7 @@
       data-multiselect-any={gettext("options")}
       data-multiselect-remove={gettext("Remove {option}")}
       data-multiselect-empty={gettext("No options")}
+      data-multiselect-add={gettext("Add “{option}”")}
       action={~p"/admin/settings"}
       method="put"
       class="mt-6 grid gap-2"
@@ -114,10 +115,13 @@
             options={blacklisted_tag_options(@catalog_tags, @form[:blacklisted_tags].value)}
             multiple
             data-searchable-multiselect="true"
+            data-multiselect-creatable="true"
             aria-describedby="app-settings-blacklisted-tags-hint"
           />
           <p id="app-settings-blacklisted-tags-hint" class="mt-1 text-sm text-fg-soft">
-            {gettext("Mangas with any of these tags stay hidden.")}
+            {gettext(
+              "Mangas with any of these tags stay out of the library and the searches. Type a tag that isn't in the catalog and press Enter to add it."
+            )}
           </p>
         </div>
       </.settings_section>

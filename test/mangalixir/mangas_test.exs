@@ -459,6 +459,88 @@ defmodule Mangalixir.MangasTest do
       assert Mangas.list_mangas(include_parodies: false) == [standalone]
     end
 
+    test "exclude_tags leaves out the mangas with any of those tags" do
+      clean = manga_fixture(%{title: "Clean Oneshot", tags: ["swords"]})
+      _gore = manga_fixture(%{title: "Gore Oneshot", tags: ["swords", "gore"]})
+      _bugs = manga_fixture(%{title: "Bug Oneshot", tags: ["bugs"]})
+      opts = [exclude_tags: ["gore", "bugs"]]
+
+      assert Mangas.list_mangas(opts) == [clean]
+      assert Mangas.search_mangas("oneshot", opts) == [clean]
+      assert Mangas.list_mangas_by_field("tag", "swords", opts) == [clean]
+      assert Mangas.list_mangas_by_field("artist", "Akira Lane", opts) == [clean]
+      assert length(Mangas.list_mangas(exclude_tags: [])) == 3
+    end
+
+    test "get_manga!/2 with exclude_tags raises for a blacklisted manga" do
+      clean = manga_fixture(%{tags: ["swords"]})
+      gore = manga_fixture(%{tags: ["gore"]})
+
+      assert Mangas.get_manga!(clean.id, exclude_tags: ["gore"]).id == clean.id
+      assert Mangas.get_manga!(gore.id).id == gore.id
+
+      assert_raise Ecto.NoResultsError, fn ->
+        Mangas.get_manga!(gore.id, exclude_tags: ["gore"])
+      end
+    end
+
+    test "exclude_tags applies to original series chapters, parodies and counts" do
+      {:ok, series} = Mangas.create_original_series(%{name: "chainsaw_man"})
+
+      ch1 =
+        manga_fixture(%{
+          title: "Chapter 1",
+          original_series_id: series.id,
+          chapter_number: Decimal.new("1")
+        })
+
+      _ch2 =
+        manga_fixture(%{
+          title: "Chapter 2",
+          tags: ["gore"],
+          original_series_id: series.id,
+          chapter_number: Decimal.new("2")
+        })
+
+      ch3 =
+        manga_fixture(%{
+          title: "Chapter 3",
+          original_series_id: series.id,
+          chapter_number: Decimal.new("3")
+        })
+
+      parody = manga_fixture(%{title: "Parody", series: ["chainsaw_man"]})
+
+      _gore_parody =
+        manga_fixture(%{title: "Gore Parody", tags: ["gore"], series: ["chainsaw_man"]})
+
+      opts = [exclude_tags: ["gore"]]
+
+      assert Mangas.get_adjacent_chapters(ch1, opts) == {nil, ch3}
+
+      assert Enum.map(Mangas.list_chapters_for_original_series(series, opts), & &1.id) == [
+               ch1.id,
+               ch3.id
+             ]
+
+      assert Enum.map(Mangas.list_parodies_for_original_series(series, opts), & &1.id) == [
+               parody.id
+             ]
+
+      assert %{chapter_count: 2, parody_count: 1, chapters: chapters} =
+               Mangas.get_original_series_by_name!("chainsaw_man", opts)
+
+      assert Enum.map(chapters, & &1.id) == [ch1.id, ch3.id]
+
+      assert [%{chapter_count: 2, parody_count: 1}] =
+               Mangas.list_original_series_with_counts(opts)
+
+      assert [%{chapter_count: 2}] = Mangas.search_original_series("chainsaw", opts)
+
+      assert [%{name: "chainsaw_man", manga_count: 1}] =
+               Mangas.list_series_names_with_counts(opts)
+    end
+
     test "series is normalized and does not create series" do
       manga =
         manga_fixture(%{
