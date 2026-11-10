@@ -135,3 +135,23 @@ msgstr ""
 
 msgid "must be equal to %{number}"
 msgstr ""
+
+## From the library folder setting
+msgid "must be an absolute path"
+msgstr ""
+
+## From the library folder setting
+msgid "must be an existing folder"
+msgstr ""
+
+## From the library folder setting
+msgid "must be a folder the app can write to"
+msgstr ""
+
+## From the library folder setting
+msgid "already holds a library"
+msgstr ""
+
+## From the library folder setting
+msgid "could not move the library"
+msgstr ""

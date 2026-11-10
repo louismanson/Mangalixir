@@ -3,6 +3,7 @@ defmodule Mangalixir.AppSettingsTest do
 
   alias Mangalixir.AppSettings
   alias Mangalixir.AppSettings.AppSetting
+  alias Mangalixir.Library
   alias Mangalixir.Repo
   alias MangalixirWeb.Locale
 
@@ -23,8 +24,10 @@ defmodule Mangalixir.AppSettingsTest do
                mangas_per_page: 60,
                reader_direction: "rtl",
                reader_page_mode: "single",
-               upload_path: "priv/static/uploads"
+               upload_path: upload_path
              } = AppSettings.get_settings()
+
+      assert upload_path == Library.default_root()
     end
   end
 
@@ -45,7 +48,7 @@ defmodule Mangalixir.AppSettingsTest do
         mangas_per_page: 24,
         reader_direction: "ltr",
         reader_page_mode: "double",
-        upload_path: "/srv/mangas"
+        upload_path: tmp_folder!()
       }
 
       assert {:ok, _app_setting} = AppSettings.update_settings(attrs)
@@ -152,7 +155,69 @@ defmodule Mangalixir.AppSettingsTest do
     end
   end
 
+  describe "update_settings/1 with another library folder" do
+    test "rejects a relative or missing folder and saves nothing" do
+      missing = Path.join(System.tmp_dir!(), "mangalixir-missing-#{System.unique_integer()}")
+
+      for {path, message} <- [
+            {"mangas", "must be an absolute path"},
+            {missing, "must be an existing folder"}
+          ] do
+        assert {:error, changeset} =
+                 AppSettings.update_settings(%{adult_mode: true, upload_path: path})
+
+        assert %{upload_path: [^message]} = errors_on(changeset)
+      end
+
+      assert %AppSetting{adult_mode: false} = AppSettings.get_settings()
+    end
+
+    test "moves the library to the new folder" do
+      from = tmp_folder!()
+      to = tmp_folder!()
+      assert {:ok, _app_setting} = AppSettings.update_settings(%{upload_path: from})
+
+      File.mkdir_p!(Path.join(from, "mangas/7"))
+      File.write!(Path.join(from, "mangas/7/0001.png"), "page")
+      File.mkdir_p!(Path.join(from, "series"))
+      File.write!(Path.join(from, "series/cover.png"), "cover")
+
+      assert {:ok, %AppSetting{upload_path: ^to}} =
+               AppSettings.update_settings(%{upload_path: to})
+
+      assert Library.root() == to
+      assert File.read!(Path.join(to, "mangas/7/0001.png")) == "page"
+      assert File.read!(Path.join(to, "series/cover.png")) == "cover"
+      refute File.exists?(Path.join(from, "mangas"))
+    end
+
+    test "refuses a folder that already holds a library and moves nothing" do
+      from = tmp_folder!()
+      to = tmp_folder!()
+      assert {:ok, _app_setting} = AppSettings.update_settings(%{upload_path: from})
+
+      File.mkdir_p!(Path.join(from, "mangas/7"))
+      File.mkdir_p!(Path.join(to, "mangas/7"))
+      File.write!(Path.join(to, "mangas/7/0001.png"), "other page")
+
+      assert {:error, changeset} = AppSettings.update_settings(%{upload_path: to})
+      assert %{upload_path: ["already holds a library"]} = errors_on(changeset)
+
+      assert Library.root() == from
+      assert File.dir?(Path.join(from, "mangas/7"))
+    end
+  end
+
   test "offers the same languages as the locale switcher" do
     assert AppSettings.languages() == Enum.map(Locale.locales(), &elem(&1, 0))
+  end
+
+  defp tmp_folder! do
+    path =
+      Path.join(System.tmp_dir!(), "mangalixir-library-#{System.unique_integer([:positive])}")
+
+    File.mkdir_p!(path)
+    on_exit(fn -> File.rm_rf!(path) end)
+    path
   end
 end

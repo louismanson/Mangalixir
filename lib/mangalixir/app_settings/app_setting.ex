@@ -7,6 +7,7 @@ defmodule Mangalixir.AppSettings.AppSetting do
 
   import Ecto.Changeset
 
+  alias Mangalixir.Library
   alias Mangalixir.MangaFields.MangaField
 
   @languages ~w(en es ko)
@@ -36,7 +37,9 @@ defmodule Mangalixir.AppSettings.AppSetting do
     field :mangas_per_page, :integer, default: 60
     field :reader_direction, :string, default: "rtl"
     field :reader_page_mode, :string, default: "single"
-    field :upload_path, :string, default: "priv/static/uploads"
+    # The library folder. Its default comes from the environment at runtime, see
+    # `Mangalixir.AppSettings.get_settings/0`.
+    field :upload_path, :string
 
     timestamps()
   end
@@ -124,9 +127,16 @@ defmodule Mangalixir.AppSettings.AppSetting do
   defp blank_to_nil(path), do: path
 
   defp validate_path(field, path) do
-    path_errors(field, String.contains?(path, "\0") or ".." in Path.split(path))
+    path_errors(field, path, String.contains?(path, "\0") or ".." in Path.split(path))
   end
 
-  defp path_errors(field, true), do: [{field, "must be a valid path without parent directories"}]
-  defp path_errors(_field, false), do: []
+  defp path_errors(field, _path, true = _unsafe?),
+    do: [{field, "must be a valid path without parent directories"}]
+
+  defp path_errors(field, path, false = _unsafe?) do
+    case Library.check_folder(path) do
+      :ok -> []
+      {:error, message} -> [{field, message}]
+    end
+  end
 end

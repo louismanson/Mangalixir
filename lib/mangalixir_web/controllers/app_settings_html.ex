@@ -43,6 +43,18 @@ defmodule MangalixirWeb.AppSettingsHTML do
   defp parodies_setting_hint(false),
     do: gettext("Shows the parodies in the navbar, in each original series and in each manga.")
 
+  defp library_folder_hint(true = _locked?),
+    do:
+      gettext(
+        "Set by the LIBRARY_PATH variable, usually in the docker-compose. Change it there and restart the app to use another folder."
+      )
+
+  defp library_folder_hint(false = _locked?),
+    do:
+      gettext(
+        "The absolute path of a folder on the server. Saving another folder moves the library there."
+      )
+
   defp language_options do
     Enum.map(Locale.locales(), fn {code, name} -> {name, code} end)
   end

@@ -65,6 +65,7 @@ defmodule MangalixirWeb.AppSettingsControllerTest do
       assert query_count(html, "#app-settings-reader #app_setting_reader_direction") == 1
       assert query_count(html, "#app-settings-reader #app_setting_reader_page_mode") == 1
       assert query_count(html, "#app-settings-storage #app_setting_upload_path") == 1
+      assert query_count(html, "#app_setting_upload_path[readonly]") == 0
     end
 
     test "disables the adult options while adult mode is off", %{conn: conn} do
@@ -147,6 +148,12 @@ defmodule MangalixirWeb.AppSettingsControllerTest do
     end
 
     test "saves the settings and shows them again", %{conn: conn} do
+      library =
+        Path.join(System.tmp_dir!(), "mangalixir-library-#{System.unique_integer([:positive])}")
+
+      File.mkdir_p!(library)
+      on_exit(fn -> File.rm_rf!(library) end)
+
       conn =
         put(conn, ~p"/admin/settings", %{
           app_setting: %{
@@ -161,7 +168,7 @@ defmodule MangalixirWeb.AppSettingsControllerTest do
             mangas_per_page: "24",
             reader_direction: "ltr",
             reader_page_mode: "double",
-            upload_path: "/srv/mangas"
+            upload_path: library
           }
         })
 
@@ -195,7 +202,7 @@ defmodule MangalixirWeb.AppSettingsControllerTest do
                ~s(#app_setting_reader_page_mode option[value="double"][selected])
              ) == 1
 
-      assert query_count(html, ~s(#app_setting_upload_path[value="/srv/mangas"])) == 1
+      assert query_count(html, ~s(#app_setting_upload_path[value="#{library}"])) == 1
     end
 
     test "keeps the adult options when adult mode is turned off", %{conn: conn} do

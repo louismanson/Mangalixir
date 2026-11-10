@@ -4,6 +4,7 @@ defmodule MangalixirWeb.AppSettingsController do
   import Phoenix.Component, only: [to_form: 1]
 
   alias Mangalixir.AppSettings
+  alias Mangalixir.Library
   alias Mangalixir.MangaFields
 
   def edit(conn, _params) do
@@ -30,7 +31,9 @@ defmodule MangalixirWeb.AppSettingsController do
   defp render_edit(conn, changeset) do
     render(conn, :edit,
       form: to_form(changeset),
-      catalog_tags: Enum.map(MangaFields.list_manga_fields("tag"), & &1.name)
+      catalog_tags: Enum.map(MangaFields.list_manga_fields("tag"), & &1.name),
+      library_locked: Library.locked?(),
+      library_root: Library.root()
     )
   end
 end

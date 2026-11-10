@@ -23,6 +23,8 @@ config :mangalixir, MangalixirWeb.Endpoint,
   secret_key_base: "9AtqFPS3OVG756UKSlCiHTZnYrPMRkOPoImKKwz0iShsmQ7Stg9K0UJJqqTsSCMq",
   server: false
 
+config :mangalixir, library_path: Path.join(System.tmp_dir!(), "mangalixir-test-library")
+
 # In test we don't send emails
 config :mangalixir, Mangalixir.Mailer, adapter: Swoosh.Adapters.Test
 

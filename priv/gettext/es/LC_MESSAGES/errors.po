@@ -122,3 +122,23 @@ msgstr "debe ser mayor o igual que %{number}"
 
 msgid "must be equal to %{number}"
 msgstr "debe ser igual a %{number}"
+
+## From the library folder setting
+msgid "must be an absolute path"
+msgstr "debe ser una ruta absoluta"
+
+## From the library folder setting
+msgid "must be an existing folder"
+msgstr "debe ser una carpeta existente"
+
+## From the library folder setting
+msgid "must be a folder the app can write to"
+msgstr "debe ser una carpeta en la que la app pueda escribir"
+
+## From the library folder setting
+msgid "already holds a library"
+msgstr "ya contiene una biblioteca"
+
+## From the library folder setting
+msgid "could not move the library"
+msgstr "no se pudo mover la biblioteca"

@@ -18,7 +18,7 @@ defmodule MangalixirWeb do
   """
 
   def static_paths,
-    do: ~w(assets fonts images uploads favicon.ico robots.txt site.webmanifest sw.js)
+    do: ~w(assets fonts images favicon.ico robots.txt site.webmanifest sw.js)
 
   def router do
     quote do

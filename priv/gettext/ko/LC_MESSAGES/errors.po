@@ -113,3 +113,23 @@ msgstr "%{number} 이상이어야 합니다"
 
 msgid "must be equal to %{number}"
 msgstr "%{number}와(과) 같아야 합니다"
+
+## From the library folder setting
+msgid "must be an absolute path"
+msgstr "절대 경로여야 합니다"
+
+## From the library folder setting
+msgid "must be an existing folder"
+msgstr "존재하는 폴더여야 합니다"
+
+## From the library folder setting
+msgid "must be a folder the app can write to"
+msgstr "앱이 쓸 수 있는 폴더여야 합니다"
+
+## From the library folder setting
+msgid "already holds a library"
+msgstr "이미 라이브러리가 있습니다"
+
+## From the library folder setting
+msgid "could not move the library"
+msgstr "라이브러리를 옮기지 못했습니다"

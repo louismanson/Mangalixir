@@ -1,6 +1,6 @@
 defmodule Mangalixir.Mangas.CoverUploads do
   @moduledoc """
-  Stores uploaded original series cover images as static files.
+  Stores uploaded original series cover images in the library folder.
   """
 
   @image_extensions ~w(.jpg .jpeg .png .gif .webp .avif)
@@ -31,14 +31,5 @@ defmodule Mangalixir.Mangas.CoverUploads do
     |> String.downcase()
   end
 
-  defp upload_dir do
-    Application.get_env(:mangalixir, :series_cover_upload_dir, default_upload_dir())
-  end
-
-  defp default_upload_dir do
-    :mangalixir
-    |> :code.priv_dir()
-    |> to_string()
-    |> Path.join("static/uploads/series")
-  end
+  defp upload_dir, do: Mangalixir.Library.path("series")
 end

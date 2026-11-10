@@ -23,6 +23,10 @@ end
 config :mangalixir, MangalixirWeb.Endpoint,
   http: [port: String.to_integer(System.get_env("PORT", "4000"))]
 
+# LIBRARY_PATH fixes the library folder, as a docker-compose does for the
+# volume it mounts. Without it, the admin picks the folder in the settings.
+config :mangalixir, :library_path_override, System.get_env("LIBRARY_PATH")
+
 if config_env() == :prod do
   database_url =
     System.get_env("DATABASE_URL") ||
