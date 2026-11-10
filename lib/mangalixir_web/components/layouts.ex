@@ -133,6 +133,11 @@ defmodule MangalixirWeb.Layouts do
 
   def theme_toggle(assigns)
 
+  @app_version Mix.Project.config()[:version]
+
+  # The `version` from mix.exs, read at compile time.
+  defp app_version, do: @app_version
+
   # Twice the largest rendered size, for high-density screens.
   defp avatar_pixels(:md), do: 72
   defp avatar_pixels(:lg), do: 192
