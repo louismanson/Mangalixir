@@ -3,6 +3,7 @@ defmodule Mangalixir.MangaImports do
   Helpers for importing manga metadata and page uploads from selected folders.
   """
 
+  alias Mangalixir.Library
   alias Mangalixir.MangaFields
   alias Mangalixir.Mangas
   alias Mangalixir.Mangas.Manga
@@ -556,16 +557,7 @@ defmodule Mangalixir.MangaImports do
     "/uploads/mangas/#{Path.basename(manga_dir)}/#{filename}"
   end
 
-  defp upload_dir do
-    Application.get_env(:mangalixir, :manga_upload_dir, default_upload_dir())
-  end
-
-  defp default_upload_dir do
-    :mangalixir
-    |> :code.priv_dir()
-    |> to_string()
-    |> Path.join("static/uploads/mangas")
-  end
+  defp upload_dir, do: Library.path("mangas")
 
   defp manga_upload_dir(upload_dir, manga_id) do
     Path.join(upload_dir, Integer.to_string(manga_id))

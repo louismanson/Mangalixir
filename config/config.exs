@@ -24,7 +24,9 @@ config :mangalixir,
   namespace: Mangalixir,
   ecto_repos: [Mangalixir.Repo],
   generators: [timestamp_type: :utc_datetime],
-  upload_max_bytes: 2_000_000_000
+  upload_max_bytes: 2_000_000_000,
+  # The library folder until the admin saves another upload path.
+  library_path: "/library"
 
 config :gettext, :default_locale, "en"
 

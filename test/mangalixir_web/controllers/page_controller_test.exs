@@ -7,17 +7,16 @@ defmodule MangalixirWeb.PageControllerTest do
   import Mangalixir.AccountsFixtures
 
   setup do
-    upload_dir =
+    library_dir =
       System.tmp_dir!()
-      |> Path.join("mangalixir-test-uploads-#{System.unique_integer([:positive])}")
+      |> Path.join("mangalixir-test-library-#{System.unique_integer([:positive])}")
 
-    Application.put_env(:mangalixir, :manga_upload_dir, upload_dir)
-    Application.put_env(:mangalixir, :series_cover_upload_dir, Path.join(upload_dir, "series"))
+    default_library_path = Application.fetch_env!(:mangalixir, :library_path)
+    Application.put_env(:mangalixir, :library_path, library_dir)
 
     on_exit(fn ->
-      Application.delete_env(:mangalixir, :manga_upload_dir)
-      Application.delete_env(:mangalixir, :series_cover_upload_dir)
-      File.rm_rf!(upload_dir)
+      Application.put_env(:mangalixir, :library_path, default_library_path)
+      File.rm_rf!(library_dir)
     end)
 
     {:ok, admin_conn: log_in_user(Phoenix.ConnTest.build_conn(), admin_user_fixture())}
@@ -1043,6 +1042,19 @@ defmodule MangalixirWeb.PageControllerTest do
     assert manga.finished == true
   end
 
+  test "GET /uploads serves the imported pages from the library folder", %{admin_conn: conn} do
+    conn =
+      post(conn, ~p"/admin/mangas", %{
+        "manga" => %{"title" => "Neon Tide", "page_files" => [page_upload_fixture("01.png")]}
+      })
+
+    assert redirected_to(conn) == ~p"/admin"
+    assert [%{files: [page_path]} = manga] = Mangas.list_mangas()
+
+    assert File.exists?(Path.join([Mangalixir.Library.path("mangas"), "#{manga.id}", "0001.png"]))
+    assert build_conn() |> get(page_path) |> response(200) == "image"
+  end
+
   test "POST /admin/mangas infers title and artist field from structured folder names", %{
     admin_conn: conn
   } do
@@ -1463,10 +1475,13 @@ defmodule MangalixirWeb.PageControllerTest do
 
     assert String.ends_with?(stored_name, ".png")
 
-    assert :mangalixir
-           |> Application.fetch_env!(:series_cover_upload_dir)
+    assert "series"
+           |> Mangalixir.Library.path()
            |> Path.join(stored_name)
            |> File.read!() == "image"
+
+    assert conn |> recycle() |> get("/uploads/series/#{stored_name}") |> response(200) ==
+             "image"
   end
 
   test "POST /admin/original-series rejects non image covers", %{admin_conn: conn} do

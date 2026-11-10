@@ -201,12 +201,18 @@
       >
         <.input
           field={@form[:upload_path]}
+          value={if(@library_locked, do: @library_root, else: @form[:upload_path].value)}
           label={gettext("Upload path")}
           maxlength="255"
           autocomplete="off"
           spellcheck="false"
+          aria-describedby="library-folder-hint"
+          readonly={@library_locked}
           required
         />
+        <p id="library-folder-hint" class="-mt-4 text-sm text-fg-soft">
+          {library_folder_hint(@library_locked)}
+        </p>
       </.settings_section>
 
       <div class="mt-4 flex justify-end">

@@ -10,6 +10,9 @@ config :mangalixir, Mangalixir.Repo,
   show_sensitive_data_on_connection_error: true,
   pool_size: 10
 
+# Keeps the library imported before it could live in another folder.
+config :mangalixir, library_path: Path.expand("../priv/static/uploads", __DIR__)
+
 # For development, we disable any cache and enable
 # debugging and code reloading.
 #

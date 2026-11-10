@@ -15,6 +15,12 @@ defmodule MangalixirWeb.Endpoint do
     websocket: [connect_info: [session: @session_options]],
     longpoll: [connect_info: [session: @session_options]]
 
+  # The manga pages and series covers, from the library folder, wherever it is.
+  plug Plug.Static,
+    at: "/uploads",
+    from: {Mangalixir.Library, :root, []},
+    gzip: false
+
   # Serve at "/" the static files from "priv/static" directory.
   #
   # When code reloading is disabled (e.g., in production),
