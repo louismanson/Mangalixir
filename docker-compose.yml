@@ -1,0 +1,44 @@
+services:
+  app:
+    image: louismanson/mangalixir:latest
+    restart: unless-stopped
+    container_name: Mangalixir
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "4000:4000"
+    environment:
+      # The admin created on the first start. After that these two are not
+      # read again: change the password in the app.
+      MANGALIXIR_ADMIN_EMAIL: admin@example.com
+      MANGALIXIR_ADMIN_PASSWORD: change-me-please
+
+      DATABASE_URL: ecto://mangalixir:mangalixir@db/mangalixir
+
+      # The owner of the library folder on the host (run `id` on the NAS).
+      PUID: "1000"
+      PGID: "1000"
+
+      # With a domain behind a reverse proxy with HTTPS:
+      # PHX_HOST: mangas.example.com
+    volumes:
+      # The manga library: pages under mangas/, series covers under series/.
+      - ./mangas:/library
+      # The secret key generated on the first start.
+      - ./data:/app/data
+
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: mangalixir
+      POSTGRES_PASSWORD: mangalixir
+      POSTGRES_DB: mangalixir
+    volumes:
+      - ./postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mangalixir -d mangalixir"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
