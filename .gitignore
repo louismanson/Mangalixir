@@ -44,3 +44,8 @@ npm-debug.log
 .taste-skill/
 
 /docs/
+
+# docker-compose.yml data when run from the repo
+/mangas/
+/data/
+/postgres/

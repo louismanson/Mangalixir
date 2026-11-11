@@ -8,15 +8,24 @@ import Config
 config :mangalixir, MangalixirWeb.Endpoint,
   cache_static_manifest: "priv/static/cache_manifest.json"
 
-# Force using SSL in production. This also sets the "strict-security-transport" header,
-# known as HSTS. If you have a health check endpoint, you may want to exclude it below.
+# FORCE_SSL=true at build time redirects every request to HTTPS and sets the
+# HSTS header. It's off by default: on a NAS the app is reached over plain HTTP
+# on the local network, and a reverse proxy in front takes care of HTTPS.
 # Note `:force_ssl` is required to be set at compile-time.
-config :mangalixir, MangalixirWeb.Endpoint,
-  force_ssl: [rewrite_on: [:x_forwarded_proto]],
-  exclude: [
-    # paths: ["/health"],
-    hosts: ["localhost", "127.0.0.1"]
-  ]
+case System.get_env("FORCE_SSL") do
+  force_ssl when force_ssl in ~w(true 1) ->
+    config :mangalixir, MangalixirWeb.Endpoint,
+      force_ssl: [
+        rewrite_on: [:x_forwarded_proto],
+        exclude: [
+          # paths: ["/health"],
+          hosts: ["localhost", "127.0.0.1"]
+        ]
+      ]
+
+  _plain_http ->
+    :ok
+end
 
 # Configure Swoosh API Client
 config :swoosh, api_client: Swoosh.ApiClient.Req

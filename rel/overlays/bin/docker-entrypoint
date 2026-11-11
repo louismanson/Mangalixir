@@ -1,0 +1,20 @@
+#!/bin/sh
+set -eu
+
+# Started as root: hand DATA_DIR to PUID:PGID and run the app as that user, so
+# the files it writes to the library belong to the NAS user that owns it.
+# Started with `user:` in the compose file: run as that user as it is.
+if [ "$(id -u)" = "0" ]; then
+  mkdir -p "$DATA_DIR"
+  chown -R "$PUID:$PGID" "$DATA_DIR"
+
+  # Docker creates a missing host folder as root, which the app couldn't write
+  # to. A library folder that already belongs to someone is left as it is.
+  if [ -d "$LIBRARY_PATH" ] && [ "$(stat -c %u "$LIBRARY_PATH")" = "0" ]; then
+    chown "$PUID:$PGID" "$LIBRARY_PATH"
+  fi
+
+  exec setpriv --reuid="$PUID" --regid="$PGID" --clear-groups "$@"
+fi
+
+exec "$@"
