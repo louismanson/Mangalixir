@@ -169,8 +169,17 @@ defmodule Mangalixir.MetadataProvidersTest do
       {:ok, series, :created} =
         Mangas.get_or_create_original_series(%{name: "Naruto"}, %{metadata_status: "pending"})
 
+      {:ok, chapter} =
+        Mangas.create_manga(%{
+          title: "Naruto 1",
+          original_series_id: series.id,
+          chapter_number: 1
+        })
+
       MetadataProviders.run_fetch(:series, series.id)
       series = Repo.get!(OriginalSeries, series.id)
+
+      assert Repo.get!(Manga, chapter.id).artists == ["masashi_kishimoto"]
 
       assert series.metadata_status == "matched"
       assert series.metadata_provider == "anilist"

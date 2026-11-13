@@ -6,6 +6,64 @@ defmodule Mangalixir.MangasTest do
   alias Mangalixir.Mangas.Manga
   alias Mangalixir.Mangas.OriginalSeries
 
+  describe "update_original_series/2" do
+    test "credits the chapters to the new author and renames the default titles" do
+      {:ok, series} = Mangas.create_original_series(%{name: "Naruto", author: "Someone"})
+      {:ok, other} = Mangas.create_original_series(%{name: "Bleach", author: "Tite Kubo"})
+
+      {:ok, default_title} =
+        Mangas.create_manga(%{
+          title: "Naruto 1",
+          original_series_id: series.id,
+          chapter_number: 1
+        })
+
+      {:ok, typed_title} =
+        Mangas.create_manga(%{
+          title: "The Test",
+          original_series_id: series.id,
+          chapter_number: 2
+        })
+
+      {:ok, other_chapter} =
+        Mangas.create_manga(%{title: "Bleach 1", original_series_id: other.id, chapter_number: 1})
+
+      assert {:ok, %OriginalSeries{}} =
+               Mangas.update_original_series(series, %{
+                 display_title: "NARUTO",
+                 author: "Masashi Kishimoto"
+               })
+
+      assert %Manga{title: "NARUTO 1", artists: ["masashi_kishimoto"]} =
+               Repo.get!(Manga, default_title.id)
+
+      assert %Manga{title: "The Test", artists: ["masashi_kishimoto"]} =
+               Repo.get!(Manga, typed_title.id)
+
+      assert %Manga{title: "Bleach 1", artists: ["tite_kubo"]} =
+               Repo.get!(Manga, other_chapter.id)
+    end
+
+    test "leaves the chapters alone when the series doesn't save" do
+      {:ok, series} = Mangas.create_original_series(%{name: "Naruto", author: "Someone"})
+
+      {:ok, chapter} =
+        Mangas.create_manga(%{
+          title: "Naruto 1",
+          original_series_id: series.id,
+          chapter_number: 1
+        })
+
+      assert {:error, %Ecto.Changeset{}} =
+               Mangas.update_original_series(series, %{
+                 author: "Masashi Kishimoto",
+                 status: "lost"
+               })
+
+      assert %Manga{title: "Naruto 1", artists: ["someone"]} = Repo.get!(Manga, chapter.id)
+    end
+  end
+
   describe "mangas" do
     @valid_attrs %{
       title: "Dawn Runner",
