@@ -70,31 +70,46 @@ defmodule Mangalixir.Mangas do
     |> Repo.all()
   end
 
-  def create_original_series(attrs \\ %{}) do
+  def create_original_series(attrs \\ %{}, metadata \\ %{}) do
     %OriginalSeries{}
     |> OriginalSeries.changeset(attrs)
+    |> OriginalSeries.metadata_changeset(metadata)
     |> Ecto.Changeset.prepare_changes(&store_original_series_cover/1)
     |> Repo.insert()
   end
 
   @doc """
-  The original series named `attrs.name`, created with `attrs` when there is
-  none. Two callers creating the same series at once both get it.
+  The original series named `attrs.name`, created with `attrs` and the
+  `metadata` attrs of `OriginalSeries.metadata_changeset/2` when there is none.
+  Returns `{:ok, series, :created}` or `{:ok, series, :found}`. Two callers
+  creating the same series at once both get it.
   """
-  def get_or_create_original_series(%{name: name} = attrs) when is_binary(name) do
+  def get_or_create_original_series(%{name: name} = attrs, metadata \\ %{})
+      when is_binary(name) do
     case get_original_series_by_name(name) do
-      nil -> attrs |> create_original_series() |> created_or_existing_series(name)
-      %OriginalSeries{} = original_series -> {:ok, original_series}
+      nil -> attrs |> create_original_series(metadata) |> created_or_existing_series(name)
+      %OriginalSeries{} = original_series -> {:ok, original_series, :found}
     end
   end
 
-  defp created_or_existing_series({:ok, original_series}, _name), do: {:ok, original_series}
+  defp created_or_existing_series({:ok, original_series}, _name),
+    do: {:ok, original_series, :created}
 
   defp created_or_existing_series({:error, changeset}, name) do
     case get_original_series_by_name(name) do
       nil -> {:error, changeset}
-      %OriginalSeries{} = original_series -> {:ok, original_series}
+      %OriginalSeries{} = original_series -> {:ok, original_series, :found}
     end
+  end
+
+  @doc """
+  Sets the external metadata provider of a series and the state of its
+  search, see `OriginalSeries.metadata_changeset/2`.
+  """
+  def update_original_series_metadata(%OriginalSeries{} = original_series, attrs) do
+    original_series
+    |> OriginalSeries.metadata_changeset(attrs)
+    |> Repo.update()
   end
 
   def update_original_series(%OriginalSeries{} = original_series, attrs) do
@@ -447,7 +462,9 @@ defmodule Mangalixir.Mangas do
       id: manga.id,
       source_path: manga.source_path,
       content_signature: manga.content_signature,
-      files: manga.files
+      files: manga.files,
+      original_series_id: manga.original_series_id,
+      language: manga.language
     })
     |> Repo.all()
     |> Enum.map(&Map.put(&1, :source_path, Manga.source_path(struct(Manga, &1))))

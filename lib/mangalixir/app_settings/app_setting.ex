@@ -17,7 +17,8 @@ defmodule Mangalixir.AppSettings.AppSetting do
   @fields ~w(adult_mode adult_logo show_adult_alert adult_alert_fallback_url blacklisted_tags default_language
              default_theme public_library show_continue_reading show_series show_parodies mangas_per_page
              reader_direction reader_page_mode upload_path library_scan_enabled
-             library_scan_interval_minutes)a
+             library_scan_interval_minutes metadata_fetch_enabled metadata_providers)a
+  @metadata_providers ~w(ehentai nhentai anilist mangadex bangumi)
 
   @primary_key {:id, :integer, autogenerate: false, default: 1}
   @timestamps_opts [type: :utc_datetime]
@@ -44,6 +45,9 @@ defmodule Mangalixir.AppSettings.AppSetting do
     # How often the app looks for folders dropped in the library.
     field :library_scan_enabled, :boolean, default: true
     field :library_scan_interval_minutes, :integer, default: 60
+    # Whether the app looks up the metadata of scanned folders, and where.
+    field :metadata_fetch_enabled, :boolean, default: true
+    field :metadata_providers, {:array, :string}, default: @metadata_providers
 
     timestamps()
   end
@@ -52,12 +56,15 @@ defmodule Mangalixir.AppSettings.AppSetting do
   def themes, do: @themes
   def reader_directions, do: @reader_directions
   def reader_page_modes, do: @reader_page_modes
+  def metadata_providers, do: @metadata_providers
 
   def changeset(app_setting, attrs) do
     app_setting
     # Without `empty_values: []`, a blank field would silently go back to its default.
     |> cast(attrs, @fields, empty_values: [])
     |> update_change(:blacklisted_tags, &normalize_tags/1)
+    |> update_change(:metadata_providers, &Enum.reject(&1, fn name -> name == "" end))
+    |> validate_subset(:metadata_providers, @metadata_providers)
     |> update_change(:upload_path, &normalize_path/1)
     |> update_change(:adult_alert_fallback_url, &normalize_url/1)
     |> validate_required(@fields)

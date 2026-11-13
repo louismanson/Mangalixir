@@ -30,6 +30,7 @@ defmodule Mangalixir.LibraryScan do
   alias Mangalixir.Mangas
   alias Mangalixir.Mangas.Manga
   alias Mangalixir.Mangas.OriginalSeries
+  alias Mangalixir.MetadataProviders
   alias Mangalixir.Repo
   alias Mangalixir.Workers.ImportFolderWorker
   alias Mangalixir.Workers.LibraryScanWorker
@@ -80,12 +81,6 @@ defmodule Mangalixir.LibraryScan do
     Scan
     |> where([scan], scan.status == "running" and scan.updated_at < ^stale_before)
     |> Repo.update_all(set: [status: "failed", finished_at: now(), updated_at: now()])
-  end
-
-  def get_running_scan do
-    Scan
-    |> where([scan], scan.status == "running")
-    |> Repo.one()
   end
 
   def get_latest_scan do
@@ -261,7 +256,7 @@ defmodule Mangalixir.LibraryScan do
   ## Reconciling
 
   @doc """
-  Brings the mangas in step with `folders`, as returned by `discover/1`:
+  Brings the mangas in step with `folders`, as returned by `discover/0`:
   follows moved folders, refreshes changed pages and deletes the mangas whose
   folder is gone. Returns the paths of the new folders, still to import.
   """
@@ -298,7 +293,7 @@ defmodule Mangalixir.LibraryScan do
 
   defp follow_moved_folders(new, missing) do
     new
-    |> Enum.map(&Map.put(&1, :signature, Library.content_signature(&1.path)))
+    |> Enum.map(&Map.put(&1, :signature, Library.content_signature(&1.path, &1.page_files)))
     |> Enum.reduce({0, [], missing}, &follow_moved_folder/2)
     |> then(fn {moved, new, missing} -> {moved, Enum.reverse(new), missing} end)
   end
@@ -312,23 +307,21 @@ defmodule Mangalixir.LibraryScan do
         {moved, [folder | new], missing}
 
       source ->
-        move_manga(source.id, folder)
+        move_manga(source, folder)
         {moved + 1, new, List.delete(missing, source)}
     end
   end
 
-  defp move_manga(manga_id, folder) do
-    manga = Repo.get!(Manga, manga_id)
-
+  defp move_manga(source, folder) do
     Manga
-    |> where([manga], manga.id == ^manga_id)
+    |> where([manga], manga.id == ^source.id)
     |> Repo.update_all(
       set:
         [
           source_path: folder.path,
           files: Library.page_urls(folder.path, folder.page_files),
           updated_at: now()
-        ] ++ moved_series_fields(Path.dirname(folder.path), folder.path, manga)
+        ] ++ moved_series_fields(Path.dirname(folder.path), folder.path, source)
     )
   end
 
@@ -336,23 +329,23 @@ defmodule Mangalixir.LibraryScan do
   # series. Moved to the library root, the manga keeps its series.
   defp moved_series_fields(".", _path, _manga), do: []
 
-  defp moved_series_fields(parent, path, manga) do
+  defp moved_series_fields(parent, path, source) do
     parent
     |> folder_series()
-    |> series_fields(path, manga)
+    |> series_fields(path, source)
   end
 
-  defp series_fields({nil, _warnings}, _path, _manga), do: []
-  defp series_fields({%{id: id}, _warnings}, _path, %Manga{original_series_id: id}), do: []
+  defp series_fields({nil, _warnings}, _path, _source), do: []
+  defp series_fields({%{id: id}, _warnings}, _path, %{original_series_id: id}), do: []
 
-  defp series_fields({original_series, _warnings}, path, manga) do
+  defp series_fields({original_series, _warnings}, path, source) do
     [
       original_series_id: original_series.id,
       chapter_number:
         path
         |> Path.basename()
         |> Metadata.parse_series_chapter_number(OriginalSeries.title_names(original_series))
-        |> free_chapter_number(original_series.id, manga.language)
+        |> free_chapter_number(original_series.id, source.language)
     ]
   end
 
@@ -392,7 +385,7 @@ defmodule Mangalixir.LibraryScan do
 
   defp refresh_known_folder(folder, source) do
     files = Library.page_urls(folder.path, folder.page_files)
-    signature = Library.content_signature(folder.path)
+    signature = Library.content_signature(folder.path, folder.page_files)
 
     refresh_pages(
       {files == source.files, signature == source.content_signature},
@@ -473,9 +466,11 @@ defmodule Mangalixir.LibraryScan do
     |> MangaImports.normalize_params(Library.page_urls(path, page_files))
     |> Mangas.create_manga(%{
       source_path: path,
-      content_signature: Library.content_signature(path),
-      metadata_provider: metadata_provider(info_text)
+      content_signature: Library.content_signature(path, page_files),
+      metadata_provider: metadata_provider(info_text),
+      metadata_status: metadata_status(info_text, original_series)
     })
+    |> tap(&fetch_metadata/1)
     |> created_manga(metadata[:id])
     |> add_warnings(series_warnings)
   end
@@ -497,16 +492,13 @@ defmodule Mangalixir.LibraryScan do
     do: metadata
 
   defp put_series_chapter_number(metadata, original_series, folder_name) do
-    metadata[:title]
-    |> Metadata.parse_chapter_number()
-    |> chapter_number_or(folder_name, OriginalSeries.title_names(original_series))
+    (Metadata.parse_chapter_number(metadata[:title]) ||
+       Metadata.parse_series_chapter_number(
+         folder_name,
+         OriginalSeries.title_names(original_series)
+       ))
     |> put_chapter_number(metadata)
   end
-
-  defp chapter_number_or(nil, folder_name, series_names),
-    do: Metadata.parse_series_chapter_number(folder_name, series_names)
-
-  defp chapter_number_or(chapter_number, _folder_name, _series_names), do: chapter_number
 
   defp put_chapter_number(nil, metadata), do: metadata
 
@@ -515,6 +507,16 @@ defmodule Mangalixir.LibraryScan do
 
   defp metadata_provider(nil), do: "folder"
   defp metadata_provider(_info_text), do: "info_txt"
+
+  # Only a manga with nothing but its folder name gets its metadata looked up.
+  # A chapter gets the metadata of its series instead.
+  defp metadata_status(nil = _info_text, nil = _original_series), do: "pending"
+  defp metadata_status(_info_text, _original_series), do: nil
+
+  defp fetch_metadata({:ok, %Manga{metadata_status: "pending", id: id}}),
+    do: MetadataProviders.enqueue_fetch(:manga, id)
+
+  defp fetch_metadata(_created), do: :ok
 
   defp created_manga({:ok, manga}, requested_id),
     do: {:ok, manga, id_warnings(manga, requested_id)}
@@ -526,8 +528,8 @@ defmodule Mangalixir.LibraryScan do
   defp id_warnings(%Manga{id: id}, id), do: []
 
   defp id_warnings(%Manga{id: id}, requested_id) do
-    requested_id
-    |> then(&Repo.get(Manga, &1))
+    Manga
+    |> Repo.get(requested_id)
     |> id_taken_message(requested_id, id)
     |> List.wrap()
   end
@@ -548,9 +550,8 @@ defmodule Mangalixir.LibraryScan do
     |> Enum.map_join("; ", fn {field, messages} -> "#{field} #{Enum.join(messages, ", ")}" end)
   end
 
-  # The parent folder of a chapter folder is its series, created on the
-  # first chapter: `Naruto/Chapter 1` is chapter 1 of Naruto. A parent named
-  # like `[Author] Title` names the series and credits its author.
+  # The parent folder of a chapter is its series, created with the first
+  # chapter. A parent named like `[Author] Title` also credits the author.
   defp parent_original_series(path) do
     path
     |> Path.dirname()
@@ -562,11 +563,16 @@ defmodule Mangalixir.LibraryScan do
   defp folder_series(parent) do
     parent
     |> series_attrs()
-    |> Mangas.get_or_create_original_series()
+    |> Mangas.get_or_create_original_series(%{metadata_status: "pending"})
     |> folder_series_result(parent)
   end
 
-  defp folder_series_result({:ok, original_series}, _parent), do: {original_series, []}
+  defp folder_series_result({:ok, original_series, :created}, _parent) do
+    MetadataProviders.enqueue_fetch(:series, original_series.id)
+    {original_series, []}
+  end
+
+  defp folder_series_result({:ok, original_series, :found}, _parent), do: {original_series, []}
 
   defp folder_series_result({:error, changeset}, parent),
     do: {nil, ["the folder #{parent} could not become a series: #{changeset_message(changeset)}"]}
@@ -674,8 +680,8 @@ defmodule Mangalixir.LibraryScan do
     |> where([scan], scan.id == ^scan_id and scan.status == "running" and scan.pending <= 0)
     |> Repo.update_all(set: [status: "completed", finished_at: now(), updated_at: now()])
 
-    scan_id
-    |> then(&Repo.get(Scan, &1))
+    Scan
+    |> Repo.get(scan_id)
     |> broadcast()
 
     :ok

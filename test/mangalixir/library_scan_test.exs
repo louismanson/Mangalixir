@@ -252,6 +252,23 @@ defmodule Mangalixir.LibraryScanTest do
       assert moved.chapter_number == nil
     end
 
+    test "looks up the metadata of folders without an info.txt and of new series", %{
+      library: library
+    } do
+      put_pages(library, "Neon Tide", ["01.png"])
+      dir = put_pages(library, "Sea Glass", ["01.png"])
+      File.write!(Path.join(dir, "info.txt"), "Title: Sea Glass")
+      put_pages(library, "Naruto/Chapter 1", ["01.png"])
+
+      scan!()
+
+      # The jobs run inline in the tests, where every provider is unavailable.
+      assert manga_at!("Neon Tide").metadata_status == "unavailable"
+      assert manga_at!("Sea Glass").metadata_status == nil
+      assert manga_at!("Naruto/Chapter 1").metadata_status == nil
+      assert Mangas.get_original_series_by_name("Naruto").metadata_status == "unavailable"
+    end
+
     test "leaves out the series covers and the upload folders of the app", %{library: library} do
       put_pages(library, "series", ["cover.png"])
       put_pages(library, "mangas/999", ["0001.png"])

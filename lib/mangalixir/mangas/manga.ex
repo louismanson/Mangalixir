@@ -33,6 +33,8 @@ defmodule Mangalixir.Mangas.Manga do
     field :content_signature, :string
     field :metadata_provider, :string
     field :metadata_provider_id, :string
+    field :metadata_status, :string
+    field :metadata_checked_at, :utc_datetime
 
     # Set only when this manga is an official chapter of an original series.
     belongs_to :original_series, OriginalSeries
@@ -81,9 +83,22 @@ defmodule Mangalixir.Mangas.Manga do
   """
   def source_changeset(manga, attrs) do
     manga
-    |> cast(attrs, [:source_path, :content_signature, :metadata_provider, :metadata_provider_id])
+    |> cast(attrs, [
+      :source_path,
+      :content_signature,
+      :metadata_provider,
+      :metadata_provider_id,
+      :metadata_status,
+      :metadata_checked_at
+    ])
+    |> validate_inclusion(:metadata_status, metadata_statuses())
     |> unique_constraint(:source_path)
   end
+
+  @doc """
+  The states of the search for external metadata.
+  """
+  def metadata_statuses, do: ~w(pending matched unmatched unavailable)
 
   @doc """
   The folder of the pages, relative to the library root. Mangas saved before
