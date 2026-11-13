@@ -27,6 +27,13 @@ defmodule Mangalixir.Mangas.Manga do
     field :title, :string
     field :type, :string
 
+    # Where the pages live, relative to the library root, and a fingerprint of
+    # them. The app sets these itself, so `changeset/2` never casts them.
+    field :source_path, :string
+    field :content_signature, :string
+    field :metadata_provider, :string
+    field :metadata_provider_id, :string
+
     # Set only when this manga is an official chapter of an original series.
     belongs_to :original_series, OriginalSeries
 
@@ -67,6 +74,29 @@ defmodule Mangalixir.Mangas.Manga do
       message: "already exists for this series and language"
     )
   end
+
+  @doc """
+  Sets the fields the app tracks about the folder of the pages. Only internal
+  callers use it, never the params of a request.
+  """
+  def source_changeset(manga, attrs) do
+    manga
+    |> cast(attrs, [:source_path, :content_signature, :metadata_provider, :metadata_provider_id])
+    |> unique_constraint(:source_path)
+  end
+
+  @doc """
+  The folder of the pages, relative to the library root. Mangas saved before
+  the app tracked it keep their pages in `mangas/<id>`.
+  """
+  def source_path(%__MODULE__{source_path: path}) when is_binary(path), do: path
+  def source_path(%__MODULE__{id: id}), do: "mangas/#{id}"
+
+  @doc """
+  True when the pages live in a folder the admin dropped in the library, and
+  not in one the app made for an upload.
+  """
+  def scanned?(%__MODULE__{id: id} = manga), do: source_path(manga) != "mangas/#{id}"
 
   @doc """
   Removes the original series name from `series`, so an official chapter is

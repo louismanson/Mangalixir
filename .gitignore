@@ -49,3 +49,4 @@ npm-debug.log
 /mangas/
 /data/
 /postgres/
+/redis/

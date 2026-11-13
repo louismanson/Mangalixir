@@ -70,6 +70,14 @@ defmodule MangalixirWeb.Router do
     delete "/mangas/:id", PageController, :delete_manga
     get "/settings", AppSettingsController, :edit
     put "/settings", AppSettingsController, :update
+
+    # The admin LiveViews. The pipeline checks the page request and the hooks
+    # check again when the socket connects.
+    live_session :admin,
+      on_mount: [{MangalixirWeb.UserAuth, :require_admin}, MangalixirWeb.LiveLayoutAssigns],
+      session: {MangalixirWeb.Locale, :live_session, []} do
+      live "/library", LibraryScanLive, :index
+    end
   end
 
   # Other scopes may use custom stacks.

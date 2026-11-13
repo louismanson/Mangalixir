@@ -9,6 +9,7 @@ defmodule Mangalixir.Library do
   the settings.
   """
   alias Mangalixir.AppSettings
+  alias Mangalixir.MangaImports.Metadata
 
   @sections ~w(mangas series)
 
@@ -31,6 +32,127 @@ defmodule Mangalixir.Library do
   end
 
   def path(section) when section in @sections, do: Path.join(root(), section)
+
+  @doc """
+  The sections the app keeps in the library. Any other folder in it holds
+  mangas the admin dropped there.
+  """
+  def sections, do: @sections
+
+  @doc """
+  The absolute path of a folder given relative to the library root. Returns
+  `:error` for a path that would leave the library.
+  """
+  def absolute_path(relative_path) when is_binary(relative_path) do
+    relative_path
+    |> Path.safe_relative()
+    |> absolute_path_in(root())
+  end
+
+  defp absolute_path_in({:ok, ""}, _root), do: :error
+  defp absolute_path_in({:ok, relative_path}, root), do: {:ok, Path.join(root, relative_path)}
+  defp absolute_path_in(:error, _root), do: :error
+
+  @doc """
+  The page files directly inside a library folder, in reading order.
+  """
+  def page_files(relative_path) do
+    relative_path
+    |> absolute_path()
+    |> list_page_files()
+  end
+
+  # sobelow_skip ["Traversal"]
+  defp list_page_files({:ok, folder}) do
+    folder
+    |> File.ls()
+    |> page_file_names(folder)
+  end
+
+  defp list_page_files(:error), do: []
+
+  defp page_file_names({:ok, names}, folder) do
+    names
+    |> Enum.filter(&(Metadata.image_file?(&1) and File.regular?(Path.join(folder, &1))))
+    |> Enum.sort_by(&String.downcase/1)
+  end
+
+  defp page_file_names({:error, _reason}, _folder), do: []
+
+  @doc """
+  The URLs the library serves the pages of a folder at.
+  """
+  def page_urls(relative_path, page_files) do
+    base = public_path(relative_path)
+
+    Enum.map(page_files, &(base <> "/" <> encode_segment(&1)))
+  end
+
+  defp public_path(relative_path) do
+    relative_path
+    |> Path.split()
+    |> Enum.map_join("/", &encode_segment/1)
+    |> then(&("/uploads/" <> &1))
+  end
+
+  defp encode_segment(segment), do: URI.encode(segment, &URI.char_unreserved?/1)
+
+  @doc """
+  True when the library can serve the files of a folder: `Plug.Static`
+  refuses path segments with `:` or `\\`.
+  """
+  def servable_path?(relative_path) do
+    relative_path
+    |> Path.split()
+    |> Enum.all?(&(not String.contains?(&1, [":", "\\", "\0"])))
+  end
+
+  @doc """
+  A fingerprint of the pages of a folder, made of the name and size of each
+  one. A folder that was moved or renamed keeps it, so the library scan can
+  tell it apart from a new manga. It is nil for a folder without pages.
+  """
+  def content_signature(relative_path) do
+    relative_path
+    |> absolute_path()
+    |> signature(page_files(relative_path))
+  end
+
+  defp signature(_folder, []), do: nil
+
+  # sobelow_skip ["Traversal"]
+  defp signature({:ok, folder}, page_files) do
+    page_files
+    |> Enum.map_join("\n", &"#{&1}:#{file_size(Path.join(folder, &1))}")
+    |> then(&:crypto.hash(:sha256, &1))
+    |> Base.encode16(case: :lower)
+  end
+
+  defp file_size(path) do
+    case File.stat(path) do
+      {:ok, %File.Stat{size: size}} -> size
+      {:error, _reason} -> 0
+    end
+  end
+
+  @doc """
+  Deletes a folder of the library, given relative to the library root.
+  """
+  # sobelow_skip ["Traversal"]
+  def remove_folder(relative_path) do
+    case absolute_path(relative_path) do
+      {:ok, folder} -> remove_existing_folder(folder)
+      :error -> {:error, :invalid_path}
+    end
+  end
+
+  # sobelow_skip ["Traversal"]
+  defp remove_existing_folder(folder) do
+    case File.rm_rf(folder) do
+      {:ok, _removed} -> :ok
+      {:error, reason, _file} -> {:error, reason}
+    end
+  end
 
   @doc """
   Checks the app can keep the library in `path`.
@@ -59,14 +181,19 @@ defmodule Mangalixir.Library do
 
   defp move_library(root, root), do: :ok
 
+  # Besides its sections, the library holds the manga folders the admin
+  # dropped in it, so every entry moves.
   defp move_library(from, to) do
-    sections = Enum.filter(@sections, &File.dir?(Path.join(from, &1)))
+    sections = library_entries(File.ls(from))
 
     case Enum.any?(sections, &taken?(Path.join(to, &1))) do
       true -> {:error, "already holds a library"}
       false -> move_sections(sections, from, to)
     end
   end
+
+  defp library_entries({:ok, entries}), do: Enum.sort(entries)
+  defp library_entries({:error, _reason}), do: []
 
   defp taken?(folder), do: File.exists?(folder) and File.ls(folder) != {:ok, []}
 

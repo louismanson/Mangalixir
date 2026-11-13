@@ -32,8 +32,8 @@ requires an admin account.
 The `louismanson/mangalixir` image is on Docker Hub for `linux/amd64` and
 `linux/arm64`, so it runs on NAS boxes (UGREEN, Synology, QNAP, TrueNAS), mini
 PCs, Raspberry Pi and any computer with Docker. All you need is
-[`docker-compose.yml`](docker-compose.yml), which runs the app and its Postgres
-database:
+[`docker-compose.yml`](docker-compose.yml), which runs the app, its Postgres
+database and the Redis that queues its background jobs:
 
 1. Copy `docker-compose.yml` to a folder on the server, such as
    `/volume1/docker/mangalixir` on a NAS.
@@ -61,6 +61,7 @@ updates:
 | ----------- | ----------------------------------------------------- |
 | `mangas/`   | The library: `mangas/` (pages) and `series/` (covers) |
 | `postgres/` | The database                                          |
+| `redis/`    | The queue of the background jobs                      |
 | `data/`     | The secret key generated on the first start           |
 
 To update:
@@ -77,6 +78,7 @@ docker compose pull && docker compose up -d
 | `PHX_HOST`        | unset   | The domain, when the app is behind a reverse proxy with HTTPS (`mangas.example.com`). Without it, the app answers on any address of the server. |
 | `PHX_SCHEME`      | `https` with `PHX_HOST`, else `http` | The scheme of the links the app builds. |
 | `PUID` / `PGID`   | `1000`  | The user the app runs as, which owns the files it writes to the library. |
+| `REDIS_URL`       | `redis://127.0.0.1:6379` | The Redis of the background jobs (`redis://:password@host:6379`). |
 | `SECRET_KEY_BASE` | generated in `data/` | Signs the sessions. Set it to manage it yourself. |
 
 There is no mail service. The login links and email-change links the app would
@@ -99,7 +101,7 @@ The folder name fills in what it can:
 | ---------------------------- | ---------------------------------- |
 | `[Artist] Title (12345)`     | Artist, title and id               |
 | `[Artist] Title`             | Artist and title                   |
-| `Chapter 5`, `Capítulo 5`, `Ch. 5`, `5` | Chapter number, when you import into an original series |
+| `Chapter 5`, `Capítulo 5`, `Ch. 5`, `c005`, `#5`, `Ep 5`, `第5話`, `Vol 5`, `5` | Chapter number, when you import into an original series |
 | Anything else                | Title                              |
 
 An `info.txt` inside the folder adds the rest, one `Key: value` per line. Lists
@@ -140,14 +142,37 @@ a folder from the host there. The settings then show the folder but can't
 change it.
 
 Without `LIBRARY_PATH`, an admin types the absolute path of a folder on the
-server in Settings → Storage. Saving another folder moves `mangas/` and
-`series/` there, and a folder that already has them is refused. In development
-the folder starts at `priv/static/uploads`.
+server in Settings → Storage. Saving another folder moves everything in the
+library there, and a folder that already has `mangas/` or `series/` is refused.
+In development the folder starts at `priv/static/uploads`.
+
+### Library scan
+
+Manga folders dropped in the library folder are added without an upload, and
+their pages are read from where they are. Admin → Library scan starts a scan,
+and Settings → Library scan runs one every hour (or the interval you pick).
+The scan runs as background jobs on Exq, so the app needs Redis.
+
+* A folder with images is a manga, read like an import: folder name and `info.txt`.
+* A folder of chapter folders is an original series, created when missing:
+  `Naruto/Chapter 1` is chapter 1 of Naruto. Besides the chapter names above,
+  a chapter takes the last number of its folder name (`Naruto 001`), or the
+  `Chapter:` of its `info.txt`. An image next to the chapter folders, such as
+  `cover.jpg`, is the series cover.
+* A folder whose pages changed gets the new pages, and a moved or renamed folder
+  keeps its manga, found by its pages.
+* The manga of a folder that is gone is deleted. Deleting a manga deletes its
+  folder too. When the whole library looks empty, as an unmounted drive does,
+  the scan stops and deletes nothing.
+* An id from the folder name or `info.txt` that another manga has is never
+  overwritten: the manga gets another id and the scan shows a warning.
 
 ## Development
 
-You need Elixir 1.18 and Erlang 27 (the versions are in `.tool-versions`) and a
-Postgres server on `localhost` that accepts `postgres`/`postgres`.
+You need Elixir 1.18 and Erlang 27 (the versions are in `.tool-versions`), a
+Postgres server on `localhost` that accepts `postgres`/`postgres`, and Redis on
+`localhost:6379` for the background jobs (`docker run -d -p 6379:6379 redis:7`).
+The tests don't need Redis.
 
 `mix setup` creates the admin from two environment variables, so export them
 first. Without them you get a database with the default tags and no way into

@@ -25,6 +25,10 @@ config :mangalixir, MangalixirWeb.Endpoint,
 
 config :mangalixir, library_path: Path.join(System.tmp_dir!(), "mangalixir-test-library")
 
+# Tests don't need Redis: Exq.Mock runs the jobs inline, in the test process.
+config :exq, queue_adapter: Exq.Adapters.Queue.Mock
+config :mangalixir, start_background_jobs: false
+
 # In test we don't send emails
 config :mangalixir, Mangalixir.Mailer, adapter: Swoosh.Adapters.Test
 

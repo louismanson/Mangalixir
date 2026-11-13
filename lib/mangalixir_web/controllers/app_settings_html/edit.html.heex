@@ -215,6 +215,39 @@
         </p>
       </.settings_section>
 
+      <.settings_section
+        id="app-settings-library-scan"
+        title={gettext("Library scan")}
+        description={
+          gettext(
+            "Folders dropped in the library folder become mangas. Their pages are read from where they are."
+          )
+        }
+      >
+        <.setting_switch
+          field={@form[:library_scan_enabled]}
+          label={gettext("Scan the library automatically")}
+          hint={gettext("Looks for new, changed, moved and removed folders on its own.")}
+        />
+        <.input
+          field={@form[:library_scan_interval_minutes]}
+          type="number"
+          label={gettext("Minutes between scans")}
+          min="5"
+          max="1440"
+          required
+        />
+        <p class="-mt-4 text-sm text-fg-soft">
+          <.link
+            id="app-settings-library-scan-link"
+            navigate={~p"/admin/library"}
+            class="font-medium text-accent underline-offset-4 hover:underline"
+          >
+            {gettext("Open the library scan")}
+          </.link>
+        </p>
+      </.settings_section>
+
       <div class="mt-4 flex justify-end">
         <button id="save-app-settings" type="submit" class="btn btn-primary">
           {gettext("Save settings")}

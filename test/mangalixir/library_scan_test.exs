@@ -1,0 +1,318 @@
+defmodule Mangalixir.LibraryScanTest do
+  use Mangalixir.DataCase
+
+  alias Mangalixir.Library
+  alias Mangalixir.LibraryScan
+  alias Mangalixir.LibraryScan.Scan
+  alias Mangalixir.Mangas
+  alias Mangalixir.Mangas.Manga
+
+  setup do
+    library_dir =
+      System.tmp_dir!()
+      |> Path.join("mangalixir-scan-library-#{System.unique_integer([:positive])}")
+
+    File.mkdir_p!(library_dir)
+    default_library_path = Application.fetch_env!(:mangalixir, :library_path)
+    Application.put_env(:mangalixir, :library_path, library_dir)
+
+    on_exit(fn ->
+      Application.put_env(:mangalixir, :library_path, default_library_path)
+      File.rm_rf!(library_dir)
+    end)
+
+    %{library: library_dir}
+  end
+
+  defp put_pages(library, folder, pages) do
+    dir = Path.join(library, folder)
+    File.mkdir_p!(dir)
+    Enum.each(pages, &File.write!(Path.join(dir, &1), "page #{&1}"))
+    dir
+  end
+
+  defp scan! do
+    assert {:ok, %Scan{} = scan} = LibraryScan.start_scan()
+    Repo.get!(Scan, scan.id)
+  end
+
+  defp manga_at!(path), do: Repo.get_by!(Manga, source_path: path)
+
+  describe "start_scan/0" do
+    test "imports a new folder as a manga whose pages stay in place", %{library: library} do
+      put_pages(library, "[Mina Fox] Neon Tide (123)", ["02.png", "01.png", "notes.txt"])
+
+      scan = scan!()
+
+      assert %Scan{status: "completed", found: 1, created: 1, pending: 0, failed: 0} = scan
+      manga = manga_at!("[Mina Fox] Neon Tide (123)")
+
+      assert manga.id == 123
+      assert manga.title == "Neon Tide"
+      assert manga.artists == ["mina_fox"]
+      assert manga.metadata_provider == "folder"
+      assert is_binary(manga.content_signature)
+
+      assert manga.files == [
+               "/uploads/%5BMina%20Fox%5D%20Neon%20Tide%20%28123%29/01.png",
+               "/uploads/%5BMina%20Fox%5D%20Neon%20Tide%20%28123%29/02.png"
+             ]
+    end
+
+    test "reads the info.txt of the folder", %{library: library} do
+      dir = put_pages(library, "Some Folder", ["01.png"])
+
+      File.write!(Path.join(dir, "Info.TXT"), """
+      Title: Sea Glass
+      Artists: Ana Ray
+      Tags: female:yuri
+      """)
+
+      assert %Scan{created: 1} = scan!()
+      manga = manga_at!("Some Folder")
+
+      assert manga.title == "Sea Glass"
+      assert manga.artists == ["ana_ray"]
+      assert manga.tags == ["female:yuri"]
+      assert manga.metadata_provider == "info_txt"
+    end
+
+    test "does nothing new when nothing changed", %{library: library} do
+      put_pages(library, "Neon Tide", ["01.png"])
+      assert %Scan{created: 1} = scan!()
+
+      assert %Scan{found: 1, created: 0, updated: 0, moved: 0, removed: 0} = scan!()
+      assert Repo.aggregate(Manga, :count) == 1
+    end
+
+    test "refreshes the pages of a folder that changed", %{library: library} do
+      dir = put_pages(library, "Neon Tide", ["01.png"])
+      scan!()
+      File.write!(Path.join(dir, "02.png"), "page 2")
+
+      assert %Scan{updated: 1} = scan!()
+      assert length(manga_at!("Neon Tide").files) == 2
+    end
+
+    test "deletes the manga of a folder that is gone", %{library: library} do
+      put_pages(library, "Neon Tide", ["01.png"])
+      dir = put_pages(library, "Moon Drift", ["01.png"])
+      scan!()
+      File.rm_rf!(dir)
+
+      assert %Scan{removed: 1} = scan!()
+      assert Repo.aggregate(Manga, :count) == 1
+    end
+
+    test "deletes the manga of a folder left without pages", %{library: library} do
+      put_pages(library, "Neon Tide", ["01.png"])
+      dir = put_pages(library, "Moon Drift", ["01.png"])
+      scan!()
+      File.rm!(Path.join(dir, "01.png"))
+
+      assert %Scan{removed: 1} = scan!()
+      refute Repo.get_by(Manga, source_path: "Moon Drift")
+    end
+
+    test "keeps the manga of a folder that was renamed", %{library: library} do
+      dir = put_pages(library, "Neon Tide", ["01.png", "02.png"])
+      put_pages(library, "Moon Drift", ["01.png"])
+      scan!()
+      manga = manga_at!("Neon Tide")
+      {:ok, _manga} = Mangas.update_manga(manga, %{title: "Edited title"})
+      File.mkdir_p!(Path.join(library, "Moved"))
+      File.rename!(dir, Path.join(library, "Moved/Neon Tide v2"))
+
+      assert %Scan{moved: 1, removed: 0, created: 0} = scan!()
+      moved = Repo.get!(Manga, manga.id)
+
+      assert moved.source_path == "Moved/Neon Tide v2"
+      assert moved.title == "Edited title"
+      assert hd(moved.files) == "/uploads/Moved/Neon%20Tide%20v2/01.png"
+    end
+
+    test "aborts without deleting anything when the library looks unmounted", %{
+      library: library
+    } do
+      dir = put_pages(library, "Neon Tide", ["01.png"])
+      scan!()
+      File.rm_rf!(dir)
+
+      assert %Scan{status: "aborted", removed: 0, errors: [%{"message" => message}]} = scan!()
+      assert message =~ "empty"
+      assert Repo.aggregate(Manga, :count) == 1
+    end
+
+    test "aborts when the library folder is missing", %{library: library} do
+      File.rm_rf!(library)
+
+      assert %Scan{status: "aborted"} = scan!()
+    end
+
+    test "creates the manga with another id when its id is taken, and warns", %{
+      library: library
+    } do
+      {:ok, taken} = Mangas.create_manga(%{id: 123, title: "Already here"})
+      put_pages(library, "[Mina Fox] Neon Tide (123)", ["01.png"])
+
+      assert %Scan{created: 1, warnings: [%{"message" => message}]} = scan!()
+      manga = manga_at!("[Mina Fox] Neon Tide (123)")
+
+      assert manga.id != 123
+      assert message =~ "id 123 is taken"
+      assert Repo.get!(Manga, taken.id).title == "Already here"
+    end
+
+    test "imports a folder inside an original series folder as a chapter", %{library: library} do
+      {:ok, series} = Mangas.create_original_series(%{name: "Naruto", status: "ongoing"})
+      put_pages(library, "Naruto/Chapter 5", ["01.png"])
+
+      assert %Scan{created: 1} = scan!()
+      chapter = manga_at!("Naruto/Chapter 5")
+
+      assert chapter.original_series_id == series.id
+      assert Decimal.equal?(chapter.chapter_number, 5)
+    end
+
+    test "makes a folder of chapter folders an original series", %{library: library} do
+      put_pages(library, "[Masashi Kishimoto] Naruto", ["01.png", "Cover.JPG"])
+      put_pages(library, "[Masashi Kishimoto] Naruto/Chapter 1", ["01.png"])
+      put_pages(library, "[Masashi Kishimoto] Naruto/Chapter 2", ["01.png"])
+      put_pages(library, "[Masashi Kishimoto] Naruto/Extras", ["01.png"])
+
+      assert %Scan{status: "completed", found: 3, created: 3, failed: 0} = scan!()
+      assert Repo.aggregate(Manga, :count) == 3
+      series = Mangas.get_original_series_by_name("Naruto")
+
+      assert series.author == "Masashi Kishimoto"
+      assert series.cover == "/uploads/%5BMasashi%20Kishimoto%5D%20Naruto/Cover.JPG"
+
+      first = manga_at!("[Masashi Kishimoto] Naruto/Chapter 1")
+      extras = manga_at!("[Masashi Kishimoto] Naruto/Extras")
+
+      assert first.original_series_id == series.id
+      assert Decimal.equal?(first.chapter_number, 1)
+      assert first.artists == ["masashi_kishimoto"]
+      assert Decimal.equal?(manga_at!("[Masashi Kishimoto] Naruto/Chapter 2").chapter_number, 2)
+      assert extras.original_series_id == series.id
+      assert extras.chapter_number == nil
+      assert extras.title == "Extras"
+
+      assert %Scan{found: 3, created: 0, removed: 0} = scan!()
+      assert Repo.aggregate(Mangalixir.Mangas.OriginalSeries, :count) == 1
+    end
+
+    test "numbers the chapters of a series after their folder or info.txt", %{
+      library: library
+    } do
+      put_pages(library, "Kaiju No. 8/Kaiju No. 8 - 012 [Group]", ["01.png"])
+      put_pages(library, "Kaiju No. 8/Kaiju No. 8 Extra", ["01.png"])
+      dir = put_pages(library, "Kaiju No. 8/Bonus", ["01.png"])
+      File.write!(Path.join(dir, "info.txt"), "Chapter: 13")
+
+      assert %Scan{created: 3, failed: 0} = scan!()
+
+      assert Decimal.equal?(manga_at!("Kaiju No. 8/Kaiju No. 8 - 012 [Group]").chapter_number, 12)
+      assert manga_at!("Kaiju No. 8/Kaiju No. 8 Extra").chapter_number == nil
+      assert Decimal.equal?(manga_at!("Kaiju No. 8/Bonus").chapter_number, 13)
+    end
+
+    test "turns a manga folder into a series once it gets chapter folders", %{
+      library: library
+    } do
+      put_pages(library, "Naruto", ["01.png"])
+      assert %Scan{created: 1} = scan!()
+      File.mkdir_p!(Path.join(library, "Naruto/Chapter 1"))
+
+      File.rename!(
+        Path.join(library, "Naruto/01.png"),
+        Path.join(library, "Naruto/Chapter 1/01.png")
+      )
+
+      # The same pages, so the manga moved into the series as its chapter 1.
+      assert %Scan{moved: 1, created: 0, removed: 0} = scan!()
+      chapter = manga_at!("Naruto/Chapter 1")
+
+      assert chapter.original_series_id == Mangas.get_original_series_by_name("Naruto").id
+      assert Decimal.equal?(chapter.chapter_number, 1)
+    end
+
+    test "moves a manga out of the way of a chapter number already taken", %{
+      library: library
+    } do
+      put_pages(library, "Naruto/Chapter 1", ["01.png"])
+      put_pages(library, "Loose", ["01.png", "02.png"])
+      scan!()
+      File.rename!(Path.join(library, "Loose"), Path.join(library, "Naruto/Ch 1"))
+
+      assert %Scan{moved: 1} = scan!()
+      moved = manga_at!("Naruto/Ch 1")
+
+      assert moved.original_series_id == manga_at!("Naruto/Chapter 1").original_series_id
+      assert moved.chapter_number == nil
+    end
+
+    test "leaves out the series covers and the upload folders of the app", %{library: library} do
+      put_pages(library, "series", ["cover.png"])
+      put_pages(library, "mangas/999", ["0001.png"])
+      put_pages(library, "Neon Tide", ["01.png"])
+
+      assert %Scan{found: 1, created: 1} = scan!()
+      assert Repo.aggregate(Manga, :count) == 1
+    end
+
+    test "reports folders the library can't serve", %{library: library} do
+      put_pages(library, "Re:Zero", ["01.png"])
+      put_pages(library, "Neon Tide", ["01.png"])
+
+      assert %Scan{created: 1, errors: [%{"path" => "Re:Zero"}]} = scan!()
+    end
+
+    test "refuses a second scan while one runs" do
+      {:ok, _scan} =
+        %Scan{}
+        |> Scan.changeset(%{status: "running", started_at: DateTime.utc_now(:second)})
+        |> Repo.insert()
+
+      assert LibraryScan.start_scan() == {:error, :already_running}
+    end
+  end
+
+  describe "due?/1" do
+    test "is due without scans and once the interval passed" do
+      assert LibraryScan.due?(60)
+
+      {:ok, _scan} =
+        %Scan{}
+        |> Scan.changeset(%{
+          status: "completed",
+          started_at: DateTime.add(DateTime.utc_now(:second), -30, :minute)
+        })
+        |> Repo.insert()
+
+      refute LibraryScan.due?(60)
+      assert LibraryScan.due?(15)
+    end
+  end
+
+  describe "Mangas.delete_manga/1" do
+    test "deletes the folder of the manga too", %{library: library} do
+      dir = put_pages(library, "Neon Tide", ["01.png"])
+      scan!()
+
+      {:ok, _manga} = Mangas.delete_manga(manga_at!("Neon Tide"))
+
+      refute File.exists?(dir)
+    end
+  end
+
+  describe "Library.absolute_path/1" do
+    test "refuses paths that leave the library" do
+      assert {:ok, path} = Library.absolute_path("Neon Tide/ch 1")
+      assert String.ends_with?(path, "/Neon Tide/ch 1")
+      assert Library.absolute_path("../outside") == :error
+      assert Library.absolute_path("/etc") == :error
+      assert Library.absolute_path("") == :error
+    end
+  end
+end

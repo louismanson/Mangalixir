@@ -80,6 +80,16 @@ defmodule Mangalixir.Mangas.OriginalSeries do
   def normalize_name(name), do: MangaField.normalize_name(name)
 
   @doc """
+  The ways a folder or a chapter may write the series name: its display
+  title and its name with spaces.
+  """
+  def title_names(%__MODULE__{name: name, display_title: display_title}) do
+    [display_title, name && String.replace(name, "_", " ")]
+    |> Enum.reject(&(&1 in [nil, ""]))
+    |> Enum.uniq()
+  end
+
+  @doc """
   Artist names credited on the official chapters: the comma separated `author`,
   normalized like artist manga fields.
   """

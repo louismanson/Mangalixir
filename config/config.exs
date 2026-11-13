@@ -30,6 +30,19 @@ config :mangalixir,
 
 config :gettext, :default_locale, "en"
 
+# Background jobs run on Exq, backed by Redis. The app starts Exq in its own
+# supervision tree, after the Repo, see `Mangalixir.Application`.
+# A URL, because Exq would hand Redix a nil password otherwise, which it refuses.
+config :exq,
+  name: Exq,
+  url: "redis://127.0.0.1:6379",
+  namespace: "mangalixir",
+  queues: [{"library", 2}],
+  max_retries: 3,
+  start_on_application: false
+
+config :mangalixir, start_background_jobs: true
+
 # Configure the endpoint
 config :mangalixir, MangalixirWeb.Endpoint,
   url: [host: "localhost"],

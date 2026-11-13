@@ -55,6 +55,14 @@ defmodule Mangalixir.LibraryTest do
       refute File.exists?(Path.join(from, "series"))
     end
 
+    test "moves the manga folders dropped in the library too", %{from: from, to: to} do
+      File.mkdir_p!(Path.join(from, "[Mina Fox] Neon Tide"))
+      File.write!(Path.join(from, "[Mina Fox] Neon Tide/01.png"), "page")
+
+      assert Library.move(from, to) == :ok
+      assert File.read!(Path.join(to, "[Mina Fox] Neon Tide/01.png")) == "page"
+    end
+
     test "takes the place of empty folders", %{from: from, to: to} do
       File.mkdir_p!(Path.join(to, "mangas"))
 
@@ -73,6 +81,20 @@ defmodule Mangalixir.LibraryTest do
 
       assert {:error, "already holds a library"} = Library.move(from, to)
       assert File.exists?(Path.join(from, "mangas/1/0001.png"))
+    end
+  end
+
+  describe "library folders" do
+    test "page_urls/2 encodes each path segment" do
+      assert Library.page_urls("[A] B (1)/Ch 1", ["01 #1.png"]) == [
+               "/uploads/%5BA%5D%20B%20%281%29/Ch%201/01%20%231.png"
+             ]
+    end
+
+    test "servable_path?/1 refuses the characters Plug.Static can't serve" do
+      assert Library.servable_path?("[A] B (1)/Ch 1")
+      refute Library.servable_path?("Re:Zero")
+      refute Library.servable_path?("a\\b")
     end
   end
 end

@@ -6,6 +6,8 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      redis:
+        condition: service_healthy
     ports:
       - "4000:4000"
     environment:
@@ -15,6 +17,8 @@ services:
       MANGALIXIR_ADMIN_PASSWORD: change-me-please
 
       DATABASE_URL: ecto://mangalixir:mangalixir@db/mangalixir
+      # The queue of the background jobs, such as the library scan.
+      REDIS_URL: redis://redis:6379
 
       # The owner of the library folder on the host (run `id` on the NAS).
       PUID: "1000"
@@ -23,7 +27,7 @@ services:
       # With a domain behind a reverse proxy with HTTPS:
       # PHX_HOST: mangas.example.com
     volumes:
-      # The manga library: pages under mangas/, series covers under series/.
+      # The manga library: drop manga folders here and scan the library.
       - ./mangas:/library
       # The secret key generated on the first start.
       - ./data:/app/data
@@ -39,6 +43,17 @@ services:
       - ./postgres:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U mangalixir -d mangalixir"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7
+    restart: unless-stopped
+    volumes:
+      - ./redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
       interval: 5s
       timeout: 5s
       retries: 10

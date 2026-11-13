@@ -57,33 +57,43 @@
             />
 
             <div class="rounded-xl bg-surface-2 p-5 sm:p-6">
-              <.input
-                name="manga[page_files][]"
-                id="manga-page-files"
-                type="file"
-                label={gettext("Manga image folder")}
-                multiple
-                webkitdirectory
-                directory
-                data-submitting-form-input
-                data-folder-upload-confirm={gettext("Upload {count} pages to this site?")}
-                data-folder-upload-confirm-detail={
-                  gettext(
-                    "This will upload all files from \"{folder}\". Only do this if you trust the site."
-                  )
-                }
-              />
-              <p class="mt-3 text-sm text-fg-soft">
-                <%= if @manga do %>
+              <%= if scanned_manga?(@manga) do %>
+                <p class="text-sm font-medium">{gettext("Pages")}</p>
+                <p id="manga-scanned-pages" class="mt-2 text-sm text-fg-soft">
                   {gettext(
-                    "Leave this empty to keep the current pages. Select a new folder to replace them."
+                    "The pages are read from the library folder %{folder}. Change them there; the next library scan picks them up.",
+                    folder: Manga.source_path(@manga)
                   )}
-                <% else %>
-                  {gettext(
-                    "The selected images will be copied and stored as manga pages in filename order."
-                  )}
-                <% end %>
-              </p>
+                </p>
+              <% else %>
+                <.input
+                  name="manga[page_files][]"
+                  id="manga-page-files"
+                  type="file"
+                  label={gettext("Manga image folder")}
+                  multiple
+                  webkitdirectory
+                  directory
+                  data-submitting-form-input
+                  data-folder-upload-confirm={gettext("Upload {count} pages to this site?")}
+                  data-folder-upload-confirm-detail={
+                    gettext(
+                      "This will upload all files from \"{folder}\". Only do this if you trust the site."
+                    )
+                  }
+                />
+                <p class="mt-3 text-sm text-fg-soft">
+                  <%= if @manga do %>
+                    {gettext(
+                      "Leave this empty to keep the current pages. Select a new folder to replace them."
+                    )}
+                  <% else %>
+                    {gettext(
+                      "The selected images will be copied and stored as manga pages in filename order."
+                    )}
+                  <% end %>
+                </p>
+              <% end %>
               <div
                 id="manga-submit-status"
                 data-submitting-form-status

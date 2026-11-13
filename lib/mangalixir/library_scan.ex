@@ -1,0 +1,694 @@
+defmodule Mangalixir.LibraryScan do
+  @moduledoc """
+  Finds the manga folders the admin dropped in the library and keeps the
+  database in step with them, like a media server does:
+
+    * a new folder becomes a manga, with the metadata of its name and of its
+      `info.txt`, and its pages served from where they are;
+    * a folder whose pages changed gets its new pages;
+    * a folder that was moved or renamed keeps its manga, found by the
+      fingerprint of its pages;
+    * the manga of a folder that is gone is deleted.
+
+  A folder is a manga when it holds pages directly. A folder whose subfolders
+  hold pages is an original series instead, created when missing: each
+  subfolder is one of its chapters, numbered after its name (`Chapter 5`),
+  and an image next to them (`cover.jpg`) is the series cover.
+
+  The scan runs on Exq: `LibraryScanWorker` reconciles the library and
+  enqueues one `ImportFolderWorker` per new folder. The progress is broadcast
+  on the `"library_scan"` PubSub topic as `{:library_scan, %Scan{}}`.
+  """
+
+  import Ecto.Query, warn: false
+
+  alias Mangalixir.Jobs
+  alias Mangalixir.Library
+  alias Mangalixir.LibraryScan.Scan
+  alias Mangalixir.MangaImports
+  alias Mangalixir.MangaImports.Metadata
+  alias Mangalixir.Mangas
+  alias Mangalixir.Mangas.Manga
+  alias Mangalixir.Mangas.OriginalSeries
+  alias Mangalixir.Repo
+  alias Mangalixir.Workers.ImportFolderWorker
+  alias Mangalixir.Workers.LibraryScanWorker
+
+  @topic "library_scan"
+  # How deep the scan looks for manga folders under the library root.
+  @max_depth 6
+  # A running scan that made no progress for this long is taken as lost, for
+  # example after a restart that dropped its jobs.
+  @stale_after_seconds 60 * 60
+  # The folders the app makes for uploads, `mangas/<id>`.
+  @upload_folder ~r{\Amangas/\d+\z}
+
+  def subscribe, do: Phoenix.PubSub.subscribe(Mangalixir.PubSub, @topic)
+
+  @doc """
+  Starts a scan, unless one is already running.
+  """
+  def start_scan do
+    expire_stale_scans()
+
+    %Scan{}
+    |> Scan.changeset(%{status: "running", started_at: now()})
+    |> Repo.insert()
+    |> enqueue_scan()
+  end
+
+  defp enqueue_scan({:ok, scan}) do
+    broadcast(scan)
+
+    case Jobs.enqueue(LibraryScanWorker, [scan.id]) do
+      {:ok, _jid} -> {:ok, Repo.get!(Scan, scan.id)}
+      {:error, reason} -> fail_scan(scan, reason)
+    end
+  end
+
+  defp enqueue_scan({:error, _changeset}), do: {:error, :already_running}
+
+  defp fail_scan(scan, reason) do
+    scan
+    |> finish("failed", %{errors: [issue("", "could not enqueue the scan: #{inspect(reason)}")]})
+    |> then(&{:error, {:enqueue_failed, &1}})
+  end
+
+  defp expire_stale_scans do
+    stale_before = DateTime.add(now(), -@stale_after_seconds, :second)
+
+    Scan
+    |> where([scan], scan.status == "running" and scan.updated_at < ^stale_before)
+    |> Repo.update_all(set: [status: "failed", finished_at: now(), updated_at: now()])
+  end
+
+  def get_running_scan do
+    Scan
+    |> where([scan], scan.status == "running")
+    |> Repo.one()
+  end
+
+  def get_latest_scan do
+    Scan
+    |> order_by([scan], desc: scan.started_at, desc: scan.id)
+    |> limit(1)
+    |> Repo.one()
+  end
+
+  def list_recent_scans(limit \\ 10) do
+    Scan
+    |> order_by([scan], desc: scan.started_at, desc: scan.id)
+    |> limit(^limit)
+    |> Repo.all()
+  end
+
+  @doc """
+  True when the periodic scan is due: no scan ran in the last `minutes`.
+  """
+  def due?(minutes) when is_integer(minutes) do
+    get_latest_scan()
+    |> scan_due?(DateTime.add(now(), -minutes * 60, :second))
+  end
+
+  defp scan_due?(nil, _due_before), do: true
+  defp scan_due?(%Scan{status: "running"}, _due_before), do: false
+
+  defp scan_due?(%Scan{started_at: started_at}, due_before),
+    do: DateTime.compare(started_at, due_before) != :gt
+
+  ## The scan job
+
+  @doc """
+  Reconciles the library with the database and enqueues the import of each
+  new folder. `LibraryScanWorker` runs it.
+  """
+  def run_scan(scan_id) do
+    case Repo.get(Scan, scan_id) do
+      %Scan{status: "running"} = scan -> scan_library(scan, Library.root())
+      _finished_or_missing -> :ok
+    end
+  end
+
+  defp scan_library(scan, root) do
+    case File.dir?(root) do
+      true -> scan |> touch() |> check_folders(discover())
+      false -> abort(scan, "the library folder #{root} is missing")
+    end
+  end
+
+  # An empty library while the database has mangas is most likely a volume
+  # that is not mounted. Deleting every manga then would be a mistake.
+  defp check_folders(scan, []) do
+    case Repo.exists?(from(manga in Manga, where: fragment("cardinality(?) > 0", manga.files))) do
+      true -> abort(scan, "the library folder is empty; nothing was removed")
+      false -> reconcile_folders(scan, [])
+    end
+  end
+
+  defp check_folders(scan, folders), do: reconcile_folders(scan, folders)
+
+  defp reconcile_folders(scan, folders) do
+    {servable, unservable} = Enum.split_with(folders, &Library.servable_path?(&1.path))
+    result = reconcile(servable)
+
+    scan
+    |> Scan.changeset(%{
+      found: length(folders) - result.ignored,
+      pending: length(result.new),
+      updated: result.updated,
+      moved: result.moved,
+      removed: result.removed,
+      errors: Enum.map(unservable, &issue(&1.path, ":, \\ are not allowed in folder names"))
+    })
+    |> Repo.update!()
+    |> broadcast()
+    |> import_new_folders(result.new)
+  end
+
+  defp import_new_folders(scan, []), do: complete_if_done(scan.id)
+
+  defp import_new_folders(scan, paths) do
+    Enum.each(paths, &enqueue_import(scan.id, &1))
+  end
+
+  defp enqueue_import(scan_id, path) do
+    case Jobs.enqueue(ImportFolderWorker, [scan_id, path]) do
+      {:ok, _jid} -> :ok
+      {:error, reason} -> record_import(scan_id, path, {:error, inspect(reason)})
+    end
+  end
+
+  defp abort(scan, message) do
+    finish(scan, "aborted", %{errors: [issue("", message)]})
+    :ok
+  end
+
+  defp finish(scan, status, attrs) do
+    scan
+    |> Scan.changeset(Map.merge(attrs, %{status: status, finished_at: now()}))
+    |> Repo.update!()
+    |> broadcast()
+  end
+
+  defp touch(scan) do
+    scan
+    |> Ecto.Changeset.change(updated_at: now())
+    |> Repo.update!()
+  end
+
+  ## Discovering folders
+
+  @doc """
+  The manga folders of the library: every folder with pages, out of the
+  series covers, with its path relative to the library root.
+  """
+  def discover do
+    root = Library.root()
+
+    root
+    |> child_folders("")
+    |> Enum.reject(&(&1 == "series"))
+    |> Enum.flat_map(&discover_folder(root, &1, 1))
+    |> Enum.sort_by(& &1.path)
+  end
+
+  defp discover_folder(_root, _path, depth) when depth > @max_depth, do: []
+
+  defp discover_folder(root, path, depth) do
+    root
+    |> child_folders(path)
+    |> Enum.flat_map(&discover_folder(root, &1, depth + 1))
+    |> then(&(own_manga_folder(&1, path) ++ &1))
+  end
+
+  defp own_manga_folder(subfolders, path) do
+    subfolders
+    |> Enum.any?(&chapter_of?(&1, path))
+    |> manga_unless_series(path)
+  end
+
+  # A folder whose subfolders hold pages is a series: its subfolders are its
+  # chapters and its own images are covers, not a manga.
+  defp manga_unless_series(true = _series_folder?, _path), do: []
+  defp manga_unless_series(false = _series_folder?, path), do: manga_folder(path)
+
+  defp chapter_of?(%{path: path}, parent), do: Path.dirname(path) == parent
+
+  defp manga_folder(path) do
+    case Library.page_files(path) do
+      [] -> []
+      page_files -> [%{path: path, page_files: page_files}]
+    end
+  end
+
+  # sobelow_skip ["Traversal"]
+  defp child_folders(root, path) do
+    folder = Path.join(root, path)
+
+    folder
+    |> File.ls()
+    |> visible_entries()
+    |> Enum.filter(&File.dir?(Path.join(folder, &1)))
+    |> Enum.map(&relative_join(path, &1))
+  end
+
+  defp visible_entries({:ok, entries}), do: Enum.reject(entries, &String.starts_with?(&1, "."))
+  defp visible_entries({:error, _reason}), do: []
+
+  defp relative_join("", name), do: name
+  defp relative_join(path, name), do: Path.join(path, name)
+
+  ## Reconciling
+
+  @doc """
+  Brings the mangas in step with `folders`, as returned by `discover/1`:
+  follows moved folders, refreshes changed pages and deletes the mangas whose
+  folder is gone. Returns the paths of the new folders, still to import.
+  """
+  def reconcile(folders) do
+    sources = Mangas.list_manga_sources()
+    known_paths = MapSet.new(sources, & &1.source_path)
+    folder_paths = MapSet.new(folders, & &1.path)
+
+    {known, new} = Enum.split_with(folders, &MapSet.member?(known_paths, &1.path))
+    # Left behind by mangas deleted before the app deleted their folder too.
+    {orphans, new} = Enum.split_with(new, &Regex.match?(@upload_folder, &1.path))
+
+    # A manga without pages never had a folder, so it is never missing.
+    missing =
+      Enum.reject(sources, &(MapSet.member?(folder_paths, &1.source_path) or &1.files == []))
+
+    Repo.transaction(fn ->
+      {moved, new, missing} = follow_moved_folders(new, missing)
+      removed = remove_missing(missing)
+      updated = refresh_known_folders(known, Map.new(sources, &{&1.source_path, &1}))
+
+      %{
+        new: Enum.map(new, & &1.path),
+        ignored: length(orphans),
+        moved: moved,
+        removed: removed,
+        updated: updated
+      }
+    end)
+    |> then(fn {:ok, result} -> result end)
+  end
+
+  defp follow_moved_folders(new, []), do: {0, new, []}
+
+  defp follow_moved_folders(new, missing) do
+    new
+    |> Enum.map(&Map.put(&1, :signature, Library.content_signature(&1.path)))
+    |> Enum.reduce({0, [], missing}, &follow_moved_folder/2)
+    |> then(fn {moved, new, missing} -> {moved, Enum.reverse(new), missing} end)
+  end
+
+  defp follow_moved_folder(%{signature: nil} = folder, {moved, new, missing}),
+    do: {moved, [folder | new], missing}
+
+  defp follow_moved_folder(folder, {moved, new, missing}) do
+    case Enum.find(missing, &(&1.content_signature == folder.signature)) do
+      nil ->
+        {moved, [folder | new], missing}
+
+      source ->
+        move_manga(source.id, folder)
+        {moved + 1, new, List.delete(missing, source)}
+    end
+  end
+
+  defp move_manga(manga_id, folder) do
+    manga = Repo.get!(Manga, manga_id)
+
+    Manga
+    |> where([manga], manga.id == ^manga_id)
+    |> Repo.update_all(
+      set:
+        [
+          source_path: folder.path,
+          files: Library.page_urls(folder.path, folder.page_files),
+          updated_at: now()
+        ] ++ moved_series_fields(Path.dirname(folder.path), folder.path, manga)
+    )
+  end
+
+  # A folder moved into a series folder makes its manga a chapter of that
+  # series. Moved to the library root, the manga keeps its series.
+  defp moved_series_fields(".", _path, _manga), do: []
+
+  defp moved_series_fields(parent, path, manga) do
+    parent
+    |> folder_series()
+    |> series_fields(path, manga)
+  end
+
+  defp series_fields({nil, _warnings}, _path, _manga), do: []
+  defp series_fields({%{id: id}, _warnings}, _path, %Manga{original_series_id: id}), do: []
+
+  defp series_fields({original_series, _warnings}, path, manga) do
+    [
+      original_series_id: original_series.id,
+      chapter_number:
+        path
+        |> Path.basename()
+        |> Metadata.parse_series_chapter_number(OriginalSeries.title_names(original_series))
+        |> free_chapter_number(original_series.id, manga.language)
+    ]
+  end
+
+  # The chapter number, unless another chapter of the series in the same
+  # language has it already.
+  defp free_chapter_number(nil, _series_id, _language), do: nil
+
+  defp free_chapter_number(chapter_number, series_id, language) do
+    from(manga in Manga,
+      where:
+        manga.original_series_id == ^series_id and manga.chapter_number == ^chapter_number and
+          fragment("coalesce(?, '') = coalesce(?, '')", manga.language, type(^language, :string))
+    )
+    |> Repo.exists?()
+    |> chapter_number_unless_taken(chapter_number)
+  end
+
+  defp chapter_number_unless_taken(true = _taken?, _chapter_number), do: nil
+  defp chapter_number_unless_taken(false = _taken?, chapter_number), do: chapter_number
+
+  defp remove_missing([]), do: 0
+
+  defp remove_missing(missing) do
+    ids = Enum.map(missing, & &1.id)
+
+    Manga
+    |> where([manga], manga.id in ^ids)
+    |> Repo.delete_all()
+    |> then(fn {count, _rows} -> count end)
+  end
+
+  defp refresh_known_folders(known, sources_by_path) do
+    known
+    |> Enum.map(&refresh_known_folder(&1, Map.fetch!(sources_by_path, &1.path)))
+    |> Enum.count(&(&1 == :updated))
+  end
+
+  defp refresh_known_folder(folder, source) do
+    files = Library.page_urls(folder.path, folder.page_files)
+    signature = Library.content_signature(folder.path)
+
+    refresh_pages(
+      {files == source.files, signature == source.content_signature},
+      source.id,
+      folder.path,
+      files,
+      signature
+    )
+  end
+
+  defp refresh_pages({true, true}, _id, _path, _files, _signature), do: :unchanged
+
+  # Only a change of pages counts as an update. Filling in the source of an
+  # older manga doesn't.
+  defp refresh_pages({same_files?, _same_signature?}, id, path, files, signature) do
+    Manga
+    |> where([manga], manga.id == ^id)
+    |> Repo.update_all(
+      set: [source_path: path, files: files, content_signature: signature, updated_at: now()]
+    )
+
+    pages_result(same_files?)
+  end
+
+  defp pages_result(true = _same_files?), do: :unchanged
+  defp pages_result(false = _same_files?), do: :updated
+
+  ## Importing a folder
+
+  @doc """
+  Imports one new folder as a manga and records it in the scan. Run by
+  `ImportFolderWorker`.
+  """
+  def run_import(scan_id, path) do
+    record_import(scan_id, path, import_folder(path))
+  end
+
+  @doc """
+  Imports the folder at `path`, relative to the library root, as a manga
+  whose pages stay where they are. Returns `{:ok, manga, warnings}`.
+  """
+  def import_folder(path) do
+    path
+    |> Library.page_files()
+    |> import_pages(path)
+  end
+
+  defp import_pages([], _path), do: {:error, "the folder has no pages"}
+
+  defp import_pages(page_files, path) do
+    case Repo.exists?(from(manga in Manga, where: manga.source_path == ^path)) do
+      true -> {:ok, :already_imported}
+      false -> create_folder_manga(path, page_files)
+    end
+  end
+
+  defp create_folder_manga(path, page_files) do
+    folder_name = Path.basename(path)
+    {original_series, series_warnings} = parent_original_series(path)
+    info_text = read_info_text(path)
+
+    metadata =
+      folder_name
+      |> folder_metadata(info_text)
+      |> put_series_chapter_number(original_series, folder_name)
+
+    %{
+      "title" => "",
+      "alternative_title" => "",
+      "artists" => [],
+      "tags" => [],
+      "characters" => [],
+      "series" => [],
+      "original_series_id" => original_series_id(original_series)
+    }
+    |> then(&Metadata.apply(metadata, &1))
+    |> Metadata.put_folder_title_if_blank(folder_name)
+    |> MangaImports.normalize_params(Library.page_urls(path, page_files))
+    |> Mangas.create_manga(%{
+      source_path: path,
+      content_signature: Library.content_signature(path),
+      metadata_provider: metadata_provider(info_text)
+    })
+    |> created_manga(metadata[:id])
+    |> add_warnings(series_warnings)
+  end
+
+  defp add_warnings({:ok, manga, warnings}, more), do: {:ok, manga, warnings ++ more}
+  defp add_warnings(error, _more), do: error
+
+  defp folder_metadata(folder_name, info_text) do
+    folder_name
+    |> Metadata.parse_folder_name()
+    |> Map.merge(Metadata.parse_info_text(info_text))
+  end
+
+  # A chapter takes its number from its `info.txt`, from a chapter named in
+  # its folder name or title, or else from the last number of its folder name.
+  defp put_series_chapter_number(metadata, nil = _original_series, _folder_name), do: metadata
+
+  defp put_series_chapter_number(%{chapter_number: %Decimal{}} = metadata, _series, _name),
+    do: metadata
+
+  defp put_series_chapter_number(metadata, original_series, folder_name) do
+    metadata[:title]
+    |> Metadata.parse_chapter_number()
+    |> chapter_number_or(folder_name, OriginalSeries.title_names(original_series))
+    |> put_chapter_number(metadata)
+  end
+
+  defp chapter_number_or(nil, folder_name, series_names),
+    do: Metadata.parse_series_chapter_number(folder_name, series_names)
+
+  defp chapter_number_or(chapter_number, _folder_name, _series_names), do: chapter_number
+
+  defp put_chapter_number(nil, metadata), do: metadata
+
+  defp put_chapter_number(chapter_number, metadata),
+    do: Map.put(metadata, :chapter_number, chapter_number)
+
+  defp metadata_provider(nil), do: "folder"
+  defp metadata_provider(_info_text), do: "info_txt"
+
+  defp created_manga({:ok, manga}, requested_id),
+    do: {:ok, manga, id_warnings(manga, requested_id)}
+
+  defp created_manga({:error, changeset}, _requested_id),
+    do: {:error, changeset_message(changeset)}
+
+  defp id_warnings(_manga, nil), do: []
+  defp id_warnings(%Manga{id: id}, id), do: []
+
+  defp id_warnings(%Manga{id: id}, requested_id) do
+    requested_id
+    |> then(&Repo.get(Manga, &1))
+    |> id_taken_message(requested_id, id)
+    |> List.wrap()
+  end
+
+  defp id_taken_message(nil, requested_id, id),
+    do: "id #{requested_id} was not available; the manga got id #{id}"
+
+  defp id_taken_message(%Manga{title: title}, requested_id, id),
+    do: "id #{requested_id} is taken by \"#{title}\"; the manga got id #{id}"
+
+  defp changeset_message(changeset) do
+    changeset
+    |> Ecto.Changeset.traverse_errors(fn {message, opts} ->
+      Enum.reduce(opts, message, fn {key, value}, message ->
+        String.replace(message, "%{#{key}}", to_string(value))
+      end)
+    end)
+    |> Enum.map_join("; ", fn {field, messages} -> "#{field} #{Enum.join(messages, ", ")}" end)
+  end
+
+  # The parent folder of a chapter folder is its series, created on the
+  # first chapter: `Naruto/Chapter 1` is chapter 1 of Naruto. A parent named
+  # like `[Author] Title` names the series and credits its author.
+  defp parent_original_series(path) do
+    path
+    |> Path.dirname()
+    |> folder_series()
+  end
+
+  defp folder_series("."), do: {nil, []}
+
+  defp folder_series(parent) do
+    parent
+    |> series_attrs()
+    |> Mangas.get_or_create_original_series()
+    |> folder_series_result(parent)
+  end
+
+  defp folder_series_result({:ok, original_series}, _parent), do: {original_series, []}
+
+  defp folder_series_result({:error, changeset}, parent),
+    do: {nil, ["the folder #{parent} could not become a series: #{changeset_message(changeset)}"]}
+
+  defp series_attrs(parent) do
+    folder_name = Path.basename(parent)
+    metadata = Metadata.parse_folder_name(folder_name)
+
+    %{
+      name: Map.get(metadata, :title, folder_name),
+      author: series_author(metadata[:artists]),
+      cover: series_cover(parent, Library.page_files(parent))
+    }
+  end
+
+  defp series_author(nil), do: nil
+  defp series_author(artists), do: Enum.join(artists, ", ")
+
+  # The images next to the chapter folders: the one named `cover`, or the first.
+  defp series_cover(_parent, []), do: nil
+
+  defp series_cover(parent, [first | _rest] = images) do
+    images
+    |> Enum.find(first, &(&1 |> Path.rootname() |> String.downcase() == "cover"))
+    |> then(&Library.page_urls(parent, [&1]))
+    |> hd()
+  end
+
+  defp original_series_id(nil), do: ""
+  defp original_series_id(original_series), do: to_string(original_series.id)
+
+  # sobelow_skip ["Traversal"]
+  defp read_info_text(path) do
+    {:ok, folder} = Library.absolute_path(path)
+
+    folder
+    |> File.ls()
+    |> info_file_name()
+    |> read_info_file(folder)
+  end
+
+  defp info_file_name({:ok, names}), do: Enum.find(names, &(String.downcase(&1) == "info.txt"))
+  defp info_file_name({:error, _reason}), do: nil
+
+  defp read_info_file(nil, _folder), do: nil
+
+  # sobelow_skip ["Traversal"]
+  defp read_info_file(name, folder) do
+    case File.read(Path.join(folder, name)) do
+      {:ok, text} -> text
+      {:error, _reason} -> nil
+    end
+  end
+
+  ## Recording progress
+
+  defp record_import(scan_id, path, result) do
+    result
+    |> import_outcome(path)
+    |> then(&update_counters(scan_id, &1))
+
+    complete_if_done(scan_id)
+  end
+
+  defp import_outcome({:ok, :already_imported}, _path), do: {[pending: -1], :warnings, []}
+
+  defp import_outcome({:ok, _manga, warnings}, path),
+    do: {[pending: -1, created: 1], :warnings, Enum.map(warnings, &issue(path, &1))}
+
+  defp import_outcome({:error, message}, path),
+    do: {[pending: -1, failed: 1], :errors, [issue(path, message)]}
+
+  defp update_counters(scan_id, {counters, field, issues}) do
+    scan_id
+    |> scan_query()
+    |> Repo.update_all(inc: counters, set: [updated_at: now()])
+
+    append_issues(scan_id, field, issues)
+  end
+
+  defp append_issues(_scan_id, _field, []), do: :ok
+
+  defp append_issues(scan_id, :errors, issues) do
+    scan_id
+    |> scan_query()
+    |> update([scan],
+      set: [errors: fragment("? || ?", scan.errors, type(^issues, {:array, :map}))]
+    )
+    |> Repo.update_all([])
+  end
+
+  defp append_issues(scan_id, :warnings, issues) do
+    scan_id
+    |> scan_query()
+    |> update([scan],
+      set: [warnings: fragment("? || ?", scan.warnings, type(^issues, {:array, :map}))]
+    )
+    |> Repo.update_all([])
+  end
+
+  defp scan_query(scan_id), do: where(Scan, [scan], scan.id == ^scan_id)
+
+  defp complete_if_done(scan_id) do
+    Scan
+    |> where([scan], scan.id == ^scan_id and scan.status == "running" and scan.pending <= 0)
+    |> Repo.update_all(set: [status: "completed", finished_at: now(), updated_at: now()])
+
+    scan_id
+    |> then(&Repo.get(Scan, &1))
+    |> broadcast()
+
+    :ok
+  end
+
+  defp issue(path, message), do: %{"path" => path, "message" => message}
+
+  defp broadcast(nil), do: nil
+
+  defp broadcast(%Scan{} = scan) do
+    Phoenix.PubSub.broadcast(Mangalixir.PubSub, @topic, {:library_scan, scan})
+    scan
+  end
+
+  defp now, do: DateTime.utc_now(:second)
+end
