@@ -48,6 +48,8 @@
   --color-accent-soft: var(--color-rose-700);
   --color-on-accent: var(--color-white);
   --color-danger: var(--color-rose-600);
+  --color-success: var(--color-emerald-700);
+  --color-warning: var(--color-amber-700);
   --color-shade: var(--color-gray-900);
 
   --color-brand: #ff2a85;
@@ -64,6 +66,7 @@
   --color-dracula-pink: #ff79c6;
   --color-dracula-red: #ff5555;
   --color-dracula-green: #50fa7b;
+  --color-dracula-orange: #ffb86c;
 
   --radius-card: 0.75rem;
   --radius-control: 0.625rem;
@@ -93,6 +96,8 @@
   --color-accent-soft: var(--color-dracula-pink);
   --color-on-accent: var(--color-dracula-bg);
   --color-danger: var(--color-dracula-red);
+  --color-success: var(--color-dracula-green);
+  --color-warning: var(--color-dracula-orange);
   --color-shade: var(--color-dracula-bg-darker);
 }
 

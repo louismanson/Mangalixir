@@ -26,6 +26,31 @@ defmodule MangalixirWeb.Locale do
   """
   def locales, do: @locales
 
+  @doc """
+  The session of a `live_session`: the language picked for the request, for
+  `MangalixirWeb.LiveLayoutAssigns` to apply in the LiveView process.
+  """
+  def live_session(conn), do: %{"locale" => current_locale(fetch_cookies(conn))}
+
+  @doc """
+  Applies `locale` in the current process and returns the language options of
+  the account menu. In a LiveView each option links to the same page.
+  """
+  def put_live_locale(locale) when locale in @codes do
+    Gettext.put_locale(MangalixirWeb.Gettext, locale)
+
+    Enum.map(@locales, fn {code, name} ->
+      %{
+        code: code,
+        name: name,
+        path: "?" <> URI.encode_query(%{"locale" => code}),
+        current: code == locale
+      }
+    end)
+  end
+
+  def put_live_locale(_locale), do: put_live_locale(@default_locale)
+
   @impl Plug
   def init(opts), do: opts
 

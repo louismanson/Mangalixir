@@ -235,6 +235,58 @@ defmodule MangalixirWeb.UserAuth do
     end
   end
 
+  @doc """
+  LiveView `on_mount` hooks, the counterpart of the plugs above:
+
+    * `:mount_current_scope` assigns the `current_scope` of the session.
+    * `:require_admin` also halts with a redirect unless the user is an admin.
+
+  The plugs already check each page request; these check again when the
+  socket connects.
+  """
+  def on_mount(:mount_current_scope, _params, session, socket) do
+    {:cont, mount_current_scope(socket, session)}
+  end
+
+  def on_mount(:require_admin, _params, session, socket) do
+    socket = mount_current_scope(socket, session)
+
+    socket.assigns.current_scope
+    |> scope_user()
+    |> then(&Bodyguard.permit(Accounts, :access_admin, &1))
+    |> admin_mount(socket)
+  end
+
+  defp admin_mount(:ok, socket), do: {:cont, socket}
+
+  defp admin_mount({:error, _reason}, socket) do
+    socket
+    |> Phoenix.LiveView.put_flash(:error, gettext("You must be an admin to access this page."))
+    |> Phoenix.LiveView.redirect(to: ~p"/")
+    |> then(&{:halt, &1})
+  end
+
+  defp mount_current_scope(socket, session) do
+    Phoenix.Component.assign_new(socket, :current_scope, fn ->
+      session
+      |> Map.get("user_token")
+      |> session_user()
+      |> Scope.for_user()
+    end)
+  end
+
+  defp session_user(nil), do: nil
+
+  defp session_user(token) do
+    case Accounts.get_user_by_session_token(token) do
+      {user, _token_inserted_at} -> user
+      nil -> nil
+    end
+  end
+
+  defp scope_user(%Scope{user: user}), do: user
+  defp scope_user(_scope), do: nil
+
   defp maybe_store_return_to(%{method: "GET"} = conn) do
     put_session(conn, :user_return_to, current_path(conn))
   end

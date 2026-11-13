@@ -49,8 +49,11 @@ defmodule MangalixirWeb.SettingsAssigns do
     |> assign(:adult_alert_return_to, return_to(conn))
   end
 
-  defp brand(%{adult_mode: true, adult_logo: true}), do: :cheeky
-  defp brand(_settings), do: :standard
+  @doc """
+  The brand artwork for the settings.
+  """
+  def brand(%{adult_mode: true, adult_logo: true}), do: :cheeky
+  def brand(_settings), do: :standard
 
   defp adult_alert?(%{adult_mode: true, show_adult_alert: true}, %{@accepted_cookie => "accepted"}),
        do: false
