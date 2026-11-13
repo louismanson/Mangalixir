@@ -2,6 +2,7 @@ defmodule MangalixirWeb.AppSettingsHTML do
   use MangalixirWeb, :html
 
   alias Mangalixir.AppSettings
+  alias Mangalixir.MetadataProviders
   alias MangalixirWeb.Locale
   alias MangalixirWeb.PageHTML
   alias Phoenix.HTML.Form
@@ -21,6 +22,28 @@ defmodule MangalixirWeb.AppSettingsHTML do
   attr :hint, :string, required: true
 
   def setting_switch(assigns)
+
+  @doc """
+  A checkbox for each metadata provider, grouped by what it identifies.
+  """
+  attr :id, :string, required: true
+  attr :field, Phoenix.HTML.FormField, required: true
+  attr :label, :string, required: true
+
+  def metadata_provider_checks(assigns) do
+    assigns
+    |> assign(:groups, [
+      {gettext("Mangas"), provider_options(:manga)},
+      {gettext("Original series"), provider_options(:series)}
+    ])
+    |> metadata_provider_list()
+  end
+
+  defp provider_options(kind) do
+    MetadataProviders.all()
+    |> Enum.filter(&(&1.kind() == kind))
+    |> Enum.map(&{&1.name(), &1.label()})
+  end
 
   @doc """
   One of the logos the adult logo switch picks between. It lights up while the
