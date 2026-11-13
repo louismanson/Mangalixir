@@ -11,18 +11,22 @@ defmodule Mangalixir.Application do
       MangalixirWeb.Telemetry,
       Mangalixir.Repo,
       {DNSCluster, query: Application.get_env(:mangalixir, :dns_cluster_query) || :ignore},
-      {Phoenix.PubSub, name: Mangalixir.PubSub},
-      # Start a worker by calling: Mangalixir.Worker.start_link(arg)
-      # {Mangalixir.Worker, arg},
-      # Start to serve requests, typically the last entry
-      MangalixirWeb.Endpoint
+      {Phoenix.PubSub, name: Mangalixir.PubSub}
     ]
 
-    # See https://hexdocs.pm/elixir/Supervisor.html
-    # for other strategies and supported options
     opts = [strategy: :one_for_one, name: Mangalixir.Supervisor]
-    Supervisor.start_link(children, opts)
+
+    :mangalixir
+    |> Application.get_env(:start_background_jobs, true)
+    |> background_jobs()
+    |> then(&(children ++ &1 ++ [MangalixirWeb.Endpoint]))
+    |> Supervisor.start_link(opts)
   end
+
+  # Tests run the jobs inline with Exq.Mock, so they start neither Exq nor the
+  # periodic library scan.
+  defp background_jobs(true = _start?), do: [Exq, Mangalixir.LibraryScan.Scheduler]
+  defp background_jobs(false = _start?), do: []
 
   # Tell Phoenix to update the endpoint configuration
   # whenever the application is updated.

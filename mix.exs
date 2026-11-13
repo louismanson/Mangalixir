@@ -55,6 +55,7 @@ defmodule Mangalixir.MixProject do
       {:dns_cluster, "~> 0.2.0"},
       {:ecto_sql, "~> 3.13"},
       {:esbuild, "~> 0.10", runtime: Mix.env() == :dev},
+      {:exq, "~> 0.25"},
       {:excoveralls, "~> 0.18.5", only: :test, runtime: false},
       {:gettext, "~> 1.0"},
       {:heroicons,

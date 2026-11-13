@@ -27,6 +27,11 @@ config :mangalixir, MangalixirWeb.Endpoint,
 # volume it mounts. Without it, the admin picks the folder in the settings.
 config :mangalixir, :library_path_override, System.get_env("LIBRARY_PATH")
 
+# REDIS_URL points Exq at another Redis, e.g. redis://:password@redis:6379.
+if redis_url = System.get_env("REDIS_URL") do
+  config :exq, url: redis_url
+end
+
 if config_env() == :prod do
   database_url =
     System.get_env("DATABASE_URL") ||
