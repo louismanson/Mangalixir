@@ -22,6 +22,11 @@ defmodule Mangalixir.Mangas.OriginalSeries do
     field :description, :string
     field :cover, :string
     field :cover_file, :any, virtual: true
+    # Set by the app, never by the params of a request: see `metadata_changeset/2`.
+    field :metadata_provider, :string
+    field :metadata_provider_id, :string
+    field :metadata_status, :string
+    field :metadata_checked_at, :utc_datetime
 
     field :chapter_count, :integer, virtual: true, default: 0
     field :parody_count, :integer, virtual: true, default: 0
@@ -47,6 +52,21 @@ defmodule Mangalixir.Mangas.OriginalSeries do
     |> validate_change(:cover_file, &validate_cover_file/2)
     |> maybe_put_default_display_title()
     |> unique_constraint(:name)
+  end
+
+  @doc """
+  Sets the external metadata provider of the series and the state of its
+  search. Only internal callers use it.
+  """
+  def metadata_changeset(original_series, attrs) do
+    original_series
+    |> cast(attrs, [
+      :metadata_provider,
+      :metadata_provider_id,
+      :metadata_status,
+      :metadata_checked_at
+    ])
+    |> validate_inclusion(:metadata_status, Manga.metadata_statuses())
   end
 
   defp validate_cover_file(:cover_file, upload) do

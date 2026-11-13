@@ -237,7 +237,21 @@
           max="1440"
           required
         />
-        <p class="-mt-4 text-sm text-fg-soft">
+        <.setting_switch
+          field={@form[:metadata_fetch_enabled]}
+          label={gettext("Look up metadata online")}
+          hint={
+            gettext(
+              "Fills what a scanned folder without an info.txt is missing, such as tags and characters, from the sites below."
+            )
+          }
+        />
+        <.metadata_provider_checks
+          id="app-settings-metadata-providers"
+          field={@form[:metadata_providers]}
+          label={gettext("Metadata sites")}
+        />
+        <p class="text-sm text-fg-soft">
           <.link
             id="app-settings-library-scan-link"
             navigate={~p"/admin/library"}

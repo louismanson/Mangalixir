@@ -1,0 +1,24 @@
+<fieldset id={@id} class="grid gap-3">
+  <legend class="mb-2 text-[0.9375rem] font-medium">{@label}</legend>
+  <%!-- Sent when every box is unchecked, so the list can become empty. --%>
+  <input type="hidden" name={"#{@field.name}[]"} value="" />
+  <div :for={{group, providers} <- @groups} class="grid gap-2">
+    <p class="text-sm text-fg-soft">{group}</p>
+    <div class="flex flex-wrap gap-x-5 gap-y-2">
+      <label
+        :for={{name, label} <- providers}
+        class="flex items-center gap-2.5 text-[0.9375rem]"
+      >
+        <input
+          type="checkbox"
+          id={"#{@id}-#{name}"}
+          name={"#{@field.name}[]"}
+          value={name}
+          checked={name in List.wrap(@field.value)}
+          class="field-check"
+        />
+        {label}
+      </label>
+    </div>
+  </div>
+</fieldset>

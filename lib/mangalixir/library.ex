@@ -111,11 +111,12 @@ defmodule Mangalixir.Library do
   A fingerprint of the pages of a folder, made of the name and size of each
   one. A folder that was moved or renamed keeps it, so the library scan can
   tell it apart from a new manga. It is nil for a folder without pages.
+  `page_files` saves listing the folder again when the caller has them.
   """
-  def content_signature(relative_path) do
+  def content_signature(relative_path, page_files \\ nil) do
     relative_path
     |> absolute_path()
-    |> signature(page_files(relative_path))
+    |> signature(page_files || page_files(relative_path))
   end
 
   defp signature(_folder, []), do: nil

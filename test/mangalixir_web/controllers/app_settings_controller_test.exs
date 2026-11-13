@@ -205,6 +205,33 @@ defmodule MangalixirWeb.AppSettingsControllerTest do
       assert query_count(html, ~s(#app_setting_upload_path[value="#{library}"])) == 1
     end
 
+    test "saves the metadata lookup and its sites", %{conn: conn} do
+      conn =
+        put(conn, ~p"/admin/settings", %{
+          app_setting: %{
+            metadata_fetch_enabled: "false",
+            metadata_providers: ["", "nhentai", "bangumi"]
+          }
+        })
+
+      assert redirected_to(conn) == ~p"/admin/settings"
+      settings = AppSettings.get_settings()
+
+      assert settings.metadata_fetch_enabled == false
+      assert settings.metadata_providers == ["nhentai", "bangumi"]
+
+      html = conn |> get(~p"/admin/settings") |> html_response(200) |> LazyHTML.from_fragment()
+
+      assert query_count(html, "#app_setting_metadata_fetch_enabled[checked]") == 0
+      assert query_count(html, "#app-settings-metadata-providers-nhentai[checked]") == 1
+      assert query_count(html, "#app-settings-metadata-providers-ehentai[checked]") == 0
+
+      conn = put(conn, ~p"/admin/settings", %{app_setting: %{metadata_providers: [""]}})
+
+      assert redirected_to(conn) == ~p"/admin/settings"
+      assert AppSettings.get_settings().metadata_providers == []
+    end
+
     test "keeps the adult options when adult mode is turned off", %{conn: conn} do
       {:ok, _settings} =
         AppSettings.update_settings(%{

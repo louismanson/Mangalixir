@@ -30,18 +30,21 @@ config :mangalixir,
 
 config :gettext, :default_locale, "en"
 
-# Background jobs run on Exq, backed by Redis. The app starts Exq in its own
-# supervision tree, after the Repo, see `Mangalixir.Application`.
+# Background jobs run on Exq (Redis), started after the Repo by `Mangalixir.Application`.
 # A URL, because Exq would hand Redix a nil password otherwise, which it refuses.
 config :exq,
   name: Exq,
   url: "redis://127.0.0.1:6379",
   namespace: "mangalixir",
-  queues: [{"library", 2}],
+  # The metadata queue runs one job at a time, so the providers see few requests.
+  queues: [{"library", 2}, {"metadata", 1}],
   max_retries: 3,
   start_on_application: false
 
 config :mangalixir, start_background_jobs: true
+
+# The wait before each request to a metadata provider.
+config :mangalixir, metadata_request_interval_ms: 1500
 
 # Configure the endpoint
 config :mangalixir, MangalixirWeb.Endpoint,

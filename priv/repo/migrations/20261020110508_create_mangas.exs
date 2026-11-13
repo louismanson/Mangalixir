@@ -24,6 +24,10 @@ defmodule Mangalixir.Repo.Migrations.CreateMangas do
       # Where the metadata came from: upload, info_txt, folder, or a provider.
       add :metadata_provider, :string
       add :metadata_provider_id, :string
+      # The search of an external metadata provider: pending, matched,
+      # unmatched or unavailable. Nil when the manga needs none.
+      add :metadata_status, :string
+      add :metadata_checked_at, :utc_datetime
 
       timestamps(type: :utc_datetime)
     end
@@ -32,6 +36,7 @@ defmodule Mangalixir.Repo.Migrations.CreateMangas do
     create index(:mangas, [:series], using: :gin)
     create unique_index(:mangas, [:source_path])
     create index(:mangas, [:content_signature])
+    create index(:mangas, [:metadata_status])
 
     create unique_index(
              :mangas,

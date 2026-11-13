@@ -29,6 +29,11 @@ config :mangalixir, library_path: Path.join(System.tmp_dir!(), "mangalixir-test-
 config :exq, queue_adapter: Exq.Adapters.Queue.Mock
 config :mangalixir, start_background_jobs: false
 
+# The metadata providers answer from `Req.Test` stubs, without waiting.
+config :mangalixir,
+  metadata_request_interval_ms: 0,
+  metadata_req_options: [plug: {Req.Test, Mangalixir.MetadataProviders.HTTP}, retry: false]
+
 # In test we don't send emails
 config :mangalixir, Mangalixir.Mailer, adapter: Swoosh.Adapters.Test
 

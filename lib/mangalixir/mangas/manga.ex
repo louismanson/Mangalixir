@@ -33,6 +33,8 @@ defmodule Mangalixir.Mangas.Manga do
     field :content_signature, :string
     field :metadata_provider, :string
     field :metadata_provider_id, :string
+    field :metadata_status, :string
+    field :metadata_checked_at, :utc_datetime
 
     # Set only when this manga is an official chapter of an original series.
     belongs_to :original_series, OriginalSeries
@@ -81,9 +83,22 @@ defmodule Mangalixir.Mangas.Manga do
   """
   def source_changeset(manga, attrs) do
     manga
-    |> cast(attrs, [:source_path, :content_signature, :metadata_provider, :metadata_provider_id])
+    |> cast(attrs, [
+      :source_path,
+      :content_signature,
+      :metadata_provider,
+      :metadata_provider_id,
+      :metadata_status,
+      :metadata_checked_at
+    ])
+    |> validate_inclusion(:metadata_status, metadata_statuses())
     |> unique_constraint(:source_path)
   end
+
+  @doc """
+  The states of the search for external metadata.
+  """
+  def metadata_statuses, do: ~w(pending matched unmatched unavailable)
 
   @doc """
   The folder of the pages, relative to the library root. Mangas saved before
@@ -136,13 +151,15 @@ defmodule Mangalixir.Mangas.Manga do
   series title followed by the chapter number, e.g. "Naruto 5".
   """
   def default_chapter_title(%OriginalSeries{} = original_series, %Decimal{} = chapter_number) do
-    "#{original_series_title(original_series)} #{chapter_number_text(chapter_number)}"
+    "#{series_title(original_series)} #{chapter_number_text(chapter_number)}"
   end
 
-  defp original_series_title(%OriginalSeries{display_title: title}) when title not in [nil, ""],
-    do: title
-
-  defp original_series_title(%OriginalSeries{name: name}), do: name
+  @doc """
+  The title the default chapter titles start with: the display title of the
+  series, or else its name.
+  """
+  def series_title(%OriginalSeries{display_title: title}) when title not in [nil, ""], do: title
+  def series_title(%OriginalSeries{name: name}), do: name
 
   defp chapter_number_text(chapter_number) do
     chapter_number

@@ -15,9 +15,24 @@
           <h1 class="text-3xl font-semibold tracking-tight sm:text-4xl">{@page_title}</h1>
           <p class="mt-1 max-w-[65ch] text-fg-soft">{@page_description}</p>
         </div>
-        <a id="manage-manga-fields-link" href={~p"/admin/manga-fields"} class="btn btn-secondary">
-          {gettext("Manage metadata")}
-        </a>
+        <div class="flex flex-wrap gap-2">
+          <.link
+            :if={identifiable_manga?(@manga)}
+            id="identify-manga-link"
+            navigate={~p"/admin/mangas/#{@manga.id}/identify"}
+            class="btn btn-secondary"
+          >
+            <.icon name="hero-magnifying-glass" class="size-4" />
+            {gettext("Identify")}
+          </.link>
+          <a
+            id="manage-manga-fields-link"
+            href={~p"/admin/manga-fields"}
+            class="btn btn-secondary"
+          >
+            {gettext("Manage metadata")}
+          </a>
+        </div>
       </div>
 
       <.form

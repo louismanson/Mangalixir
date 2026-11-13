@@ -31,6 +31,13 @@ defmodule MangalixirWeb.PageHTML do
   def scanned_manga?(_manga), do: false
 
   @doc """
+  True for a saved manga that isn't an official chapter: chapters take the
+  metadata of their series.
+  """
+  def identifiable_manga?(%Manga{id: id, original_series_id: nil}) when not is_nil(id), do: true
+  def identifiable_manga?(_manga), do: false
+
+  @doc """
   An empty state: an icon, what is missing and what to do next.
   """
   attr :id, :string, required: true

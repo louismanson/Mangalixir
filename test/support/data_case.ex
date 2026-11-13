@@ -40,7 +40,16 @@ defmodule Mangalixir.DataCase do
   def setup_sandbox(tags) do
     pid = Sandbox.start_owner!(Mangalixir.Repo, shared: not tags[:async])
     on_exit(fn -> Sandbox.stop_owner(pid) end)
+    stub_metadata_providers(&unavailable/1)
   end
+
+  @doc """
+  Answers the requests to the metadata providers with `fun`, a plug
+  function. By default every provider is unavailable, so a test reaches no site.
+  """
+  def stub_metadata_providers(fun), do: Req.Test.stub(Mangalixir.MetadataProviders.HTTP, fun)
+
+  defp unavailable(conn), do: Plug.Conn.send_resp(conn, 503, "")
 
   @doc """
   A helper that transforms changeset errors into a map of messages.

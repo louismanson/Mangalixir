@@ -70,39 +70,122 @@ defmodule Mangalixir.Mangas do
     |> Repo.all()
   end
 
-  def create_original_series(attrs \\ %{}) do
+  def create_original_series(attrs \\ %{}, metadata \\ %{}) do
     %OriginalSeries{}
     |> OriginalSeries.changeset(attrs)
+    |> OriginalSeries.metadata_changeset(metadata)
     |> Ecto.Changeset.prepare_changes(&store_original_series_cover/1)
     |> Repo.insert()
   end
 
   @doc """
-  The original series named `attrs.name`, created with `attrs` when there is
-  none. Two callers creating the same series at once both get it.
+  The original series named `attrs.name`, created with `attrs` and the
+  `metadata` attrs of `OriginalSeries.metadata_changeset/2` when there is none.
+  Returns `{:ok, series, :created}` or `{:ok, series, :found}`. Two callers
+  creating the same series at once both get it.
   """
-  def get_or_create_original_series(%{name: name} = attrs) when is_binary(name) do
+  def get_or_create_original_series(%{name: name} = attrs, metadata \\ %{})
+      when is_binary(name) do
     case get_original_series_by_name(name) do
-      nil -> attrs |> create_original_series() |> created_or_existing_series(name)
-      %OriginalSeries{} = original_series -> {:ok, original_series}
+      nil -> attrs |> create_original_series(metadata) |> created_or_existing_series(name)
+      %OriginalSeries{} = original_series -> {:ok, original_series, :found}
     end
   end
 
-  defp created_or_existing_series({:ok, original_series}, _name), do: {:ok, original_series}
+  defp created_or_existing_series({:ok, original_series}, _name),
+    do: {:ok, original_series, :created}
 
   defp created_or_existing_series({:error, changeset}, name) do
     case get_original_series_by_name(name) do
       nil -> {:error, changeset}
-      %OriginalSeries{} = original_series -> {:ok, original_series}
+      %OriginalSeries{} = original_series -> {:ok, original_series, :found}
     end
   end
 
-  def update_original_series(%OriginalSeries{} = original_series, attrs) do
+  @doc """
+  Sets the external metadata provider of a series and the state of its
+  search, see `OriginalSeries.metadata_changeset/2`.
+  """
+  def update_original_series_metadata(%OriginalSeries{} = original_series, attrs) do
     original_series
-    |> OriginalSeries.changeset(attrs)
-    |> Ecto.Changeset.prepare_changes(&store_original_series_cover/1)
+    |> OriginalSeries.metadata_changeset(attrs)
     |> Repo.update()
   end
+
+  @doc """
+  Updates a series and brings its chapters in step: they are credited to the
+  new author, and the ones still titled after the series, such as
+  "Naruto 5", take the new title.
+  """
+  def update_original_series(%OriginalSeries{} = original_series, attrs) do
+    Repo.transaction(fn ->
+      original_series
+      |> OriginalSeries.changeset(attrs)
+      |> Ecto.Changeset.prepare_changes(&store_original_series_cover/1)
+      |> Repo.update()
+      |> sync_chapters(original_series)
+    end)
+  end
+
+  defp sync_chapters({:ok, updated}, previous) do
+    sync_chapter_artists(
+      OriginalSeries.artist_names(updated) != OriginalSeries.artist_names(previous),
+      updated
+    )
+
+    sync_chapter_titles(
+      Manga.series_title(updated) != Manga.series_title(previous),
+      previous,
+      updated
+    )
+
+    updated
+  end
+
+  defp sync_chapters({:error, changeset}, _previous), do: Repo.rollback(changeset)
+
+  defp sync_chapter_artists(false = _author_changed?, _original_series), do: :ok
+
+  defp sync_chapter_artists(true = _author_changed?, original_series) do
+    original_series
+    |> original_series_artists()
+    |> set_chapter_artists(original_series.id)
+  end
+
+  # Without an author, the chapters keep their artists, as when they are saved.
+  defp set_chapter_artists([], _series_id), do: :ok
+
+  defp set_chapter_artists(artists, series_id) do
+    series_id
+    |> chapters_query()
+    |> Repo.update_all(set: [artists: artists, updated_at: DateTime.utc_now(:second)])
+  end
+
+  defp sync_chapter_titles(false = _title_changed?, _previous, _updated), do: :ok
+
+  # Only the chapters still titled after the series; a title the admin typed stays.
+  defp sync_chapter_titles(true = _title_changed?, previous, updated) do
+    updated.id
+    |> chapters_query()
+    |> where([manga], not is_nil(manga.chapter_number))
+    |> select([manga], {manga.id, manga.title, manga.chapter_number})
+    |> Repo.all()
+    |> Enum.filter(fn {_id, title, number} ->
+      title == Manga.default_chapter_title(previous, number)
+    end)
+    |> Enum.each(fn {id, _title, number} ->
+      rename_chapter(id, Manga.default_chapter_title(updated, number))
+    end)
+  end
+
+  defp rename_chapter(id, title) do
+    Manga
+    |> where([manga], manga.id == ^id)
+    |> Repo.update_all(set: [title: title, updated_at: DateTime.utc_now(:second)])
+  end
+
+  defp chapters_query(series_id),
+    do: where(Manga, [manga], manga.original_series_id == ^series_id)
 
   defp store_original_series_cover(changeset) do
     changeset
@@ -447,7 +530,9 @@ defmodule Mangalixir.Mangas do
       id: manga.id,
       source_path: manga.source_path,
       content_signature: manga.content_signature,
-      files: manga.files
+      files: manga.files,
+      original_series_id: manga.original_series_id,
+      language: manga.language
     })
     |> Repo.all()
     |> Enum.map(&Map.put(&1, :source_path, Manga.source_path(struct(Manga, &1))))

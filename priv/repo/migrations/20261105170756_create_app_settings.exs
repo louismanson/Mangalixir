@@ -21,6 +21,11 @@ defmodule Mangalixir.Repo.Migrations.CreateAppSettings do
       add :upload_path, :string, null: false
       add :library_scan_enabled, :boolean, null: false, default: true
       add :library_scan_interval_minutes, :integer, null: false, default: 60
+      add :metadata_fetch_enabled, :boolean, null: false, default: true
+
+      add :metadata_providers, {:array, :string},
+        null: false,
+        default: ~w(ehentai nhentai anilist mangadex bangumi)
 
       timestamps(type: :utc_datetime)
     end
