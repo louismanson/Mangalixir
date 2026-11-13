@@ -400,7 +400,7 @@ defmodule MangalixirWeb.PageController do
 
   def update_manga(conn, %{"id" => id, "manga" => manga_params}) do
     manga = Mangas.get_manga!(id)
-    page_uploads = manga_params["page_files"]
+    page_uploads = editable_page_uploads(manga, manga_params["page_files"])
 
     case Mangas.update_manga(manga, MangaImports.normalize_params(manga_params, manga.files)) do
       {:ok, manga} ->
@@ -440,6 +440,17 @@ defmodule MangalixirWeb.PageController do
         )
     end
   end
+
+  # The pages of a scanned manga stay in its library folder, so an upload
+  # can't replace them.
+  defp editable_page_uploads(manga, page_uploads) do
+    manga
+    |> Manga.scanned?()
+    |> page_uploads_for(page_uploads)
+  end
+
+  defp page_uploads_for(true = _scanned?, _page_uploads), do: nil
+  defp page_uploads_for(false = _scanned?, page_uploads), do: page_uploads
 
   def delete_manga(conn, %{"id" => id}) do
     manga = Mangas.get_manga!(id)

@@ -7,6 +7,7 @@ defmodule MangalixirWeb.PageHTML do
   use MangalixirWeb, :html
 
   alias Mangalixir.Accounts.Scope
+  alias Mangalixir.Mangas.Manga
   alias Mangalixir.Mangas.OriginalSeries
 
   embed_templates "page_html/*"
@@ -20,6 +21,14 @@ defmodule MangalixirWeb.PageHTML do
   slot :inner_block, required: true
 
   def info_row(assigns)
+
+  @doc """
+  True for a manga whose pages live in a folder of the library scan, which
+  the admin changes on disk instead of uploading.
+  """
+  def scanned_manga?(%Manga{} = manga), do: Manga.scanned?(manga)
+
+  def scanned_manga?(_manga), do: false
 
   @doc """
   An empty state: an icon, what is missing and what to do next.
@@ -360,8 +369,6 @@ defmodule MangalixirWeb.PageHTML do
 
   def original_series_status_label("finished"), do: gettext("Finished")
   def original_series_status_label(_), do: gettext("Ongoing")
-
-  alias Mangalixir.Mangas.Manga
 
   def original_chapter?(manga), do: Manga.original_chapter?(manga)
   def parody?(manga), do: Manga.parody?(manga)
