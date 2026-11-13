@@ -6,6 +6,7 @@ defmodule Mangalixir.Mangas do
   import Ecto.Query, warn: false
 
   alias Ecto.Adapters.SQL
+  alias Mangalixir.Library
   alias Mangalixir.MangaFields
   alias Mangalixir.Mangas.CoverUploads
   alias Mangalixir.Mangas.Manga
@@ -74,6 +75,26 @@ defmodule Mangalixir.Mangas do
     |> OriginalSeries.changeset(attrs)
     |> Ecto.Changeset.prepare_changes(&store_original_series_cover/1)
     |> Repo.insert()
+  end
+
+  @doc """
+  The original series named `attrs.name`, created with `attrs` when there is
+  none. Two callers creating the same series at once both get it.
+  """
+  def get_or_create_original_series(%{name: name} = attrs) when is_binary(name) do
+    case get_original_series_by_name(name) do
+      nil -> attrs |> create_original_series() |> created_or_existing_series(name)
+      %OriginalSeries{} = original_series -> {:ok, original_series}
+    end
+  end
+
+  defp created_or_existing_series({:ok, original_series}, _name), do: {:ok, original_series}
+
+  defp created_or_existing_series({:error, changeset}, name) do
+    case get_original_series_by_name(name) do
+      nil -> {:error, changeset}
+      %OriginalSeries{} = original_series -> {:ok, original_series}
+    end
   end
 
   def update_original_series(%OriginalSeries{} = original_series, attrs) do
@@ -319,11 +340,16 @@ defmodule Mangalixir.Mangas do
     |> Repo.get!(id)
   end
 
-  def create_manga(attrs \\ %{}) do
+  @doc """
+  Creates a manga. `source` sets the fields the app tracks about the folder
+  of its pages, see `Manga.source_changeset/2`.
+  """
+  def create_manga(attrs \\ %{}, source \\ %{}) do
     {manga, attrs} = manga_with_imported_id(attrs)
 
     manga
     |> manga_changeset(attrs)
+    |> Manga.source_changeset(source)
     |> Repo.insert()
     |> tap(&sync_imported_manga_id(&1, manga))
   end
@@ -405,8 +431,40 @@ defmodule Mangalixir.Mangas do
   defp artist_name({:ok, artist}), do: [artist.name]
   defp artist_name({:error, _changeset}), do: []
 
+  def update_manga_source(%Manga{} = manga, attrs) do
+    manga
+    |> Manga.source_changeset(attrs)
+    |> Repo.update()
+  end
+
+  @doc """
+  What the library scan needs to know about every manga: its id, the folder
+  of its pages, their fingerprint and their URLs.
+  """
+  def list_manga_sources do
+    Manga
+    |> select([manga], %{
+      id: manga.id,
+      source_path: manga.source_path,
+      content_signature: manga.content_signature,
+      files: manga.files
+    })
+    |> Repo.all()
+    |> Enum.map(&Map.put(&1, :source_path, Manga.source_path(struct(Manga, &1))))
+  end
+
+  @doc """
+  Deletes a manga and the folder of its pages, so the library scan doesn't
+  import it again.
+  """
   def delete_manga(%Manga{} = manga) do
-    Repo.delete(manga)
+    with {:ok, manga} <- Repo.delete(manga) do
+      manga
+      |> Manga.source_path()
+      |> Library.remove_folder()
+
+      {:ok, manga}
+    end
   end
 
   def change_manga(%Manga{} = manga, attrs \\ %{}) do

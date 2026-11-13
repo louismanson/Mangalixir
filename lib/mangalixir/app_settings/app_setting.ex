@@ -16,7 +16,8 @@ defmodule Mangalixir.AppSettings.AppSetting do
   @reader_page_modes ~w(single double)
   @fields ~w(adult_mode adult_logo show_adult_alert adult_alert_fallback_url blacklisted_tags default_language
              default_theme public_library show_continue_reading show_series show_parodies mangas_per_page
-             reader_direction reader_page_mode upload_path)a
+             reader_direction reader_page_mode upload_path library_scan_enabled
+             library_scan_interval_minutes)a
 
   @primary_key {:id, :integer, autogenerate: false, default: 1}
   @timestamps_opts [type: :utc_datetime]
@@ -40,6 +41,9 @@ defmodule Mangalixir.AppSettings.AppSetting do
     # The library folder. Its default comes from the environment at runtime, see
     # `Mangalixir.AppSettings.get_settings/0`.
     field :upload_path, :string
+    # How often the app looks for folders dropped in the library.
+    field :library_scan_enabled, :boolean, default: true
+    field :library_scan_interval_minutes, :integer, default: 60
 
     timestamps()
   end
@@ -64,6 +68,10 @@ defmodule Mangalixir.AppSettings.AppSetting do
     |> validate_number(:mangas_per_page,
       greater_than_or_equal_to: 1,
       less_than_or_equal_to: 200
+    )
+    |> validate_number(:library_scan_interval_minutes,
+      greater_than_or_equal_to: 5,
+      less_than_or_equal_to: 1440
     )
     |> validate_length(:upload_path, max: 255)
     |> validate_change(:upload_path, &validate_path/2)
