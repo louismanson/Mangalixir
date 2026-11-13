@@ -14,8 +14,7 @@ import Config
 #
 #     PHX_SERVER=true bin/mangalixir start
 #
-# Alternatively, you can use `mix phx.gen.release` to generate a `bin/server`
-# script that automatically sets the env var above.
+# The Docker image runs `bin/start`, which sets it after the migrations.
 if System.get_env("PHX_SERVER") do
   config :mangalixir, MangalixirWeb.Endpoint, server: true
 end
@@ -62,12 +61,34 @@ if config_env() == :prod do
       You can generate one by calling: mix phx.gen.secret
       """
 
-  host = System.get_env("PHX_HOST") || "example.com"
+  # Without PHX_HOST the app answers on any address (the NAS IP, its hostname),
+  # so the LiveView socket accepts the origin the page was loaded from. With a
+  # domain behind a reverse proxy, PHX_HOST pins the links and the origin to it.
+  {host, default_scheme, check_origin} =
+    case System.get_env("PHX_HOST") do
+      nil -> {"localhost", "http", :conn}
+      phx_host -> {phx_host, "https", true}
+    end
+
+  scheme = System.get_env("PHX_SCHEME", default_scheme)
+
+  default_url_port =
+    case scheme do
+      "https" -> "443"
+      _http -> System.get_env("PORT", "4000")
+    end
+
+  url_port = String.to_integer(System.get_env("PHX_URL_PORT", default_url_port))
 
   config :mangalixir, :dns_cluster_query, System.get_env("DNS_CLUSTER_QUERY")
 
+  # A self-hosted install has no mail service, so the login and email-change
+  # links are written to the logs (`docker logs`) instead of being sent.
+  config :mangalixir, Mangalixir.Mailer, adapter: Swoosh.Adapters.Logger, log_full_email: true
+
   config :mangalixir, MangalixirWeb.Endpoint,
-    url: [host: host, port: 443, scheme: "https"],
+    url: [host: host, port: url_port, scheme: scheme],
+    check_origin: check_origin,
     http: [
       # Enable IPv6 and bind on all interfaces.
       # Set it to  {0, 0, 0, 0, 0, 0, 0, 1} for local network only access.

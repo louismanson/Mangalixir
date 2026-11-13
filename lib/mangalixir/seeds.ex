@@ -66,6 +66,20 @@ defmodule Mangalixir.Seeds do
     }
   end
 
+  @doc """
+  Seeds a database that has no users yet, as the Docker image does on every
+  start. Once the app is installed its data is left alone: a restart doesn't
+  put back the admin password or the catalog values an admin deleted.
+  """
+  def seed_new_install! do
+    User
+    |> Repo.exists?()
+    |> seed_new_install!()
+  end
+
+  defp seed_new_install!(true = _installed?), do: :already_installed
+  defp seed_new_install!(false = _installed?), do: seed!()
+
   def seed_admin_user! do
     with email when is_binary(email) <- System.get_env("MANGALIXIR_ADMIN_EMAIL"),
          password when is_binary(password) <- System.get_env("MANGALIXIR_ADMIN_PASSWORD") do

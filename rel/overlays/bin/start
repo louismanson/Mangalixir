@@ -1,0 +1,19 @@
+#!/bin/sh
+set -eu
+
+cd -P -- "$(dirname -- "$0")"
+
+if [ -z "${SECRET_KEY_BASE:-}" ]; then
+  secret_file="${DATA_DIR:-/app/data}/secret_key_base"
+
+  if [ ! -s "$secret_file" ]; then
+    (umask 077 && head -c 48 /dev/urandom | base64 | tr -d '\n' > "$secret_file")
+  fi
+
+  SECRET_KEY_BASE="$(cat "$secret_file")"
+  export SECRET_KEY_BASE
+fi
+
+./mangalixir eval Mangalixir.Release.migrate
+./mangalixir eval Mangalixir.Release.seed
+PHX_SERVER=true exec ./mangalixir start

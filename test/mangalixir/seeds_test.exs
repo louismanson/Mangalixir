@@ -1,6 +1,8 @@
 defmodule Mangalixir.SeedsTest do
   use Mangalixir.DataCase, async: true
 
+  import Mangalixir.AccountsFixtures
+
   alias Mangalixir.MangaFields
   alias Mangalixir.Seeds
 
@@ -24,6 +26,22 @@ defmodule Mangalixir.SeedsTest do
       assert first_summary.manga_fields.inserted == first_summary.manga_fields.requested
       assert second_summary.manga_fields.inserted == 0
       assert length(MangaFields.list_manga_fields()) == first_summary.manga_fields.requested
+    end
+  end
+
+  describe "seed_new_install!/0" do
+    test "seeds a database with no users" do
+      summary = Seeds.seed_new_install!()
+
+      assert summary.manga_fields.inserted == summary.manga_fields.requested
+    end
+
+    test "leaves an installed database as it is" do
+      user = user_fixture()
+
+      assert Seeds.seed_new_install!() == :already_installed
+      assert MangaFields.list_manga_fields() == []
+      assert Repo.reload!(user) == user
     end
   end
 end
