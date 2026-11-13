@@ -154,8 +154,8 @@
               ]}
             />
             <span class="min-w-0">
-              <span class="break-all font-mono text-[0.8125rem]">{issue_path(issue)}</span>
-              <span class="text-fg-soft">— {issue["message"]}</span>
+              <span class="break-all font-mono text-[0.8125rem]">{issue_path(issue)}:</span>
+              <span class="text-fg-soft">{issue["message"]}</span>
             </span>
           </li>
         </ul>
@@ -173,6 +173,69 @@
         </MangalixirWeb.PageHTML.empty_state>
       </div>
     <% end %>
+
+    <section id="library-scan-metadata" class="mt-10">
+      <div class="flex flex-wrap items-end justify-between gap-3">
+        <div class="min-w-0">
+          <h2 class="text-lg font-semibold tracking-tight">{gettext("To identify")}</h2>
+          <p class="mt-0.5 max-w-[65ch] text-sm text-fg-soft">
+            <%= if @metadata_enabled do %>
+              {gettext(
+                "Scanned mangas and series without an info.txt get their metadata from E-Hentai, nhentai, AniList, MangaDex or Bangumi. The ones without a sure match wait here."
+              )}
+            <% else %>
+              {gettext("The metadata lookup is off in the settings.")}
+            <% end %>
+          </p>
+        </div>
+        <button
+          id="library-scan-fetch-metadata"
+          type="button"
+          phx-click="fetch_metadata"
+          phx-disable-with={gettext("Starting...")}
+          class="btn btn-secondary btn-sm"
+          disabled={not @metadata_enabled}
+        >
+          <.icon name="hero-cloud-arrow-down" class="size-4" />
+          {gettext("Look up pending metadata")}
+        </button>
+      </div>
+      <ul
+        id="library-scan-unidentified"
+        phx-update="stream"
+        class="panel mt-3 divide-y divide-surface-2"
+      >
+        <li
+          id="library-scan-unidentified-empty"
+          class="hidden px-4 py-3 text-sm text-fg-soft only:block"
+        >
+          {gettext("Everything scanned has its metadata.")}
+        </li>
+        <li
+          :for={{dom_id, item} <- @streams.unidentified}
+          id={dom_id}
+          class="flex min-w-0 items-center gap-3 px-4 py-2.5 text-sm transition-colors hover:bg-surface-2/40"
+        >
+          <.icon
+            name={if(item.kind == :series, do: "hero-book-open", else: "hero-document")}
+            class="size-4 shrink-0 text-fg-faint"
+          />
+          <span class="min-w-0 flex-1 truncate font-medium">{item.title}</span>
+          <span class={[
+            "shrink-0 text-[0.8125rem]",
+            if(item.status == "unavailable", do: "text-danger", else: "text-warning")
+          ]}>
+            {unidentified_status(item.status)}
+          </span>
+          <.link
+            navigate={identify_path(item)}
+            class="shrink-0 font-medium text-accent underline-offset-4 hover:underline"
+          >
+            {gettext("Identify")}
+          </.link>
+        </li>
+      </ul>
+    </section>
 
     <section :if={not @scans_empty?} class="mt-10">
       <h2 class="text-lg font-semibold tracking-tight">{gettext("Recent scans")}</h2>

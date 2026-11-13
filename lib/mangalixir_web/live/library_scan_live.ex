@@ -9,8 +9,10 @@ defmodule MangalixirWeb.LibraryScanLive do
   alias Mangalixir.Library
   alias Mangalixir.LibraryScan
   alias Mangalixir.LibraryScan.Scan
+  alias Mangalixir.MetadataProviders
 
   @recent_limit 10
+  @unidentified_limit 20
 
   @impl true
   def mount(_params, _session, socket) do
@@ -26,13 +28,20 @@ defmodule MangalixirWeb.LibraryScanLive do
     |> assign(:library_root, Library.root())
     |> assign(:scan_enabled, settings.library_scan_enabled)
     |> assign(:scan_interval, settings.library_scan_interval_minutes)
+    |> assign(:metadata_enabled, settings.metadata_fetch_enabled)
+    |> stream_configure(:unidentified, dom_id: &"library-scan-unidentified-#{&1.kind}-#{&1.id}")
+    |> load_unidentified()
     |> assign(:current_scan, List.first(scans))
     |> assign(:scans_empty?, scans == [])
     |> stream(:scans, scans)
     |> then(&{:ok, &1})
   end
 
-  defp subscribe(true = _connected?), do: LibraryScan.subscribe()
+  defp subscribe(true = _connected?) do
+    LibraryScan.subscribe()
+    MetadataProviders.subscribe()
+  end
+
   defp subscribe(false = _connected?), do: :ok
 
   @impl true
@@ -40,6 +49,35 @@ defmodule MangalixirWeb.LibraryScanLive do
     LibraryScan.start_scan()
     |> started_scan(socket)
     |> then(&{:noreply, &1})
+  end
+
+  def handle_event("fetch_metadata", _params, socket) do
+    MetadataProviders.enqueue_pending_fetches()
+    |> fetched_metadata(socket)
+    |> then(&{:noreply, &1})
+  end
+
+  defp fetched_metadata(0, socket),
+    do: put_flash(socket, :info, gettext("Nothing is waiting for a metadata lookup."))
+
+  # The list refreshes as each lookup finishes, see `handle_info/2`.
+  defp fetched_metadata(count, socket) do
+    put_flash(
+      socket,
+      :info,
+      ngettext(
+        "Looking up the metadata of 1 item.",
+        "Looking up the metadata of %{count} items.",
+        count
+      )
+    )
+  end
+
+  defp load_unidentified(socket) do
+    unidentified = MetadataProviders.list_unidentified(@unidentified_limit)
+
+    socket
+    |> stream(:unidentified, unidentified, reset: true)
   end
 
   defp started_scan({:ok, scan}, socket) do
@@ -60,6 +98,9 @@ defmodule MangalixirWeb.LibraryScanLive do
   @impl true
   def handle_info({:library_scan, %Scan{} = scan}, socket),
     do: {:noreply, show_scan(socket, scan)}
+
+  def handle_info({:metadata_fetched, _kind, _id}, socket),
+    do: {:noreply, load_unidentified(socket)}
 
   defp show_scan(socket, scan) do
     socket
@@ -117,6 +158,12 @@ defmodule MangalixirWeb.LibraryScanLive do
   def issues(%Scan{errors: errors, warnings: warnings}) do
     Enum.map(errors, &{:error, &1}) ++ Enum.map(warnings, &{:warning, &1})
   end
+
+  def identify_path(%{kind: :manga, id: id}), do: ~p"/admin/mangas/#{id}/identify"
+  def identify_path(%{kind: :series, id: id}), do: ~p"/admin/original-series/#{id}/identify"
+
+  def unidentified_status("unavailable"), do: gettext("Site unavailable")
+  def unidentified_status(_status), do: gettext("No sure match")
 
   def issue_path(%{"path" => ""}), do: gettext("Library")
   def issue_path(%{"path" => path}), do: path
