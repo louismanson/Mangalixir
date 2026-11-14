@@ -16,6 +16,9 @@ defmodule MangalixirWeb.Endpoint do
     longpoll: [connect_info: [session: @session_options]]
 
   # The manga pages and series covers, from the library folder, wherever it is.
+  # The pages of the CBZ and PDF mangas come out of their archives.
+  plug MangalixirWeb.ArchivePages, at: "/uploads"
+
   plug Plug.Static,
     at: "/uploads",
     from: {Mangalixir.Library, :root, []},

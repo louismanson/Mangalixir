@@ -272,7 +272,8 @@ defmodule Mangalixir.MangaImports.Metadata do
 
   @doc """
   Fills the blank `params` of a manga with `metadata`, as returned by
-  `parse_folder_name/1` and `parse_info_text/1`. Catalog values, such as
+  `parse_folder_name/1`, `parse_info_text/1` and
+  `Mangalixir.MangaImports.ComicInfo.parse/1`. Catalog values, such as
   artists and tags, are registered in the manga fields catalog.
   """
   def apply(metadata, params) when map_size(metadata) == 0, do: params
@@ -282,6 +283,7 @@ defmodule Mangalixir.MangaImports.Metadata do
     |> put_imported_id(metadata[:id])
     |> put_if_present_and_blank("title", metadata[:title])
     |> put_if_present_and_blank("alternative_title", metadata[:alternative_title])
+    |> put_if_present_and_blank("description", metadata[:description])
     |> put_chapter_number_if_blank(metadata[:chapter_number])
     |> put_chapter_folder_title_if_blank(metadata[:chapter_folder_title])
     |> put_collection_if_blank("artists", catalog_values(metadata, :artists, "artist"))

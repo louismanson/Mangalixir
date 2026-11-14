@@ -13,6 +13,8 @@ computer.
 
 * Imports a whole folder of mangas at once. Each subfolder becomes a manga, and
   its metadata comes from the folder name and an optional `info.txt`.
+* Scans the library folder for manga folders and CBZ, ZIP and PDF files, and
+  reads them where they are.
 * Browses the library by artist, circle, type, language, character, tag and
   series, with a search box in the navbar.
 * Groups official chapters under an original series (say, Naruto) and links
@@ -154,13 +156,24 @@ and Settings → Library scan runs one every hour (or the interval you pick).
 The scan runs as background jobs on Exq, so the app needs Redis.
 
 * A folder with images is a manga, read like an import: folder name and `info.txt`.
-* A folder of chapter folders is an original series, created when missing:
-  `Naruto/Chapter 1` is chapter 1 of Naruto. Besides the chapter names above,
-  a chapter takes the last number of its folder name (`Naruto 001`), or the
-  `Chapter:` of its `info.txt`. An image next to the chapter folders, such as
-  `cover.jpg`, is the series cover.
-* A folder whose pages changed gets the new pages, and a moved or renamed folder
-  keeps its manga, found by its pages.
+* A CBZ, ZIP or PDF file is a manga too, named like a folder. The pages of a
+  CBZ or ZIP are the images inside it, and its `ComicInfo.xml` plays the part
+  of `info.txt` (title, number, writer and artists, teams, genre and tags,
+  characters, language and summary). The pages of a PDF are rendered as
+  images the first time they are read, with `pdftoppm`, and kept in a cache
+  folder (`:page_cache_path`, by default in the system temp folder). PDFs need
+  `poppler-utils`, which the Docker image includes; without it, the scan
+  reports each PDF and leaves it alone.
+* A folder of chapter folders or archives is an original series, created when
+  missing: `Naruto/Chapter 1` and `Naruto/Chapter 1.cbz` are chapter 1 of
+  Naruto. Besides the chapter names above, a chapter takes the last number of
+  its name (`Naruto 001`), or the `Chapter:` of its `info.txt` or the `Number`
+  of its `ComicInfo.xml`. An image next to the chapters, such as `cover.jpg`,
+  is the series cover. The library root and `mangas/` are no series: what is
+  directly inside them is a manga of its own.
+* A folder or archive whose pages changed gets the new pages, and a moved or
+  renamed one keeps its manga, found by its pages. An archive the scan can't
+  read is reported and its manga kept.
 * The manga of a folder that is gone is deleted. Deleting a manga deletes its
   folder too. When the whole library looks empty, as an unmounted drive does,
   the scan stops and deletes nothing.
@@ -172,7 +185,9 @@ The scan runs as background jobs on Exq, so the app needs Redis.
 You need Elixir 1.18 and Erlang 27 (the versions are in `.tool-versions`), a
 Postgres server on `localhost` that accepts `postgres`/`postgres`, and Redis on
 `localhost:6379` for the background jobs (`docker run -d -p 6379:6379 redis:7`).
-The tests don't need Redis.
+The tests don't need Redis. PDF mangas need the poppler tools
+(`brew install poppler` or `apt install poppler-utils`); without them the PDF
+tests are skipped.
 
 `mix setup` creates the admin from two environment variables, so export them
 first. Without them you get a database with the default tags and no way into
