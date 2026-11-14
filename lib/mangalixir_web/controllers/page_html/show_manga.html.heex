@@ -5,6 +5,7 @@
   brand={@brand}
   adult_mode={@adult_mode}
   show_parodies={@show_parodies}
+  show_series={@show_series}
   active="library"
 >
   <main
@@ -34,7 +35,7 @@
 
       <div class="min-w-0">
         <div
-          :if={original_chapter?(@manga) and @manga.original_series}
+          :if={@show_series and original_chapter?(@manga) and @manga.original_series}
           id="manga-series-banner"
           class="panel mb-5 flex flex-wrap items-center justify-between gap-3 p-3 pl-4"
         >
@@ -140,6 +141,7 @@
             <.icon name="hero-book-open" class="size-5" /> {gettext("Read")}
           </a>
           <a
+            :if={@show_continue_reading}
             href={~p"/mangas/#{@manga}/pages/1"}
             class="btn btn-secondary"
             data-continue-button={@manga.id}
@@ -200,7 +202,7 @@
             </div>
           </.info_row>
 
-          <.info_row label={gettext("Original series")}>
+          <.info_row :if={@show_series} label={gettext("Original series")}>
             <%= if is_nil(@manga.original_series) do %>
               <span class="pt-1.5 text-sm text-fg-faint">{gettext("N/A")}</span>
             <% else %>

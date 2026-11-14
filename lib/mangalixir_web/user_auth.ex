@@ -218,6 +218,13 @@ defmodule MangalixirWeb.UserAuth do
   end
 
   @doc """
+  Plug for the library pages: open to everyone while the library is public,
+  see `MangalixirWeb.SettingsAssigns`, and to logged in users otherwise.
+  """
+  def require_library_access(%{assigns: %{public_library: true}} = conn, _opts), do: conn
+  def require_library_access(conn, opts), do: require_authenticated_user(conn, opts)
+
+  @doc """
   Plug for admin-only routes.
   """
   def require_admin_user(conn, _opts) do

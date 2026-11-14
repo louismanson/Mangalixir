@@ -10,6 +10,14 @@ defmodule MangalixirWeb.SettingsAssigns do
       both on, `:standard` otherwise.
     * `:show_parodies` is false when the parodies are turned off, which hides
       them from the navbar, the original series and the mangas.
+    * `:show_series` is false when the original series are turned off, which
+      hides them from the navbar, the library and the manga pages, and lists
+      their chapters as plain mangas.
+    * `:show_continue_reading` is false when the continue reading section and
+      button are turned off.
+    * `:public_library` is false when the library needs an account, see
+      `MangalixirWeb.UserAuth.require_library_access/2`.
+    * `:mangas_per_page` is how many mangas a library page lists.
     * `:blacklisted_tags` are the tags whose mangas stay out of the library,
       the searches and the manga pages.
     * `:adult_alert` is true while the root layout must ask the visitor to
@@ -43,6 +51,10 @@ defmodule MangalixirWeb.SettingsAssigns do
     |> assign(:adult_mode, settings.adult_mode)
     |> assign(:brand, brand(settings))
     |> assign(:show_parodies, settings.show_parodies)
+    |> assign(:show_series, settings.show_series)
+    |> assign(:show_continue_reading, settings.show_continue_reading)
+    |> assign(:public_library, settings.public_library)
+    |> assign(:mangas_per_page, settings.mangas_per_page)
     |> assign(:blacklisted_tags, settings.blacklisted_tags)
     |> assign(:adult_alert, adult_alert?(settings, conn.cookies))
     |> assign(:adult_alert_fallback_url, settings.adult_alert_fallback_url)

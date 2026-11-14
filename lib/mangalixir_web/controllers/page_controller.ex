@@ -12,23 +12,26 @@ defmodule MangalixirWeb.PageController do
 
   @manga_gallery_page_size 40
 
-  plug :require_parodies when action in [:series, :series_mangas]
+  plug :require_setting, :show_parodies when action in [:series, :series_mangas]
+  plug :require_setting, :show_series when action in [:original_series, :original_series_show]
 
   def home(conn, params) do
     search_query = manga_search_query(params)
 
-    mangas =
-      Mangas.search_mangas(search_query,
-        standalone_only: true,
-        include_parodies: conn.assigns.show_parodies,
-        exclude_tags: conn.assigns.blacklisted_tags
+    mangas_page =
+      conn
+      |> library_opts()
+      |> Keyword.merge(
+        standalone_only: conn.assigns.show_series,
+        include_parodies: conn.assigns.show_parodies
       )
-
-    original_series_list = Mangas.search_original_series(search_query, library_opts(conn))
+      |> Keyword.merge(page_opts(conn))
+      |> then(&Mangas.paginate_search_mangas(search_query, &1))
 
     render(conn, :home,
-      mangas: mangas,
-      original_series_list: original_series_list,
+      mangas: mangas_page.entries,
+      pagination: mangas_page,
+      original_series_list: home_original_series(conn, search_query, mangas_page),
       current_original_series: nil,
       view_mode: :default,
       selected_field_kind: nil,
@@ -80,10 +83,16 @@ defmodule MangalixirWeb.PageController do
   end
 
   def series_mangas(conn, %{"series_name" => series_name}) do
-    series_name
-    |> Mangas.get_original_series_by_name()
+    conn.assigns.show_series
+    |> original_series_named(series_name)
     |> render_series_mangas(conn, series_name)
   end
+
+  # Without the original series, a series name is only the parodies that use it.
+  defp original_series_named(true = _show_series?, name),
+    do: Mangas.get_original_series_by_name(name)
+
+  defp original_series_named(false = _show_series?, _name), do: nil
 
   defp render_series_mangas(%OriginalSeries{name: name}, conn, _series_name),
     do: redirect(conn, to: ~p"/original-series/#{name}?view=parodies")
@@ -105,8 +114,12 @@ defmodule MangalixirWeb.PageController do
     original_series = Mangas.get_original_series_by_name!(name, library_opts(conn))
     view_mode = original_series_view_mode(params["view"], conn.assigns.show_parodies)
 
+    mangas_page =
+      original_series_page(original_series, view_mode, library_opts(conn) ++ page_opts(conn))
+
     render(conn, :home,
-      mangas: original_series_mangas(original_series, view_mode, library_opts(conn)),
+      mangas: mangas_page.entries,
+      pagination: mangas_page,
       original_series_list: [],
       current_original_series: original_series,
       view_mode: view_mode,
@@ -120,24 +133,23 @@ defmodule MangalixirWeb.PageController do
   defp original_series_view_mode("parodies", true), do: :parodies
   defp original_series_view_mode(_view, _show_parodies), do: :original_chapters
 
-  defp original_series_mangas(original_series, :original_chapters, _opts),
-    do: original_series.chapters
+  defp original_series_page(original_series, :original_chapters, opts),
+    do: Mangas.paginate_chapters_for_original_series(original_series, opts)
 
-  defp original_series_mangas(original_series, :parodies, opts),
-    do: Mangas.list_parodies_for_original_series(original_series, opts)
+  defp original_series_page(original_series, :parodies, opts),
+    do: Mangas.paginate_parodies_for_original_series(original_series, opts)
 
   def show_manga(conn, %{"id" => id} = params) do
     manga = Mangas.get_manga!(id, library_opts(conn))
     gallery_page_number = gallery_page_number(params["page"], manga.files)
     gallery_page_count = gallery_page_count(manga.files)
     {prev_chapter, next_chapter} = Mangas.get_adjacent_chapters(manga, library_opts(conn))
-    original_series = Mangas.get_original_series_for_manga(manga)
 
     render(conn, :show_manga,
       manga: manga,
       prev_chapter: prev_chapter,
       next_chapter: next_chapter,
-      original_series: original_series,
+      original_series: manga_original_series(conn, manga),
       manga_gallery_page_size: @manga_gallery_page_size,
       manga_gallery_page_number: gallery_page_number,
       manga_gallery_page_count: gallery_page_count,
@@ -480,11 +492,15 @@ defmodule MangalixirWeb.PageController do
     )
   end
 
-  # The series pages list the parodied works, so they don't exist while the
-  # parodies are turned off in the app settings.
-  defp require_parodies(%{assigns: %{show_parodies: true}} = conn, _opts), do: conn
+  # Pages of a feature that doesn't exist while its app setting is off: the
+  # series pages list the parodied works, the original series pages the series.
+  defp require_setting(conn, setting), do: conn |> setting_on?(setting) |> require_on(conn)
 
-  defp require_parodies(conn, _opts) do
+  defp setting_on?(conn, setting), do: Map.fetch!(conn.assigns, setting)
+
+  defp require_on(true = _on?, conn), do: conn
+
+  defp require_on(false = _on?, conn) do
     conn
     |> put_root_layout(false)
     |> put_status(:not_found)
@@ -595,14 +611,16 @@ defmodule MangalixirWeb.PageController do
   end
 
   defp render_mangas_by_field(conn, kind, value) do
-    mangas =
+    mangas_page =
       conn
       |> library_opts()
       |> Keyword.put(:include_parodies, conn.assigns.show_parodies)
-      |> then(&Mangas.list_mangas_by_field(kind, value, &1))
+      |> Keyword.merge(page_opts(conn))
+      |> then(&Mangas.paginate_mangas_by_field(kind, value, &1))
 
     render(conn, :home,
-      mangas: mangas,
+      mangas: mangas_page.entries,
+      pagination: mangas_page,
       original_series_list: [],
       current_original_series: nil,
       view_mode: :default,
@@ -615,6 +633,20 @@ defmodule MangalixirWeb.PageController do
 
   # Leaves out the mangas with a blacklisted tag, see `MangalixirWeb.SettingsAssigns`.
   defp library_opts(conn), do: [exclude_tags: conn.assigns.blacklisted_tags]
+
+  defp page_opts(conn),
+    do: [page: page_param(conn.params["page"]), per_page: conn.assigns.mangas_per_page]
+
+  # The series stand above the first page of mangas, and only while they show.
+  defp home_original_series(%{assigns: %{show_series: true}} = conn, search_query, %{page: 1}),
+    do: Mangas.search_original_series(search_query, library_opts(conn))
+
+  defp home_original_series(_conn, _search_query, _mangas_page), do: []
+
+  defp manga_original_series(%{assigns: %{show_series: true}}, manga),
+    do: Mangas.get_original_series_for_manga(manga)
+
+  defp manga_original_series(_conn, _manga), do: []
 
   defp manga_field_values(manga, "artist"), do: manga.artists
   defp manga_field_values(manga, "tag"), do: manga.tags
