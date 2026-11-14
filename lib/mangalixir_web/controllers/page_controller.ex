@@ -383,6 +383,20 @@ defmodule MangalixirWeb.PageController do
     end
   end
 
+  def delete_original_series(conn, %{"id" => id}) do
+    {:ok, _original_series} =
+      id
+      |> Mangas.get_original_series!()
+      |> Mangas.delete_original_series()
+
+    conn
+    |> put_flash(
+      :info,
+      gettext("Original series deleted. Its chapters stay as standalone mangas.")
+    )
+    |> redirect(to: ~p"/admin/original-series")
+  end
+
   defp render_admin_original_series(conn, changeset, status \\ :ok) do
     conn
     |> put_status(status)

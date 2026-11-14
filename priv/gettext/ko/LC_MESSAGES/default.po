@@ -2393,3 +2393,11 @@ msgstr "예"
 #, elixir-autogen, elixir-format
 msgid "Not set"
 msgstr "없음"
+
+#, elixir-autogen, elixir-format
+msgid "Delete this series? Its chapters stay in the library as standalone mangas."
+msgstr "이 시리즈를 삭제할까요? 챕터는 개별 만화로 라이브러리에 남습니다."
+
+#, elixir-autogen, elixir-format
+msgid "Original series deleted. Its chapters stay as standalone mangas."
+msgstr "원작 시리즈를 삭제했습니다. 챕터는 개별 만화로 남습니다."

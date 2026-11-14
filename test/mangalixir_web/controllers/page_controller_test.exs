@@ -1546,6 +1546,49 @@ defmodule MangalixirWeb.PageControllerTest do
              Mangas.get_original_series!(series.id)
   end
 
+  test "DELETE /admin/original-series/:id deletes a series and keeps its chapters", %{
+    admin_conn: conn
+  } do
+    series = series_fixture(%{name: "Naruto"})
+    chapter = manga_fixture(%{title: "Naruto 1", original_series_id: series.id})
+
+    edit_html =
+      conn
+      |> get(~p"/admin/original-series/#{series.id}/edit")
+      |> html_response(200)
+      |> LazyHTML.from_fragment()
+
+    assert edit_html |> LazyHTML.query_by_id("delete-original-series") |> Enum.count() == 1
+
+    list_html =
+      conn
+      |> get(~p"/admin/original-series")
+      |> html_response(200)
+      |> LazyHTML.from_fragment()
+
+    assert list_html
+           |> LazyHTML.query_by_id("delete-original-series-#{series.id}")
+           |> Enum.count() == 1
+
+    conn = delete(conn, ~p"/admin/original-series/#{series.id}")
+
+    assert redirected_to(conn) == ~p"/admin/original-series"
+    assert Mangas.get_original_series(series.id) == nil
+    assert %{original_series_id: nil} = Mangas.get_manga!(chapter.id)
+  end
+
+  test "DELETE /admin/original-series/:id is only for admins", %{conn: conn} do
+    series = series_fixture(%{name: "Naruto"})
+
+    conn =
+      conn
+      |> log_in_user(user_fixture())
+      |> delete(~p"/admin/original-series/#{series.id}")
+
+    assert redirected_to(conn) == ~p"/"
+    assert Mangas.get_original_series(series.id)
+  end
+
   test "GET /admin/original-series redirects non-admin users home", %{conn: conn} do
     conn =
       conn

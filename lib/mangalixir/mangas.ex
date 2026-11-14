@@ -185,6 +185,26 @@ defmodule Mangalixir.Mangas do
     |> Repo.update_all(set: [title: title, updated_at: DateTime.utc_now(:second)])
   end
 
+  @doc """
+  Deletes a series, such as a duplicate the library scan made. Its chapters
+  stay in the library as standalone mangas: they lose the series and their
+  chapter number, and keep their titles and folders.
+  """
+  def delete_original_series(%OriginalSeries{id: id} = original_series) do
+    Ecto.Multi.new()
+    |> Ecto.Multi.update_all(:chapters, chapters_query(id),
+      set: [original_series_id: nil, chapter_number: nil, updated_at: DateTime.utc_now(:second)]
+    )
+    |> Ecto.Multi.delete(:original_series, original_series)
+    |> Repo.transaction()
+    |> deleted_original_series()
+  end
+
+  defp deleted_original_series({:ok, %{original_series: original_series}}),
+    do: {:ok, original_series}
+
+  defp deleted_original_series({:error, _step, reason, _changes}), do: {:error, reason}
+
   defp chapters_query(series_id),
     do: where(Manga, [manga], manga.original_series_id == ^series_id)
 

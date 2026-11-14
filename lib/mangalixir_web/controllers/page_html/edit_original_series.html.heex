@@ -25,14 +25,36 @@
       <h1 class="text-3xl font-semibold tracking-tight sm:text-4xl">
         {gettext("Edit %{title}", title: original_series_title(@original_series))}
       </h1>
-      <.link
-        id="identify-original-series-link"
-        navigate={~p"/admin/original-series/#{@original_series.id}/identify"}
-        class="btn btn-secondary"
-      >
-        <.icon name="hero-magnifying-glass" class="size-4" />
-        {gettext("Identify")}
-      </.link>
+      <div class="flex flex-wrap items-center gap-2">
+        <.link
+          id="identify-original-series-link"
+          navigate={~p"/admin/original-series/#{@original_series.id}/identify"}
+          class="btn btn-secondary"
+        >
+          <.icon name="hero-magnifying-glass" class="size-4" />
+          {gettext("Identify")}
+        </.link>
+        <.form
+          for={delete_original_series_form()}
+          id="delete-original-series-form"
+          action={~p"/admin/original-series/#{@original_series.id}"}
+          method="delete"
+        >
+          <button
+            id="delete-original-series"
+            type="submit"
+            data-confirm={
+              gettext(
+                "Delete this series? Its chapters stay in the library as standalone mangas."
+              )
+            }
+            class="btn btn-danger"
+          >
+            <.icon name="hero-trash" class="size-4" />
+            {gettext("Delete")}
+          </button>
+        </.form>
+      </div>
     </header>
 
     <.form

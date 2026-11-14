@@ -2412,3 +2412,11 @@ msgstr ""
 #, elixir-autogen, elixir-format
 msgid "Not set"
 msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Delete this series? Its chapters stay in the library as standalone mangas."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Original series deleted. Its chapters stay as standalone mangas."
+msgstr ""
