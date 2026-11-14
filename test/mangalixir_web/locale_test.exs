@@ -78,6 +78,20 @@ defmodule MangalixirWeb.LocaleTest do
       end)
     end
 
+    test "translates Brazilian Portuguese plurals and interpolations", %{conn: conn} do
+      conn = get(conn, ~p"/?locale=pt_BR")
+
+      assert page_lang(conn) == ["pt-BR"]
+
+      Gettext.with_locale(MangalixirWeb.Gettext, "pt_BR", fn ->
+        assert Gettext.ngettext(MangalixirWeb.Gettext, "1 manga", "%{count} mangas", 0) ==
+                 "0 mangá"
+
+        assert Gettext.ngettext(MangalixirWeb.Gettext, "1 manga", "%{count} mangas", 3) ==
+                 "3 mangás"
+      end)
+    end
+
     test "keeps the language on the next pages", %{conn: conn} do
       conn = conn |> get(~p"/?locale=ko") |> get(~p"/series")
 
@@ -203,7 +217,14 @@ defmodule MangalixirWeb.LocaleTest do
       conn = build_conn(:post, "/admin/mangas") |> fetch_query_params() |> Locale.call([])
 
       assert Enum.map(conn.assigns.locale_options, & &1.path) ==
-               ["/?locale=en", "/?locale=es", "/?locale=ko", "/?locale=ja", "/?locale=zh"]
+               [
+                 "/?locale=en",
+                 "/?locale=es",
+                 "/?locale=pt_BR",
+                 "/?locale=ko",
+                 "/?locale=ja",
+                 "/?locale=zh"
+               ]
     end
   end
 
