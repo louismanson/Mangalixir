@@ -1435,9 +1435,24 @@ msgstr ""
 msgid "Series view"
 msgstr ""
 
-#: lib/mangalixir_web/controllers/page_html/show_manga.html.heex:255
+#: lib/mangalixir_web/controllers/page_html.ex
 #, elixir-autogen, elixir-format
 msgid "Shown as spreads, right to left · up to %{count} per section"
+msgstr ""
+
+#: lib/mangalixir_web/controllers/page_html.ex
+#, elixir-autogen, elixir-format
+msgid "Shown as spreads, left to right · up to %{count} per section"
+msgstr ""
+
+#: lib/mangalixir_web/controllers/page_html.ex
+#, elixir-autogen, elixir-format
+msgid "Shown one page at a time, right to left · up to %{count} per section"
+msgstr ""
+
+#: lib/mangalixir_web/controllers/page_html.ex
+#, elixir-autogen, elixir-format
+msgid "Shown one page at a time, left to right · up to %{count} per section"
 msgstr ""
 
 #: lib/mangalixir_web/controllers/page_html/components/original_series_form_fields.html.heex:29

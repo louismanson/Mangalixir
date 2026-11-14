@@ -14,11 +14,31 @@ defmodule MangalixirWeb.ReaderSettingsTest do
     %{manga: manga}
   end
 
-  defp read(conn, manga, page) do
+  defp read(conn, manga, page), do: document(conn, ~p"/mangas/#{manga}/pages/#{page}")
+
+  defp document(conn, path) do
     conn
-    |> get(~p"/mangas/#{manga}/pages/#{page}")
+    |> get(path)
     |> html_response(200)
     |> LazyHTML.from_document()
+  end
+
+  # The page numbers of each spread of the manga gallery, in document order.
+  defp gallery_spreads(html) do
+    html
+    |> LazyHTML.query("#manga-pages .spread")
+    |> Enum.map(fn spread ->
+      spread
+      |> LazyHTML.query(".spread-blank, figure")
+      |> Enum.map(&gallery_item/1)
+    end)
+  end
+
+  defp gallery_item(item) do
+    case LazyHTML.attribute(item, "id") do
+      ["manga-page-" <> number] -> String.to_integer(number)
+      _blank -> :blank
+    end
   end
 
   defp count(html, selector) do
@@ -112,6 +132,32 @@ defmodule MangalixirWeb.ReaderSettingsTest do
       assert count(html, "#reader-page-image-4") == 1
       assert count(html, "#reader-page-image-5") == 1
       assert count(html, "#reader-next-disabled") == 1
+    end
+  end
+
+  describe "manga gallery" do
+    test "shows single pages right to left by default", %{conn: conn, manga: manga} do
+      html = document(conn, ~p"/mangas/#{manga}")
+
+      assert count(html, "#manga-pages[dir=rtl][data-page-mode=single]") == 1
+      assert gallery_spreads(html) == [[1], [2], [3], [4], [5]]
+    end
+
+    test "pairs pages as the reader does in double mode", %{conn: conn, manga: manga} do
+      {:ok, _settings} = AppSettings.update_settings(%{reader_page_mode: "double"})
+
+      html = document(conn, ~p"/mangas/#{manga}")
+
+      assert count(html, "#manga-pages[data-page-mode=double]") == 1
+      assert gallery_spreads(html) == [[:blank, 1], [2, 3], [4, 5]]
+    end
+
+    test "follows the reading direction", %{conn: conn, manga: manga} do
+      {:ok, _settings} = AppSettings.update_settings(%{reader_direction: "ltr"})
+
+      html = document(conn, ~p"/mangas/#{manga}")
+
+      assert count(html, "#manga-pages[dir=ltr]") == 1
     end
   end
 end

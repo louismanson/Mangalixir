@@ -666,7 +666,7 @@ defmodule MangalixirWeb.PageController do
   defp next_page(page_number, _page_count), do: page_number + 1
 
   # The pages the reader shows together. Two-page spreads pair as in the manga
-  # gallery, see `MangalixirWeb.PageHTML.manga_spreads/1`: page 1 faces the
+  # gallery, see `MangalixirWeb.PageHTML.manga_spreads/2`: page 1 faces the
   # inside of the cover and stands alone, then each even page takes the odd
   # page after it.
   defp spread_pages(page_number, page_count, "double") when page_number > 1 do

@@ -1419,10 +1419,25 @@ msgstr "시리즈"
 msgid "Series view"
 msgstr "시리즈 보기"
 
-#: lib/mangalixir_web/controllers/page_html/show_manga.html.heex:255
+#: lib/mangalixir_web/controllers/page_html.ex
 #, elixir-autogen, elixir-format
 msgid "Shown as spreads, right to left · up to %{count} per section"
 msgstr "오른쪽에서 왼쪽으로 펼침면 표시 · 구간당 최대 %{count}페이지"
+
+#: lib/mangalixir_web/controllers/page_html.ex
+#, elixir-autogen, elixir-format
+msgid "Shown as spreads, left to right · up to %{count} per section"
+msgstr "왼쪽에서 오른쪽으로 펼침면 표시 · 구간당 최대 %{count}페이지"
+
+#: lib/mangalixir_web/controllers/page_html.ex
+#, elixir-autogen, elixir-format
+msgid "Shown one page at a time, right to left · up to %{count} per section"
+msgstr "오른쪽에서 왼쪽으로 한 페이지씩 표시 · 구간당 최대 %{count}페이지"
+
+#: lib/mangalixir_web/controllers/page_html.ex
+#, elixir-autogen, elixir-format
+msgid "Shown one page at a time, left to right · up to %{count} per section"
+msgstr "왼쪽에서 오른쪽으로 한 페이지씩 표시 · 구간당 최대 %{count}페이지"
 
 #: lib/mangalixir_web/controllers/page_html/components/original_series_form_fields.html.heex:29
 #: lib/mangalixir_web/live/metadata_identify_live.ex:165

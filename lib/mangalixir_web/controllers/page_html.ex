@@ -297,13 +297,17 @@ defmodule MangalixirWeb.PageHTML do
   end
 
   @doc """
-  Groups gallery pages into two-page spreads, read right to left.
+  Groups gallery pages as the reader shows them, for the `"single"` or
+  `"double"` page mode.
 
-  Page 1 faces the inside of the cover, so it sits alone on the left of the
-  first spread; every spread after it pairs an even page (right) with the
-  following odd page (left).
+  In two-page spreads, page 1 faces the inside of the cover, so a blank takes
+  the other side of the first spread; every spread after it pairs an even page
+  with the following odd page. The template lays them out in the reading
+  direction.
   """
-  def manga_spreads(gallery_files) do
+  def manga_spreads(gallery_files, "single"), do: Enum.map(gallery_files, &[&1])
+
+  def manga_spreads(gallery_files, "double") do
     gallery_files
     |> Enum.chunk_by(fn {_file, index} -> div(index, 2) end)
     |> Enum.map(fn
@@ -312,6 +316,28 @@ defmodule MangalixirWeb.PageHTML do
       pages -> pages
     end)
   end
+
+  @doc """
+  How the manga gallery lays out its pages, for the reader's page mode and
+  direction, and how many pages a section holds.
+  """
+  def manga_gallery_layout_label("double", "rtl", count),
+    do: gettext("Shown as spreads, right to left · up to %{count} per section", count: count)
+
+  def manga_gallery_layout_label("double", "ltr", count),
+    do: gettext("Shown as spreads, left to right · up to %{count} per section", count: count)
+
+  def manga_gallery_layout_label("single", "rtl", count),
+    do:
+      gettext("Shown one page at a time, right to left · up to %{count} per section",
+        count: count
+      )
+
+  def manga_gallery_layout_label("single", "ltr", count),
+    do:
+      gettext("Shown one page at a time, left to right · up to %{count} per section",
+        count: count
+      )
 
   @doc """
   The reader's position: the page, or the two pages of a spread, out of the
