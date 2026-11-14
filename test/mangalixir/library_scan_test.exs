@@ -1,6 +1,8 @@
 defmodule Mangalixir.LibraryScanTest do
   use Mangalixir.DataCase
 
+  import Mangalixir.ArchiveFixtures
+
   alias Mangalixir.Library
   alias Mangalixir.LibraryScan
   alias Mangalixir.LibraryScan.Scan
@@ -292,6 +294,129 @@ defmodule Mangalixir.LibraryScanTest do
         |> Repo.insert()
 
       assert LibraryScan.start_scan() == {:error, :already_running}
+    end
+  end
+
+  describe "start_scan/0 with archives" do
+    test "imports a CBZ as a manga with the metadata of its ComicInfo.xml", %{library: library} do
+      write_cbz!(Path.join(library, "[Mina Fox] Neon Tide.cbz"), [
+        {"02.png", "page 2"},
+        {"01.png", "page 1"},
+        {"ComicInfo.xml",
+         "<ComicInfo><Summary>A story.</Summary><Tags>female:glasses</Tags></ComicInfo>"}
+      ])
+
+      assert %Scan{status: "completed", found: 1, created: 1, failed: 0} = scan!()
+      manga = manga_at!("[Mina Fox] Neon Tide.cbz")
+
+      assert manga.title == "Neon Tide"
+      assert manga.artists == ["mina_fox"]
+      assert manga.description == "A story."
+      assert manga.tags == ["female:glasses"]
+      assert manga.metadata_provider == "comic_info"
+      assert manga.metadata_status == nil
+
+      assert manga.files == [
+               "/uploads/%5BMina%20Fox%5D%20Neon%20Tide.cbz/01.png",
+               "/uploads/%5BMina%20Fox%5D%20Neon%20Tide.cbz/02.png"
+             ]
+
+      assert %Scan{found: 1, created: 0, updated: 0} = scan!()
+    end
+
+    test "looks up the metadata of a CBZ without a ComicInfo.xml", %{library: library} do
+      write_cbz!(Path.join(library, "Neon Tide.cbz"), [{"01.png", "page"}])
+
+      scan!()
+
+      assert %Manga{metadata_provider: "folder", metadata_status: "unavailable"} =
+               manga_at!("Neon Tide.cbz")
+    end
+
+    test "makes a folder of archives an original series", %{library: library} do
+      put_pages(library, "Naruto", ["cover.png"])
+      write_cbz!(Path.join(library, "Naruto/Chapter 1.cbz"), [{"01.png", "page"}])
+      write_cbz!(Path.join(library, "Naruto/Naruto 002.zip"), [{"01.png", "page"}])
+
+      assert %Scan{found: 2, created: 2} = scan!()
+      series = Mangas.get_original_series_by_name("Naruto")
+
+      assert series.cover == "/uploads/Naruto/cover.png"
+      assert Decimal.equal?(manga_at!("Naruto/Chapter 1.cbz").chapter_number, 1)
+      assert Decimal.equal?(manga_at!("Naruto/Naruto 002.zip").chapter_number, 2)
+      assert manga_at!("Naruto/Chapter 1.cbz").original_series_id == series.id
+    end
+
+    test "imports what is directly in mangas/ as mangas of their own, not chapters", %{
+      library: library
+    } do
+      write_cbz!(Path.join(library, "mangas/Neon Tide.cbz"), [{"01.png", "page"}])
+      put_pages(library, "mangas/Moon Drift", ["01.png"])
+      write_cbz!(Path.join(library, "mangas/Naruto/Chapter 1.cbz"), [{"01.png", "page"}])
+
+      assert %Scan{created: 3} = scan!()
+
+      assert manga_at!("mangas/Neon Tide.cbz").original_series_id == nil
+      assert manga_at!("mangas/Moon Drift").original_series_id == nil
+      refute Mangas.get_original_series_by_name("mangas")
+
+      assert manga_at!("mangas/Naruto/Chapter 1.cbz").original_series_id ==
+               Mangas.get_original_series_by_name("Naruto").id
+    end
+
+    test "refreshes and follows an archive like a folder", %{library: library} do
+      cbz = write_cbz!(Path.join(library, "Neon Tide.cbz"), [{"01.png", "page"}])
+      scan!()
+      manga = manga_at!("Neon Tide.cbz")
+
+      write_cbz!(cbz, [{"01.png", "page"}, {"02.png", "page 2"}])
+      assert %Scan{updated: 1} = scan!()
+      assert length(manga_at!("Neon Tide.cbz").files) == 2
+
+      File.rename!(cbz, Path.join(library, "Moon Drift.cbz"))
+      assert %Scan{moved: 1, removed: 0, created: 0} = scan!()
+      assert manga_at!("Moon Drift.cbz").id == manga.id
+    end
+
+    test "reports an archive it can't read and keeps its manga", %{library: library} do
+      cbz = write_cbz!(Path.join(library, "Neon Tide.cbz"), [{"01.png", "page"}])
+      scan!()
+      File.write!(cbz, "broken")
+
+      assert %Scan{removed: 0, errors: [%{"path" => "Neon Tide.cbz", "message" => message}]} =
+               scan!()
+
+      assert message =~ "could not read the archive"
+      assert manga_at!("Neon Tide.cbz")
+    end
+
+    test "leaves out archives without pages", %{library: library} do
+      write_cbz!(Path.join(library, "Notes.zip"), [{"notes.txt", "notes"}])
+
+      assert %Scan{found: 0, created: 0} = scan!()
+    end
+
+    @tag :pdf
+    test "imports a PDF with one page per PDF page", %{library: library} do
+      write_pdf!(Path.join(library, "Neon Tide.pdf"), 2)
+
+      assert %Scan{created: 1} = scan!()
+
+      assert manga_at!("Neon Tide.pdf").files == [
+               "/uploads/Neon%20Tide.pdf/1.jpg",
+               "/uploads/Neon%20Tide.pdf/2.jpg"
+             ]
+    end
+  end
+
+  describe "Mangas.delete_manga/1 of an archive" do
+    test "deletes the archive too", %{library: library} do
+      cbz = write_cbz!(Path.join(library, "Neon Tide.cbz"), [{"01.png", "page"}])
+      scan!()
+
+      {:ok, _manga} = Mangas.delete_manga(manga_at!("Neon Tide.cbz"))
+
+      refute File.exists?(cbz)
     end
   end
 

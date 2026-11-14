@@ -10,10 +10,12 @@ defmodule Mangalixir.LibraryScan do
       fingerprint of its pages;
     * the manga of a folder that is gone is deleted.
 
-  A folder is a manga when it holds pages directly. A folder whose subfolders
-  hold pages is an original series instead, created when missing: each
-  subfolder is one of its chapters, numbered after its name (`Chapter 5`),
-  and an image next to them (`cover.jpg`) is the series cover.
+  A folder is a manga when it holds pages directly, and so is a CBZ, ZIP or
+  PDF file (see `Mangalixir.Library.Archive`), whose `ComicInfo.xml` plays
+  the part of `info.txt`. A folder whose subfolders or archives hold pages is
+  an original series instead, created when missing: each one is one of its
+  chapters, numbered after its name (`Chapter 5`, `Chapter 5.cbz`), and an
+  image next to them (`cover.jpg`) is the series cover.
 
   The scan runs on Exq: `LibraryScanWorker` reconciles the library and
   enqueues one `ImportFolderWorker` per new folder. The progress is broadcast
@@ -24,8 +26,10 @@ defmodule Mangalixir.LibraryScan do
 
   alias Mangalixir.Jobs
   alias Mangalixir.Library
+  alias Mangalixir.Library.Archive
   alias Mangalixir.LibraryScan.Scan
   alias Mangalixir.MangaImports
+  alias Mangalixir.MangaImports.ComicInfo
   alias Mangalixir.MangaImports.Metadata
   alias Mangalixir.Mangas
   alias Mangalixir.Mangas.Manga
@@ -43,6 +47,9 @@ defmodule Mangalixir.LibraryScan do
   @stale_after_seconds 60 * 60
   # The folders the app makes for uploads, `mangas/<id>`.
   @upload_folder ~r{\Amangas/\d+\z}
+  # The folders the app keeps in the library. What is directly inside one of
+  # them is a manga of its own, as at the library root, never a chapter.
+  @sections Library.sections()
 
   def subscribe, do: Phoenix.PubSub.subscribe(Mangalixir.PubSub, @topic)
 
@@ -143,8 +150,9 @@ defmodule Mangalixir.LibraryScan do
   defp check_folders(scan, folders), do: reconcile_folders(scan, folders)
 
   defp reconcile_folders(scan, folders) do
-    {servable, unservable} = Enum.split_with(folders, &Library.servable_path?(&1.path))
-    result = reconcile(servable)
+    {readable, unreadable} = Enum.split_with(folders, &Map.has_key?(&1, :page_files))
+    {servable, unservable} = Enum.split_with(readable, &Library.servable_path?(&1.path))
+    result = reconcile(servable, Enum.map(unreadable, & &1.path))
 
     scan
     |> Scan.changeset(%{
@@ -153,7 +161,9 @@ defmodule Mangalixir.LibraryScan do
       updated: result.updated,
       moved: result.moved,
       removed: result.removed,
-      errors: Enum.map(unservable, &issue(&1.path, ":, \\ are not allowed in folder names"))
+      errors:
+        Enum.map(unservable, &issue(&1.path, ":, \\ are not allowed in folder names")) ++
+          Enum.map(unreadable, &issue(&1.path, &1.error))
     })
     |> Repo.update!()
     |> broadcast()
@@ -194,8 +204,10 @@ defmodule Mangalixir.LibraryScan do
   ## Discovering folders
 
   @doc """
-  The manga folders of the library: every folder with pages, out of the
-  series covers, with its path relative to the library root.
+  The mangas of the library: every folder with pages, out of the series
+  covers, and every archive, with its path relative to the library root and
+  its pages. An archive the app can't read comes with an `:error` instead of
+  its pages.
   """
   def discover do
     root = Library.root()
@@ -204,6 +216,7 @@ defmodule Mangalixir.LibraryScan do
     |> child_folders("")
     |> Enum.reject(&(&1 == "series"))
     |> Enum.flat_map(&discover_folder(root, &1, 1))
+    |> Kernel.++(archive_mangas(root, ""))
     |> Enum.sort_by(& &1.path)
   end
 
@@ -213,7 +226,22 @@ defmodule Mangalixir.LibraryScan do
     root
     |> child_folders(path)
     |> Enum.flat_map(&discover_folder(root, &1, depth + 1))
+    |> Kernel.++(archive_mangas(root, path))
     |> then(&(own_manga_folder(&1, path) ++ &1))
+  end
+
+  defp archive_mangas(root, path) do
+    root
+    |> child_archives(path)
+    |> Enum.flat_map(&archive_manga/1)
+  end
+
+  defp archive_manga(path) do
+    case Library.pages(path) do
+      {:ok, []} -> []
+      {:ok, page_files} -> [%{path: path, page_files: page_files}]
+      {:error, message} -> [%{path: path, error: "could not read the archive: #{message}"}]
+    end
   end
 
   defp own_manga_folder(subfolders, path) do
@@ -236,14 +264,20 @@ defmodule Mangalixir.LibraryScan do
     end
   end
 
+  defp child_folders(root, path), do: child_entries(root, path, &File.dir?/1)
+
   # sobelow_skip ["Traversal"]
-  defp child_folders(root, path) do
+  defp child_archives(root, path),
+    do: child_entries(root, path, &(Archive.archive_file?(&1) and File.regular?(&1)))
+
+  # sobelow_skip ["Traversal"]
+  defp child_entries(root, path, keep?) do
     folder = Path.join(root, path)
 
     folder
     |> File.ls()
     |> visible_entries()
-    |> Enum.filter(&File.dir?(Path.join(folder, &1)))
+    |> Enum.filter(&keep?.(Path.join(folder, &1)))
     |> Enum.map(&relative_join(path, &1))
   end
 
@@ -258,12 +292,14 @@ defmodule Mangalixir.LibraryScan do
   @doc """
   Brings the mangas in step with `folders`, as returned by `discover/0`:
   follows moved folders, refreshes changed pages and deletes the mangas whose
-  folder is gone. Returns the paths of the new folders, still to import.
+  folder is gone. The mangas at `kept_paths`, such as the archives that
+  couldn't be read this time, are left as they are. Returns the paths of the
+  new folders, still to import.
   """
-  def reconcile(folders) do
+  def reconcile(folders, kept_paths \\ []) do
     sources = Mangas.list_manga_sources()
     known_paths = MapSet.new(sources, & &1.source_path)
-    folder_paths = MapSet.new(folders, & &1.path)
+    folder_paths = MapSet.new(Enum.map(folders, & &1.path) ++ kept_paths)
 
     {known, new} = Enum.split_with(folders, &MapSet.member?(known_paths, &1.path))
     # Left behind by mangas deleted before the app deleted their folder too.
@@ -326,8 +362,10 @@ defmodule Mangalixir.LibraryScan do
   end
 
   # A folder moved into a series folder makes its manga a chapter of that
-  # series. Moved to the library root, the manga keeps its series.
-  defp moved_series_fields(".", _path, _manga), do: []
+  # series. Moved to the library root or to a section of the app, such as
+  # `mangas/`, the manga keeps its series.
+  defp moved_series_fields(parent, _path, _manga) when parent in ["." | @sections],
+    do: []
 
   defp moved_series_fields(parent, path, source) do
     parent
@@ -343,7 +381,7 @@ defmodule Mangalixir.LibraryScan do
       original_series_id: original_series.id,
       chapter_number:
         path
-        |> Path.basename()
+        |> Library.source_name()
         |> Metadata.parse_series_chapter_number(OriginalSeries.title_names(original_series))
         |> free_chapter_number(original_series.id, source.language)
     ]
@@ -424,8 +462,8 @@ defmodule Mangalixir.LibraryScan do
   end
 
   @doc """
-  Imports the folder at `path`, relative to the library root, as a manga
-  whose pages stay where they are. Returns `{:ok, manga, warnings}`.
+  Imports the folder or archive at `path`, relative to the library root, as a
+  manga whose pages stay where they are. Returns `{:ok, manga, warnings}`.
   """
   def import_folder(path) do
     path
@@ -443,13 +481,14 @@ defmodule Mangalixir.LibraryScan do
   end
 
   defp create_folder_manga(path, page_files) do
-    folder_name = Path.basename(path)
+    folder_name = Library.source_name(path)
     {original_series, series_warnings} = parent_original_series(path)
-    info_text = read_info_text(path)
+    {metadata_provider, source_metadata} = source_metadata(path)
 
     metadata =
       folder_name
-      |> folder_metadata(info_text)
+      |> Metadata.parse_folder_name()
+      |> Map.merge(source_metadata)
       |> put_series_chapter_number(original_series, folder_name)
 
     %{
@@ -467,8 +506,8 @@ defmodule Mangalixir.LibraryScan do
     |> Mangas.create_manga(%{
       source_path: path,
       content_signature: Library.content_signature(path, page_files),
-      metadata_provider: metadata_provider(info_text),
-      metadata_status: metadata_status(info_text, original_series)
+      metadata_provider: metadata_provider,
+      metadata_status: metadata_status(metadata_provider, original_series)
     })
     |> tap(&fetch_metadata/1)
     |> created_manga(metadata[:id])
@@ -478,11 +517,28 @@ defmodule Mangalixir.LibraryScan do
   defp add_warnings({:ok, manga, warnings}, more), do: {:ok, manga, warnings ++ more}
   defp add_warnings(error, _more), do: error
 
-  defp folder_metadata(folder_name, info_text) do
-    folder_name
-    |> Metadata.parse_folder_name()
-    |> Map.merge(Metadata.parse_info_text(info_text))
+  # The metadata a manga carries besides its name, and where it comes from:
+  # the `info.txt` of a folder or the `ComicInfo.xml` of an archive.
+  defp source_metadata(path), do: source_metadata(Library.archive?(path), path)
+
+  defp source_metadata(true = _archive?, path) do
+    path
+    |> read_comic_info()
+    |> ComicInfo.parse()
+    |> comic_info_metadata()
   end
+
+  defp source_metadata(false = _archive?, path) do
+    path
+    |> read_info_text()
+    |> info_text_metadata()
+  end
+
+  defp comic_info_metadata(metadata) when map_size(metadata) == 0, do: {"folder", %{}}
+  defp comic_info_metadata(metadata), do: {"comic_info", metadata}
+
+  defp info_text_metadata(nil), do: {"folder", %{}}
+  defp info_text_metadata(info_text), do: {"info_txt", Metadata.parse_info_text(info_text)}
 
   # A chapter takes its number from its `info.txt`, from a chapter named in
   # its folder name or title, or else from the last number of its folder name.
@@ -505,13 +561,10 @@ defmodule Mangalixir.LibraryScan do
   defp put_chapter_number(chapter_number, metadata),
     do: Map.put(metadata, :chapter_number, chapter_number)
 
-  defp metadata_provider(nil), do: "folder"
-  defp metadata_provider(_info_text), do: "info_txt"
-
   # Only a manga with nothing but its folder name gets its metadata looked up.
   # A chapter gets the metadata of its series instead.
-  defp metadata_status(nil = _info_text, nil = _original_series), do: "pending"
-  defp metadata_status(_info_text, _original_series), do: nil
+  defp metadata_status("folder", nil = _original_series), do: "pending"
+  defp metadata_status(_metadata_provider, _original_series), do: nil
 
   defp fetch_metadata({:ok, %Manga{metadata_status: "pending", id: id}}),
     do: MetadataProviders.enqueue_fetch(:manga, id)
@@ -551,14 +604,15 @@ defmodule Mangalixir.LibraryScan do
   end
 
   # The parent folder of a chapter is its series, created with the first
-  # chapter. A parent named like `[Author] Title` also credits the author.
+  # chapter. A parent named like `[Author] Title` also credits the author. The
+  # library root and the sections of the app, such as `mangas/`, are no series.
   defp parent_original_series(path) do
     path
     |> Path.dirname()
     |> folder_series()
   end
 
-  defp folder_series("."), do: {nil, []}
+  defp folder_series(parent) when parent in ["." | @sections], do: {nil, []}
 
   defp folder_series(parent) do
     parent
@@ -603,6 +657,13 @@ defmodule Mangalixir.LibraryScan do
 
   defp original_series_id(nil), do: ""
   defp original_series_id(original_series), do: to_string(original_series.id)
+
+  # sobelow_skip ["Traversal"]
+  defp read_comic_info(path) do
+    {:ok, archive} = Library.absolute_path(path)
+
+    Archive.comic_info(archive)
+  end
 
   # sobelow_skip ["Traversal"]
   defp read_info_text(path) do

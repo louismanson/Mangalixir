@@ -9,6 +9,7 @@ defmodule Mangalixir.Library do
   the settings.
   """
   alias Mangalixir.AppSettings
+  alias Mangalixir.Library.Archive
   alias Mangalixir.MangaImports.Metadata
 
   @sections ~w(mangas series)
@@ -54,22 +55,64 @@ defmodule Mangalixir.Library do
   defp absolute_path_in(:error, _root), do: :error
 
   @doc """
-  The page files directly inside a library folder, in reading order.
+  True for a manga kept in one file, such as a CBZ or a PDF, rather than in a
+  folder of images. See `Mangalixir.Library.Archive`.
   """
-  def page_files(relative_path) do
+  def archive?(relative_path), do: Archive.archive_file?(relative_path)
+
+  @doc """
+  The name of a manga folder or archive, without the extension of an archive:
+  `Chapter 5` for `Naruto/Chapter 5.cbz`.
+  """
+  def source_name(relative_path) do
+    relative_path
+    |> Path.basename()
+    |> name_without_archive_extension(archive?(relative_path))
+  end
+
+  defp name_without_archive_extension(name, true = _archive?), do: Path.rootname(name)
+  defp name_without_archive_extension(name, false = _archive?), do: name
+
+  @doc """
+  The pages of a library folder or archive, in reading order: the image files
+  directly inside a folder, or the pages of an archive. Returns
+  `{:error, message}` for an archive the app can't read.
+  """
+  def pages(relative_path) do
     relative_path
     |> absolute_path()
-    |> list_page_files()
+    |> source_pages()
   end
 
   # sobelow_skip ["Traversal"]
-  defp list_page_files({:ok, folder}) do
+  defp source_pages({:ok, path}) do
+    path
+    |> File.regular?()
+    |> source_pages(archive?(path), path)
+  end
+
+  defp source_pages(:error), do: {:ok, []}
+
+  defp source_pages(true = _file?, true = _archive?, path), do: Archive.pages(path)
+  defp source_pages(_file?, _archive?, path), do: {:ok, list_page_files(path)}
+
+  @doc """
+  The pages of a library folder or archive, as `pages/1`, and none for an
+  archive the app can't read.
+  """
+  def page_files(relative_path) do
+    case pages(relative_path) do
+      {:ok, page_files} -> page_files
+      {:error, _message} -> []
+    end
+  end
+
+  # sobelow_skip ["Traversal"]
+  defp list_page_files(folder) do
     folder
     |> File.ls()
     |> page_file_names(folder)
   end
-
-  defp list_page_files(:error), do: []
 
   defp page_file_names({:ok, names}, folder) do
     names
@@ -80,7 +123,9 @@ defmodule Mangalixir.Library do
   defp page_file_names({:error, _reason}, _folder), do: []
 
   @doc """
-  The URLs the library serves the pages of a folder at.
+  The URLs the library serves the pages of a folder or archive at. The pages
+  of an archive follow its own URL, as `Book.cbz/001.jpg`, and
+  `MangalixirWeb.ArchivePages` serves them.
   """
   def page_urls(relative_path, page_files) do
     base = public_path(relative_path)
@@ -108,8 +153,8 @@ defmodule Mangalixir.Library do
   end
 
   @doc """
-  A fingerprint of the pages of a folder, made of the name and size of each
-  one. A folder that was moved or renamed keeps it, so the library scan can
+  A fingerprint of the pages of a folder or archive, made of the name and size
+  of each one. A folder that was moved or renamed keeps it, so the library scan can
   tell it apart from a new manga. It is nil for a folder without pages.
   `page_files` saves listing the folder again when the caller has them.
   """
@@ -122,12 +167,24 @@ defmodule Mangalixir.Library do
   defp signature(_folder, []), do: nil
 
   # sobelow_skip ["Traversal"]
-  defp signature({:ok, folder}, page_files) do
-    page_files
-    |> Enum.map_join("\n", &"#{&1}:#{file_size(Path.join(folder, &1))}")
+  defp signature({:ok, path}, page_files) do
+    path
+    |> File.regular?()
+    |> signature_text(path, page_files)
     |> then(&:crypto.hash(:sha256, &1))
     |> Base.encode16(case: :lower)
   end
+
+  defp signature(:error, _page_files), do: nil
+
+  # The pages of an archive have no size of their own: its fingerprint is
+  # their names and the size of the archive.
+  defp signature_text(true = _file?, archive, page_files),
+    do: Enum.join(page_files, "\n") <> "\n" <> to_string(file_size(archive))
+
+  # sobelow_skip ["Traversal"]
+  defp signature_text(false = _file?, folder, page_files),
+    do: Enum.map_join(page_files, "\n", &"#{&1}:#{file_size(Path.join(folder, &1))}")
 
   defp file_size(path) do
     case File.stat(path) do
@@ -137,7 +194,8 @@ defmodule Mangalixir.Library do
   end
 
   @doc """
-  Deletes a folder of the library, given relative to the library root.
+  Deletes a folder or archive of the library, given relative to the library
+  root.
   """
   # sobelow_skip ["Traversal"]
   def remove_folder(relative_path) do
