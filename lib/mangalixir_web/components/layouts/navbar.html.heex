@@ -9,7 +9,7 @@
 
     <div class="navbar-scroll order-last flex items-center gap-0.5 lg:order-none lg:flex-wrap">
       <a
-        :for={{key, label, path} <- browse_items(@adult_mode, @show_parodies)}
+        :for={{key, label, path} <- browse_items(@adult_mode, @show_parodies, @show_series)}
         id={key == "tag" && "tags-link"}
         href={path}
         class="navbar-link"

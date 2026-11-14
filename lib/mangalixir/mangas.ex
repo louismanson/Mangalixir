@@ -11,6 +11,7 @@ defmodule Mangalixir.Mangas do
   alias Mangalixir.Mangas.CoverUploads
   alias Mangalixir.Mangas.Manga
   alias Mangalixir.Mangas.OriginalSeries
+  alias Mangalixir.Pagination
   alias Mangalixir.Repo
 
   @search_text_fields [:title, :alternative_title, :circle, :description, :type, :language]
@@ -205,27 +206,58 @@ defmodule Mangalixir.Mangas do
   def list_chapters_for_original_series(series, opts \\ [])
 
   def list_chapters_for_original_series(series_id, opts) when is_integer(series_id) do
-    chapters_query()
-    |> where([manga], manga.original_series_id == ^series_id)
-    |> exclude_tags(opts)
-    |> preload(:original_series)
+    series_id
+    |> chapters_for_series_query(opts)
     |> Repo.all()
   end
 
   def list_chapters_for_original_series(%OriginalSeries{id: id}, opts),
     do: list_chapters_for_original_series(id, opts)
 
+  @doc """
+  One page of the chapters of an original series, see `Mangalixir.Pagination`.
+  Takes the options of `list_mangas/1` and the pagination ones.
+  """
+  def paginate_chapters_for_original_series(%OriginalSeries{id: id}, opts) do
+    id
+    |> chapters_for_series_query(opts)
+    |> Pagination.paginate(opts)
+  end
+
+  defp chapters_for_series_query(series_id, opts) do
+    chapters_query()
+    |> where([manga], manga.original_series_id == ^series_id)
+    |> exclude_tags(opts)
+    |> preload(:original_series)
+  end
+
   def list_parodies_for_original_series(%OriginalSeries{name: name}, opts \\ []),
     do: list_mangas_by_series(name, opts)
 
+  @doc """
+  One page of the mangas that parody an original series, see
+  `Mangalixir.Pagination`. Takes the same options as
+  `paginate_chapters_for_original_series/2`.
+  """
+  def paginate_parodies_for_original_series(%OriginalSeries{name: name}, opts) do
+    name
+    |> series_mangas_query(opts)
+    |> Pagination.paginate(opts)
+  end
+
   def list_mangas_by_series(name, opts \\ []) when is_binary(name) do
+    name
+    |> series_mangas_query(opts)
+    |> Repo.all()
+  end
+
+  defp series_mangas_query(name, opts) do
     name
     |> OriginalSeries.normalize_name()
     |> then(&where(Manga, [manga], ^&1 in manga.series))
     |> exclude_tags(opts)
     |> order_by([manga], desc: manga.inserted_at)
     |> preload(:original_series)
-    |> Repo.all()
   end
 
   @doc """
@@ -315,6 +347,26 @@ defmodule Mangalixir.Mangas do
   def search_mangas(query, opts \\ [])
 
   def search_mangas(query, opts) when is_binary(query) and is_list(opts) do
+    query
+    |> search_mangas_query(opts)
+    |> Repo.all()
+  end
+
+  def search_mangas(_query, opts), do: search_mangas("", opts)
+
+  @doc """
+  One page of `search_mangas/2`, see `Mangalixir.Pagination` for the
+  `:page` and `:per_page` options.
+  """
+  def paginate_search_mangas(query, opts) when is_binary(query) and is_list(opts) do
+    query
+    |> search_mangas_query(opts)
+    |> Pagination.paginate(opts)
+  end
+
+  def paginate_search_mangas(_query, opts), do: paginate_search_mangas("", opts)
+
+  defp search_mangas_query(query, opts) do
     opts
     |> Keyword.get(:standalone_only, false)
     |> search_base_query()
@@ -323,10 +375,7 @@ defmodule Mangalixir.Mangas do
     |> filter_by_search_terms(search_terms(query))
     |> preload(:original_series)
     |> order_by([manga], desc: manga.inserted_at)
-    |> Repo.all()
   end
-
-  def search_mangas(_query, opts), do: search_mangas("", opts)
 
   def search_original_series(query, opts \\ [])
 
@@ -351,65 +400,63 @@ defmodule Mangalixir.Mangas do
   circles, types, languages and characters. `exclude_tags` applies to every
   kind, see `list_mangas/1`.
   """
-  def list_mangas_by_field(kind, value, opts \\ [])
-
-  def list_mangas_by_field("artist", value, opts) when is_binary(value) do
-    list_mangas_by_array_field(:artists, value, opts)
+  def list_mangas_by_field(kind, value, opts \\ []) when is_binary(value) do
+    kind
+    |> mangas_by_field_query(value, opts)
+    |> Repo.all()
   end
 
-  def list_mangas_by_field("tag", value, opts) when is_binary(value) do
-    list_mangas_by_array_field(:tags, value, opts)
+  @doc """
+  One page of `list_mangas_by_field/3`, see `Mangalixir.Pagination` for the
+  `:page` and `:per_page` options.
+  """
+  def paginate_mangas_by_field(kind, value, opts \\ []) when is_binary(value) do
+    kind
+    |> mangas_by_field_query(value, opts)
+    |> Pagination.paginate(opts)
   end
 
-  def list_mangas_by_field("circle", value, opts) when is_binary(value) do
-    list_mangas_by_text_field(:circle, value, opts)
-  end
+  defp mangas_by_field_query("artist", value, opts), do: array_field_query(:artists, value, opts)
+  defp mangas_by_field_query("tag", value, opts), do: array_field_query(:tags, value, opts)
+  defp mangas_by_field_query("circle", value, opts), do: text_field_query(:circle, value, opts)
+  defp mangas_by_field_query("type", value, opts), do: text_field_query(:type, value, opts)
 
-  def list_mangas_by_field("type", value, opts) when is_binary(value) do
-    list_mangas_by_text_field(:type, value, opts)
-  end
+  defp mangas_by_field_query("language", value, opts),
+    do: text_field_query(:language, value, opts)
 
-  def list_mangas_by_field("language", value, opts) when is_binary(value) do
-    list_mangas_by_text_field(:language, value, opts)
-  end
+  defp mangas_by_field_query("character", value, opts),
+    do: array_field_query(:characters, value, opts)
 
-  def list_mangas_by_field("character", value, opts) when is_binary(value) do
-    list_mangas_by_array_field(:characters, value, opts)
-  end
+  defp mangas_by_field_query("series", value, opts),
+    do: series_mangas_query(value, Keyword.take(opts, [:exclude_tags]))
 
-  def list_mangas_by_field("series", value, opts) when is_binary(value) do
-    list_mangas_by_series(value, Keyword.take(opts, [:exclude_tags]))
-  end
-
-  def list_mangas_by_field("original_series", value, opts) when is_binary(value) do
+  defp mangas_by_field_query("original_series", value, opts) do
     value
     |> get_original_series_by_name()
-    |> original_series_chapters(Keyword.take(opts, [:exclude_tags]))
+    |> original_series_chapters_query(Keyword.take(opts, [:exclude_tags]))
   end
 
-  defp original_series_chapters(%OriginalSeries{} = original_series, opts),
-    do: list_chapters_for_original_series(original_series, opts)
+  defp original_series_chapters_query(%OriginalSeries{id: id}, opts),
+    do: chapters_for_series_query(id, opts)
 
-  defp original_series_chapters(nil, _opts), do: []
+  defp original_series_chapters_query(nil, _opts), do: from(manga in Manga, where: false)
 
-  defp list_mangas_by_array_field(field_name, value, opts) do
+  defp array_field_query(field_name, value, opts) do
     Manga
     |> filter_parodies(Keyword.get(opts, :include_parodies, true))
     |> exclude_tags(opts)
     |> preload(:original_series)
     |> where([manga], ^value in field(manga, ^field_name))
     |> order_by([manga], desc: manga.inserted_at)
-    |> Repo.all()
   end
 
-  defp list_mangas_by_text_field(field_name, value, opts) do
+  defp text_field_query(field_name, value, opts) do
     Manga
     |> filter_parodies(Keyword.get(opts, :include_parodies, true))
     |> exclude_tags(opts)
     |> preload(:original_series)
     |> where([manga], field(manga, ^field_name) == ^value)
     |> order_by([manga], desc: manga.inserted_at)
-    |> Repo.all()
   end
 
   @doc """

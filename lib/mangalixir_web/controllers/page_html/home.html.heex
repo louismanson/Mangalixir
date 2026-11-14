@@ -5,6 +5,7 @@
   brand={@brand}
   adult_mode={@adult_mode}
   show_parodies={@show_parodies}
+  show_series={@show_series}
   active={@selected_field_kind || "library"}
 >
   <:search>
@@ -108,7 +109,7 @@
               {manga_field_value_label(@selected_field_kind, @selected_field_value)}
             </h1>
             <p id="manga-count" class="mt-1 text-fg-soft">
-              {ngettext("1 manga", "%{count} mangas", length(@mangas))}
+              {ngettext("1 manga", "%{count} mangas", @pagination.total)}
             </p>
           </div>
           <a href={manga_field_index_path(@selected_field_kind)} class="btn btn-secondary btn-sm">
@@ -127,7 +128,7 @@
             <% end %>
           </h1>
           <p id="manga-count" class="mt-1 text-fg-soft">
-            {ngettext("1 manga", "%{count} mangas", length(@mangas))}
+            {ngettext("1 manga", "%{count} mangas", @pagination.total)}
             <span :if={@search_query == "" and @original_series_list != []}>
               · {ngettext("1 series", "%{count} series", length(@original_series_list))}
             </span>
@@ -136,7 +137,7 @@
 
         <%!-- Filled in by the browser from what this device has been reading --%>
         <section
-          :if={@search_query == ""}
+          :if={@show_continue_reading and @search_query == ""}
           id="continue-reading"
           class="mt-8"
           data-continue-reading
@@ -256,6 +257,7 @@
               <% end %>
             <% end %>
           </div>
+          <.pagination id="manga-pagination" conn={@conn} pagination={@pagination} />
       <% end %>
     </section>
   </main>

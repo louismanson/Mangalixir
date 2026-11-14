@@ -38,6 +38,26 @@ defmodule MangalixirWeb.PageHTML do
   def identifiable_manga?(_manga), do: false
 
   @doc """
+  The previous and next links of a page of mangas, which keep the rest of the
+  query, such as the search.
+  """
+  attr :id, :string, required: true
+  attr :conn, Plug.Conn, required: true
+  attr :pagination, Mangalixir.Pagination, required: true
+
+  def pagination(assigns)
+
+  defp page_path(conn, page) do
+    conn.query_params
+    |> Map.delete("page")
+    |> put_page_param(page)
+    |> then(&Phoenix.Controller.current_path(conn, &1))
+  end
+
+  defp put_page_param(params, 1), do: params
+  defp put_page_param(params, page), do: Map.put(params, "page", page)
+
+  @doc """
   An empty state: an icon, what is missing and what to do next.
   """
   attr :id, :string, required: true

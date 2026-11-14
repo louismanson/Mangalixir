@@ -3,7 +3,7 @@ defmodule MangalixirWeb.LiveLayoutAssigns do
   LiveView `on_mount` hook with the assigns `MangalixirWeb.Layouts.app/1`
   needs, which the `MangalixirWeb.Locale` and `MangalixirWeb.SettingsAssigns`
   plugs give the controllers: the language, the brand artwork, adult mode and
-  whether the parodies show.
+  whether the parodies and the series show.
 
   Its `live_session` takes the language from `MangalixirWeb.Locale.live_session/1`.
   """
@@ -22,6 +22,7 @@ defmodule MangalixirWeb.LiveLayoutAssigns do
     |> assign(:adult_mode, settings.adult_mode)
     |> assign(:brand, SettingsAssigns.brand(settings))
     |> assign(:show_parodies, settings.show_parodies)
+    |> assign(:show_series, settings.show_series)
     |> then(&{:cont, &1})
   end
 end

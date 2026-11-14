@@ -26,8 +26,16 @@ defmodule MangalixirWeb.Router do
     plug :accepts, ["json"]
   end
 
+  # The adult alert is answered before anything else, so it stays open.
   scope "/", MangalixirWeb do
     pipe_through :browser
+
+    post "/adult-alert", AdultAlertController, :accept
+  end
+
+  # The library pages are public unless the app settings ask for an account.
+  scope "/", MangalixirWeb do
+    pipe_through [:browser, :require_library_access]
 
     get "/", PageController, :home
     get "/artists", PageController, :artists
@@ -48,7 +56,6 @@ defmodule MangalixirWeb.Router do
     get "/tags/:tag_name", PageController, :tag
     get "/mangas/:id", PageController, :show_manga
     get "/mangas/:id/pages/:page", PageController, :show_manga_page
-    post "/adult-alert", AdultAlertController, :accept
   end
 
   scope "/admin", MangalixirWeb do

@@ -1,0 +1,28 @@
+<nav
+  :if={@pagination.total_pages > 1}
+  id={@id}
+  class="mt-8 flex items-center justify-between gap-3"
+  aria-label={gettext("Pages")}
+>
+  <a
+    :if={@pagination.page > 1}
+    id={"#{@id}-prev"}
+    href={page_path(@conn, @pagination.page - 1)}
+    class="btn btn-secondary btn-sm"
+  >
+    <.icon name="hero-chevron-left" class="size-4" /> {gettext("Previous")}
+  </a>
+  <span :if={@pagination.page == 1}></span>
+  <span class="tnum text-sm text-fg-soft">
+    {gettext("Page %{page} of %{total}", page: @pagination.page, total: @pagination.total_pages)}
+  </span>
+  <a
+    :if={@pagination.page < @pagination.total_pages}
+    id={"#{@id}-next"}
+    href={page_path(@conn, @pagination.page + 1)}
+    class="btn btn-secondary btn-sm"
+  >
+    {gettext("Next")} <.icon name="hero-chevron-right" class="size-4" />
+  </a>
+  <span :if={@pagination.page == @pagination.total_pages}></span>
+</nav>

@@ -30,6 +30,7 @@ defmodule MangalixirWeb.Layouts do
         brand={@brand}
         adult_mode={@adult_mode}
         show_parodies={@show_parodies}
+        show_series={@show_series}
         active="library"
       >
         <h1>Content</h1>
@@ -59,6 +60,11 @@ defmodule MangalixirWeb.Layouts do
     required: true,
     doc: "whether the navbar links the parodies, assigned by `MangalixirWeb.SettingsAssigns`"
 
+  attr :show_series, :boolean,
+    required: true,
+    doc:
+      "whether the navbar links the original series, assigned by `MangalixirWeb.SettingsAssigns`"
+
   attr :chrome, :atom, default: :site, values: [:site, :admin, :auth, :none]
   attr :active, :string, default: nil, doc: "the navigation entry to mark as current"
 
@@ -76,6 +82,7 @@ defmodule MangalixirWeb.Layouts do
   attr :brand, :atom, required: true, values: MangalixirWeb.BrandComponents.brands()
   attr :adult_mode, :boolean, required: true
   attr :show_parodies, :boolean, required: true
+  attr :show_series, :boolean, required: true
   attr :active, :string, default: nil
   attr :search, :list, default: []
   attr :actions, :list, default: []
@@ -156,7 +163,7 @@ defmodule MangalixirWeb.Layouts do
 
   # Adult mode calls the original series "Series" and the series "Doujinshi".
   # The series are the parodied works, so they go away with the parodies.
-  defp browse_items(adult_mode, show_parodies) do
+  defp browse_items(adult_mode, show_parodies, show_series) do
     [
       {"library", gettext("Library"), ~p"/"},
       {"original_series", original_series_label(adult_mode), ~p"/original-series"},
@@ -165,11 +172,20 @@ defmodule MangalixirWeb.Layouts do
       {"circle", gettext("Circles"), ~p"/circles"},
       {"tag", gettext("Tags"), ~p"/tags"}
     ]
-    |> Enum.reject(&hidden_browse_item?(&1, show_parodies))
+    |> Enum.reject(&hidden_browse_item?(&1, show_parodies, show_series))
   end
 
-  defp hidden_browse_item?({"series", _label, _path}, false), do: true
-  defp hidden_browse_item?(_item, _show_parodies), do: false
+  defp hidden_browse_item?({"series", _label, _path}, false = _show_parodies, _show_series),
+    do: true
+
+  defp hidden_browse_item?(
+         {"original_series", _label, _path},
+         _show_parodies,
+         false = _show_series
+       ),
+       do: true
+
+  defp hidden_browse_item?(_item, _show_parodies, _show_series), do: false
 
   defp original_series_label(true), do: gettext("Series")
   defp original_series_label(false), do: gettext("Original series")
