@@ -10,7 +10,7 @@ defmodule Mangalixir.AppSettings.AppSetting do
   alias Mangalixir.Library
   alias Mangalixir.MangaFields.MangaField
 
-  @languages ~w(en es ko)
+  @languages ~w(en es ko ja)
   @themes ~w(system light dark)
   @reader_directions ~w(rtl ltr)
   @reader_page_modes ~w(single double)
