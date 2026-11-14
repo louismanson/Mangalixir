@@ -18,6 +18,9 @@ defmodule MangalixirWeb.SettingsAssigns do
     * `:public_library` is false when the library needs an account, see
       `MangalixirWeb.UserAuth.require_library_access/2`.
     * `:mangas_per_page` is how many mangas a library page lists.
+    * `:reader_direction` is the reading direction of the reader, `"rtl"` or
+      `"ltr"`, and `:reader_page_mode` whether it shows one page at a time,
+      `"single"`, or two-page spreads, `"double"`.
     * `:blacklisted_tags` are the tags whose mangas stay out of the library,
       the searches and the manga pages.
     * `:adult_alert` is true while the root layout must ask the visitor to
@@ -55,6 +58,8 @@ defmodule MangalixirWeb.SettingsAssigns do
     |> assign(:show_continue_reading, settings.show_continue_reading)
     |> assign(:public_library, settings.public_library)
     |> assign(:mangas_per_page, settings.mangas_per_page)
+    |> assign(:reader_direction, settings.reader_direction)
+    |> assign(:reader_page_mode, settings.reader_page_mode)
     |> assign(:blacklisted_tags, settings.blacklisted_tags)
     |> assign(:adult_alert, adult_alert?(settings, conn.cookies))
     |> assign(:adult_alert_fallback_url, settings.adult_alert_fallback_url)

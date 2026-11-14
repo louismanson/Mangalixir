@@ -1222,6 +1222,11 @@ msgstr "Página %{number} de %{title}"
 msgid "Page %{page} of %{count}"
 msgstr "Página %{page} de %{count}"
 
+#: lib/mangalixir_web/controllers/page_html.ex
+#, elixir-autogen, elixir-format
+msgid "Pages %{first}–%{last} of %{count}"
+msgstr "Páginas %{first}–%{last} de %{count}"
+
 #: lib/mangalixir_web/controllers/page_html/manga_fields.html.heex:226
 #, elixir-autogen, elixir-format
 msgid "Page %{page} of %{total}"
@@ -1430,10 +1435,25 @@ msgstr "Series"
 msgid "Series view"
 msgstr "Vista de la serie"
 
-#: lib/mangalixir_web/controllers/page_html/show_manga.html.heex:255
+#: lib/mangalixir_web/controllers/page_html.ex
 #, elixir-autogen, elixir-format
 msgid "Shown as spreads, right to left · up to %{count} per section"
 msgstr "Se muestran a doble página, de derecha a izquierda · hasta %{count} por sección"
+
+#: lib/mangalixir_web/controllers/page_html.ex
+#, elixir-autogen, elixir-format
+msgid "Shown as spreads, left to right · up to %{count} per section"
+msgstr "Se muestran a doble página, de izquierda a derecha · hasta %{count} por sección"
+
+#: lib/mangalixir_web/controllers/page_html.ex
+#, elixir-autogen, elixir-format
+msgid "Shown one page at a time, right to left · up to %{count} per section"
+msgstr "Se muestran de una en una, de derecha a izquierda · hasta %{count} por sección"
+
+#: lib/mangalixir_web/controllers/page_html.ex
+#, elixir-autogen, elixir-format
+msgid "Shown one page at a time, left to right · up to %{count} per section"
+msgstr "Se muestran de una en una, de izquierda a derecha · hasta %{count} por sección"
 
 #: lib/mangalixir_web/controllers/page_html/components/original_series_form_fields.html.heex:29
 #: lib/mangalixir_web/live/metadata_identify_live.ex:165

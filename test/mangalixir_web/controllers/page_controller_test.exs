@@ -548,11 +548,7 @@ defmodule MangalixirWeb.PageControllerTest do
 
     assert html |> LazyHTML.query_by_id("manga-reader") |> Enum.count() == 1
 
-    assert html
-           |> LazyHTML.filter("#manga-reader[data-next-page-url][data-previous-page-url]")
-           |> Enum.count() == 1
-
-    assert html |> LazyHTML.query_by_id("reader-page-image") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("reader-page-image-2") |> Enum.count() == 1
     assert html |> LazyHTML.query_by_id("reader-previous-link") |> Enum.count() == 1
     assert html |> LazyHTML.query_by_id("reader-next-link") |> Enum.count() == 1
     assert html |> LazyHTML.query_by_id("reader-back-link") |> Enum.count() == 1

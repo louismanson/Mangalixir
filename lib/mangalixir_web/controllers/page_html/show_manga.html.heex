@@ -254,8 +254,10 @@
       <div class="flex flex-wrap items-end justify-between gap-2">
         <h2 class="text-lg font-semibold tracking-tight">{gettext("Pages")}</h2>
         <p :if={@manga.files != []} id="manga-gallery-page-status" class="text-sm text-fg-soft">
-          {gettext("Shown as spreads, right to left · up to %{count} per section",
-            count: @manga_gallery_page_size
+          {manga_gallery_layout_label(
+            @reader_page_mode,
+            @reader_direction,
+            @manga_gallery_page_size
           )}
         </p>
       </div>
@@ -266,8 +268,18 @@
         </.empty_state>
       </div>
 
-      <div :if={@manga.files != []} id="manga-pages" class="spreads mt-4">
-        <div :for={spread <- manga_spreads(@manga_gallery_files)} class="spread" data-reveal>
+      <div
+        :if={@manga.files != []}
+        id="manga-pages"
+        class="spreads mt-4"
+        dir={@reader_direction}
+        data-page-mode={@reader_page_mode}
+      >
+        <div
+          :for={spread <- manga_spreads(@manga_gallery_files, @reader_page_mode)}
+          class="spread"
+          data-reveal
+        >
           <%= for item <- spread do %>
             <%= case item do %>
               <% :blank -> %>

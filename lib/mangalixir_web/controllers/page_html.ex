@@ -297,13 +297,17 @@ defmodule MangalixirWeb.PageHTML do
   end
 
   @doc """
-  Groups gallery pages into two-page spreads, read right to left.
+  Groups gallery pages as the reader shows them, for the `"single"` or
+  `"double"` page mode.
 
-  Page 1 faces the inside of the cover, so it sits alone on the left of the
-  first spread; every spread after it pairs an even page (right) with the
-  following odd page (left).
+  In two-page spreads, page 1 faces the inside of the cover, so a blank takes
+  the other side of the first spread; every spread after it pairs an even page
+  with the following odd page. The template lays them out in the reading
+  direction.
   """
-  def manga_spreads(gallery_files) do
+  def manga_spreads(gallery_files, "single"), do: Enum.map(gallery_files, &[&1])
+
+  def manga_spreads(gallery_files, "double") do
     gallery_files
     |> Enum.chunk_by(fn {_file, index} -> div(index, 2) end)
     |> Enum.map(fn
@@ -312,6 +316,62 @@ defmodule MangalixirWeb.PageHTML do
       pages -> pages
     end)
   end
+
+  @doc """
+  How the manga gallery lays out its pages, for the reader's page mode and
+  direction, and how many pages a section holds.
+  """
+  def manga_gallery_layout_label("double", "rtl", count),
+    do: gettext("Shown as spreads, right to left · up to %{count} per section", count: count)
+
+  def manga_gallery_layout_label("double", "ltr", count),
+    do: gettext("Shown as spreads, left to right · up to %{count} per section", count: count)
+
+  def manga_gallery_layout_label("single", "rtl", count),
+    do:
+      gettext("Shown one page at a time, right to left · up to %{count} per section",
+        count: count
+      )
+
+  def manga_gallery_layout_label("single", "ltr", count),
+    do:
+      gettext("Shown one page at a time, left to right · up to %{count} per section",
+        count: count
+      )
+
+  @doc """
+  The reader's position: the page, or the two pages of a spread, out of the
+  manga's page count.
+  """
+  def reader_pages_label([page], count),
+    do: gettext("Page %{page} of %{count}", page: page, count: count)
+
+  def reader_pages_label([first, last], count),
+    do: gettext("Pages %{first}–%{last} of %{count}", first: first, last: last, count: count)
+
+  @doc """
+  The arrow icon that points to the `:next` or `:previous` page in the
+  reading direction, `"rtl"` or `"ltr"`.
+  """
+  def reader_arrow(step, direction), do: step |> reader_side(direction) |> arrow_icon()
+
+  @doc """
+  The arrow key that turns to the `:next` or `:previous` page in the reading
+  direction, for `aria-keyshortcuts`. The reader's script follows it too.
+  """
+  def reader_key(step, direction), do: step |> reader_side(direction) |> arrow_key()
+
+  defp reader_side(:next, "rtl"), do: :left
+  defp reader_side(:next, "ltr"), do: :right
+  defp reader_side(:previous, "rtl"), do: :right
+  defp reader_side(:previous, "ltr"), do: :left
+
+  # Spelled out in full so Tailwind finds the icon classes.
+  defp arrow_icon(:left), do: "hero-arrow-left"
+  defp arrow_icon(:right), do: "hero-arrow-right"
+
+  defp arrow_key(:left), do: "ArrowLeft"
+  defp arrow_key(:right), do: "ArrowRight"
 
   @doc """
   Groups metadata values under the first letter of their label, like the

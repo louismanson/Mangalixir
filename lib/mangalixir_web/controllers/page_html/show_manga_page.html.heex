@@ -11,8 +11,6 @@
   <div
     id="manga-reader"
     class="flex min-h-dvh flex-col bg-surface-2 text-fg"
-    data-next-page-url={if @next_page, do: ~p"/mangas/#{@manga}/pages/#{@next_page}"}
-    data-previous-page-url={if @previous_page, do: ~p"/mangas/#{@manga}/pages/#{@previous_page}"}
     data-reading-id={@manga.id}
     data-reading-title={chapter_label(@manga)}
     data-reading-name={elem(chapter_label_parts(@manga), 0)}
@@ -42,37 +40,21 @@
             <.chapter_title manga={@manga} />
           </h1>
           <p class="tnum text-xs text-fg-soft">
-            {gettext("Page %{page} of %{count}", page: @page_number, count: @page_count)}
+            {reader_pages_label(@page_numbers, @page_count)}
           </p>
         </div>
 
-        <div class="flex shrink-0 items-center gap-1.5">
-          <a
-            :if={@next_page}
-            id="reader-next-link"
-            href={~p"/mangas/#{@manga}/pages/#{@next_page}"}
-            aria-keyshortcuts="ArrowLeft"
-            class="btn btn-primary btn-sm hidden sm:inline-flex"
-          >
-            <.icon name="hero-arrow-left" class="size-4" /> {gettext("Next")}
-          </a>
-          <span
-            :if={is_nil(@next_page)}
-            id="reader-next-disabled"
-            class="btn btn-secondary btn-sm hidden sm:inline-flex"
-            aria-disabled="true"
-          >
-            <.icon name="hero-arrow-left" class="size-4" /> {gettext("Next")}
-          </span>
-
+        <%!-- dir puts the next page on the side the reader turns to --%>
+        <div id="reader-nav" dir={@reader_direction} class="flex shrink-0 items-center gap-1.5">
           <a
             :if={@previous_page}
             id="reader-previous-link"
             href={~p"/mangas/#{@manga}/pages/#{@previous_page}"}
-            aria-keyshortcuts="ArrowRight"
+            aria-keyshortcuts={reader_key(:previous, @reader_direction)}
             class="btn btn-secondary btn-sm hidden sm:inline-flex"
           >
-            {gettext("Previous")} <.icon name="hero-arrow-right" class="size-4" />
+            <.icon name={reader_arrow(:previous, @reader_direction)} class="size-4" />
+            {gettext("Previous")}
           </a>
           <span
             :if={is_nil(@previous_page)}
@@ -80,7 +62,28 @@
             class="btn btn-secondary btn-sm hidden sm:inline-flex"
             aria-disabled="true"
           >
-            {gettext("Previous")} <.icon name="hero-arrow-right" class="size-4" />
+            <.icon name={reader_arrow(:previous, @reader_direction)} class="size-4" />
+            {gettext("Previous")}
+          </span>
+
+          <a
+            :if={@next_page}
+            id="reader-next-link"
+            href={~p"/mangas/#{@manga}/pages/#{@next_page}"}
+            aria-keyshortcuts={reader_key(:next, @reader_direction)}
+            class="btn btn-primary btn-sm hidden sm:inline-flex"
+          >
+            {gettext("Next")}
+            <.icon name={reader_arrow(:next, @reader_direction)} class="size-4" />
+          </a>
+          <span
+            :if={is_nil(@next_page)}
+            id="reader-next-disabled"
+            class="btn btn-secondary btn-sm hidden sm:inline-flex"
+            aria-disabled="true"
+          >
+            {gettext("Next")}
+            <.icon name={reader_arrow(:next, @reader_direction)} class="size-4" />
           </span>
         </div>
       </nav>
@@ -88,22 +91,25 @@
 
     <main class="flex flex-1 flex-col items-center justify-center px-1 py-3 sm:px-4">
       <figure id="reader-page" class="flex w-full flex-col items-center">
-        <img
-          id="reader-page-image"
-          src={@page_file}
-          alt={gettext("Page %{number} of %{title}", number: @page_number, title: @manga.title)}
-          class={[
-            "reader-image mx-auto max-h-[calc(100dvh-8rem)] w-auto max-w-full bg-surface object-contain shadow-lg",
-            @next_page && "cursor-w-resize"
-          ]}
-          title={if @next_page, do: gettext("Next page")}
-        />
+        <div id="reader-spread" dir={@reader_direction} class="flex w-full justify-center">
+          <img
+            :for={number <- @page_numbers}
+            id={"reader-page-image-#{number}"}
+            src={Enum.at(@manga.files, number - 1)}
+            alt={gettext("Page %{number} of %{title}", number: number, title: @manga.title)}
+            class={[
+              "reader-image max-h-[calc(100dvh-8rem)] w-auto min-w-0 max-w-full not-only:max-w-1/2 bg-surface object-contain shadow-lg",
+              @next_page && "rtl:cursor-w-resize ltr:cursor-e-resize"
+            ]}
+            title={@next_page && gettext("Next page")}
+          />
+        </div>
         <figcaption class="sr-only">
-          {gettext("Page %{page} of %{count}", page: @page_number, count: @page_count)}
+          {reader_pages_label(@page_numbers, @page_count)}
         </figcaption>
 
         <div
-          :if={@page_number == @page_count and @next_chapter}
+          :if={is_nil(@next_page) and @next_chapter}
           class="mt-6 flex justify-center pb-4"
         >
           <a
@@ -111,7 +117,7 @@
             href={~p"/mangas/#{@next_chapter}/pages/1"}
             class="btn btn-primary min-w-0 max-w-full"
           >
-            <.icon name="hero-arrow-left" class="size-4 shrink-0" />
+            <.icon name={reader_arrow(:next, @reader_direction)} class="size-4 shrink-0" />
             <span class="shrink-0">{gettext("Next chapter")}:</span>
             <.chapter_title id="reader-next-chapter-title" manga={@next_chapter} />
           </a>
@@ -120,13 +126,18 @@
     </main>
 
     <footer class="bg-surface px-3 py-2 sm:px-5">
-      <nav id="reader-page-rule" class="page-rule" aria-label={gettext("Pages")}>
+      <nav
+        id="reader-page-rule"
+        class="page-rule"
+        dir={@reader_direction}
+        aria-label={gettext("Pages")}
+      >
         <a
           :for={page <- 1..@page_count}
           href={~p"/mangas/#{@manga}/pages/#{page}"}
-          class={[page < @page_number && "is-read", page == @page_number && "is-current"]}
+          class={[page < hd(@page_numbers) && "is-read", page in @page_numbers && "is-current"]}
           aria-label={gettext("Page %{number}", number: page)}
-          aria-current={page == @page_number && "page"}
+          aria-current={page in @page_numbers && "page"}
           title={gettext("Page %{number}", number: page)}
         >
         </a>
