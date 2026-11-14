@@ -94,6 +94,29 @@
                 <.icon name="hero-pencil-square" class="size-4" />
                 <span class="hidden sm:inline">{gettext("Edit")}</span>
               </a>
+              <.form
+                for={delete_original_series_form()}
+                id={"delete-original-series-form-#{original_series.id}"}
+                action={~p"/admin/original-series/#{original_series.id}"}
+                method="delete"
+              >
+                <button
+                  id={"delete-original-series-#{original_series.id}"}
+                  type="submit"
+                  data-confirm={
+                    gettext(
+                      "Delete this series? Its chapters stay in the library as standalone mangas."
+                    )
+                  }
+                  class="btn btn-danger btn-sm btn-icon"
+                  aria-label={
+                    gettext("Delete %{name}", name: original_series_title(original_series))
+                  }
+                  title={gettext("Delete")}
+                >
+                  <.icon name="hero-trash" class="size-4" />
+                </button>
+              </.form>
             </li>
           </ul>
         <% end %>

@@ -811,6 +811,10 @@ defmodule MangalixirWeb.PageHTML do
     Phoenix.Component.to_form(%{}, as: :delete_manga)
   end
 
+  def delete_original_series_form do
+    Phoenix.Component.to_form(%{}, as: :delete_original_series)
+  end
+
   def delete_manga_field_form do
     Phoenix.Component.to_form(%{}, as: :delete_manga_field)
   end

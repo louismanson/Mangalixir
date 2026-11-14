@@ -6,6 +6,33 @@ defmodule Mangalixir.MangasTest do
   alias Mangalixir.Mangas.Manga
   alias Mangalixir.Mangas.OriginalSeries
 
+  describe "delete_original_series/1" do
+    test "deletes the series and keeps its chapters as standalone mangas" do
+      {:ok, series} = Mangas.create_original_series(%{name: "Naruto"})
+      {:ok, other} = Mangas.create_original_series(%{name: "Bleach"})
+
+      {:ok, chapter} =
+        Mangas.create_manga(%{
+          title: "Naruto 1",
+          original_series_id: series.id,
+          chapter_number: 1
+        })
+
+      {:ok, other_chapter} =
+        Mangas.create_manga(%{title: "Bleach 1", original_series_id: other.id, chapter_number: 1})
+
+      assert {:ok, %OriginalSeries{}} = Mangas.delete_original_series(series)
+
+      assert Mangas.get_original_series(series.id) == nil
+
+      assert %Manga{title: "Naruto 1", original_series_id: nil, chapter_number: nil} =
+               Repo.get!(Manga, chapter.id)
+
+      assert %Manga{original_series_id: other_id} = Repo.get!(Manga, other_chapter.id)
+      assert other_id == other.id
+    end
+  end
+
   describe "update_original_series/2" do
     test "credits the chapters to the new author and renames the default titles" do
       {:ok, series} = Mangas.create_original_series(%{name: "Naruto", author: "Someone"})
