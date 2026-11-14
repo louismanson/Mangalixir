@@ -1,0 +1,556 @@
+// Mangalixir landing, v2. No dependencies.
+// Every block returns early when its markup is missing.
+
+const $ = (selector, root = document) => root.querySelector(selector)
+const $$ = (selector, root = document) => [...root.querySelectorAll(selector)]
+const clamp = (value, min, max) => Math.min(max, Math.max(min, value))
+const escapeHtml = text => text.replace(/[&<>"]/g, char => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"})[char])
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+
+// ---------- Sample library (invented titles, drawn covers) ----------
+
+const SERIES = [
+  {title: "Kaze no Tabi", jp: "風の旅", cv: "", author: "Sample Author", status: "Ongoing", chapters: 4},
+  {title: "Tsuki no Niwa", jp: "月の庭", cv: "cv-2", author: "Another Author", status: "Completed", chapters: 10},
+  {title: "Tetsu no Machi", jp: "鉄の街", cv: "cv-3", author: "Third Author", status: "Ongoing", chapters: 2},
+  {title: "Yukiguni", jp: "雪国", cv: "cv-4", author: "Sample Author", status: "Ongoing", chapters: 4},
+]
+
+const MANGAS = [
+  {title: "Umi no Koe", jp: "海の声", cv: "cv-5", artist: "sample artist", circle: "paper moon", tags: ["comedy", "slice_of_life"], series: "Kaze no Tabi", characters: ["sample hero"], language: "english", pages: 24},
+  {title: "Natsu no Owari", jp: "夏の終わり", cv: "cv-6", artist: "sample artist", circle: "paper moon", tags: ["drama"], series: "Kaze no Tabi", characters: ["sample hero", "sample rival"], language: "spanish", pages: 32},
+  {title: "Hoshi no Mise", jp: "星の店", cv: "cv-2", artist: "second artist", circle: "demo circle", tags: ["fantasy", "comedy"], series: "Tsuki no Niwa", characters: ["sample rival"], language: "english", pages: 18},
+  {title: "Ame no Hi", jp: "雨の日", cv: "", artist: "second artist", circle: "demo circle", tags: ["slice_of_life"], series: "Tetsu no Machi", characters: ["sample hero"], language: "korean", pages: 20},
+  {title: "Kumo no Ue", jp: "雲の上", cv: "cv-4", artist: "third artist", circle: "ink works", tags: ["adventure", "fantasy"], series: "Tetsu no Machi", characters: ["sample mentor"], language: "english", pages: 48},
+  {title: "Aki no Sora", jp: "秋の空", cv: "cv-3", artist: "third artist", circle: "ink works", tags: ["drama", "adventure"], series: "Tetsu no Machi", characters: ["sample mentor"], language: "spanish", pages: 26},
+  {title: "Yoru no Eki", jp: "夜の駅", cv: "cv-5", artist: "sample artist", circle: "paper moon", tags: ["comedy"], series: "Yukiguni", characters: ["sample rival"], language: "english", pages: 16},
+]
+
+const FACETS = {
+  artists: {label: "Artists", one: "Artist", values: manga => [manga.artist], route: "/artists"},
+  circles: {label: "Circles", one: "Circle", values: manga => [manga.circle], route: "/circles"},
+  tags: {label: "Tags", one: "Tag", values: manga => manga.tags, route: "/tags"},
+  characters: {label: "Characters", one: "Character", values: manga => manga.characters, route: "/characters"},
+  languages: {label: "Languages", one: "Language", values: manga => [manga.language], route: "/languages"},
+  types: {label: "Types", one: "Type", values: () => ["doujinshi"], route: "/types"},
+}
+
+const plural = (count, one, many) => `${count} ${count === 1 ? one : many}`
+const parodiesOf = series => MANGAS.filter(manga => manga.series === series.title).length
+
+const facetCounts = kind => {
+  const counts = new Map()
+  MANGAS.forEach(manga => FACETS[kind].values(manga).forEach(value => counts.set(value, (counts.get(value) || 0) + 1)))
+  return [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+}
+
+const seriesCard = (series, index) => `
+  <article class="app-card" style="--i:${index}">
+    <span class="cv ${series.cv}"><i lang="ja">${series.jp}</i>
+      <span class="bdg bdg-kind">Series</span>
+      <span class="bdg bdg-count">${plural(series.chapters, "chapter", "chapters")}</span>
+      <span class="bdg-num" title="${plural(parodiesOf(series), "doujinshi", "doujinshi")}">${parodiesOf(series)}</span>
+    </span>
+    <p class="app-card-title">${series.title}</p>
+    <p class="app-card-meta">${series.author} · ${series.status}</p>
+  </article>`
+
+const mangaCard = (manga, index) => `
+  <article class="app-card" style="--i:${index}">
+    <span class="cv ${manga.cv}"><i lang="ja">${manga.jp}</i>
+      <span class="bdg bdg-kind">Doujinshi</span>
+      <span class="bdg bdg-count">${manga.pages} pages</span>
+    </span>
+    <p class="app-card-title">${manga.title}</p>
+    <p class="app-card-meta">${manga.artist} · ${manga.circle}</p>
+  </article>`
+
+// ---------- Library mockup ----------
+
+const initApp = () => {
+  const app = $("[data-app]")
+  if (!app) return
+
+  const body = $("[data-body]", app)
+  const search = $("[data-search]", app)
+  const toast = $("[data-toast]", app)
+  const moreButton = $("[data-more]", app)
+  const menu = $("#app-menu", app)
+  const state = {view: "library", value: null, query: ""}
+
+  const grid = cards => `<div class="app-grid">${cards.join("")}</div>`
+  const head = (title, sub, action = "") => `<div class="app-head"><div><p class="app-h1">${title}</p><p class="app-sub">${sub}</p></div>${action}</div>`
+  const empty = (title, text) => `<p class="app-empty"><b>${title}</b>${text}</p>`
+
+  const views = {
+    library: () =>
+      head("Library", `${plural(MANGAS.length, "manga", "mangas")} · ${SERIES.length} series`) +
+      `<div class="app-row"><p class="app-h2">Series</p><button type="button" class="app-link" data-view="series">View all</button></div>` +
+      grid(SERIES.map(seriesCard)) +
+      `<div class="app-row"><p class="app-h2">All mangas</p></div>` +
+      grid(MANGAS.map((manga, index) => mangaCard(manga, index + SERIES.length))),
+
+    series: () => head("Series", `${SERIES.length} series`) + grid(SERIES.map(seriesCard)),
+
+    doujinshi: () => head("Doujinshi", plural(MANGAS.length, "manga", "mangas")) + grid(MANGAS.map(mangaCard)),
+  }
+
+  const facetView = kind => {
+    const facet = FACETS[kind]
+
+    if (state.value) {
+      const matches = MANGAS.filter(manga => facet.values(manga).includes(state.value))
+      const back = `<button type="button" class="app-link" data-view="${kind}">All ${facet.label.toLowerCase()}</button>`
+      return head(state.value, `${facet.one} · ${plural(matches.length, "manga", "mangas")}`, back) + grid(matches.map(mangaCard))
+    }
+
+    const chips = facetCounts(kind).map(
+      ([value, count], index) => `<button type="button" class="app-chip" style="--i:${index}" data-value="${escapeHtml(value)}">${escapeHtml(value)}<b>${count}</b></button>`,
+    )
+    return head(facet.label, `${chips.length} in this library`) + `<div class="app-chips">${chips.join("")}</div>`
+  }
+
+  const searchView = () => {
+    const query = state.query.toLowerCase()
+    const hit = fields => fields.some(field => field.toLowerCase().includes(query))
+    const series = SERIES.filter(item => hit([item.title, item.author]))
+    const mangas = MANGAS.filter(item => hit([item.title, item.artist, item.circle, item.series, ...item.tags]))
+    const total = series.length + mangas.length
+    const title = `Results for “${escapeHtml(state.query)}”`
+
+    if (!total) return head(title, "0 mangas") + empty("No mangas match your search", "Try another title, artist, circle or tag.")
+
+    return (
+      head(title, plural(total, "result", "results")) +
+      grid([...series.map(seriesCard), ...mangas.map((manga, index) => mangaCard(manga, index + series.length))])
+    )
+  }
+
+  const render = () => {
+    body.innerHTML = state.query ? searchView() : views[state.view] ? views[state.view]() : facetView(state.view)
+    body.scrollTop = 0
+
+    $$(".app-tabs > [data-view]", app).forEach(tab => tab.setAttribute("aria-pressed", String(!state.query && tab.dataset.view === state.view)))
+    moreButton.setAttribute("aria-pressed", String(!state.query && $$("[data-view]", menu).some(item => item.dataset.view === state.view)))
+  }
+
+  const closeMenu = () => {
+    menu.hidden = true
+    moreButton.setAttribute("aria-expanded", "false")
+  }
+
+  app.addEventListener("click", event => {
+    const viewButton = event.target.closest("[data-view]")
+    const chip = event.target.closest("[data-value]")
+
+    if (viewButton) {
+      Object.assign(state, {view: viewButton.dataset.view, value: null, query: ""})
+      search.value = ""
+      closeMenu()
+      render()
+    } else if (chip) {
+      state.value = chip.dataset.value
+      render()
+    }
+  })
+
+  moreButton.addEventListener("click", event => {
+    event.stopPropagation()
+    menu.hidden = !menu.hidden
+    moreButton.setAttribute("aria-expanded", String(!menu.hidden))
+  })
+
+  document.addEventListener("click", event => {
+    if (!menu.hidden && !menu.contains(event.target)) closeMenu()
+  })
+
+  app.addEventListener("keydown", event => {
+    if (event.key === "Escape" && !menu.hidden) {
+      closeMenu()
+      moreButton.focus()
+    }
+  })
+
+  search.addEventListener("input", () => {
+    state.query = search.value.trim()
+    render()
+  })
+
+  let toastTimer
+  $("[data-admin]", app).addEventListener("click", () => {
+    toast.textContent = "Admin needs an admin account. It holds import, library scan and settings."
+    toast.classList.add("show")
+    clearTimeout(toastTimer)
+    toastTimer = setTimeout(() => toast.classList.remove("show"), 3200)
+  })
+
+  render()
+}
+
+// ---------- Scroll: --scroll-y and the frame tilt ----------
+
+const initScroll = () => {
+  const root = document.documentElement
+  const frame = $("[data-frame]")
+
+  // Scroll events already fire once per frame, so this runs without a rAF queue.
+  const update = () => {
+    root.style.setProperty("--scroll-y", String(Math.round(window.scrollY)))
+
+    if (frame && !reducedMotion) {
+      const top = frame.getBoundingClientRect().top
+      const viewport = window.innerHeight
+      frame.style.setProperty("--tilt", clamp((top - viewport * 0.14) / (viewport * 0.5), 0, 1).toFixed(3))
+    }
+  }
+
+  window.addEventListener("scroll", update, {passive: true})
+  window.addEventListener("resize", update)
+  update()
+}
+
+// ---------- In-view observers ----------
+
+const onView = (elements, options, callback) => {
+  if (!elements.length) return
+
+  if (!("IntersectionObserver" in window)) {
+    elements.forEach(element => callback(element, true))
+    return
+  }
+
+  const observer = new IntersectionObserver(entries => entries.forEach(entry => callback(entry.target, entry.isIntersecting, observer)), options)
+  elements.forEach(element => observer.observe(element))
+}
+
+const initReveal = () => {
+  onView($$("[data-rise]"), {rootMargin: "0px 0px -8% 0px", threshold: 0.05}, (element, visible, observer) => {
+    if (!visible) return
+    element.classList.add("in")
+    observer?.unobserve(element)
+  })
+
+  onView($$("[data-flow]"), {threshold: 0.12}, (element, visible, observer) => {
+    if (!visible) return
+    element.classList.add("lit")
+    observer?.unobserve(element)
+  })
+
+  onView($$("[data-live]"), {threshold: 0.2}, (element, visible) => element.classList.toggle("live", visible))
+}
+
+const initNavSpy = () => {
+  const links = $$(".nav-links a")
+  const targets = links.map(link => $(link.getAttribute("href"))).filter(Boolean)
+
+  onView(targets, {rootMargin: "-40% 0px -55% 0px"}, (element, visible) => {
+    if (!visible) return
+    links.forEach(link => {
+      link.getAttribute("href") === `#${element.id}` ? link.setAttribute("aria-current", "true") : link.removeAttribute("aria-current")
+    })
+  })
+}
+
+// ---------- Bento: pointer spotlight ----------
+
+const initSpotlight = () => {
+  $$("[data-spot]").forEach(cell => {
+    cell.addEventListener("pointermove", event => {
+      const rect = cell.getBoundingClientRect()
+      cell.style.setProperty("--mouse-x", `${event.clientX - rect.left}px`)
+      cell.style.setProperty("--mouse-y", `${event.clientY - rect.top}px`)
+    })
+  })
+}
+
+// ---------- Reader simulator ----------
+
+const PAGE_COUNT = 12
+const initReader = () => {
+  const reader = $("[data-rd]")
+  if (!reader) return
+
+  const card = reader.closest(".cell")
+  const stage = $("[data-rd-stage]", reader)
+  const count = $("[data-rd-count]", reader)
+  const rule = $("[data-rd-rule]", reader)
+  const next = $("[data-rd-next]", reader)
+  const prev = $("[data-rd-prev]", reader)
+  const dirButtons = $$("button[data-dir]", card)
+  const modeButtons = $$("[data-mode]", card).filter(button => button.tagName === "BUTTON")
+  let page = 1
+  let mode = "single"
+  let dir = "rtl"
+
+  const pageHtml = number => `<div class="pg" data-layout="${number % 3}" role="img" aria-label="Sample page ${number}"><span></span><span></span><span></span><span></span><span></span></div>`
+
+  const ticks = Array.from({length: PAGE_COUNT}, (_unused, index) => {
+    const tick = document.createElement("button")
+    tick.type = "button"
+    tick.setAttribute("aria-label", `Page ${index + 1}`)
+    tick.addEventListener("click", () => goTo(index + 1))
+    rule.append(tick)
+    return tick
+  })
+
+  const step = () => (mode === "spread" ? 2 : 1)
+  const shown = () => (mode === "spread" ? [page, page + 1].filter(number => number <= PAGE_COUNT) : [page])
+
+  const render = () => {
+    reader.dataset.mode = mode
+    reader.dataset.dir = dir
+    dirButtons.forEach(button => button.setAttribute("aria-pressed", String(button.dataset.dir === dir)))
+    next.setAttribute("aria-keyshortcuts", dir === "rtl" ? "ArrowLeft" : "ArrowRight")
+    prev.setAttribute("aria-keyshortcuts", dir === "rtl" ? "ArrowRight" : "ArrowLeft")
+    modeButtons.forEach(button => button.setAttribute("aria-pressed", String(button.dataset.mode === mode)))
+
+    const pages = shown()
+    stage.innerHTML = pages.map(pageHtml).join("")
+    count.textContent = pages.length > 1 ? `Pages ${pages[0]}-${pages[1]} of ${PAGE_COUNT}` : `Page ${page} of ${PAGE_COUNT}`
+    next.disabled = pages[pages.length - 1] >= PAGE_COUNT
+    prev.disabled = page <= 1
+    ticks.forEach((tick, index) => {
+      tick.classList.toggle("read", index + 1 < page)
+      tick.classList.toggle("now", pages.includes(index + 1))
+    })
+  }
+
+  const goTo = target => {
+    const aligned = mode === "spread" ? target - ((target - 1) % 2) : target
+    const clamped = clamp(aligned, 1, PAGE_COUNT)
+    if (clamped === page) return
+    page = clamped
+    render()
+  }
+
+  modeButtons.forEach(button =>
+    button.addEventListener("click", () => {
+      mode = button.dataset.mode
+      if (mode === "spread") page -= (page - 1) % 2
+      render()
+    }),
+  )
+
+  dirButtons.forEach(button =>
+    button.addEventListener("click", () => {
+      dir = button.dataset.dir
+      render()
+    }),
+  )
+
+  next.addEventListener("click", () => goTo(page + step()))
+  prev.addEventListener("click", () => goTo(page - step()))
+  stage.addEventListener("click", event => {
+    if (event.target.closest(".pg")) goTo(page + step())
+  })
+
+  // Arrow keys only while the pointer or the focus is on the card.
+  let engaged = false
+  card.addEventListener("pointerenter", () => (engaged = true))
+  card.addEventListener("pointerleave", () => (engaged = false))
+
+  window.addEventListener("keydown", event => {
+    if (!engaged && !card.contains(document.activeElement)) return
+    if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return
+
+    const forward = dir === "rtl" ? "ArrowLeft" : "ArrowRight"
+    const backward = dir === "rtl" ? "ArrowRight" : "ArrowLeft"
+    const direction = {[forward]: 1, [backward]: -1}[event.key]
+    if (!direction) return
+    event.preventDefault()
+    goTo(page + direction * step())
+  })
+
+  render()
+}
+
+// ---------- Auto-indexing card: a looping sample scan ----------
+
+const SCAN_STEPS = [
+  ["Kaze no Tabi/", "series", null],
+  ["Kaze no Tabi/Chapter 1.cbz", "new", "new"],
+  ["Kaze no Tabi/Chapter 2.cbz", "new", "new"],
+  ["Kaze no Tabi/cover.jpg", "series", null],
+  ["[sample artist] Umi no Koe (1042)/", "new", "new"],
+  ["Tsuki no Niwa.pdf", "updated", "updated"],
+  ["archive/Yoru no Eki.zip", "moved", "moved"],
+  ["Tetsu no Machi/Chapter 2.cbz", "new", "new"],
+  ["[third artist] Kumo no Ue/", "updated", "updated"],
+]
+
+const initScan = () => {
+  const card = $("[data-scan]")
+  if (!card) return
+
+  const log = $("[data-scan-log]", card)
+  const stateLabel = $("[data-scan-state]", card)
+  const bar = $("[data-scan-bar]", card)
+  const counters = Object.fromEntries($$("[data-scan-n]", card).map(element => [element.dataset.scanN, element]))
+  let timer
+  let index = 0
+  let counts
+
+  const reset = () => {
+    index = 0
+    counts = {found: 0, new: 0, updated: 0, moved: 0}
+    log.innerHTML = ""
+    Object.entries(counts).forEach(([name, value]) => (counters[name].textContent = value))
+    bar.style.transform = "scaleX(0)"
+    stateLabel.dataset.state = "run"
+    stateLabel.textContent = "Scanning /library"
+  }
+
+  const tick = () => {
+    if (index >= SCAN_STEPS.length) {
+      stateLabel.dataset.state = "done"
+      stateLabel.textContent = "Scan complete"
+      timer = setTimeout(() => {
+        reset()
+        tick()
+      }, 2600)
+      return
+    }
+
+    const [path, label, counter] = SCAN_STEPS[index]
+    const row = document.createElement("li")
+    row.innerHTML = `<span>${escapeHtml(path)}</span><em class="${label}">${label}</em>`
+    log.append(row)
+    while (log.children.length > 5) log.firstElementChild.remove()
+
+    counts.found += 1
+    if (counter) counts[counter] += 1
+    Object.entries(counts).forEach(([name, value]) => (counters[name].textContent = value))
+    index += 1
+    bar.style.transform = `scaleX(${index / SCAN_STEPS.length})`
+    timer = setTimeout(tick, 620)
+  }
+
+  reset()
+
+  if (reducedMotion) {
+    // Show the finished scan instead of looping.
+    SCAN_STEPS.slice(-5).forEach(([path, label]) => log.insertAdjacentHTML("beforeend", `<li><span>${escapeHtml(path)}</span><em class="${label}">${label}</em></li>`))
+    Object.entries({found: 9, new: 4, updated: 2, moved: 1}).forEach(([name, value]) => (counters[name].textContent = value))
+    bar.style.transform = "scaleX(1)"
+    stateLabel.dataset.state = "done"
+    stateLabel.textContent = "Scan complete"
+    return
+  }
+
+  onView([card], {threshold: 0.25}, (_element, visible) => {
+    clearTimeout(timer)
+    if (visible) tick()
+  })
+}
+
+// ---------- Terminal: highlight, tabs, copy ----------
+
+const highlightYaml = line => {
+  if (/^\s*#/.test(line)) return `<span class="tk-c">${escapeHtml(line)}</span>`
+
+  const match = line.match(/^(\s*(?:- )?)([\w.-]+)(:)(\s*)(.*)$/)
+  if (!match) return escapeHtml(line).replace(/^(\s*- )(.*)$/, (_all, dash, value) => `${dash}<span class="tk-s">${value}</span>`)
+
+  const [, indent, key, colon, gap, value] = match
+  const kind = /^\d+s?$/.test(value) ? "tk-n" : /^(true|false|unless-stopped|service_healthy)$/.test(value) ? "tk-v" : "tk-s"
+  return `${indent}<span class="tk-k">${escapeHtml(key)}</span>${colon}${gap}${value ? `<span class="${kind}">${escapeHtml(value)}</span>` : ""}`
+}
+
+const highlightShell = line => {
+  if (/^\s*#/.test(line)) return `<span class="tk-c">${escapeHtml(line)}</span>`
+
+  return escapeHtml(line)
+    .replace(/(^|\s)(--?[a-z][\w-]*)/g, (_all, space, flag) => `${space}<span class="tk-k">${flag}</span>`)
+    .replace(/\b([A-Z_]{3,})=(\S+)/g, (_all, name, value) => `<span class="tk-n">${name}</span>=<span class="tk-s">${value}</span>`)
+    .replace(/^(docker run)/, '<span class="tk-v">$1</span>')
+}
+
+const initTerminal = () => {
+  const term = $("[data-term]")
+  if (!term) return
+
+  $$("pre[data-lang]", term).forEach(pre => {
+    const code = $("code", pre)
+    const paint = pre.dataset.lang === "yaml" ? highlightYaml : highlightShell
+    code.dataset.raw = code.textContent
+    code.innerHTML = code.textContent.split("\n").map(paint).join("\n")
+  })
+
+  const tabs = $$("[data-tab]", term)
+
+  const select = tab => {
+    tabs.forEach(other => {
+      const selected = other === tab
+      other.setAttribute("aria-selected", String(selected))
+      other.tabIndex = selected ? 0 : -1
+      document.getElementById(other.dataset.tab).hidden = !selected
+    })
+  }
+
+  tabs.forEach((tab, index) => {
+    tab.tabIndex = tab.getAttribute("aria-selected") === "true" ? 0 : -1
+    tab.addEventListener("click", () => select(tab))
+    tab.addEventListener("keydown", event => {
+      const direction = {ArrowRight: 1, ArrowLeft: -1}[event.key]
+      if (!direction) return
+      event.preventDefault()
+      const target = tabs[(index + direction + tabs.length) % tabs.length]
+      select(target)
+      target.focus()
+    })
+  })
+
+  const button = $("[data-copy]", term)
+  const label = $("[data-copy-label]", term)
+  let timer
+
+  const flash = (state, text) => {
+    button.dataset.state = state
+    label.textContent = text
+    clearTimeout(timer)
+    timer = setTimeout(() => {
+      delete button.dataset.state
+      label.textContent = "Copy to clipboard"
+    }, 1800)
+  }
+
+  button.addEventListener("click", async () => {
+    const code = $("pre:not([hidden]) code", term)
+
+    try {
+      await copyText(code.dataset.raw.trim() + "\n")
+      flash("done", "Copied")
+    } catch (_error) {
+      flash("error", "Select and copy by hand")
+    }
+  })
+}
+
+const copyText = async text => {
+  if (navigator.clipboard && window.isSecureContext) {
+    try {
+      return await navigator.clipboard.writeText(text)
+    } catch (_error) {
+      // Falls through to the selection-based copy below.
+    }
+  }
+
+  const area = document.createElement("textarea")
+  area.value = text
+  area.setAttribute("readonly", "")
+  area.style.cssText = "position:fixed;top:0;left:0;opacity:0"
+  document.body.append(area)
+  area.select()
+  const copied = document.execCommand("copy")
+  area.remove()
+  if (!copied) throw new Error("copy failed")
+}
+
+initApp()
+initScroll()
+initReveal()
+initNavSpy()
+initSpotlight()
+initReader()
+initScan()
+initTerminal()
