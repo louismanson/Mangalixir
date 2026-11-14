@@ -18,7 +18,7 @@ defmodule MangalixirWeb.Locale do
   @cookie_options [max_age: 60 * 60 * 24 * 365, same_site: "Lax", http_only: true]
   @default_locale Application.compile_env!(:gettext, :default_locale)
 
-  @locales [{"en", "English"}, {"es", "Español"}, {"ko", "한국어"}, {"ja", "日本語"}]
+  @locales [{"en", "English"}, {"es", "Español"}, {"ko", "한국어"}, {"ja", "日本語"}, {"zh", "简体中文"}]
   @codes Enum.map(@locales, &elem(&1, 0))
 
   @doc """
