@@ -2,8 +2,8 @@
   :for={option <- @options}
   id={"#{@id_prefix}-#{option.code}"}
   href={option.path}
-  lang={option.code}
-  hreflang={option.code}
+  lang={option.lang}
+  hreflang={option.lang}
   class={["nav-item", option.current && "text-fg"]}
   aria-current={option.current && "true"}
 >

@@ -18,13 +18,25 @@ defmodule MangalixirWeb.Locale do
   @cookie_options [max_age: 60 * 60 * 24 * 365, same_site: "Lax", http_only: true]
   @default_locale Application.compile_env!(:gettext, :default_locale)
 
-  @locales [{"en", "English"}, {"es", "Español"}, {"ko", "한국어"}, {"ja", "日本語"}, {"zh", "简体中文"}]
+  @locales [
+    {"en", "English"},
+    {"es", "Español"},
+    {"pt_BR", "Português"},
+    {"ko", "한국어"},
+    {"ja", "日本語"},
+    {"zh", "简体中文"}
+  ]
   @codes Enum.map(@locales, &elem(&1, 0))
 
   @doc """
   The supported locales as `{code, name}`, each name written in its own language.
   """
   def locales, do: @locales
+
+  @doc """
+  The BCP 47 tag of a locale for `lang` attributes: `pt_BR` becomes `pt-BR`.
+  """
+  def html_lang(locale), do: String.replace(locale, "_", "-")
 
   @doc """
   The session of a `live_session`: the language picked for the request, for
@@ -42,6 +54,7 @@ defmodule MangalixirWeb.Locale do
     Enum.map(@locales, fn {code, name} ->
       %{
         code: code,
+        lang: html_lang(code),
         name: name,
         path: "?" <> URI.encode_query(%{"locale" => code}),
         current: code == locale
@@ -79,7 +92,13 @@ defmodule MangalixirWeb.Locale do
   end
 
   defp locale_option(conn, {code, name}, current) do
-    %{code: code, name: name, path: locale_path(conn, code), current: code == current}
+    %{
+      code: code,
+      lang: html_lang(code),
+      name: name,
+      path: locale_path(conn, code),
+      current: code == current
+    }
   end
 
   # A form that failed validation renders at a URL that may have no GET route.
