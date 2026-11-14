@@ -47,6 +47,7 @@ const isTypingTarget = element => {
   return element.closest("input, textarea, select, [contenteditable='true']")
 }
 
+// The server sets each nav link's arrow key, in aria-keyshortcuts, from the reading direction.
 const initMangaReaderKeyboard = () => {
   const reader = document.getElementById("manga-reader")
   if (!reader) return
@@ -58,32 +59,22 @@ const initMangaReaderKeyboard = () => {
 
     if (isTypingTarget(event.target)) return
 
-    const targetUrl =
-      event.key === "ArrowLeft"
-        ? reader.dataset.nextPageUrl
-        : event.key === "ArrowRight"
-          ? reader.dataset.previousPageUrl
-          : null
-
-    if (!targetUrl) return
+    const link = reader.querySelector(`a[aria-keyshortcuts="${CSS.escape(event.key)}"]`)
+    if (!link) return
 
     event.preventDefault()
-    window.location.assign(targetUrl)
+    window.location.assign(link.href)
   })
 }
 
 const initMangaReaderPageClick = () => {
-  const reader = document.getElementById("manga-reader")
-  const pageImage = document.getElementById("reader-page-image")
+  const spread = document.getElementById("reader-spread")
+  const nextLink = document.getElementById("reader-next-link")
 
-  if (!reader || !pageImage) return
+  if (!spread || !nextLink) return
 
-  pageImage.addEventListener("click", () => {
-    const targetUrl = reader.dataset.nextPageUrl
-
-    if (!targetUrl) return
-
-    window.location.assign(targetUrl)
+  spread.addEventListener("click", event => {
+    if (event.target.matches(".reader-image")) window.location.assign(nextLink.href)
   })
 }
 

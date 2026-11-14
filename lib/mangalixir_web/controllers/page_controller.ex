@@ -162,21 +162,22 @@ defmodule MangalixirWeb.PageController do
   def show_manga_page(conn, %{"id" => id, "page" => page}) do
     manga = Mangas.get_manga!(id, library_opts(conn))
     page_count = length(manga.files)
+    page_mode = conn.assigns.reader_page_mode
     {prev_chapter, next_chapter} = Mangas.get_adjacent_chapters(manga, library_opts(conn))
 
     with {page_number, ""} <- Integer.parse(page),
-         true <- page_count > 0,
-         true <- page_number >= 1 and page_number <= page_count,
-         page_file when is_binary(page_file) <- Enum.at(manga.files, page_number - 1) do
+         true <- page_number >= 1 and page_number <= page_count do
+      page_numbers = spread_pages(page_number, page_count, page_mode)
+
       render(conn, :show_manga_page,
         manga: manga,
-        page_file: page_file,
         page_number: page_number,
+        page_numbers: page_numbers,
         page_count: page_count,
         prev_chapter: prev_chapter,
         next_chapter: next_chapter,
-        previous_page: previous_page(page_number),
-        next_page: next_page(page_number, page_count)
+        previous_page: previous_spread_page(page_numbers, page_count, page_mode),
+        next_page: page_numbers |> List.last() |> next_page(page_count)
       )
     else
       _invalid_page ->
@@ -663,6 +664,27 @@ defmodule MangalixirWeb.PageController do
 
   defp next_page(page_number, page_count) when page_number == page_count, do: nil
   defp next_page(page_number, _page_count), do: page_number + 1
+
+  # The pages the reader shows together. Two-page spreads pair as in the manga
+  # gallery, see `MangalixirWeb.PageHTML.manga_spreads/1`: page 1 faces the
+  # inside of the cover and stands alone, then each even page takes the odd
+  # page after it.
+  defp spread_pages(page_number, page_count, "double") when page_number > 1 do
+    first = page_number - rem(page_number, 2)
+
+    Enum.to_list(first..min(first + 1, page_count))
+  end
+
+  defp spread_pages(page_number, _page_count, _page_mode), do: [page_number]
+
+  # The first page of the spread before, so going back lands on its usual address.
+  defp previous_spread_page([1 | _pages], _page_count, _page_mode), do: nil
+
+  defp previous_spread_page([first | _pages], page_count, page_mode) do
+    (first - 1)
+    |> spread_pages(page_count, page_mode)
+    |> hd()
+  end
 
   defp normalize_manga_field_params(%{"kind" => "tag", "gender" => gender} = params)
        when gender in ["female", "male"] do

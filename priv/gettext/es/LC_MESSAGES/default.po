@@ -1222,6 +1222,11 @@ msgstr "Página %{number} de %{title}"
 msgid "Page %{page} of %{count}"
 msgstr "Página %{page} de %{count}"
 
+#: lib/mangalixir_web/controllers/page_html.ex
+#, elixir-autogen, elixir-format
+msgid "Pages %{first}–%{last} of %{count}"
+msgstr "Páginas %{first}–%{last} de %{count}"
+
 #: lib/mangalixir_web/controllers/page_html/manga_fields.html.heex:226
 #, elixir-autogen, elixir-format
 msgid "Page %{page} of %{total}"

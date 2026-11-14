@@ -314,6 +314,40 @@ defmodule MangalixirWeb.PageHTML do
   end
 
   @doc """
+  The reader's position: the page, or the two pages of a spread, out of the
+  manga's page count.
+  """
+  def reader_pages_label([page], count),
+    do: gettext("Page %{page} of %{count}", page: page, count: count)
+
+  def reader_pages_label([first, last], count),
+    do: gettext("Pages %{first}–%{last} of %{count}", first: first, last: last, count: count)
+
+  @doc """
+  The arrow icon that points to the `:next` or `:previous` page in the
+  reading direction, `"rtl"` or `"ltr"`.
+  """
+  def reader_arrow(step, direction), do: step |> reader_side(direction) |> arrow_icon()
+
+  @doc """
+  The arrow key that turns to the `:next` or `:previous` page in the reading
+  direction, for `aria-keyshortcuts`. The reader's script follows it too.
+  """
+  def reader_key(step, direction), do: step |> reader_side(direction) |> arrow_key()
+
+  defp reader_side(:next, "rtl"), do: :left
+  defp reader_side(:next, "ltr"), do: :right
+  defp reader_side(:previous, "rtl"), do: :right
+  defp reader_side(:previous, "ltr"), do: :left
+
+  # Spelled out in full so Tailwind finds the icon classes.
+  defp arrow_icon(:left), do: "hero-arrow-left"
+  defp arrow_icon(:right), do: "hero-arrow-right"
+
+  defp arrow_key(:left), do: "ArrowLeft"
+  defp arrow_key(:right), do: "ArrowRight"
+
+  @doc """
   Groups metadata values under the first letter of their label, like the
   index at the back of a book. Anything that is not a letter goes under "#".
   """
