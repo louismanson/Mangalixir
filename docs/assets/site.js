@@ -554,3 +554,23 @@ initSpotlight()
 initReader()
 initScan()
 initTerminal()
+
+// Roadmap: tell each shipped item where it sits on the rail, so its checkmark
+// flares exactly when the travelling light reaches it.
+const initRoadmap = () => {
+  const rail = $(".pipe-done")
+  if (!rail) return
+
+  const measure = () => {
+    const items = $$("li", rail)
+    const end = items[items.length - 1].offsetTop
+    rail.style.setProperty("--rail-end", `${end}px`)
+    items.forEach(item => item.style.setProperty("--p", (end > 0 ? item.offsetTop / end : 0).toFixed(3)))
+  }
+
+  measure()
+  window.addEventListener("resize", measure)
+  document.fonts && document.fonts.ready.then(measure)
+}
+
+initRoadmap()

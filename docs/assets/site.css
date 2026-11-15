@@ -91,6 +91,8 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
   .nav-repo { margin-left: auto; }
   .nav-links { order: 3; width: 100%; margin: 0; overflow-x: auto; scrollbar-width: none; border-top: 1px solid var(--line); padding-top: 0.25rem; }
   .nav-links::-webkit-scrollbar { display: none; }
+  .nav-links { justify-content: space-between; gap: 0; }
+  .nav-links a { padding: 0 0.45rem; font-size: 0.8125rem; }
   html { scroll-padding-top: 8.5rem; }
 }
 
@@ -434,6 +436,52 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
 .lanes-group { margin-top: 0.2rem; font-family: var(--font-mono); font-size: 0.6875rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--pink-2); }
 .h2-docker { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35em; }
 .docker-mark { width: 1.15em; height: 1.15em; flex: none; color: #2496ed; }
+/* ---------- Roadmap ---------- */
+.road { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: clamp(2.5rem, 5vw, 4rem); align-items: start; }
+@media (max-width: 50rem) { .road { grid-template-columns: minmax(0, 1fr); } }
+.road-col { padding: 1.4rem; }
+.road-col h3 { display: flex; align-items: center; justify-content: space-between; gap: 1rem; font-family: var(--font-display); font-weight: 700; font-size: 1.35rem; letter-spacing: -0.02em; }
+.road-col h3 span { font-family: var(--font-mono); font-weight: 400; font-size: 0.75rem; letter-spacing: 0; color: var(--muted); }
+.road-meter { margin-top: 0.9rem; height: 0.35rem; border-radius: 999px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
+.road-meter i { display: block; height: 100%; width: 35.71%; border-radius: inherit; background: var(--grad); box-shadow: 0 0 10px rgba(255, 30, 122, 0.6); transform-origin: left; transition: transform 1100ms var(--ease) 250ms; }
+.js .road-col:not(.in) .road-meter i { transform: scaleX(0); }
+
+.pipe { position: relative; display: grid; gap: 1.05rem; margin-top: 1.3rem; }
+/* the rail draws itself top to bottom when the column is revealed */
+.pipe::before { content: ""; position: absolute; left: 0.8rem; top: 0.8rem; bottom: 0.8rem; border-left: 2px solid var(--pink); margin-left: -1px; transform-origin: top; transition: transform 1000ms var(--ease) 200ms; }
+.pipe-next::before { border-left: 2px dashed rgba(255, 255, 255, 0.18); }
+.js .road-col:not(.in) .pipe::before { transform: scaleY(0); }
+/* a light that keeps travelling down the shipped rail */
+.pipe-done { --rail-end: calc(100% - 2.1rem); }
+/* 5s cycle: the light travels for the first 3.6s (72%), then rests before starting again */
+.pipe-done::after { content: ""; position: absolute; z-index: 0; left: 0.8rem; top: -0.8rem; width: 0.4rem; height: 1.6rem; margin-left: -0.2rem; border-radius: 999px; background: linear-gradient(to bottom, transparent, #fff); filter: blur(1px); opacity: 0; animation: rail-run 5s linear 1.4s infinite; }
+@keyframes rail-run { 0% { top: -0.8rem; opacity: 0; } 3% { opacity: 0.9; } 68% { opacity: 0.9; } 72%, 100% { top: calc(var(--rail-end) - 0.8rem); opacity: 0; } }
+/* each checkmark flares as the light reaches it: --p is its position along the rail (set in site.js) */
+.pipe-done li::before { animation: mark-hit 5s ease-out infinite; animation-delay: calc(1.4s + var(--p, var(--i) * 0.25) * 3.6s); }
+.pipe-done li::after { animation: check-hit 5s ease-out infinite; animation-delay: calc(1.4s + var(--p, var(--i) * 0.25) * 3.6s); }
+@keyframes mark-hit { 0% { transform: scale(1); box-shadow: 0 0 12px rgba(255, 30, 122, 0.45); } 3% { transform: scale(1.28); box-shadow: 0 0 0 0.3rem rgba(255, 46, 147, 0.3), 0 0 22px rgba(255, 110, 180, 0.95); filter: brightness(1.35); } 16%, 100% { transform: scale(1); box-shadow: 0 0 12px rgba(255, 30, 122, 0.45); filter: none; } }
+@keyframes check-hit { 0%, 16%, 100% { transform: rotate(45deg) scale(1); } 4% { transform: rotate(45deg) scale(1.3); } }
+
+.pipe li { --i: 0; position: relative; z-index: 1; display: grid; gap: 0.1rem; min-height: 1.6rem; padding-left: 2.5rem; align-content: center; transition: opacity 500ms var(--ease), transform 500ms var(--ease); transition-delay: calc(var(--i) * 110ms + 250ms); }
+.pipe li:nth-child(2) { --i: 1; } .pipe li:nth-child(3) { --i: 2; } .pipe li:nth-child(4) { --i: 3; } .pipe li:nth-child(5) { --i: 4; } .pipe li:nth-child(6) { --i: 5; } .pipe li:nth-child(7) { --i: 6; } .pipe li:nth-child(8) { --i: 7; } .pipe li:nth-child(9) { --i: 8; }
+.js .road-col:not(.in) .pipe li { opacity: 0; transform: translateX(-0.75rem); }
+.pipe li::before { content: ""; position: absolute; left: 0; top: 0; width: 1.6rem; height: 1.6rem; border-radius: 50%; transition: transform 220ms var(--ease), box-shadow 220ms ease, border-color 220ms ease; }
+.pipe-done li::before { background: var(--grad); box-shadow: 0 0 12px rgba(255, 30, 122, 0.45); }
+.pipe-done li:hover::before { transform: scale(1.12); box-shadow: 0 0 18px rgba(255, 30, 122, 0.8); }
+.pipe-done li::after { content: ""; position: absolute; left: 0.59rem; top: 0.4rem; width: 0.38rem; height: 0.68rem; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.road-title { display: inline-flex; align-items: center; gap: 0.55rem; font-weight: inherit; }
+.shipit { width: 2rem; height: 2rem; animation: ship-bob 3.2s ease-in-out infinite; }
+@keyframes ship-bob { 0%, 100% { transform: translateY(0) rotate(-5deg); } 50% { transform: translateY(-1px) rotate(5deg); } }
+.pipe-next li::before { background: var(--bg-2); border: 2px solid rgba(255, 255, 255, 0.28); }
+.pipe-next li:hover::before { border-color: var(--pink-2); }
+/* the next item in line pulses */
+.pipe-next li:first-child::before { border-color: var(--pink-2); animation: next-pulse 2.4s ease-out infinite; }
+@keyframes next-pulse { 0% { box-shadow: 0 0 0 0 rgba(255, 46, 147, 0.55); } 70%, 100% { box-shadow: 0 0 0 0.6rem rgba(255, 46, 147, 0); } }
+.pipe b { font-weight: 700; font-size: 1rem; line-height: 1.4; transition: color 180ms ease; }
+.pipe-next b { color: #d5d0dc; }
+.pipe li:hover b { color: var(--pink-2); }
+.pipe span { color: var(--muted); font-size: 0.875rem; }
+
 .tab-icon { display: inline-block; width: 1.15em; height: 1.15em; margin-right: 0.45em; vertical-align: -0.22em; color: #2496ed; }
 
 /* scan */
@@ -514,6 +562,9 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
   .frame { transform: none; }
   .glow { transform: none; }
   .wire circle { display: none; }
+  .pipe-done::after { display: none; }
   .wire .trace { stroke-dashoffset: 0; transition: none; }
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
+
+.tab-icon-term { color: var(--ok); }
