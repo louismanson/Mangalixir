@@ -115,8 +115,8 @@ defmodule Mangalixir.Mangas do
 
   @doc """
   Updates a series and brings its chapters in step: they are credited to the
-  new author, and the ones still titled after the series, such as
-  "Naruto 5", take the new title.
+  new author, take the new language, and the ones still titled after the
+  series, such as "Naruto 5", take the new title.
   """
   def update_original_series(%OriginalSeries{} = original_series, attrs) do
     Repo.transaction(fn ->
@@ -139,6 +139,8 @@ defmodule Mangalixir.Mangas do
       previous,
       updated
     )
+
+    sync_chapter_languages(updated.language != previous.language, previous, updated)
 
     updated
   end
@@ -177,6 +179,52 @@ defmodule Mangalixir.Mangas do
     |> Enum.each(fn {id, _title, number} ->
       rename_chapter(id, Manga.default_chapter_title(updated, number))
     end)
+  end
+
+  defp sync_chapter_languages(false = _language_changed?, _previous, _updated), do: :ok
+
+  # Without a language, the chapters keep theirs, as with the author.
+  defp sync_chapter_languages(true, _previous, %OriginalSeries{language: nil}), do: :ok
+
+  defp sync_chapter_languages(true, previous, %OriginalSeries{id: id, language: language}) do
+    id
+    |> chapters_query()
+    |> order_by([manga], asc: manga.id)
+    |> select([manga], map(manga, [:id, :chapter_number, :language]))
+    |> Repo.all()
+    |> chapters_to_relanguage(previous.language, language)
+    |> set_chapter_language(language)
+  end
+
+  # A series keeps one chapter per number and language. When a number is there
+  # in several languages, the chapter already in the new language, else the one
+  # in the old language of the series, else the oldest, takes it; the other
+  # translations keep theirs.
+  defp chapters_to_relanguage(chapters, previous_language, language) do
+    {unnumbered, numbered} = Enum.split_with(chapters, &is_nil(&1.chapter_number))
+
+    numbered
+    |> Enum.group_by(&Decimal.normalize(&1.chapter_number))
+    |> Enum.map(fn {_number, same_number} ->
+      chapter_taking_language(same_number, previous_language, language)
+    end)
+    |> Enum.concat(unnumbered)
+    |> Enum.reject(&(&1.language == language))
+    |> Enum.map(& &1.id)
+  end
+
+  defp chapter_taking_language([oldest | _rest] = chapters, previous_language, language) do
+    Enum.find(chapters, &(&1.language == language)) ||
+      Enum.find(chapters, &(&1.language == previous_language)) ||
+      oldest
+  end
+
+  defp set_chapter_language([], _language), do: :ok
+
+  defp set_chapter_language(ids, language) do
+    Manga
+    |> where([manga], manga.id in ^ids)
+    |> Repo.update_all(set: [language: language, updated_at: DateTime.utc_now(:second)])
   end
 
   defp rename_chapter(id, title) do

@@ -31,7 +31,12 @@
         <h2 class="mb-5 font-semibold">
           {manga_kind_create_label("original_series", @adult_mode)}
         </h2>
-        <.original_series_form_fields form={@form} statuses={@statuses} adult_mode={@adult_mode} />
+        <.original_series_form_fields
+          form={@form}
+          statuses={@statuses}
+          languages={@languages}
+          adult_mode={@adult_mode}
+        />
         <button id="submit-original-series-form" type="submit" class="btn btn-primary mt-5 w-full">
           <.icon name="hero-plus-micro" class="size-4" /> {manga_kind_create_label(
             "original_series",
@@ -70,6 +75,13 @@
                   {original_series.name}
                   <span :if={original_series.author not in [nil, ""]}>
                     · {original_series.author}
+                  </span>
+                  <span
+                    :if={original_series.language not in [nil, ""]}
+                    id={"admin-original-series-#{original_series.id}-language"}
+                  >
+                    · <.language_flag language={original_series.language} />
+                    {manga_text(original_series.language)}
                   </span>
                 </p>
                 <p class="tnum mt-0.5 text-[0.8125rem] text-fg-faint">

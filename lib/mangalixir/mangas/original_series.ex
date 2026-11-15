@@ -19,6 +19,8 @@ defmodule Mangalixir.Mangas.OriginalSeries do
     field :display_title, :string
     field :author, :string
     field :status, :string, default: "ongoing"
+    # The language of the official chapters; changing it changes theirs.
+    field :language, :string
     field :description, :string
     field :cover, :string
     field :cover_file, :any, virtual: true
@@ -42,7 +44,16 @@ defmodule Mangalixir.Mangas.OriginalSeries do
 
   def changeset(original_series, attrs) do
     original_series
-    |> cast(attrs, [:name, :display_title, :author, :status, :description, :cover, :cover_file])
+    |> cast(attrs, [
+      :name,
+      :display_title,
+      :author,
+      :status,
+      :language,
+      :description,
+      :cover,
+      :cover_file
+    ])
     |> update_change(:name, &normalize_name/1)
     |> validate_required([:name, :status])
     |> validate_length(:name, max: 120)

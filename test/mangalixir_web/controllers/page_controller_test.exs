@@ -1546,6 +1546,36 @@ defmodule MangalixirWeb.PageControllerTest do
              Mangas.get_original_series!(series.id)
   end
 
+  test "PUT /admin/original-series/:id sets the language of the series and its chapters", %{
+    admin_conn: conn
+  } do
+    series = series_fixture(%{name: "Naruto"})
+
+    {:ok, chapter} =
+      Mangas.create_manga(%{
+        title: "Naruto 1",
+        original_series_id: series.id,
+        chapter_number: 1,
+        language: "english"
+      })
+
+    edit_html = conn |> get(~p"/admin/original-series/#{series.id}/edit") |> html_response(200)
+
+    assert edit_html
+           |> LazyHTML.from_fragment()
+           |> LazyHTML.query_by_id("original-series-language")
+           |> Enum.count() == 1
+
+    conn =
+      put(conn, ~p"/admin/original-series/#{series.id}", %{
+        "original_series" => %{"language" => "español"}
+      })
+
+    assert redirected_to(conn) == ~p"/admin/original-series"
+    assert %{language: "español"} = Mangas.get_original_series!(series.id)
+    assert %{language: "español"} = Mangas.get_manga!(chapter.id)
+  end
+
   test "DELETE /admin/original-series/:id deletes a series and keeps its chapters", %{
     admin_conn: conn
   } do

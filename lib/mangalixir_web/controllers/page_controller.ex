@@ -359,7 +359,8 @@ defmodule MangalixirWeb.PageController do
 
     render(conn, :edit_original_series,
       original_series: original_series,
-      form: to_form(Mangas.change_original_series(original_series))
+      form: to_form(Mangas.change_original_series(original_series)),
+      languages: MangaFields.list_manga_fields("language")
     )
   end
 
@@ -378,7 +379,8 @@ defmodule MangalixirWeb.PageController do
         |> put_status(:unprocessable_entity)
         |> render(:edit_original_series,
           original_series: original_series,
-          form: to_form(changeset)
+          form: to_form(changeset),
+          languages: MangaFields.list_manga_fields("language")
         )
     end
   end
@@ -403,7 +405,8 @@ defmodule MangalixirWeb.PageController do
     |> render(:admin_original_series,
       form: to_form(changeset),
       original_series_list: Mangas.list_original_series_with_counts(),
-      statuses: OriginalSeries.statuses()
+      statuses: OriginalSeries.statuses(),
+      languages: MangaFields.list_manga_fields("language")
     )
   end
 
