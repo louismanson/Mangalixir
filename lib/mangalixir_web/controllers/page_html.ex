@@ -745,9 +745,23 @@ defmodule MangalixirWeb.PageHTML do
 
   attr :form, Phoenix.HTML.Form, required: true
   attr :statuses, :list, required: true
+  attr :languages, :list, required: true, doc: "the language manga fields"
   attr :adult_mode, :boolean, required: true
 
   def original_series_form_fields(assigns)
+
+  @doc """
+  Options for the language of a series: the language manga fields, plus the
+  current value when the list does not have it, so saving keeps it.
+  """
+  def original_series_language_options(languages, current) do
+    languages
+    |> Enum.map(& &1.name)
+    |> Enum.concat(List.wrap(current))
+    |> Enum.reject(&(&1 in [nil, ""]))
+    |> Enum.uniq()
+    |> Enum.map(&{manga_field_option_label("language", &1), &1})
+  end
 
   # Adult mode calls parodies doujinshi. The first argument is `@adult_mode`.
   # English uses "doujinshi" for one and many, the contexts let other languages

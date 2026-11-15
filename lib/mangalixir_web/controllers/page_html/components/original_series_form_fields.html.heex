@@ -22,13 +22,26 @@
     label={gettext("Author")}
     maxlength="120"
   />
-  <.input
-    field={@form[:status]}
-    id="original-series-status"
-    type="select"
-    label={gettext("Status")}
-    options={Enum.map(@statuses, &{original_series_status_label(&1), &1})}
-  />
+  <div class="grid gap-4 sm:grid-cols-2">
+    <.input
+      field={@form[:status]}
+      id="original-series-status"
+      type="select"
+      label={gettext("Status")}
+      options={Enum.map(@statuses, &{original_series_status_label(&1), &1})}
+    />
+    <.input
+      field={@form[:language]}
+      id="original-series-language"
+      type="select"
+      label={gettext("Language")}
+      prompt={gettext("Select a language")}
+      options={original_series_language_options(@languages, @form[:language].value)}
+    />
+  </div>
+  <p id="original-series-language-hint" class="-mt-2 text-sm text-fg-soft">
+    {gettext("Changing the language also changes it on every chapter of the series.")}
+  </p>
   <div
     id="original-series-cover-field"
     class="flex items-start gap-4 rounded-xl bg-surface-2 p-4"

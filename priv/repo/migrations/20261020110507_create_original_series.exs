@@ -7,6 +7,7 @@ defmodule Mangalixir.Repo.Migrations.CreateOriginalSeries do
       add :display_title, :string
       add :author, :string
       add :status, :string, null: false, default: "ongoing"
+      add :language, :string
       add :description, :text
       add :cover, :string
       add :metadata_provider, :string

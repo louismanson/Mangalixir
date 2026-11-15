@@ -89,6 +89,108 @@ defmodule Mangalixir.MangasTest do
 
       assert %Manga{title: "Naruto 1", artists: ["someone"]} = Repo.get!(Manga, chapter.id)
     end
+
+    test "gives every chapter of the series the new language" do
+      {:ok, series} = Mangas.create_original_series(%{name: "Naruto"})
+      {:ok, other} = Mangas.create_original_series(%{name: "Bleach"})
+
+      {:ok, blank} =
+        Mangas.create_manga(%{
+          title: "Naruto 1",
+          original_series_id: series.id,
+          chapter_number: 1
+        })
+
+      {:ok, english} =
+        Mangas.create_manga(%{
+          title: "Naruto 2",
+          original_series_id: series.id,
+          chapter_number: 2,
+          language: "english"
+        })
+
+      {:ok, unnumbered} =
+        Mangas.create_manga(%{title: "Naruto Extra", original_series_id: series.id})
+
+      {:ok, other_chapter} =
+        Mangas.create_manga(%{
+          title: "Bleach 1",
+          original_series_id: other.id,
+          chapter_number: 1,
+          language: "english"
+        })
+
+      assert {:ok, %OriginalSeries{language: "español"}} =
+               Mangas.update_original_series(series, %{language: "español"})
+
+      assert %Manga{language: "español"} = Repo.get!(Manga, blank.id)
+      assert %Manga{language: "español"} = Repo.get!(Manga, english.id)
+      assert %Manga{language: "español"} = Repo.get!(Manga, unnumbered.id)
+      assert %Manga{language: "english"} = Repo.get!(Manga, other_chapter.id)
+    end
+
+    test "keeps the chapter languages when the series language is cleared" do
+      {:ok, series} = Mangas.create_original_series(%{name: "Naruto", language: "english"})
+
+      {:ok, chapter} =
+        Mangas.create_manga(%{
+          title: "Naruto 1",
+          original_series_id: series.id,
+          chapter_number: 1,
+          language: "english"
+        })
+
+      assert {:ok, %OriginalSeries{language: nil}} =
+               Mangas.update_original_series(series, %{language: ""})
+
+      assert %Manga{language: "english"} = Repo.get!(Manga, chapter.id)
+    end
+
+    test "keeps the translations of a chapter number apart" do
+      {:ok, series} = Mangas.create_original_series(%{name: "Naruto", language: "english"})
+
+      {:ok, english} =
+        Mangas.create_manga(%{
+          title: "Naruto 1",
+          original_series_id: series.id,
+          chapter_number: 1,
+          language: "english"
+        })
+
+      {:ok, japanese} =
+        Mangas.create_manga(%{
+          title: "Naruto 1",
+          original_series_id: series.id,
+          chapter_number: 1,
+          language: "japanese"
+        })
+
+      {:ok, spanish} =
+        Mangas.create_manga(%{
+          title: "Naruto 2",
+          original_series_id: series.id,
+          chapter_number: 2,
+          language: "español"
+        })
+
+      {:ok, english_2} =
+        Mangas.create_manga(%{
+          title: "Naruto 2",
+          original_series_id: series.id,
+          chapter_number: 2,
+          language: "english"
+        })
+
+      assert {:ok, %OriginalSeries{}} =
+               Mangas.update_original_series(series, %{language: "español"})
+
+      # Number 1 has no Spanish chapter: the one in the old series language takes it.
+      assert %Manga{language: "español"} = Repo.get!(Manga, english.id)
+      assert %Manga{language: "japanese"} = Repo.get!(Manga, japanese.id)
+      # Number 2 is already in Spanish, so its English chapter keeps its language.
+      assert %Manga{language: "español"} = Repo.get!(Manga, spanish.id)
+      assert %Manga{language: "english"} = Repo.get!(Manga, english_2.id)
+    end
   end
 
   describe "mangas" do
