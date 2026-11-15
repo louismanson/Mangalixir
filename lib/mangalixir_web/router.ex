@@ -2,6 +2,7 @@ defmodule MangalixirWeb.Router do
   use MangalixirWeb, :router
 
   import MangalixirWeb.UserAuth
+  import ExqUIWeb.Router
 
   pipeline :browser do
     plug :accepts, ["html"]
@@ -90,6 +91,13 @@ defmodule MangalixirWeb.Router do
       live "/mangas/:id/identify", MetadataIdentifyLive, :manga
       live "/original-series/:id/identify", MetadataIdentifyLive, :series
     end
+
+    # The Exq dashboard brings its own live_session and layout, so the admin
+    # hook runs again here when the socket connects.
+    live_exq_ui("/jobs",
+      live_session_name: :admin_jobs,
+      live_session_on_mount: {MangalixirWeb.UserAuth, :require_admin}
+    )
   end
 
   # Other scopes may use custom stacks.

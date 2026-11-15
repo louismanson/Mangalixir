@@ -208,6 +208,7 @@ defmodule MangalixirWeb.Layouts do
       {"import", gettext("Bulk import"), "hero-arrow-up-on-square-stack",
        ~p"/admin/mangas/import"},
       {"library_scan", gettext("Library scan"), "hero-folder-open", ~p"/admin/library"},
+      {"jobs", gettext("Background jobs"), "hero-queue-list", ~p"/admin/jobs"},
       {"fields", gettext("Metadata"), "hero-tag", ~p"/admin/manga-fields"},
       {"original_series", original_series_label(adult_mode), "hero-book-open",
        ~p"/admin/original-series"},
