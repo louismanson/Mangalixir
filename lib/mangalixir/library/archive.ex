@@ -19,11 +19,32 @@ defmodule Mangalixir.Library.Archive do
   @zip_extensions ~w(.cbz .zip)
   @pdf_extensions ~w(.pdf)
 
+  @doc """
+  The file extensions of the archives the app reads.
+
+  ## Examples
+
+      iex> extensions()
+      [".cbz", ".zip", ".pdf"]
+
+  """
   def extensions, do: @zip_extensions ++ @pdf_extensions
 
   @doc """
   The format of an archive after its file name: `:zip`, `:pdf`, or nil for a
   file that is not an archive.
+
+  ## Examples
+
+      iex> format("Book.CBZ")
+      :zip
+
+      iex> format("Book.pdf")
+      :pdf
+
+      iex> format("cover.jpg")
+      nil
+
   """
   def format(name) when is_binary(name) do
     name
@@ -36,12 +57,34 @@ defmodule Mangalixir.Library.Archive do
   defp extension_format(extension) when extension in @pdf_extensions, do: :pdf
   defp extension_format(_extension), do: nil
 
+  @doc """
+  True for a file name with the extension of an archive.
+
+  ## Examples
+
+      iex> archive_file?("Book.cbz")
+      true
+
+      iex> archive_file?("cover.jpg")
+      false
+
+  """
   def archive_file?(name) when is_binary(name), do: format(name) != nil
   def archive_file?(_name), do: false
 
   @doc """
   The pages of the archive at the absolute `path`, in reading order. Returns
-  `{:error, message}` when the archive can't be read.
+  `{:error, message}` when the archive can't be read. Hidden files and the
+  `__MACOSX` folder of a ZIP are no pages.
+
+  ## Examples
+
+      iex> pages("/library/Book.cbz")
+      {:ok, ["001.jpg", "002.jpg"]}
+
+      iex> pages("/library/Book.pdf")
+      {:ok, ["1.jpg", "2.jpg"]}
+
   """
   def pages(path), do: pages(format(path), path)
 
@@ -51,6 +94,15 @@ defmodule Mangalixir.Library.Archive do
   @doc """
   The contents of one page of the archive at the absolute `path`, as
   `{:ok, binary}`.
+
+  ## Examples
+
+      iex> read_page("/library/Book.cbz", "001.jpg")
+      {:ok, <<255, 216, 255, ...>>}
+
+      iex> read_page("/library/Book.cbz", "notes.txt")
+      {:error, :not_found}
+
   """
   def read_page(path, page) when is_binary(page), do: read_page(format(path), path, page)
 
@@ -60,6 +112,15 @@ defmodule Mangalixir.Library.Archive do
   @doc """
   The text of the `ComicInfo.xml` inside the archive at the absolute `path`,
   or nil when it has none.
+
+  ## Examples
+
+      iex> comic_info("/library/Book.cbz")
+      "<ComicInfo><Title>Book</Title></ComicInfo>"
+
+      iex> comic_info("/library/Book.pdf")
+      nil
+
   """
   def comic_info(path), do: comic_info(format(path), path)
 
@@ -89,8 +150,6 @@ defmodule Mangalixir.Library.Archive do
     end
   end
 
-  ## ZIP
-
   defp zip_pages(path) do
     case zip_entries(path) do
       {:ok, entries} ->
@@ -101,8 +160,6 @@ defmodule Mangalixir.Library.Archive do
     end
   end
 
-  # The folders macOS adds to the archives it makes, and hidden files, hold no
-  # pages.
   defp zip_page?(entry) do
     Metadata.image_file?(entry) and
       not String.starts_with?(entry, "__MACOSX/") and

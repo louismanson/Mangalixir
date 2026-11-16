@@ -39,12 +39,36 @@ defmodule MangalixirWeb.SettingsAssigns do
 
   @doc """
   The cookie that remembers the visitor accepted the adult content alert.
+
+  ## Examples
+
+      iex> accepted_cookie()
+      "mangalixir_adult_alert"
+
   """
   def accepted_cookie, do: @accepted_cookie
 
+  @doc """
+  Takes no options.
+
+  ## Examples
+
+      iex> init([])
+      []
+
+  """
   @impl Plug
   def init(opts), do: opts
 
+  @doc """
+  Assigns the settings listed in the module doc. After a form post, which
+  can't be reloaded with GET, the adult alert returns home.
+
+  ## Examples
+
+      plug MangalixirWeb.SettingsAssigns
+
+  """
   @impl Plug
   def call(conn, _opts) do
     settings = AppSettings.get_settings()
@@ -68,6 +92,15 @@ defmodule MangalixirWeb.SettingsAssigns do
 
   @doc """
   The brand artwork for the settings.
+
+  ## Examples
+
+      iex> brand(%AppSetting{adult_mode: true, adult_logo: true})
+      :cheeky
+
+      iex> brand(%AppSetting{adult_mode: true, adult_logo: false})
+      :standard
+
   """
   def brand(%{adult_mode: true, adult_logo: true}), do: :cheeky
   def brand(_settings), do: :standard
@@ -78,7 +111,6 @@ defmodule MangalixirWeb.SettingsAssigns do
   defp adult_alert?(%{adult_mode: true, show_adult_alert: true}, _cookies), do: true
   defp adult_alert?(_settings, _cookies), do: false
 
-  # A page that answers a form post can't be reloaded with GET, so it goes home.
   defp return_to(%{method: "GET"} = conn), do: Phoenix.Controller.current_path(conn)
   defp return_to(_conn), do: "/"
 end

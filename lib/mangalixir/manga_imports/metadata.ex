@@ -19,10 +19,28 @@ defmodule Mangalixir.MangaImports.Metadata do
   @bracketed ~r/\[[^\]]*\]|\([^)]*\)|\{[^}]*\}/u
   @structured_folder_name ~r/^\s*\[(?<artist>[^\]]+)\]\s+(?<title>.+?)(?:\s+\((?<id>\d+)\))?\s*(?:\[[^\]]+\])?\s*$/u
 
+  @doc """
+  The file extensions of the pages a manga can have.
+
+  ## Examples
+
+      iex> image_extensions()
+      [".jpg", ".jpeg", ".png", ".gif", ".webp", ".avif"]
+
+  """
   def image_extensions, do: @image_extensions
 
   @doc """
   True for the file names of the pages a manga can have.
+
+  ## Examples
+
+      iex> image_file?("001.JPG")
+      true
+
+      iex> image_file?("info.txt")
+      false
+
   """
   def image_file?(filename) when is_binary(filename),
     do: String.downcase(Path.extname(filename)) in @image_extensions
@@ -32,6 +50,15 @@ defmodule Mangalixir.MangaImports.Metadata do
   @doc """
   True when the folder name follows one of the formats the app reads, so it
   says more than a plain title.
+
+  ## Examples
+
+      iex> structured_folder_name?("[Oda] One Piece (123)")
+      true
+
+      iex> structured_folder_name?("One Piece")
+      false
+
   """
   def structured_folder_name?(segment) when is_binary(segment) do
     Regex.match?(@structured_folder_name, segment) or not is_nil(parse_chapter_number(segment))
@@ -42,6 +69,18 @@ defmodule Mangalixir.MangaImports.Metadata do
   @doc """
   The metadata in a folder name: `[Artist] Title (id)`, `[Artist] Title`, a
   chapter such as `Chapter 5`, or else the plain title.
+
+  ## Examples
+
+      iex> parse_folder_name("[Oda] One Piece (123)")
+      %{id: 123, artists: ["Oda"], title: "One Piece"}
+
+      iex> parse_folder_name("Chapter 5")
+      %{chapter_number: Decimal.new("5"), chapter_folder_title: "Chapter 5"}
+
+      iex> parse_folder_name("One Piece")
+      %{title: "One Piece"}
+
   """
   def parse_folder_name(folder_name) when is_binary(folder_name) do
     cond do
@@ -96,6 +135,18 @@ defmodule Mangalixir.MangaImports.Metadata do
   chapter is named, or a text that is only a number, such as `007`.
 
   The markers stand at the start of a word, so `Watch 3` names no chapter.
+
+  ## Examples
+
+      iex> parse_chapter_number("Cap. 12.5")
+      Decimal.new("12.5")
+
+      iex> parse_chapter_number("第5話")
+      Decimal.new("5")
+
+      iex> parse_chapter_number("Watch 3")
+      nil
+
   """
   def parse_chapter_number(text) when is_binary(text) do
     [@chapter_marker, @japanese_chapter, @volume_marker, @bare_number]
@@ -108,8 +159,16 @@ defmodule Mangalixir.MangaImports.Metadata do
   The chapter number of a folder inside the folder of a series, known by
   `series_names`. Besides what `parse_chapter_number/1` reads, it takes the
   last number of the name, out of the series names and of anything between
-  brackets: `Naruto 001 [Group]` is chapter 1 of Naruto, while
-  `Kaiju No. 8 Extra` names no chapter of Kaiju No. 8.
+  brackets.
+
+  ## Examples
+
+      iex> parse_series_chapter_number("Naruto 001 [Group]", ["Naruto"])
+      Decimal.new("001")
+
+      iex> parse_series_chapter_number("Kaiju No. 8 Extra", ["Kaiju No. 8"])
+      nil
+
   """
   def parse_series_chapter_number(text, series_names) when is_binary(text) do
     text
@@ -154,9 +213,18 @@ defmodule Mangalixir.MangaImports.Metadata do
     end
   end
 
-  @doc """
+  @doc ~S"""
   The metadata of an `info.txt` file: one `Key: Value` per line, with lists
   separated by commas.
+
+  ## Examples
+
+      iex> parse_info_text("Title: One Piece\nTags: action, pirates")
+      %{title: "One Piece", tags: ["action", "pirates"]}
+
+      iex> parse_info_text(nil)
+      %{}
+
   """
   def parse_info_text(text) when is_binary(text) do
     text
@@ -275,6 +343,15 @@ defmodule Mangalixir.MangaImports.Metadata do
   `parse_folder_name/1`, `parse_info_text/1` and
   `Mangalixir.MangaImports.ComicInfo.parse/1`. Catalog values, such as
   artists and tags, are registered in the manga fields catalog.
+
+  ## Examples
+
+      iex> apply(%{title: "One Piece"}, %{"title" => ""})
+      %{"title" => "One Piece"}
+
+      iex> apply(%{title: "One Piece"}, %{"title" => "Typed by the admin"})
+      %{"title" => "Typed by the admin"}
+
   """
   def apply(metadata, params) when map_size(metadata) == 0, do: params
 
@@ -289,7 +366,6 @@ defmodule Mangalixir.MangaImports.Metadata do
     |> put_collection_if_blank("artists", catalog_values(metadata, :artists, "artist"))
     |> put_single_value_if_blank("circle", catalog_values(metadata, :groups, "circle"))
     |> put_single_value_if_blank("type", catalog_values(metadata, :types, "type"))
-    # In the source metadata, "Series" lists the original series the manga parodies.
     |> put_collection_if_blank("series", Map.get(metadata, :series, []))
     |> put_collection_if_blank("characters", catalog_values(metadata, :characters, "character"))
     |> put_collection_if_blank("tags", catalog_values(metadata, :tags, "tag"))
@@ -300,6 +376,15 @@ defmodule Mangalixir.MangaImports.Metadata do
   @doc """
   Titles a manga after its folder when nothing else gave it a title. Official
   chapters get their default title from the original series instead.
+
+  ## Examples
+
+      iex> put_folder_title_if_blank(%{"title" => ""}, "One Piece")
+      %{"title" => "One Piece"}
+
+      iex> put_folder_title_if_blank(%{"title" => "", "chapter_number" => Decimal.new("5")}, "Chapter 5")
+      %{"title" => "", "chapter_number" => Decimal.new("5")}
+
   """
   def put_folder_title_if_blank(%{"chapter_number" => %Decimal{}} = params, _folder_name),
     do: params
@@ -381,6 +466,18 @@ defmodule Mangalixir.MangaImports.Metadata do
 
   @doc """
   True for nil, blank strings and lists of blank values.
+
+  ## Examples
+
+      iex> blank?("  ")
+      true
+
+      iex> blank?(["", nil])
+      true
+
+      iex> blank?("One Piece")
+      false
+
   """
   def blank?(value) when value in [nil, ""], do: true
   def blank?(value) when is_binary(value), do: String.trim(value) == ""

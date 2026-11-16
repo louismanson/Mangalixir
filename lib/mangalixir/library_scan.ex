@@ -20,6 +20,9 @@ defmodule Mangalixir.LibraryScan do
   The scan runs on Exq: `LibraryScanWorker` reconciles the library and
   enqueues one `ImportFolderWorker` per new folder. The progress is broadcast
   on the `"library_scan"` PubSub topic as `{:library_scan, %Scan{}}`.
+
+  A running scan with no progress for an hour is taken as lost, for example
+  after a restart that dropped its jobs.
   """
 
   import Ecto.Query, warn: false
@@ -40,21 +43,33 @@ defmodule Mangalixir.LibraryScan do
   alias Mangalixir.Workers.LibraryScanWorker
 
   @topic "library_scan"
-  # How deep the scan looks for manga folders under the library root.
   @max_depth 6
-  # A running scan that made no progress for this long is taken as lost, for
-  # example after a restart that dropped its jobs.
   @stale_after_seconds 60 * 60
-  # The folders the app makes for uploads, `mangas/<id>`.
   @upload_folder ~r{\Amangas/\d+\z}
-  # The folders the app keeps in the library. What is directly inside one of
-  # them is a manga of its own, as at the library root, never a chapter.
   @sections Library.sections()
 
+  @doc """
+  Subscribes the caller to the progress of the scans.
+
+  ## Examples
+
+      iex> subscribe()
+      :ok
+
+  """
   def subscribe, do: Phoenix.PubSub.subscribe(Mangalixir.PubSub, @topic)
 
   @doc """
   Starts a scan, unless one is already running.
+
+  ## Examples
+
+      iex> start_scan()
+      {:ok, %Scan{status: "running"}}
+
+      iex> start_scan()
+      {:error, :already_running}
+
   """
   def start_scan do
     expire_stale_scans()
@@ -90,6 +105,15 @@ defmodule Mangalixir.LibraryScan do
     |> Repo.update_all(set: [status: "failed", finished_at: now(), updated_at: now()])
   end
 
+  @doc """
+  The last scan started, or nil.
+
+  ## Examples
+
+      iex> get_latest_scan()
+      %Scan{}
+
+  """
   def get_latest_scan do
     Scan
     |> order_by([scan], desc: scan.started_at, desc: scan.id)
@@ -97,6 +121,15 @@ defmodule Mangalixir.LibraryScan do
     |> Repo.one()
   end
 
+  @doc """
+  The last `limit` scans, newest first.
+
+  ## Examples
+
+      iex> list_recent_scans(2)
+      [%Scan{}, %Scan{}]
+
+  """
   def list_recent_scans(limit \\ 10) do
     Scan
     |> order_by([scan], desc: scan.started_at, desc: scan.id)
@@ -106,6 +139,12 @@ defmodule Mangalixir.LibraryScan do
 
   @doc """
   True when the periodic scan is due: no scan ran in the last `minutes`.
+
+  ## Examples
+
+      iex> due?(60)
+      true
+
   """
   def due?(minutes) when is_integer(minutes) do
     get_latest_scan()
@@ -118,11 +157,18 @@ defmodule Mangalixir.LibraryScan do
   defp scan_due?(%Scan{started_at: started_at}, due_before),
     do: DateTime.compare(started_at, due_before) != :gt
 
-  ## The scan job
-
   @doc """
   Reconciles the library with the database and enqueues the import of each
   new folder. `LibraryScanWorker` runs it.
+
+  An empty library while the database has mangas is most likely a volume
+  that is not mounted, so the scan aborts instead of deleting every manga.
+
+  ## Examples
+
+      iex> run_scan(scan.id)
+      :ok
+
   """
   def run_scan(scan_id) do
     case Repo.get(Scan, scan_id) do
@@ -138,8 +184,6 @@ defmodule Mangalixir.LibraryScan do
     end
   end
 
-  # An empty library while the database has mangas is most likely a volume
-  # that is not mounted. Deleting every manga then would be a mistake.
   defp check_folders(scan, []) do
     case Repo.exists?(from(manga in Manga, where: fragment("cardinality(?) > 0", manga.files))) do
       true -> abort(scan, "the library folder is empty; nothing was removed")
@@ -201,13 +245,20 @@ defmodule Mangalixir.LibraryScan do
     |> Repo.update!()
   end
 
-  ## Discovering folders
-
   @doc """
   The mangas of the library: every folder with pages, out of the series
   covers, and every archive, with its path relative to the library root and
   its pages. An archive the app can't read comes with an `:error` instead of
   its pages.
+
+  ## Examples
+
+      iex> discover()
+      [
+        %{path: "Broken.cbz", error: "could not read the archive: not a readable zip file (:einval)"},
+        %{path: "Naruto/Chapter 5", page_files: ["001.jpg", "002.jpg"]}
+      ]
+
   """
   def discover do
     root = Library.root()
@@ -250,8 +301,6 @@ defmodule Mangalixir.LibraryScan do
     |> manga_unless_series(path)
   end
 
-  # A folder whose subfolders hold pages is a series: its subfolders are its
-  # chapters and its own images are covers, not a manga.
   defp manga_unless_series(true = _series_folder?, _path), do: []
   defp manga_unless_series(false = _series_folder?, path), do: manga_folder(path)
 
@@ -287,14 +336,18 @@ defmodule Mangalixir.LibraryScan do
   defp relative_join("", name), do: name
   defp relative_join(path, name), do: Path.join(path, name)
 
-  ## Reconciling
-
   @doc """
   Brings the mangas in step with `folders`, as returned by `discover/0`:
   follows moved folders, refreshes changed pages and deletes the mangas whose
   folder is gone. The mangas at `kept_paths`, such as the archives that
   couldn't be read this time, are left as they are. Returns the paths of the
   new folders, still to import.
+
+  ## Examples
+
+      iex> reconcile(discover())
+      %{new: ["Naruto/Chapter 5"], ignored: 0, moved: 0, removed: 2, updated: 1}
+
   """
   def reconcile(folders, kept_paths \\ []) do
     sources = Mangas.list_manga_sources()
@@ -302,10 +355,8 @@ defmodule Mangalixir.LibraryScan do
     folder_paths = MapSet.new(Enum.map(folders, & &1.path) ++ kept_paths)
 
     {known, new} = Enum.split_with(folders, &MapSet.member?(known_paths, &1.path))
-    # Left behind by mangas deleted before the app deleted their folder too.
     {orphans, new} = Enum.split_with(new, &Regex.match?(@upload_folder, &1.path))
 
-    # A manga without pages never had a folder, so it is never missing.
     missing =
       Enum.reject(sources, &(MapSet.member?(folder_paths, &1.source_path) or &1.files == []))
 
@@ -361,9 +412,6 @@ defmodule Mangalixir.LibraryScan do
     )
   end
 
-  # A folder moved into a series folder makes its manga a chapter of that
-  # series. Moved to the library root or to a section of the app, such as
-  # `mangas/`, the manga keeps its series.
   defp moved_series_fields(parent, _path, _manga) when parent in ["." | @sections],
     do: []
 
@@ -387,8 +435,6 @@ defmodule Mangalixir.LibraryScan do
     ]
   end
 
-  # The chapter number, unless another chapter of the series in the same
-  # language has it already.
   defp free_chapter_number(nil, _series_id, _language), do: nil
 
   defp free_chapter_number(chapter_number, series_id, language) do
@@ -436,8 +482,6 @@ defmodule Mangalixir.LibraryScan do
 
   defp refresh_pages({true, true}, _id, _path, _files, _signature), do: :unchanged
 
-  # Only a change of pages counts as an update. Filling in the source of an
-  # older manga doesn't.
   defp refresh_pages({same_files?, _same_signature?}, id, path, files, signature) do
     Manga
     |> where([manga], manga.id == ^id)
@@ -451,11 +495,15 @@ defmodule Mangalixir.LibraryScan do
   defp pages_result(true = _same_files?), do: :unchanged
   defp pages_result(false = _same_files?), do: :updated
 
-  ## Importing a folder
-
   @doc """
   Imports one new folder as a manga and records it in the scan. Run by
   `ImportFolderWorker`.
+
+  ## Examples
+
+      iex> run_import(scan.id, "Naruto/Chapter 5")
+      :ok
+
   """
   def run_import(scan_id, path) do
     record_import(scan_id, path, import_folder(path))
@@ -464,6 +512,15 @@ defmodule Mangalixir.LibraryScan do
   @doc """
   Imports the folder or archive at `path`, relative to the library root, as a
   manga whose pages stay where they are. Returns `{:ok, manga, warnings}`.
+
+  ## Examples
+
+      iex> import_folder("Naruto/Chapter 5")
+      {:ok, %Manga{}, []}
+
+      iex> import_folder("Empty folder")
+      {:error, "the folder has no pages"}
+
   """
   def import_folder(path) do
     path
@@ -517,8 +574,6 @@ defmodule Mangalixir.LibraryScan do
   defp add_warnings({:ok, manga, warnings}, more), do: {:ok, manga, warnings ++ more}
   defp add_warnings(error, _more), do: error
 
-  # The metadata a manga carries besides its name, and where it comes from:
-  # the `info.txt` of a folder or the `ComicInfo.xml` of an archive.
   defp source_metadata(path), do: source_metadata(Library.archive?(path), path)
 
   defp source_metadata(true = _archive?, path) do
@@ -540,8 +595,6 @@ defmodule Mangalixir.LibraryScan do
   defp info_text_metadata(nil), do: {"folder", %{}}
   defp info_text_metadata(info_text), do: {"info_txt", Metadata.parse_info_text(info_text)}
 
-  # A chapter takes its number from its `info.txt`, from a chapter named in
-  # its folder name or title, or else from the last number of its folder name.
   defp put_series_chapter_number(metadata, nil = _original_series, _folder_name), do: metadata
 
   defp put_series_chapter_number(%{chapter_number: %Decimal{}} = metadata, _series, _name),
@@ -561,8 +614,6 @@ defmodule Mangalixir.LibraryScan do
   defp put_chapter_number(chapter_number, metadata),
     do: Map.put(metadata, :chapter_number, chapter_number)
 
-  # Only a manga with nothing but its folder name gets its metadata looked up.
-  # A chapter gets the metadata of its series instead.
   defp metadata_status("folder", nil = _original_series), do: "pending"
   defp metadata_status(_metadata_provider, _original_series), do: nil
 
@@ -603,9 +654,6 @@ defmodule Mangalixir.LibraryScan do
     |> Enum.map_join("; ", fn {field, messages} -> "#{field} #{Enum.join(messages, ", ")}" end)
   end
 
-  # The parent folder of a chapter is its series, created with the first
-  # chapter. A parent named like `[Author] Title` also credits the author. The
-  # library root and the sections of the app, such as `mangas/`, are no series.
   defp parent_original_series(path) do
     path
     |> Path.dirname()
@@ -645,7 +693,6 @@ defmodule Mangalixir.LibraryScan do
   defp series_author(nil), do: nil
   defp series_author(artists), do: Enum.join(artists, ", ")
 
-  # The images next to the chapter folders: the one named `cover`, or the first.
   defp series_cover(_parent, []), do: nil
 
   defp series_cover(parent, [first | _rest] = images) do
@@ -687,8 +734,6 @@ defmodule Mangalixir.LibraryScan do
       {:error, _reason} -> nil
     end
   end
-
-  ## Recording progress
 
   defp record_import(scan_id, path, result) do
     result

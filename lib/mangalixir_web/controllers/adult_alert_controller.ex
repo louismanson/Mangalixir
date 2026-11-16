@@ -10,6 +10,15 @@ defmodule MangalixirWeb.AdultAlertController do
 
   @max_age 60 * 60 * 24 * 365
 
+  @doc ~S"""
+  Remembers the answer for a year and goes back to `return_to`, a path on
+  this site only, so the form can't send visitors elsewhere.
+
+  ## Examples
+
+      POST /adult-alert
+
+  """
   def accept(conn, params) do
     conn
     |> put_resp_cookie(SettingsAssigns.accepted_cookie(), "accepted",
@@ -20,7 +29,6 @@ defmodule MangalixirWeb.AdultAlertController do
     |> redirect(to: return_to(params["return_to"]))
   end
 
-  # Only paths on this site, so the form can't send visitors elsewhere.
   defp return_to("//" <> _rest), do: ~p"/"
   defp return_to("/\\" <> _rest), do: ~p"/"
   defp return_to("/" <> _rest = path), do: path

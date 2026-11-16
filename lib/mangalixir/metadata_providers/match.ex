@@ -17,6 +17,16 @@ defmodule Mangalixir.MetadataProviders.Match do
 
   @doc """
   The sure match among `candidates` for `query`, or `:none`.
+
+  ## Examples
+
+      iex> candidate = %Candidate{provider: "anilist", id: "30013", title: "One Piece"}
+      iex> best_match(%{title: "one piece", artists: []}, [candidate])
+      {:ok, candidate}
+
+      iex> best_match(%{title: "Bleach", artists: []}, [candidate])
+      :none
+
   """
   def best_match(%{title: title} = query, candidates) when is_binary(title) do
     wanted = normalize(title)
@@ -29,8 +39,6 @@ defmodule Mangalixir.MetadataProviders.Match do
 
   def best_match(_query, _candidates), do: :none
 
-  # `scores` is the best score over all the titles, then the score of the
-  # candidate's own title, which breaks ties made by alternative titles.
   defp ranked(candidate, wanted) do
     [title | alternatives] =
       Enum.map([candidate.title | candidate.alternative_titles], &normalize/1)
@@ -57,8 +65,6 @@ defmodule Mangalixir.MetadataProviders.Match do
   defp sure_result({true, true, true}, candidate), do: {:ok, candidate}
   defp sure_result(_checks, _candidate), do: :none
 
-  # No other work comes close. Uploads of the same work share the title, so
-  # they don't count.
   defp clear?(%{title: title, scores: {score, title_score}}, rest) do
     rest
     |> Enum.reject(&(&1.title == title))
@@ -69,7 +75,19 @@ defmodule Mangalixir.MetadataProviders.Match do
 
   @doc """
   True unless both sides name artists and none of them is the same. Names
-  match in any word order, as `Kishimoto Masashi` and `masashi_kishimoto`.
+  match in any word order.
+
+  ## Examples
+
+      iex> artists_agree?(["Kishimoto Masashi"], ["masashi_kishimoto"])
+      true
+
+      iex> artists_agree?(["Kishimoto Masashi"], ["oda_eiichiro"])
+      false
+
+      iex> artists_agree?([], ["oda_eiichiro"])
+      true
+
   """
   def artists_agree?([], _candidate_artists), do: true
   def artists_agree?(_artists, []), do: true
@@ -91,6 +109,15 @@ defmodule Mangalixir.MetadataProviders.Match do
   @doc """
   A title without what is between brackets, such as the circle, the language
   or the translator of a gallery title, keeping its case.
+
+  ## Examples
+
+      iex> clean_title("[Circle] One Piece (English) {Group}")
+      "One Piece"
+
+      iex> clean_title(nil)
+      nil
+
   """
   def clean_title(nil), do: nil
 
@@ -104,6 +131,15 @@ defmodule Mangalixir.MetadataProviders.Match do
   @doc """
   A title reduced to its words: lowercase, without what is between brackets
   and without punctuation.
+
+  ## Examples
+
+      iex> normalize("[Circle] Kanojo, Okarishimasu!")
+      "kanojo okarishimasu"
+
+      iex> normalize(nil)
+      ""
+
   """
   def normalize(nil), do: ""
 

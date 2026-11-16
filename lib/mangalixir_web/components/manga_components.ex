@@ -1,6 +1,6 @@
 defmodule MangalixirWeb.MangaComponents do
   @moduledoc """
-  Shared components for browsing and reading mangas.
+  Components shared by the library pages.
   """
   use Phoenix.Component
   use Gettext, backend: MangalixirWeb.Gettext
@@ -11,6 +11,14 @@ defmodule MangalixirWeb.MangaComponents do
 
   embed_templates "manga_components/*"
 
+  @doc """
+  The library search box, which suggests catalog values as the user types.
+
+  ## Examples
+
+      <.manga_search query={@search_query} suggestions={@manga_field_suggestions} />
+
+  """
   attr :query, :string, default: ""
   attr :suggestions, :list, default: []
 

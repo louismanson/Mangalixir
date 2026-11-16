@@ -1,4 +1,14 @@
 defmodule MangalixirWeb.Router do
+  @moduledoc """
+  The routes of the app.
+
+  The adult alert is answered before anything else, so it stays open. The
+  library pages are public unless the settings ask for an account. The admin
+  LiveViews and the Exq dashboard check the admin again when their socket
+  connects. The Content Security Policy lets in the thumbnails of the
+  metadata providers, shown when the admin identifies a manga or series.
+  """
+
   use MangalixirWeb, :router
 
   import MangalixirWeb.UserAuth
@@ -13,8 +23,6 @@ defmodule MangalixirWeb.Router do
     plug :put_root_layout, html: {MangalixirWeb.Layouts, :root}
     plug :protect_from_forgery
 
-    # The img-src hosts after gravatar serve the metadata providers' thumbnails,
-    # shown when the admin identifies a manga or series.
     plug :put_secure_browser_headers, %{
       "content-security-policy" =>
         "default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://www.gravatar.com https://ehgt.org https://*.nhentai.net https://s4.anilist.co https://lain.bgm.tv; font-src 'self' data:; connect-src 'self' ws: wss:"
@@ -27,14 +35,12 @@ defmodule MangalixirWeb.Router do
     plug :accepts, ["json"]
   end
 
-  # The adult alert is answered before anything else, so it stays open.
   scope "/", MangalixirWeb do
     pipe_through :browser
 
     post "/adult-alert", AdultAlertController, :accept
   end
 
-  # The library pages are public unless the app settings ask for an account.
   scope "/", MangalixirWeb do
     pipe_through [:browser, :require_library_access]
 
@@ -67,6 +73,7 @@ defmodule MangalixirWeb.Router do
     post "/manga-fields", PageController, :create_manga_field
     delete "/manga-fields/:id", PageController, :delete_manga_field
     get "/original-series", PageController, :admin_original_series
+    get "/original-series/new", PageController, :new_original_series
     post "/original-series", PageController, :create_original_series
     get "/original-series/:id/edit", PageController, :edit_original_series
     put "/original-series/:id", PageController, :update_original_series
@@ -82,8 +89,6 @@ defmodule MangalixirWeb.Router do
     get "/settings", AppSettingsController, :edit
     put "/settings", AppSettingsController, :update
 
-    # The admin LiveViews. The pipeline checks the page request and the hooks
-    # check again when the socket connects.
     live_session :admin,
       on_mount: [{MangalixirWeb.UserAuth, :require_admin}, MangalixirWeb.LiveLayoutAssigns],
       session: {MangalixirWeb.Locale, :live_session, []} do
@@ -92,26 +97,13 @@ defmodule MangalixirWeb.Router do
       live "/original-series/:id/identify", MetadataIdentifyLive, :series
     end
 
-    # The Exq dashboard brings its own live_session and layout, so the admin
-    # hook runs again here when the socket connects.
     live_exq_ui("/jobs",
       live_session_name: :admin_jobs,
       live_session_on_mount: {MangalixirWeb.UserAuth, :require_admin}
     )
   end
 
-  # Other scopes may use custom stacks.
-  # scope "/api", MangalixirWeb do
-  #   pipe_through :api
-  # end
-
-  # Enable LiveDashboard and Swoosh mailbox preview in development
   if Application.compile_env(:mangalixir, :dev_routes) do
-    # If you want to use the LiveDashboard in production, you should put
-    # it behind authentication and allow only admins to access it.
-    # If your application does not have an admins-only section yet,
-    # you can use Plug.BasicAuth to set up some basic authentication
-    # as long as you are also using SSL (which you should anyway).
     import Phoenix.LiveDashboard.Router
 
     scope "/dev" do
@@ -121,8 +113,6 @@ defmodule MangalixirWeb.Router do
       forward "/mailbox", Plug.Swoosh.MailboxPreview
     end
   end
-
-  ## Authentication routes
 
   scope "/", MangalixirWeb do
     pipe_through [:browser, :redirect_if_user_is_authenticated]

@@ -77,8 +77,6 @@ const parseFolderName = folderName => {
   const chapterMatch =
     trimmed.match(/^\s*(?:cap(?:[íi]tulo)?|ch(?:apter)?\.?)\s*(\d+(?:\.\d+)?)\s*$/iu) ||
     trimmed.match(/^\s*(\d+(?:\.\d+)?)\s*$/u)
-  // Left out of the title field: the server names official chapters after their
-  // series ("Naruto 5") and other uploads after the folder.
   if (chapterMatch) return {chapter_number: chapterMatch[1], folder_title: trimmed}
 
   return {title: trimmed}
@@ -176,7 +174,9 @@ const setMultiSelectIfBlank = (select, values, kind) => {
   )
 }
 
-// "12.0" reads "12", like the default title the server builds
+/**
+ * "12.0" reads "12", like the default title the server builds
+ */
 const chapterNumberText = value => {
   const number = Number.parseFloat(value)
 
@@ -192,8 +192,10 @@ const defaultChapterTitle = (originalSeriesSelect, chapterNumber) => {
   return `${option.textContent.trim()} ${numberText}`
 }
 
-// Shows the title the server gives an upload whose title is left blank: the
-// series name and chapter number for an official chapter, else the folder name.
+/**
+ * Shows the title the server gives an upload whose title is left blank: the
+ * series name and chapter number for an official chapter, else the folder name.
+ */
 const initDefaultTitlePlaceholder = (titleInput, chapterInput, originalSeriesSelect) => {
   const updatePlaceholder = () => {
     titleInput.placeholder =
@@ -236,7 +238,6 @@ export const initMangaFolderMetadata = () => {
       setTextIfBlank(titleInput, metadata.title)
     }
 
-    // Chapter numbers only apply to official chapters of an original series.
     if (chapterInput && originalSeriesSelect?.value && metadata.chapter_number && !chapterInput.value) {
       chapterInput.value = metadata.chapter_number
       chapterInput.dispatchEvent(new Event("input", {bubbles: true}))

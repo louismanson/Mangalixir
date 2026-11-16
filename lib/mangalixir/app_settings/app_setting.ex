@@ -2,6 +2,9 @@ defmodule Mangalixir.AppSettings.AppSetting do
   @moduledoc """
   The global settings of the app. The table holds a single row, so the primary
   key is fixed, and the defaults below apply until the first save.
+
+  `upload_path` is the library folder. Its default comes from the environment
+  at runtime, see `Mangalixir.AppSettings.get_settings/0`.
   """
   use Ecto.Schema
 
@@ -27,7 +30,7 @@ defmodule Mangalixir.AppSettings.AppSetting do
     field :adult_mode, :boolean, default: false
     field :adult_logo, :boolean, default: false
     field :show_adult_alert, :boolean, default: true
-    # Where the adult content alert sends visitors who don't confirm they are adults.
+
     field :adult_alert_fallback_url, :string, default: "https://www.google.com"
     field :blacklisted_tags, {:array, :string}, default: []
     field :default_language, :string, default: Application.compile_env!(:gettext, :default_locale)
@@ -39,28 +42,89 @@ defmodule Mangalixir.AppSettings.AppSetting do
     field :mangas_per_page, :integer, default: 60
     field :reader_direction, :string, default: "rtl"
     field :reader_page_mode, :string, default: "single"
-    # The library folder. Its default comes from the environment at runtime, see
-    # `Mangalixir.AppSettings.get_settings/0`.
+
     field :upload_path, :string
-    # How often the app looks for folders dropped in the library.
+
     field :library_scan_enabled, :boolean, default: true
     field :library_scan_interval_minutes, :integer, default: 60
-    # Whether the app looks up the metadata of scanned folders, and where.
+
     field :metadata_fetch_enabled, :boolean, default: true
     field :metadata_providers, {:array, :string}, default: @metadata_providers
 
     timestamps()
   end
 
+  @doc """
+  The languages the app can be shown in.
+
+  ## Examples
+
+      iex> languages()
+      ["en", "es", "pt_BR", "ko", "ja", "zh"]
+
+  """
   def languages, do: @languages
+
+  @doc """
+  The themes a visitor can start with.
+
+  ## Examples
+
+      iex> themes()
+      ["system", "light", "dark"]
+
+  """
   def themes, do: @themes
+
+  @doc """
+  The directions the reader can turn pages in.
+
+  ## Examples
+
+      iex> reader_directions()
+      ["rtl", "ltr"]
+
+  """
   def reader_directions, do: @reader_directions
+
+  @doc """
+  How many pages the reader shows at once.
+
+  ## Examples
+
+      iex> reader_page_modes()
+      ["single", "double"]
+
+  """
   def reader_page_modes, do: @reader_page_modes
+
+  @doc """
+  The names of the metadata providers the app can search.
+
+  ## Examples
+
+      iex> metadata_providers()
+      ["ehentai", "nhentai", "anilist", "mangadex", "bangumi"]
+
+  """
   def metadata_providers, do: @metadata_providers
 
+  @doc """
+  The changeset of the settings form. A blank field is an error rather than
+  a silent return to its default, and "google.com" is read as
+  "https://google.com".
+
+  ## Examples
+
+      iex> changeset(%AppSetting{upload_path: "/library"}, %{mangas_per_page: 24}).valid?
+      true
+
+      iex> changeset(%AppSetting{upload_path: "/library"}, %{mangas_per_page: ""}).valid?
+      false
+
+  """
   def changeset(app_setting, attrs) do
     app_setting
-    # Without `empty_values: []`, a blank field would silently go back to its default.
     |> cast(attrs, @fields, empty_values: [])
     |> update_change(:blacklisted_tags, &normalize_tags/1)
     |> update_change(:metadata_providers, &Enum.reject(&1, fn name -> name == "" end))
@@ -103,7 +167,6 @@ defmodule Mangalixir.AppSettings.AppSetting do
     |> blank_to_nil()
   end
 
-  # Takes "google.com" as "https://google.com", as the browser address bar would.
   defp normalize_url(nil), do: nil
 
   defp normalize_url(url) do
@@ -121,7 +184,6 @@ defmodule Mangalixir.AppSettings.AppSetting do
     |> put_scheme(url)
   end
 
-  # Another scheme, such as ftp://, stays as is for `validate_url/2` to reject.
   defp put_scheme(true = _scheme?, url), do: url
   defp put_scheme(false = _scheme?, url), do: "https://" <> url
 
@@ -137,7 +199,6 @@ defmodule Mangalixir.AppSettings.AppSetting do
 
   defp url_errors(_uri, field), do: [{field, "must be a valid web address"}]
 
-  # `validate_required` only sees nil as missing, because `cast` has no empty values.
   defp blank_to_nil(""), do: nil
   defp blank_to_nil(path), do: path
 

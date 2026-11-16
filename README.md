@@ -220,6 +220,6 @@ With `docker login` done and your changes committed:
 scripts/publish.sh louismanson
 ```
 
-This pushes `louismanson/mangalixir:<commit>`, `:<version from mix.exs>` and
-`:latest`. `FORCE_SSL=true scripts/publish.sh` builds an image that redirects
-every request to HTTPS, which only suits an install behind a domain with HTTPS.
+This pushes `louismanson/mangalixir:<version from mix.exs>` and `:latest`.
+`FORCE_SSL=true scripts/publish.sh` builds an image that redirects every request
+to HTTPS, which only suits an install behind a domain with HTTPS.

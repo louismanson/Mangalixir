@@ -38,7 +38,9 @@ function availableOptions(select, selected, query) {
   })
 }
 
-// Same rules as `MangaField.normalize_name/1`, so a typed value matches the saved one.
+/**
+ * Same rules as `MangaField.normalize_name/1`, so a typed value matches the saved one.
+ */
 function normalizeValue(text) {
   return text.trim().toLowerCase().replace(/\s*:\s*/g, ":").replace(/\s+/g, "_")
 }
@@ -47,7 +49,9 @@ function creatable(select) {
   return select.dataset.multiselectCreatable === "true"
 }
 
-// The value a creatable select would add for the query, or null when it adds nothing new.
+/**
+ * The value a creatable select would add for the query, or null when it adds nothing new.
+ */
 function newValue(select, query) {
   const value = normalizeValue(query)
   if (!creatable(select) || value === "") return null
@@ -246,7 +250,6 @@ function initSelect(select) {
       closeDropdown()
     }
 
-    // In a creatable select, Enter adds what was typed instead of submitting the form.
     if (event.key === "Enter" && creatable(select) && search.value.trim() !== "") {
       event.preventDefault()
       enterValue()

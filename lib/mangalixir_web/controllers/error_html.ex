@@ -1,23 +1,18 @@
 defmodule MangalixirWeb.ErrorHTML do
   @moduledoc """
-  This module is invoked by your endpoint in case of errors on HTML requests.
-
-  See config/config.exs.
+  The plain text error pages of HTML requests.
   """
   use MangalixirWeb, :html
 
-  # If you want to customize your error pages,
-  # uncomment the embed_templates/1 call below
-  # and add pages to the error directory:
-  #
-  #   * lib/mangalixir_web/controllers/error_html/404.html.heex
-  #   * lib/mangalixir_web/controllers/error_html/500.html.heex
-  #
-  # embed_templates "error_html/*"
+  @doc ~S"""
+  The status message of the error template.
 
-  # The default is to render a plain text page based on
-  # the template name. For example, "404.html" becomes
-  # "Not Found".
+  ## Examples
+
+      iex> render("404.html", %{})
+      "Not Found"
+
+  """
   def render(template, _assigns) do
     Phoenix.Controller.status_message_from_template(template)
   end

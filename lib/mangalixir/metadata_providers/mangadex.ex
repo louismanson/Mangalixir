@@ -13,6 +13,7 @@ defmodule Mangalixir.MetadataProviders.MangaDex do
   @search_url "https://api.mangadex.org/manga"
   @content_ratings ~w(safe suggestive erotica pornographic)
   @title_languages ~w(en ja-ro ja)
+  @alternative_name_languages ~w(en ja ja-ro)
 
   @impl true
   def name, do: "mangadex"
@@ -68,9 +69,19 @@ defmodule Mangalixir.MetadataProviders.MangaDex do
         author: Text.join(authors),
         description: attributes["description"] |> localized() |> Text.plain(),
         status: status(attributes["status"]),
-        cover_url: cover
+        cover_url: cover,
+        alternative_names: alternative_names(title, attributes)
       }
     }
+  end
+
+  defp alternative_names(title, attributes) do
+    attributes
+    |> Map.get("altTitles", [])
+    |> Enum.flat_map(&Map.to_list/1)
+    |> Enum.filter(fn {language, _title} -> language in @alternative_name_languages end)
+    |> Enum.map(fn {_language, alternative_title} -> alternative_title end)
+    |> then(&Text.names([title | &1]))
   end
 
   defp localized(texts) when is_map(texts) and map_size(texts) > 0,

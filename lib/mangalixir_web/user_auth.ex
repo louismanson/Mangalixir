@@ -1,6 +1,11 @@
 defmodule MangalixirWeb.UserAuth do
   @moduledoc """
-  Plugs and helpers for user authentication.
+  Plugs and LiveView hooks for user authentication.
+
+  Sessions live in the database, see `Mangalixir.Accounts.UserToken`. The
+  remember me cookie lasts 14 days, as the session token does, and a token
+  older than 7 days is reissued on the next request. Logging in or out
+  renews the session, which prevents session fixation.
   """
 
   use MangalixirWeb, :verified_routes
@@ -12,8 +17,6 @@ defmodule MangalixirWeb.UserAuth do
   alias Mangalixir.Accounts
   alias Mangalixir.Accounts.Scope
 
-  # Make the remember me cookie valid for 14 days. This should match
-  # the session validity setting in UserToken.
   @max_cookie_age_in_days 14
   @remember_me_cookie "_mangalixir_web_user_remember_me"
   @remember_me_options [
@@ -22,20 +25,19 @@ defmodule MangalixirWeb.UserAuth do
     same_site: "Lax"
   ]
 
-  # How old the session token should be before a new one is issued. When a request is made
-  # with a session token older than this value, then a new session token will be created
-  # and the session and remember-me cookies (if set) will be updated with the new token.
-  # Lowering this value will result in more tokens being created by active users. Increasing
-  # it will result in less time before a session token expires for a user to get issued a new
-  # token. This can be set to a value greater than `@max_cookie_age_in_days` to disable
-  # the reissuing of tokens completely.
   @session_reissue_age_in_days 7
 
   @doc """
   Logs the user in.
 
-  Redirects to the session's `:user_return_to` path
-  or falls back to the `signed_in_path/1`.
+  Redirects to the page the user asked for before logging in, or else to
+  the admin for an admin and home for anyone else.
+
+  ## Examples
+
+      iex> log_in_user(conn, user, %{"remember_me" => "true"})
+      %Plug.Conn{status: 302}
+
   """
   def log_in_user(conn, user, params \\ %{}) do
     user_return_to = get_session(conn, :user_return_to)
@@ -48,7 +50,13 @@ defmodule MangalixirWeb.UserAuth do
   @doc """
   Logs the user out.
 
-  It clears all session data for safety. See renew_session.
+  Clears the whole session and disconnects the user's LiveViews.
+
+  ## Examples
+
+      iex> log_out_user(conn)
+      %Plug.Conn{status: 302}
+
   """
   def log_out_user(conn) do
     user_token = get_session(conn, :user_token)
@@ -67,7 +75,12 @@ defmodule MangalixirWeb.UserAuth do
   @doc """
   Authenticates the user by looking into the session and remember me token.
 
-  Will reissue the session token if it is older than the configured age.
+  Reissues the session token when it is older than 7 days.
+
+  ## Examples
+
+      plug :fetch_current_scope_for_user
+
   """
   def fetch_current_scope_for_user(conn, _opts) do
     with {token, conn} <- ensure_user_token(conn),
@@ -94,7 +107,6 @@ defmodule MangalixirWeb.UserAuth do
     end
   end
 
-  # Reissue the session token if it is older than the configured reissue age.
   defp maybe_reissue_user_session_token(conn, user, token_inserted_at) do
     token_age = DateTime.diff(DateTime.utc_now(:second), token_inserted_at, :day)
 
@@ -105,14 +117,6 @@ defmodule MangalixirWeb.UserAuth do
     end
   end
 
-  # This function is the one responsible for creating session tokens
-  # and storing them safely in the session and cookies. It may be called
-  # either when logging in, during sudo mode, or to renew a session which
-  # will soon expire.
-  #
-  # When the session is created, rather than extended, the renew_session
-  # function will clear the session to avoid fixation attacks. See the
-  # renew_session function to customize this behaviour.
   defp create_or_extend_session(conn, user, params) do
     token = Accounts.generate_user_session_token(user)
     remember_me = get_session(conn, :user_remember_me)
@@ -123,28 +127,10 @@ defmodule MangalixirWeb.UserAuth do
     |> maybe_write_remember_me_cookie(token, params, remember_me)
   end
 
-  # Do not renew session if the user is already logged in
-  # to prevent CSRF errors or data being lost in tabs that are still open
   defp renew_session(conn, user) when conn.assigns.current_scope.user.id == user.id do
     conn
   end
 
-  # This function renews the session ID and erases the whole
-  # session to avoid fixation attacks. If there is any data
-  # in the session you may want to preserve after log in/log out,
-  # you must explicitly fetch the session data before clearing
-  # and then immediately set it after clearing, for example:
-  #
-  #     defp renew_session(conn, _user) do
-  #       delete_csrf_token()
-  #       preferred_locale = get_session(conn, :preferred_locale)
-  #
-  #       conn
-  #       |> configure_session(renew: true)
-  #       |> clear_session()
-  #       |> put_session(:preferred_locale, preferred_locale)
-  #     end
-  #
   defp renew_session(conn, _user) do
     delete_csrf_token()
 
@@ -172,7 +158,13 @@ defmodule MangalixirWeb.UserAuth do
   end
 
   @doc """
-  Plug for routes that require sudo mode.
+  Plug for routes that require the user to have logged in within the last
+  10 minutes.
+
+  ## Examples
+
+      plug :require_sudo_mode
+
   """
   def require_sudo_mode(conn, _opts) do
     if Accounts.sudo_mode?(conn.assigns.current_scope.user, -10) do
@@ -188,6 +180,11 @@ defmodule MangalixirWeb.UserAuth do
 
   @doc """
   Plug for routes that require the user to not be authenticated.
+
+  ## Examples
+
+      pipe_through [:browser, :redirect_if_user_is_authenticated]
+
   """
   def redirect_if_user_is_authenticated(conn, _opts) do
     if conn.assigns.current_scope do
@@ -204,6 +201,11 @@ defmodule MangalixirWeb.UserAuth do
 
   @doc """
   Plug for routes that require the user to be authenticated.
+
+  ## Examples
+
+      pipe_through [:browser, :require_authenticated_user]
+
   """
   def require_authenticated_user(conn, _opts) do
     if conn.assigns.current_scope && conn.assigns.current_scope.user do
@@ -220,12 +222,22 @@ defmodule MangalixirWeb.UserAuth do
   @doc """
   Plug for the library pages: open to everyone while the library is public,
   see `MangalixirWeb.SettingsAssigns`, and to logged in users otherwise.
+
+  ## Examples
+
+      pipe_through [:browser, :require_library_access]
+
   """
   def require_library_access(%{assigns: %{public_library: true}} = conn, _opts), do: conn
   def require_library_access(conn, opts), do: require_authenticated_user(conn, opts)
 
   @doc """
   Plug for admin-only routes.
+
+  ## Examples
+
+      pipe_through [:browser, :require_authenticated_user, :require_admin_user]
+
   """
   def require_admin_user(conn, _opts) do
     user = conn.assigns.current_scope && conn.assigns.current_scope.user
@@ -250,6 +262,13 @@ defmodule MangalixirWeb.UserAuth do
 
   The plugs already check each page request; these check again when the
   socket connects.
+
+  ## Examples
+
+      live_session :admin, on_mount: [{MangalixirWeb.UserAuth, :require_admin}] do
+        live "/library-scan", LibraryScanLive
+      end
+
   """
   def on_mount(:mount_current_scope, _params, session, socket) do
     {:cont, mount_current_scope(socket, session)}

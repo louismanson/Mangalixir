@@ -1,25 +1,4 @@
-// If you want to use Phoenix channels, run `mix help phx.gen.channel`
-// to get started and then uncomment the line below.
-// import "./user_socket.js"
-
-// You can include dependencies in two ways.
-//
-// The simplest option is to put them in assets/vendor and
-// import them using relative paths:
-//
-//     import "../vendor/some-package.js"
-//
-// Alternatively, you can `npm install some-package --prefix assets` and import
-// them using a path starting with the package name:
-//
-//     import "some-package"
-//
-// If you have dependencies that try to import CSS, esbuild will generate a separate `app.css` file.
-// To load it, simply add a second `<link>` to your `root.html.heex` file.
-
-// Include phoenix_html to handle method=PUT/DELETE in forms and buttons.
 import "phoenix_html"
-// Establish Phoenix Socket and LiveView configuration.
 import {Socket} from "phoenix"
 import {LiveSocket} from "phoenix_live_view"
 import {hooks as colocatedHooks} from "phoenix-colocated/mangalixir"
@@ -47,7 +26,9 @@ const isTypingTarget = element => {
   return element.closest("input, textarea, select, [contenteditable='true']")
 }
 
-// The server sets each nav link's arrow key, in aria-keyshortcuts, from the reading direction.
+/**
+ * The server sets each nav link's arrow key, in aria-keyshortcuts, from the reading direction.
+ */
 const initMangaReaderKeyboard = () => {
   const reader = document.getElementById("manga-reader")
   if (!reader) return
@@ -78,8 +59,10 @@ const initMangaReaderPageClick = () => {
   })
 }
 
-// Official chapters are credited to the original series' author, so choosing a series
-// replaces the selected artists with its author (the server enforces the same rule).
+/**
+ * Official chapters are credited to the original series' author, so choosing a series
+ * replaces the selected artists with its author (the server enforces the same rule).
+ */
 const initOriginalSeriesArtists = () => {
   const seriesSelect = document.getElementById("manga-original-series")
   const artistsSelect = document.getElementById("manga-artists")
@@ -179,8 +162,10 @@ const nativeFolderConfirm = () =>
 const imageFile = file =>
   file.type.startsWith("image/") || /\.(jpe?g|png|gif|webp|avif)$/iu.test(file.name)
 
-// Chrome asks before uploading a selected folder; Safari doesn't, so ask the same question here.
-// Registered before the folder metadata listener so a cancelled selection never fills the form.
+/**
+ * Chrome asks before uploading a selected folder; Safari doesn't, so ask the same question here.
+ * Registered before the folder metadata listener so a cancelled selection never fills the form.
+ */
 const initFolderUploadConfirm = () => {
   if (nativeFolderConfirm()) return
 
@@ -205,9 +190,11 @@ const initFolderUploadConfirm = () => {
 const selectedFileInputs = form =>
   Array.from(form.querySelectorAll("input[type='file']")).filter(input => input.files?.length > 0)
 
-// Copy each file into memory so the request carries bytes instead of references to the
-// selected folder, which Safari rejects by reloading the page. The folder path is kept as the
-// filename because the server reads manga folders and metadata from it.
+/**
+ * Copy each file into memory so the request carries bytes instead of references to the
+ * selected folder, which Safari rejects by reloading the page. The folder path is kept as the
+ * filename because the server reads manga folders and metadata from it.
+ */
 const inMemoryFile = async file =>
   new File([await file.arrayBuffer()], file.webkitRelativePath || file.name, {
     type: file.type,
@@ -245,8 +232,10 @@ const sendFormData = (form, formData, onProgress) =>
     xhr.send(formData)
   })
 
-// Swap in the server's page (the redirect target with its flash, or the form with its errors)
-// without document.write, then run the page setup again for the new markup.
+/**
+ * Swap in the server's page (the redirect target with its flash, or the form with its errors)
+ * without document.write, then run the page setup again for the new markup.
+ */
 const replaceDocument = (html, url) => {
   const nextDocument = new DOMParser().parseFromString(html, "text/html")
 
@@ -258,8 +247,10 @@ const replaceDocument = (html, url) => {
   initPage()
 }
 
-// Safari kills the page when a form with a webkitdirectory input is submitted natively,
-// so folder uploads are sent with XHR and the server response replaces the page.
+/**
+ * Safari kills the page when a form with a webkitdirectory input is submitted natively,
+ * so folder uploads are sent with XHR and the server response replaces the page.
+ */
 const submitFolderUpload = async (form, fileInputs) => {
   const progress = form.querySelector("[data-submitting-form-progress]")
   const totalFiles = fileInputs.reduce((total, input) => total + input.files.length, 0)
@@ -324,7 +315,9 @@ const liveSocket = new LiveSocket("/live", Socket, {
   hooks: {...colocatedHooks},
 })
 
-// Show progress bar on live navigation and form submits, in the current theme's accent
+/**
+ * The accent of the current theme, the color of the progress bar.
+ */
 const accentColor = () => getComputedStyle(document.documentElement).getPropertyValue("--color-accent").trim()
 topbar.config({shadowColor: "transparent"})
 window.addEventListener("phx:page-loading-start", _info => {
@@ -338,31 +331,14 @@ initAvatars()
 initTheme()
 registerServiceWorker()
 
-// connect if there are any LiveViews on the page
 liveSocket.connect()
 
-// expose liveSocket on window for web console debug logs and latency simulation:
-// >> liveSocket.enableDebug()
-// >> liveSocket.enableLatencySim(1000)  // enabled for duration of browser session
-// >> liveSocket.disableLatencySim()
 window.liveSocket = liveSocket
 
-// The lines below enable quality of life phoenix_live_reload
-// development features:
-//
-//     1. stream server logs to the browser console
-//     2. click on elements to jump to their definitions in your code editor
-//
 if (process.env.NODE_ENV === "development") {
   window.addEventListener("phx:live_reload:attached", ({detail: reloader}) => {
-    // Enable server log streaming to client.
-    // Disable with reloader.disableServerLogs()
     reloader.enableServerLogs()
 
-    // Open configured PLUG_EDITOR at file:line of the clicked element's HEEx component
-    //
-    //   * click with "c" key pressed to open at caller location
-    //   * click with "d" key pressed to open at function component definition location
     let keyDown
     window.addEventListener("keydown", e => keyDown = e.key)
     window.addEventListener("keyup", _e => keyDown = null)

@@ -21,7 +21,6 @@ defmodule Mangalixir.Repo.Migrations.CreateLibraryScans do
 
     create index(:library_scans, [:started_at])
 
-    # Only one scan runs at a time.
     create unique_index(:library_scans, [:status],
              where: "status = 'running'",
              name: :library_scans_one_running_index

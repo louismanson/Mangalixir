@@ -1,12 +1,10 @@
 defmodule Mangalixir.Seeds do
   @moduledoc """
-  Declarative seed data for the application.
-
-  Add or remove values from the lists below, then run:
+  The seed data of the app: the default catalog values and the admin. Running
+  it again duplicates nothing.
 
       mix run priv/repo/seeds.exs
 
-  Seeds are idempotent, so running them multiple times will not duplicate rows.
   """
 
   alias Mangalixir.Accounts.User
@@ -59,6 +57,15 @@ defmodule Mangalixir.Seeds do
     "character" => @characters
   }
 
+  @doc """
+  Seeds the catalog values and the admin.
+
+  ## Examples
+
+      iex> seed!()
+      %{manga_fields: %{requested: 16, inserted: 16}, admin_user: %User{role: :admin}}
+
+  """
   def seed! do
     %{
       manga_fields: seed_manga_fields!(),
@@ -70,6 +77,12 @@ defmodule Mangalixir.Seeds do
   Seeds a database that has no users yet, as the Docker image does on every
   start. Once the app is installed its data is left alone: a restart doesn't
   put back the admin password or the catalog values an admin deleted.
+
+  ## Examples
+
+      iex> seed_new_install!()
+      :already_installed
+
   """
   def seed_new_install! do
     User
@@ -80,6 +93,16 @@ defmodule Mangalixir.Seeds do
   defp seed_new_install!(true = _installed?), do: :already_installed
   defp seed_new_install!(false = _installed?), do: seed!()
 
+  @doc """
+  Creates or updates the admin from `MANGALIXIR_ADMIN_EMAIL` and
+  `MANGALIXIR_ADMIN_PASSWORD`, or does nothing without them.
+
+  ## Examples
+
+      iex> seed_admin_user!()
+      %User{role: :admin}
+
+  """
   def seed_admin_user! do
     with email when is_binary(email) <- System.get_env("MANGALIXIR_ADMIN_EMAIL"),
          password when is_binary(password) <- System.get_env("MANGALIXIR_ADMIN_PASSWORD") do
@@ -96,6 +119,15 @@ defmodule Mangalixir.Seeds do
     end
   end
 
+  @doc """
+  Adds the default catalog values that are missing.
+
+  ## Examples
+
+      iex> seed_manga_fields!()
+      %{requested: 16, inserted: 0}
+
+  """
   def seed_manga_fields! do
     rows = manga_field_rows()
 
@@ -108,6 +140,15 @@ defmodule Mangalixir.Seeds do
     %{requested: length(rows), inserted: inserted_count}
   end
 
+  @doc """
+  The default catalog values by kind.
+
+  ## Examples
+
+      iex> manga_field_values()["type"]
+      ["manga", "artist cg", "game cg", "western"]
+
+  """
   def manga_field_values, do: @manga_fields
 
   defp manga_field_rows do

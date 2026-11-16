@@ -97,6 +97,59 @@ defmodule MangalixirWeb.MetadataIdentifyLiveTest do
     refute has_element?(view, "#identify-provider option[value='ehentai']")
   end
 
+  test "shows and applies the alternative names of a series", %{admin_conn: conn} do
+    stub_metadata_providers(fn
+      %{host: "graphql.anilist.co"} = conn ->
+        Req.Test.json(conn, %{
+          "data" => %{
+            "Page" => %{
+              "media" => [
+                %{
+                  "id" => 98_986,
+                  "title" => %{
+                    "english" => "Rent-A-Girlfriend",
+                    "romaji" => "Kanojo, Okarishimasu",
+                    "native" => "彼女、お借りします"
+                  },
+                  "synonyms" => ["Kanokari"],
+                  "status" => "RELEASING"
+                }
+              ]
+            }
+          }
+        })
+
+      conn ->
+        Plug.Conn.send_resp(conn, 503, "")
+    end)
+
+    {:ok, series} = Mangas.create_original_series(%{name: "rent-a-girlfriend"})
+    {:ok, view, _html} = live(conn, ~p"/admin/original-series/#{series.id}/identify")
+
+    view
+    |> form("#identify-form", identify: %{provider: "anilist"})
+    |> render_submit()
+
+    render_async(view)
+
+    assert has_element?(
+             view,
+             "#identify-results [id$='-alternative-names']",
+             "Kanojo, Okarishimasu"
+           )
+
+    assert {:error, {:live_redirect, _redirect}} =
+             view
+             |> element("#identify-apply-anilist-0")
+             |> render_click()
+
+    assert Mangas.get_original_series!(series.id).alternative_names == [
+             "kanojo,_okarishimasu",
+             "彼女、お借りします",
+             "kanokari"
+           ]
+  end
+
   test "is linked from the edit pages", %{admin_conn: conn, manga: manga} do
     {:ok, series} = Mangas.create_original_series(%{name: "Naruto", status: "ongoing"})
 

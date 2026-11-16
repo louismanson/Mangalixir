@@ -14,8 +14,13 @@
     <span class="cover-badges">
       <span
         :if={manga_kind_label_text(@manga)}
-        class={["badge", original_chapter?(@manga) && "badge-accent"]}
+        class={["badge gap-1", manga_kind_badge_class(@manga)]}
       >
+        <.icon
+          :if={manga_kind_badge_icon(@manga)}
+          name={manga_kind_badge_icon(@manga)}
+          class="size-3 shrink-0"
+        />
         {manga_kind_label_text(@manga)}
       </span>
       <span

@@ -1,4 +1,7 @@
-// The inline script in root.html.heex applies the theme before the first paint.
+/**
+ * The light and dark theme toggle. The inline script in root.html.heex applies
+ * the stored theme before the first paint.
+ */
 const THEME_KEY = "mangalixir:theme"
 
 const systemTheme = window.matchMedia("(prefers-color-scheme: dark)")
@@ -11,11 +14,14 @@ const storedTheme = () => {
   }
 }
 
+/**
+ * Remembers the choice; without storage, as in private mode, it lasts until
+ * the next page load.
+ */
 const storeTheme = theme => {
   try {
     window.localStorage.setItem(THEME_KEY, theme)
   } catch (_error) {
-    // Private mode or storage full: the choice lasts until the next page load.
   }
 }
 
@@ -28,6 +34,10 @@ const applyTheme = theme => {
 
 const systemChoice = () => (systemTheme.matches ? "dark" : "light")
 
+/**
+ * Switches the theme on click, follows the system while there is no choice,
+ * and keeps the other open tabs in step.
+ */
 export function initTheme() {
   document.addEventListener("click", event => {
     if (!event.target.closest("[data-theme-toggle]")) return
@@ -42,7 +52,6 @@ export function initTheme() {
     if (!storedTheme()) applyTheme(systemChoice())
   })
 
-  // Keeps other open tabs in step with the choice.
   window.addEventListener("storage", event => {
     if (event.key === THEME_KEY) applyTheme(event.newValue || systemChoice())
   })

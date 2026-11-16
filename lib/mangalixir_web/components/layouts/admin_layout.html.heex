@@ -7,7 +7,58 @@
     show_parodies={@show_parodies}
     show_series={@show_series}
     admin_current
-  />
+  >
+    <:menu>
+      <details id="admin-menu" class="lg:hidden" data-nav-more>
+        <summary
+          id="admin-menu-toggle"
+          aria-label={gettext("Admin menu")}
+          title={gettext("Admin menu")}
+          class="icon-btn -ml-3 list-none [&::-webkit-details-marker]:hidden"
+        >
+          <.icon name="hero-bars-3" class="size-6" />
+        </summary>
+        <div class="drawer-scrim" data-nav-close aria-hidden="true"></div>
+        <nav id="admin-menu-panel" class="drawer" aria-label={gettext("Admin")}>
+          <div class="flex items-center justify-between gap-2 pr-1 pb-3 pl-4">
+            <.brand_logo brand={@brand} class="h-7 w-auto" />
+            <button
+              id="admin-menu-close"
+              type="button"
+              class="icon-btn"
+              aria-label={gettext("Close")}
+              data-nav-close
+            >
+              <.icon name="hero-x-mark" class="size-6" />
+            </button>
+          </div>
+          <p class="drawer-headline">{gettext("Admin")}</p>
+          <a
+            :for={{key, label, icon, path} <- admin_items(@adult_mode)}
+            href={path}
+            class="drawer-item"
+            aria-current={@active == key && "page"}
+            target={opens_in_new_tab?(key) && "_blank"}
+            rel={opens_in_new_tab?(key) && "noopener"}
+          >
+            <.icon name={icon} class="size-6 shrink-0" />
+            {label}
+            <.icon
+              :if={opens_in_new_tab?(key)}
+              name="hero-arrow-top-right-on-square-micro"
+              class="ml-auto size-4 shrink-0 text-fg-faint"
+            />
+            <span :if={opens_in_new_tab?(key)} class="sr-only">
+              {gettext("(opens in a new tab)")}
+            </span>
+          </a>
+          <p class="drawer-divider mt-auto px-4 pt-4 text-[0.8125rem] text-fg-faint tabular-nums">
+            Mangalixir v{app_version()}
+          </p>
+        </nav>
+      </details>
+    </:menu>
+  </.navbar>
   <div class="flex min-h-[calc(100dvh-4rem)]">
     <aside class="sidebar hidden lg:flex" aria-label={gettext("Admin")}>
       <nav class="grid gap-0.5">
@@ -17,6 +68,7 @@
           href={path}
           icon={icon}
           current={@active == key}
+          new_tab={opens_in_new_tab?(key)}
         >
           {label}
         </.nav_item>
@@ -30,20 +82,10 @@
     </aside>
 
     <div class="min-w-0 flex-1 pb-16">
-      <header class={[
-        "topbar page flex min-h-16 flex-wrap items-center gap-2 py-3",
-        @actions == [] && "lg:hidden"
-      ]}>
-        <nav class="flex flex-wrap items-center gap-1 lg:hidden" aria-label={gettext("Admin")}>
-          <a
-            :for={{key, label, _icon, path} <- admin_items(@adult_mode)}
-            href={path}
-            class="navbar-link"
-            aria-current={@active == key && "page"}
-          >
-            {label}
-          </a>
-        </nav>
+      <header
+        :if={@actions != []}
+        class="topbar page flex min-h-16 flex-wrap items-center gap-2 py-3"
+      >
         <div class="ml-auto flex shrink-0 items-center gap-2">
           {render_slot(@actions)}
         </div>

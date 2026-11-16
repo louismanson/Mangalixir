@@ -1,6 +1,9 @@
 defmodule Mangalixir.Mangas do
   @moduledoc """
-  The Mangas context.
+  Mangas and the original series they belong to or parody.
+
+  Series names are compared without spaces or punctuation, see
+  `Mangalixir.MangaFields.MangaField.match_key/1`.
   """
 
   import Ecto.Query, warn: false
@@ -8,6 +11,7 @@ defmodule Mangalixir.Mangas do
   alias Ecto.Adapters.SQL
   alias Mangalixir.Library
   alias Mangalixir.MangaFields
+  alias Mangalixir.MangaFields.MangaField
   alias Mangalixir.Mangas.CoverUploads
   alias Mangalixir.Mangas.Manga
   alias Mangalixir.Mangas.OriginalSeries
@@ -17,10 +21,39 @@ defmodule Mangalixir.Mangas do
   @search_text_fields [:title, :alternative_title, :circle, :description, :type, :language]
   @search_array_fields [:artists, :tags, :series, :characters]
 
+  defmacrop series_key(name) do
+    quote do
+      fragment(
+        "NULLIF(regexp_replace(?, ?, '', 'g'), '')",
+        unquote(name),
+        ^MangaField.match_key_pattern()
+      )
+    end
+  end
+
+  defmacrop series_keys(names) do
+    quote do
+      fragment(
+        "ARRAY(SELECT NULLIF(regexp_replace(name, ?, '', 'g'), '') FROM unnest(?) AS name)",
+        ^MangaField.match_key_pattern(),
+        unquote(names)
+      )
+    end
+  end
+
   @doc """
   Lists every manga, newest first. Pass `include_parodies: false` to leave the
   parodies out, and `exclude_tags: tags` to leave out the mangas that have any
   of `tags`. The queries below that list mangas take the same options.
+
+  ## Examples
+
+      iex> list_mangas()
+      [%Manga{}, ...]
+
+      iex> list_mangas(include_parodies: false, exclude_tags: ["gore"])
+      [%Manga{series: []}, ...]
+
   """
   def list_mangas(opts \\ []) when is_list(opts) do
     Manga
@@ -31,12 +64,31 @@ defmodule Mangalixir.Mangas do
     |> Repo.all()
   end
 
+  @doc """
+  Lists every original series by name.
+
+  ## Examples
+
+      iex> list_original_series()
+      [%OriginalSeries{}, ...]
+
+  """
   def list_original_series do
     OriginalSeries
     |> order_by([original_series], asc: original_series.name)
     |> Repo.all()
   end
 
+  @doc """
+  Lists every original series with how many chapters and parodies it has.
+  Takes `exclude_tags`, see `list_mangas/1`.
+
+  ## Examples
+
+      iex> list_original_series_with_counts()
+      [%OriginalSeries{chapter_count: 12, parody_count: 3}, ...]
+
+  """
   def list_original_series_with_counts(opts \\ []) do
     OriginalSeries
     |> with_original_series_counts(opts)
@@ -44,18 +96,96 @@ defmodule Mangalixir.Mangas do
     |> Repo.all()
   end
 
+  @doc """
+  How many original series there are.
+
+  ## Examples
+
+      iex> count_original_series()
+      8
+
+  """
   def count_original_series, do: Repo.aggregate(OriginalSeries, :count)
 
+  @doc """
+  Gets an original series. Raises `Ecto.NoResultsError` when it is missing.
+
+  ## Examples
+
+      iex> get_original_series!(123)
+      %OriginalSeries{}
+
+      iex> get_original_series!(456)
+      ** (Ecto.NoResultsError)
+
+  """
   def get_original_series!(id), do: Repo.get!(OriginalSeries, id)
 
+  @doc """
+  Gets an original series, or nil when it is missing.
+
+  ## Examples
+
+      iex> get_original_series(123)
+      %OriginalSeries{}
+
+      iex> get_original_series(456)
+      nil
+
+  """
   def get_original_series(id), do: Repo.get(OriginalSeries, id)
 
+  @doc """
+  The original series called `name`, either its main name or one of its
+  alternative names, compared without spaces or punctuation. The exact main
+  name wins, then any main name, then an alternative one.
+
+  ## Examples
+
+      iex> get_original_series_by_name("Kanojo, Okarishimasu")
+      %OriginalSeries{name: "rent-a-girlfriend"}
+
+      iex> get_original_series_by_name("unknown")
+      nil
+
+  """
   def get_original_series_by_name(name) when is_binary(name) do
     name
-    |> OriginalSeries.normalize_name()
-    |> then(&Repo.get_by(OriginalSeries, name: &1))
+    |> MangaField.match_key()
+    |> original_series_by_key(OriginalSeries.normalize_name(name))
   end
 
+  defp original_series_by_key("", _normalized), do: nil
+
+  defp original_series_by_key(key, normalized) do
+    OriginalSeries
+    |> where(
+      [original_series],
+      series_key(original_series.name) == ^key or
+        fragment("? = ANY(?)", ^key, series_keys(original_series.alternative_names))
+    )
+    |> order_by([original_series],
+      desc: original_series.name == ^normalized,
+      desc: series_key(original_series.name) == ^key,
+      asc: original_series.id
+    )
+    |> limit(1)
+    |> Repo.one()
+  end
+
+  @doc """
+  The original series with the main name `name`, with its counts and
+  chapters. Raises `Ecto.NoResultsError` when it is missing.
+
+  ## Examples
+
+      iex> get_original_series_by_name!("naruto")
+      %OriginalSeries{name: "naruto", chapters: [%Manga{}, ...]}
+
+      iex> get_original_series_by_name!("unknown")
+      ** (Ecto.NoResultsError)
+
+  """
   def get_original_series_by_name!(name, opts \\ []) when is_binary(name) do
     OriginalSeries
     |> where([original_series], original_series.name == ^OriginalSeries.normalize_name(name))
@@ -64,13 +194,42 @@ defmodule Mangalixir.Mangas do
     |> Repo.one!()
   end
 
+  @doc """
+  The original series that any of `names` refers to, by main or alternative
+  name, compared without spaces or punctuation.
+
+  ## Examples
+
+      iex> list_original_series_by_names(["naruto", "kanojo_okarishimasu"])
+      [%OriginalSeries{name: "naruto"}, %OriginalSeries{name: "rent-a-girlfriend"}]
+
+  """
   def list_original_series_by_names(names) when is_list(names) do
+    keys = match_keys(names)
+
     OriginalSeries
-    |> where([original_series], original_series.name in ^names)
+    |> where(
+      [original_series],
+      fragment("? = ANY(?::text[])", series_key(original_series.name), ^keys) or
+        fragment("? && ?::text[]", series_keys(original_series.alternative_names), ^keys)
+    )
     |> order_by([original_series], asc: original_series.name)
     |> Repo.all()
   end
 
+  @doc """
+  Creates an original series. `metadata` takes the attrs of
+  `OriginalSeries.metadata_changeset/2`.
+
+  ## Examples
+
+      iex> create_original_series(%{name: "Naruto"})
+      {:ok, %OriginalSeries{name: "naruto"}}
+
+      iex> create_original_series(%{name: ""})
+      {:error, %Ecto.Changeset{}}
+
+  """
   def create_original_series(attrs \\ %{}, metadata \\ %{}) do
     %OriginalSeries{}
     |> OriginalSeries.changeset(attrs)
@@ -82,8 +241,16 @@ defmodule Mangalixir.Mangas do
   @doc """
   The original series named `attrs.name`, created with `attrs` and the
   `metadata` attrs of `OriginalSeries.metadata_changeset/2` when there is none.
-  Returns `{:ok, series, :created}` or `{:ok, series, :found}`. Two callers
-  creating the same series at once both get it.
+  Two callers creating the same series at once both get it.
+
+  ## Examples
+
+      iex> get_or_create_original_series(%{name: "Naruto"})
+      {:ok, %OriginalSeries{name: "naruto"}, :created}
+
+      iex> get_or_create_original_series(%{name: "Naruto"})
+      {:ok, %OriginalSeries{name: "naruto"}, :found}
+
   """
   def get_or_create_original_series(%{name: name} = attrs, metadata \\ %{})
       when is_binary(name) do
@@ -106,6 +273,12 @@ defmodule Mangalixir.Mangas do
   @doc """
   Sets the external metadata provider of a series and the state of its
   search, see `OriginalSeries.metadata_changeset/2`.
+
+  ## Examples
+
+      iex> update_original_series_metadata(original_series, %{metadata_status: "matched"})
+      {:ok, %OriginalSeries{metadata_status: "matched"}}
+
   """
   def update_original_series_metadata(%OriginalSeries{} = original_series, attrs) do
     original_series
@@ -116,7 +289,21 @@ defmodule Mangalixir.Mangas do
   @doc """
   Updates a series and brings its chapters in step: they are credited to the
   new author, take the new language, and the ones still titled after the
-  series, such as "Naruto 5", take the new title.
+  series, such as "Naruto 5", take the new title. Without an author or a
+  language, the chapters keep theirs.
+
+  A series keeps one chapter per number and language. When a number is there
+  in several languages, the chapter already in the new language takes it,
+  else the one in the old language of the series, else the oldest.
+
+  ## Examples
+
+      iex> update_original_series(original_series, %{author: "Kishimoto Masashi"})
+      {:ok, %OriginalSeries{author: "Kishimoto Masashi"}}
+
+      iex> update_original_series(original_series, %{name: ""})
+      {:error, %Ecto.Changeset{}}
+
   """
   def update_original_series(%OriginalSeries{} = original_series, attrs) do
     Repo.transaction(fn ->
@@ -155,7 +342,6 @@ defmodule Mangalixir.Mangas do
     |> set_chapter_artists(original_series.id)
   end
 
-  # Without an author, the chapters keep their artists, as when they are saved.
   defp set_chapter_artists([], _series_id), do: :ok
 
   defp set_chapter_artists(artists, series_id) do
@@ -166,7 +352,6 @@ defmodule Mangalixir.Mangas do
 
   defp sync_chapter_titles(false = _title_changed?, _previous, _updated), do: :ok
 
-  # Only the chapters still titled after the series; a title the admin typed stays.
   defp sync_chapter_titles(true = _title_changed?, previous, updated) do
     updated.id
     |> chapters_query()
@@ -183,7 +368,6 @@ defmodule Mangalixir.Mangas do
 
   defp sync_chapter_languages(false = _language_changed?, _previous, _updated), do: :ok
 
-  # Without a language, the chapters keep theirs, as with the author.
   defp sync_chapter_languages(true, _previous, %OriginalSeries{language: nil}), do: :ok
 
   defp sync_chapter_languages(true, previous, %OriginalSeries{id: id, language: language}) do
@@ -196,10 +380,6 @@ defmodule Mangalixir.Mangas do
     |> set_chapter_language(language)
   end
 
-  # A series keeps one chapter per number and language. When a number is there
-  # in several languages, the chapter already in the new language, else the one
-  # in the old language of the series, else the oldest, takes it; the other
-  # translations keep theirs.
   defp chapters_to_relanguage(chapters, previous_language, language) do
     {unnumbered, numbered} = Enum.split_with(chapters, &is_nil(&1.chapter_number))
 
@@ -237,6 +417,12 @@ defmodule Mangalixir.Mangas do
   Deletes a series, such as a duplicate the library scan made. Its chapters
   stay in the library as standalone mangas: they lose the series and their
   chapter number, and keep their titles and folders.
+
+  ## Examples
+
+      iex> delete_original_series(original_series)
+      {:ok, %OriginalSeries{}}
+
   """
   def delete_original_series(%OriginalSeries{id: id} = original_series) do
     Ecto.Multi.new()
@@ -267,10 +453,29 @@ defmodule Mangalixir.Mangas do
   defp put_stored_cover(%Plug.Upload{} = upload, changeset),
     do: Ecto.Changeset.put_change(changeset, :cover, CoverUploads.store!(upload))
 
+  @doc """
+  Returns an `%Ecto.Changeset{}` for the series form.
+
+  ## Examples
+
+      iex> change_original_series(original_series)
+      %Ecto.Changeset{data: %OriginalSeries{}}
+
+  """
   def change_original_series(%OriginalSeries{} = original_series, attrs \\ %{}) do
     OriginalSeries.changeset(original_series, attrs)
   end
 
+  @doc """
+  The chapters of an original series, given as the series or its id, in
+  chapter order. Takes `exclude_tags`, see `list_mangas/1`.
+
+  ## Examples
+
+      iex> list_chapters_for_original_series(original_series)
+      [%Manga{chapter_number: Decimal.new("1")}, %Manga{chapter_number: Decimal.new("2")}]
+
+  """
   def list_chapters_for_original_series(series, opts \\ [])
 
   def list_chapters_for_original_series(series_id, opts) when is_integer(series_id) do
@@ -285,6 +490,12 @@ defmodule Mangalixir.Mangas do
   @doc """
   One page of the chapters of an original series, see `Mangalixir.Pagination`.
   Takes the options of `list_mangas/1` and the pagination ones.
+
+  ## Examples
+
+      iex> paginate_chapters_for_original_series(original_series, page: 1, per_page: 24)
+      %Pagination{entries: [%Manga{}, ...], page: 1}
+
   """
   def paginate_chapters_for_original_series(%OriginalSeries{id: id}, opts) do
     id
@@ -299,30 +510,60 @@ defmodule Mangalixir.Mangas do
     |> preload(:original_series)
   end
 
-  def list_parodies_for_original_series(%OriginalSeries{name: name}, opts \\ []),
-    do: list_mangas_by_series(name, opts)
+  @doc """
+  The mangas that parody an original series under any of its names.
+
+  ## Examples
+
+      iex> list_parodies_for_original_series(original_series)
+      [%Manga{series: ["kanojo_okarishimasu"]}, ...]
+
+  """
+  def list_parodies_for_original_series(%OriginalSeries{} = original_series, opts \\ []) do
+    original_series
+    |> OriginalSeries.series_names()
+    |> series_mangas_query(opts)
+    |> Repo.all()
+  end
 
   @doc """
   One page of the mangas that parody an original series, see
   `Mangalixir.Pagination`. Takes the same options as
   `paginate_chapters_for_original_series/2`.
+
+  ## Examples
+
+      iex> paginate_parodies_for_original_series(original_series, page: 1, per_page: 24)
+      %Pagination{entries: [%Manga{}, ...], page: 1}
+
   """
-  def paginate_parodies_for_original_series(%OriginalSeries{name: name}, opts) do
-    name
+  def paginate_parodies_for_original_series(%OriginalSeries{} = original_series, opts) do
+    original_series
+    |> OriginalSeries.series_names()
     |> series_mangas_query(opts)
     |> Pagination.paginate(opts)
   end
 
+  @doc """
+  The mangas that list `name` in `series`, newest first. Takes
+  `exclude_tags`, see `list_mangas/1`.
+
+  ## Examples
+
+      iex> list_mangas_by_series("naruto")
+      [%Manga{series: ["naruto"]}, ...]
+
+  """
   def list_mangas_by_series(name, opts \\ []) when is_binary(name) do
-    name
+    [name]
     |> series_mangas_query(opts)
     |> Repo.all()
   end
 
-  defp series_mangas_query(name, opts) do
-    name
-    |> OriginalSeries.normalize_name()
-    |> then(&where(Manga, [manga], ^&1 in manga.series))
+  defp series_mangas_query(names, opts) do
+    names
+    |> match_keys()
+    |> then(&where(Manga, [manga], fragment("? && ?::text[]", series_keys(manga.series), ^&1)))
     |> exclude_tags(opts)
     |> order_by([manga], desc: manga.inserted_at)
     |> preload(:original_series)
@@ -331,6 +572,12 @@ defmodule Mangalixir.Mangas do
   @doc """
   Returns every name used in `Manga.series` with how many mangas parody it,
   and the original series with that name when it exists.
+
+  ## Examples
+
+      iex> list_series_names_with_counts()
+      [%{name: "naruto", manga_count: 3, original_series: %OriginalSeries{}}, ...]
+
   """
   def list_series_names_with_counts(opts \\ []) do
     from(manga in Manga, select: %{name: fragment("unnest(?)", manga.series)})
@@ -339,7 +586,13 @@ defmodule Mangalixir.Mangas do
     |> then(
       &from(series in &1,
         left_join: original_series in OriginalSeries,
-        on: original_series.name == series.name,
+        on:
+          series_key(original_series.name) == series_key(series.name) or
+            fragment(
+              "? = ANY(?)",
+              series_key(series.name),
+              series_keys(original_series.alternative_names)
+            ),
         group_by: [series.name, original_series.id],
         order_by: [asc: series.name],
         select: %{name: series.name, manga_count: count(), original_series: original_series}
@@ -368,7 +621,13 @@ defmodule Mangalixir.Mangas do
         parody_count:
           subquery(
             from(manga in visible_mangas,
-              where: parent_as(:original_series).name in manga.series,
+              where:
+                fragment(
+                  "? && array_prepend(?, ?)",
+                  series_keys(manga.series),
+                  series_key(parent_as(:original_series).name),
+                  series_keys(parent_as(:original_series).alternative_names)
+                ),
               select: count()
             )
           ),
@@ -383,9 +642,40 @@ defmodule Mangalixir.Mangas do
     )
   end
 
+  @doc """
+  True for an official chapter of an original series.
+
+  ## Examples
+
+      iex> original_chapter?(%Manga{original_series_id: 3})
+      true
+
+  """
   def original_chapter?(manga), do: Manga.original_chapter?(manga)
+
+  @doc """
+  True for a manga that names the series it parodies.
+
+  ## Examples
+
+      iex> parody?(%Manga{series: ["naruto"]})
+      true
+
+  """
   def parody?(manga), do: Manga.parody?(manga)
 
+  @doc """
+  The chapters before and after an official chapter, nil where there is none.
+
+  ## Examples
+
+      iex> get_adjacent_chapters(chapter_2)
+      {%Manga{chapter_number: Decimal.new("1")}, %Manga{chapter_number: Decimal.new("3")}}
+
+      iex> get_adjacent_chapters(%Manga{original_series_id: nil})
+      {nil, nil}
+
+  """
   def get_adjacent_chapters(manga, opts \\ [])
 
   def get_adjacent_chapters(%Manga{original_series_id: series_id} = current_manga, opts)
@@ -409,9 +699,33 @@ defmodule Mangalixir.Mangas do
     end
   end
 
+  @doc """
+  The original series a manga parodies.
+
+  ## Examples
+
+      iex> get_original_series_for_manga(%Manga{series: ["naruto"]})
+      [%OriginalSeries{name: "naruto"}]
+
+  """
   def get_original_series_for_manga(%Manga{series: series}),
     do: list_original_series_by_names(series)
 
+  @doc """
+  The mangas that match every word of `query`, newest first. A word with a
+  colon, such as `female:glasses`, must be an exact value. Takes the options
+  of `list_mangas/1`, and `standalone_only: true` to leave out the official
+  chapters.
+
+  ## Examples
+
+      iex> search_mangas("naruto female:glasses")
+      [%Manga{}, ...]
+
+      iex> search_mangas(nil)
+      [%Manga{}, ...]
+
+  """
   def search_mangas(query, opts \\ [])
 
   def search_mangas(query, opts) when is_binary(query) and is_list(opts) do
@@ -425,6 +739,12 @@ defmodule Mangalixir.Mangas do
   @doc """
   One page of `search_mangas/2`, see `Mangalixir.Pagination` for the
   `:page` and `:per_page` options.
+
+  ## Examples
+
+      iex> paginate_search_mangas("naruto", page: 2, per_page: 24)
+      %Pagination{entries: [%Manga{}, ...], page: 2}
+
   """
   def paginate_search_mangas(query, opts) when is_binary(query) and is_list(opts) do
     query
@@ -445,6 +765,16 @@ defmodule Mangalixir.Mangas do
     |> order_by([manga], desc: manga.inserted_at)
   end
 
+  @doc """
+  The original series whose name, title, author or alternative names contain
+  `query`, with their counts. A blank query lists them all.
+
+  ## Examples
+
+      iex> search_original_series("kanojo")
+      [%OriginalSeries{name: "rent-a-girlfriend"}]
+
+  """
   def search_original_series(query, opts \\ [])
 
   def search_original_series(query, opts) when is_binary(query) do
@@ -458,6 +788,15 @@ defmodule Mangalixir.Mangas do
 
   def search_original_series(_query, opts), do: list_original_series_with_counts(opts)
 
+  @doc """
+  The mangas with `tag`, see `list_mangas_by_field/3`.
+
+  ## Examples
+
+      iex> list_mangas_by_tag("comedy")
+      [%Manga{tags: ["comedy"]}, ...]
+
+  """
   def list_mangas_by_tag(tag, opts \\ []) when is_binary(tag) do
     list_mangas_by_field("tag", tag, opts)
   end
@@ -467,6 +806,15 @@ defmodule Mangalixir.Mangas do
   `include_parodies: false` to leave the parodies out of artists, tags,
   circles, types, languages and characters. `exclude_tags` applies to every
   kind, see `list_mangas/1`.
+
+  ## Examples
+
+      iex> list_mangas_by_field("artist", "oda_eiichiro")
+      [%Manga{artists: ["oda_eiichiro"]}, ...]
+
+      iex> list_mangas_by_field("series", "naruto", exclude_tags: ["gore"])
+      [%Manga{series: ["naruto"]}, ...]
+
   """
   def list_mangas_by_field(kind, value, opts \\ []) when is_binary(value) do
     kind
@@ -477,6 +825,12 @@ defmodule Mangalixir.Mangas do
   @doc """
   One page of `list_mangas_by_field/3`, see `Mangalixir.Pagination` for the
   `:page` and `:per_page` options.
+
+  ## Examples
+
+      iex> paginate_mangas_by_field("tag", "comedy", page: 1, per_page: 24)
+      %Pagination{entries: [%Manga{}, ...], page: 1}
+
   """
   def paginate_mangas_by_field(kind, value, opts \\ []) when is_binary(value) do
     kind
@@ -496,7 +850,7 @@ defmodule Mangalixir.Mangas do
     do: array_field_query(:characters, value, opts)
 
   defp mangas_by_field_query("series", value, opts),
-    do: series_mangas_query(value, Keyword.take(opts, [:exclude_tags]))
+    do: series_mangas_query([value], Keyword.take(opts, [:exclude_tags]))
 
   defp mangas_by_field_query("original_series", value, opts) do
     value
@@ -530,6 +884,15 @@ defmodule Mangalixir.Mangas do
   @doc """
   Gets a manga by id. With `exclude_tags: tags`, a manga that has any of `tags`
   raises `Ecto.NoResultsError` too, so its page answers as not found.
+
+  ## Examples
+
+      iex> get_manga!(123)
+      %Manga{}
+
+      iex> get_manga!(123, exclude_tags: ["gore"])
+      ** (Ecto.NoResultsError)
+
   """
   def get_manga!(id, opts \\ []) do
     Manga
@@ -540,7 +903,18 @@ defmodule Mangalixir.Mangas do
 
   @doc """
   Creates a manga. `source` sets the fields the app tracks about the folder
-  of its pages, see `Manga.source_changeset/2`.
+  of its pages, see `Manga.source_changeset/2`. An `id` in `attrs`, imported
+  from the source metadata, is kept when it is free. An official chapter is
+  always credited to the author of its original series.
+
+  ## Examples
+
+      iex> create_manga(%{title: "Naruto 5"})
+      {:ok, %Manga{}}
+
+      iex> create_manga(%{title: ""})
+      {:error, %Ecto.Changeset{}}
+
   """
   def create_manga(attrs \\ %{}, source \\ %{}) do
     {manga, attrs} = manga_with_imported_id(attrs)
@@ -566,7 +940,6 @@ defmodule Mangalixir.Mangas do
   defp imported_manga(true = _id_taken?, _id), do: %Manga{}
   defp imported_manga(false = _id_taken?, id), do: %Manga{id: id}
 
-  # Keeps the id sequence ahead of ids imported from the source metadata.
   defp sync_imported_manga_id({:ok, %Manga{id: id}}, %Manga{id: id}),
     do: sync_manga_id_sequence(id)
 
@@ -587,6 +960,18 @@ defmodule Mangalixir.Mangas do
     :ok
   end
 
+  @doc """
+  Updates a manga.
+
+  ## Examples
+
+      iex> update_manga(manga, %{title: "Naruto 6"})
+      {:ok, %Manga{}}
+
+      iex> update_manga(manga, %{title: ""})
+      {:error, %Ecto.Changeset{}}
+
+  """
   def update_manga(%Manga{} = manga, attrs) do
     manga
     |> manga_changeset(attrs)
@@ -607,7 +992,6 @@ defmodule Mangalixir.Mangas do
 
   defp apply_original_series(changeset, nil), do: Manga.reject_own_series(changeset, nil)
 
-  # Official chapters are always credited to the original series' author.
   defp apply_original_series(changeset, %OriginalSeries{name: name} = original_series) do
     changeset
     |> Manga.reject_own_series(name)
@@ -629,6 +1013,16 @@ defmodule Mangalixir.Mangas do
   defp artist_name({:ok, artist}), do: [artist.name]
   defp artist_name({:error, _changeset}), do: []
 
+  @doc """
+  Updates the fields the app tracks about the folder of the pages, see
+  `Manga.source_changeset/2`.
+
+  ## Examples
+
+      iex> update_manga_source(manga, %{metadata_status: "matched"})
+      {:ok, %Manga{metadata_status: "matched"}}
+
+  """
   def update_manga_source(%Manga{} = manga, attrs) do
     manga
     |> Manga.source_changeset(attrs)
@@ -638,6 +1032,21 @@ defmodule Mangalixir.Mangas do
   @doc """
   What the library scan needs to know about every manga: its id, the folder
   of its pages, their fingerprint and their URLs.
+
+  ## Examples
+
+      iex> list_manga_sources()
+      [
+        %{
+          id: 12,
+          source_path: "Naruto/Chapter 5",
+          content_signature: "9f2c1e…",
+          files: ["/uploads/Naruto/Chapter%205/001.jpg"],
+          original_series_id: 3,
+          language: "english"
+        }
+      ]
+
   """
   def list_manga_sources do
     Manga
@@ -656,6 +1065,12 @@ defmodule Mangalixir.Mangas do
   @doc """
   Deletes a manga and the folder of its pages, so the library scan doesn't
   import it again.
+
+  ## Examples
+
+      iex> delete_manga(manga)
+      {:ok, %Manga{}}
+
   """
   def delete_manga(%Manga{} = manga) do
     with {:ok, manga} <- Repo.delete(manga) do
@@ -667,6 +1082,15 @@ defmodule Mangalixir.Mangas do
     end
   end
 
+  @doc """
+  Returns an `%Ecto.Changeset{}` for the manga form.
+
+  ## Examples
+
+      iex> change_manga(manga)
+      %Ecto.Changeset{data: %Manga{}}
+
+  """
   def change_manga(%Manga{} = manga, attrs \\ %{}) do
     Manga.changeset(manga, attrs)
   end
@@ -677,7 +1101,6 @@ defmodule Mangalixir.Mangas do
 
   defp search_base_query(false = _standalone_only?), do: Manga
 
-  # A parody lists the original series it parodies in `series`, see `Manga.parody?/1`.
   defp filter_parodies(query, true = _include_parodies?), do: query
 
   defp filter_parodies(query, false = _include_parodies?),
@@ -691,7 +1114,6 @@ defmodule Mangalixir.Mangas do
 
   defp filter_tags([], query), do: query
 
-  # `&&` is true when the two arrays share any value.
   defp filter_tags(tags, query) when is_list(tags) do
     where(
       query,
@@ -707,7 +1129,7 @@ defmodule Mangalixir.Mangas do
 
   defp original_series_search_query(term) do
     like = "%#{escape_like(term)}%"
-    normalized = OriginalSeries.normalize_name(term)
+    key = MangaField.match_key(term)
 
     where(
       OriginalSeries,
@@ -715,8 +1137,17 @@ defmodule Mangalixir.Mangas do
       ilike(original_series.name, ^like) or
         ilike(original_series.display_title, ^like) or
         ilike(original_series.author, ^like) or
-        original_series.name == ^normalized
+        fragment("array_to_string(?, ' ') ILIKE ?", original_series.alternative_names, ^like) or
+        series_key(original_series.name) == ^key or
+        fragment("? = ANY(?)", ^key, series_keys(original_series.alternative_names))
     )
+  end
+
+  defp match_keys(names) do
+    names
+    |> Enum.map(&MangaField.match_key/1)
+    |> Enum.reject(&(&1 == ""))
+    |> Enum.uniq()
   end
 
   defp search_terms(query) do

@@ -10,7 +10,6 @@ defmodule Mangalixir.Accounts.UserNotifier do
   alias Mangalixir.Accounts.User
   alias Mangalixir.Mailer
 
-  # Delivers the email using the application mailer.
   defp deliver(recipient, subject, body) do
     email =
       new()
@@ -42,7 +41,13 @@ defmodule Mangalixir.Accounts.UserNotifier do
   end
 
   @doc """
-  Deliver instructions to update a user email.
+  Delivers the instructions to update a user email.
+
+  ## Examples
+
+      iex> deliver_update_email_instructions(user, "https://example.com/confirm")
+      {:ok, %Swoosh.Email{}}
+
   """
   def deliver_update_email_instructions(user, url) do
     deliver(
@@ -58,7 +63,14 @@ defmodule Mangalixir.Accounts.UserNotifier do
   end
 
   @doc """
-  Deliver instructions to log in with a magic link.
+  Delivers the instructions to log in with a magic link, or to confirm the
+  account when the user never did.
+
+  ## Examples
+
+      iex> deliver_login_instructions(user, "https://example.com/log-in")
+      {:ok, %Swoosh.Email{}}
+
   """
   def deliver_login_instructions(user, url) do
     case user do

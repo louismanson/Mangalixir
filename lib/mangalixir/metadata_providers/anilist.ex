@@ -1,7 +1,8 @@
 defmodule Mangalixir.MetadataProviders.AniList do
   @moduledoc """
   Original series metadata from the AniList GraphQL API: titles, synopsis,
-  publishing status, the authors among the staff, and the cover.
+  publishing status, the authors among the staff, and the cover. Every title
+  and synonym becomes an alternative name of the series.
   """
   @behaviour Mangalixir.MetadataProviders.Provider
 
@@ -27,7 +28,6 @@ defmodule Mangalixir.MetadataProviders.AniList do
     }
   }
   """
-  # The staff roles that make someone an author of the series.
   @author_role ~r/story|art|original|creator/i
 
   @impl true
@@ -59,6 +59,13 @@ defmodule Mangalixir.MetadataProviders.AniList do
     authors = authors(media)
     cover = get_in(media, ["coverImage", "extraLarge"]) || get_in(media, ["coverImage", "large"])
 
+    alternative_names =
+      Text.names([
+        titles["english"],
+        titles["romaji"],
+        titles["native"] | Map.get(media, "synonyms") || []
+      ])
+
     %Candidate{
       provider: name(),
       id: to_string(media["id"]),
@@ -76,7 +83,8 @@ defmodule Mangalixir.MetadataProviders.AniList do
         author: Text.join(authors),
         description: Text.plain(media["description"]),
         status: status(media["status"]),
-        cover_url: cover
+        cover_url: cover,
+        alternative_names: alternative_names
       }
     }
   end

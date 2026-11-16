@@ -1,6 +1,7 @@
 defmodule Mangalixir.MangaFields do
   @moduledoc """
-  Catalog values used when loading mangas.
+  The catalog of values a manga can take: artists, tags, circles, types,
+  languages and characters.
   """
 
   import Ecto.Query, warn: false
@@ -11,8 +12,29 @@ defmodule Mangalixir.MangaFields do
 
   @manga_fields_per_page 60
 
+  @doc """
+  The kinds of values in the catalog.
+
+  ## Examples
+
+      iex> kinds()
+      ["artist", "tag", "circle", "type", "language", "character"]
+
+  """
   def kinds, do: MangaField.kinds()
 
+  @doc """
+  Every value of the catalog, or only those of one `kind`, by name.
+
+  ## Examples
+
+      iex> list_manga_fields()
+      [%MangaField{kind: "artist"}, %MangaField{kind: "tag"}]
+
+      iex> list_manga_fields("tag")
+      [%MangaField{kind: "tag", name: "comedy"}]
+
+  """
   def list_manga_fields do
     MangaField
     |> order_by([field], asc: field.kind, asc: field.name)
@@ -26,12 +48,27 @@ defmodule Mangalixir.MangaFields do
     |> Repo.all()
   end
 
+  @doc """
+  The values of the catalog by kind, with every kind present.
+
+  ## Examples
+
+      iex> grouped_manga_fields()
+      %{"artist" => [%MangaField{}], "tag" => [], ...}
+
+  """
   def grouped_manga_fields do
     Enum.into(kinds(), %{}, fn kind -> {kind, list_manga_fields(kind)} end)
   end
 
   @doc """
-  How many values each list holds, with every kind present.
+  How many values each kind holds, with every kind present.
+
+  ## Examples
+
+      iex> count_manga_fields_by_kind()
+      %{"artist" => 12, "tag" => 340, "circle" => 0, ...}
+
   """
   def count_manga_fields_by_kind do
     counts =
@@ -49,6 +86,12 @@ defmodule Mangalixir.MangaFields do
 
   The term is normalized like a stored name, so "big glasses" finds
   `female:big_glasses`. Pages past the end land on the last one.
+
+  ## Examples
+
+      iex> paginate_manga_fields("tag", search: "big glasses", page: 1)
+      %Pagination{entries: [%MangaField{name: "female:big_glasses"}], total: 1}
+
   """
   def paginate_manga_fields(kind, opts \\ []) when is_binary(kind) do
     MangaField
@@ -65,16 +108,50 @@ defmodule Mangalixir.MangaFields do
     where(query, [field], ilike(field.name, ^pattern))
   end
 
+  @doc """
+  Gets a value of the catalog. Raises `Ecto.NoResultsError` when it is missing.
+
+  ## Examples
+
+      iex> get_manga_field!(123)
+      %MangaField{}
+
+      iex> get_manga_field!(456)
+      ** (Ecto.NoResultsError)
+
+  """
   def get_manga_field!(id) do
     Repo.get!(MangaField, id)
   end
 
+  @doc """
+  Adds a value to the catalog.
+
+  ## Examples
+
+      iex> create_manga_field(%{kind: "tag", name: "Comedy"})
+      {:ok, %MangaField{name: "comedy"}}
+
+      iex> create_manga_field(%{kind: "genre", name: "Comedy"})
+      {:error, %Ecto.Changeset{}}
+
+  """
   def create_manga_field(attrs \\ %{}) do
     %MangaField{}
     |> MangaField.changeset(attrs)
     |> Repo.insert()
   end
 
+  @doc """
+  The value of the catalog with the kind and name of `attrs`, added when it
+  is missing.
+
+  ## Examples
+
+      iex> get_or_create_manga_field(%{kind: "tag", name: "Comedy"})
+      {:ok, %MangaField{name: "comedy"}}
+
+  """
   def get_or_create_manga_field(attrs \\ %{}) do
     changeset = MangaField.changeset(%MangaField{}, attrs)
     kind = Ecto.Changeset.get_field(changeset, :kind)
@@ -106,10 +183,28 @@ defmodule Mangalixir.MangaFields do
     end
   end
 
+  @doc """
+  Deletes a value of the catalog.
+
+  ## Examples
+
+      iex> delete_manga_field(manga_field)
+      {:ok, %MangaField{}}
+
+  """
   def delete_manga_field(%MangaField{} = manga_field) do
     Repo.delete(manga_field)
   end
 
+  @doc """
+  Returns an `%Ecto.Changeset{}` for the form of a catalog value.
+
+  ## Examples
+
+      iex> change_manga_field(manga_field)
+      %Ecto.Changeset{data: %MangaField{}}
+
+  """
   def change_manga_field(%MangaField{} = manga_field, attrs \\ %{}) do
     MangaField.changeset(manga_field, attrs)
   end

@@ -1,6 +1,7 @@
 defmodule MangalixirWeb.PageHTMLTest do
   use ExUnit.Case, async: true
 
+  alias Mangalixir.Mangas.Manga
   alias MangalixirWeb.PageHTML
 
   describe "language_flag_emoji/1" do
@@ -29,6 +30,58 @@ defmodule MangalixirWeb.PageHTMLTest do
       assert PageHTML.language_flag_emoji("klingon") == nil
       assert PageHTML.language_flag_emoji("") == nil
       assert PageHTML.language_flag_emoji(nil) == nil
+    end
+  end
+
+  describe "manga_kind_badge_class/1" do
+    test "colors official chapters and doujinshi" do
+      assert PageHTML.manga_kind_badge_class(%Manga{original_series_id: 1, type: "doujinshi"}) ==
+               "badge-series"
+
+      assert PageHTML.manga_kind_badge_class(%Manga{type: "doujinshi"}) == "badge-doujinshi"
+      assert PageHTML.manga_kind_badge_class(%Manga{type: " Doujinshi "}) == "badge-doujinshi"
+      assert PageHTML.manga_kind_badge_class(%Manga{type: "manga"}) == nil
+      assert PageHTML.manga_kind_badge_class(%Manga{type: nil}) == nil
+    end
+
+    test "puts a heart on doujinshi only" do
+      assert PageHTML.manga_kind_badge_icon(%Manga{type: "Doujinshi"}) == "hero-heart-micro"
+
+      assert PageHTML.manga_kind_badge_icon(%Manga{original_series_id: 1, type: "doujinshi"}) ==
+               nil
+
+      assert PageHTML.manga_kind_badge_icon(%Manga{type: "manga"}) == nil
+    end
+  end
+
+  describe "delete_manga_confirmation/1" do
+    test "names the manga and says its uploaded pages go too" do
+      text = PageHTML.delete_manga_confirmation(%Manga{id: 7, title: "my doujin"})
+
+      assert text =~ "“My Doujin”"
+      assert text =~ "pages uploaded for it"
+      refute text =~ "mangas/7"
+    end
+
+    test "warns that a scanned folder is deleted from disk and how to keep it" do
+      text =
+        PageHTML.delete_manga_confirmation(%Manga{
+          id: 7,
+          title: "naruto",
+          chapter_number: Decimal.new(5),
+          source_path: "Naruto/Chapter 5"
+        })
+
+      assert text =~ "Chapter 5"
+      assert text =~ "Its folder Naruto/Chapter 5 is deleted from disk"
+      assert text =~ "move it out of the library"
+    end
+
+    test "calls a scanned archive an archive" do
+      text =
+        PageHTML.delete_manga_confirmation(%Manga{id: 7, title: "x", source_path: "Naruto/5.cbz"})
+
+      assert text =~ "Its archive Naruto/5.cbz is deleted from disk"
     end
   end
 

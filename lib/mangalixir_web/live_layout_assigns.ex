@@ -14,6 +14,16 @@ defmodule MangalixirWeb.LiveLayoutAssigns do
   alias MangalixirWeb.Locale
   alias MangalixirWeb.SettingsAssigns
 
+  @doc """
+  Assigns the language options, the brand and the settings of the layout.
+
+  ## Examples
+
+      live_session :admin, on_mount: [MangalixirWeb.LiveLayoutAssigns] do
+        ...
+      end
+
+  """
   def on_mount(:default, _params, session, socket) do
     settings = AppSettings.get_settings()
 

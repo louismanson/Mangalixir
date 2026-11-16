@@ -1,0 +1,59 @@
+<Layouts.app
+  flash={@flash}
+  current_scope={@current_scope}
+  locale_options={@locale_options}
+  brand={@brand}
+  adult_mode={@adult_mode}
+  show_parodies={@show_parodies}
+  show_series={@show_series}
+  chrome={:admin}
+  active="original_series"
+>
+  <:actions>
+    <a
+      id="back-to-admin-original-series-link"
+      href={~p"/admin/original-series"}
+      class="btn btn-secondary btn-sm"
+    >
+      <.icon name="hero-arrow-left" class="size-4" />
+      <span class="hidden sm:inline">{manga_kind_label("original_series", @adult_mode)}</span>
+    </a>
+  </:actions>
+
+  <main id="new-original-series-page" class="page pt-2 sm:pt-4">
+    <header class="mb-6">
+      <h1 class="text-3xl font-semibold tracking-tight sm:text-4xl">
+        {manga_kind_create_label("original_series", @adult_mode)}
+      </h1>
+      <p class="mt-1 max-w-[65ch] text-fg-soft">
+        {original_series_intro(@adult_mode)}
+      </p>
+    </header>
+
+    <.form
+      for={@form}
+      id="original-series-form"
+      action={~p"/admin/original-series"}
+      method="post"
+      multipart
+      class="panel max-w-2xl p-5 sm:p-6"
+    >
+      <.original_series_form_fields
+        form={@form}
+        statuses={@statuses}
+        languages={@languages}
+        series_names={@series_names}
+        adult_mode={@adult_mode}
+      />
+      <div class="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+        <a href={~p"/admin/original-series"} class="btn btn-ghost">
+          {gettext("Cancel")}
+        </a>
+        <button id="submit-original-series-form" type="submit" class="btn btn-primary">
+          <.icon name="hero-plus-micro" class="size-4" />
+          {manga_kind_create_label("original_series", @adult_mode)}
+        </button>
+      </div>
+    </.form>
+  </main>
+</Layouts.app>

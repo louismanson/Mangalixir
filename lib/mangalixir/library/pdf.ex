@@ -6,20 +6,34 @@ defmodule Mangalixir.Library.Pdf do
   The rendered pages are kept in a cache folder, out of the library, by the
   path, size and date of the PDF, so a PDF that changes gets new pages. Set
   `:page_cache_path` to choose the folder; it defaults to one in the system
-  temp folder.
+  temp folder. A page is rendered 1800 pixels on its long side.
   """
 
-  # The long side of a rendered page, in pixels.
   @page_size 1800
   @jpeg_quality 85
 
   @doc """
   True when the poppler tools are installed.
+
+  ## Examples
+
+      iex> available?()
+      true
+
   """
   def available?, do: Enum.all?(~w(pdfinfo pdftoppm), &System.find_executable/1)
 
   @doc """
-  The pages of the PDF at the absolute `path`: `1.jpg`, `2.jpg` and so on.
+  The pages of the PDF at the absolute `path`.
+
+  ## Examples
+
+      iex> pages("/library/Book.pdf")
+      {:ok, ["1.jpg", "2.jpg"]}
+
+      iex> pages("/library/broken.pdf")
+      {:error, "not a readable PDF (Syntax Error: Couldn't find trailer dictionary)"}
+
   """
   def pages(path), do: pages(available?(), path)
 
@@ -51,6 +65,15 @@ defmodule Mangalixir.Library.Pdf do
   @doc """
   The JPEG of a page of the PDF at the absolute `path`, by its name in
   `pages/1`, rendered once and then read from the cache.
+
+  ## Examples
+
+      iex> render_page("/library/Book.pdf", "1.jpg")
+      {:ok, <<255, 216, 255, ...>>}
+
+      iex> render_page("/library/Book.pdf", "cover.jpg")
+      {:error, :not_found}
+
   """
   def render_page(path, page) do
     case Integer.parse(page) do
@@ -76,8 +99,6 @@ defmodule Mangalixir.Library.Pdf do
     end
   end
 
-  # pdftoppm writes `<prefix>.jpg`. Each render writes its own file and moves
-  # it in place, so two requests for the same page don't mix their output.
   # sobelow_skip ["CI.System", "Traversal"]
   defp render(path, number, cached) do
     prefix = "#{cached}.#{System.unique_integer([:positive])}"
@@ -132,6 +153,15 @@ defmodule Mangalixir.Library.Pdf do
     |> Base.encode16(case: :lower)
   end
 
+  @doc """
+  The folder that keeps the rendered pages.
+
+  ## Examples
+
+      iex> cache_root()
+      "/tmp/mangalixir-page-cache"
+
+  """
   def cache_root do
     Application.get_env(:mangalixir, :page_cache_path) ||
       Path.join(System.tmp_dir!(), "mangalixir-page-cache")

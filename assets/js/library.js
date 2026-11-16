@@ -10,11 +10,14 @@ const readHistory = () => {
   }
 }
 
+/**
+ * Saves the reading history; without storage, as in private mode, reading
+ * still works and the history is skipped.
+ */
 const writeHistory = entries => {
   try {
     window.localStorage.setItem(HISTORY_KEY, JSON.stringify(entries.slice(0, HISTORY_LIMIT)))
   } catch (_error) {
-    // Private mode or storage full: reading still works, history is skipped.
   }
 }
 
@@ -99,7 +102,6 @@ const continueCard = entry => {
   const text = document.createElement("span")
   text.className = "min-w-0"
 
-  // Only the name is cut short, so the chapter number stays visible
   const title = document.createElement("span")
   title.className = "card-title flex min-w-0 gap-x-[0.3em]"
   title.title = entry.title
@@ -189,8 +191,10 @@ export function registerServiceWorker() {
   })
 }
 
-// Hides failed avatars so the broken-image icon doesn't cover the placeholder.
-// Image errors don't bubble, and some fire before this script runs.
+/**
+ * Hides failed avatars so the broken-image icon doesn't cover the placeholder.
+ * Image errors don't bubble, and some fire before this script runs.
+ */
 export function initAvatars() {
   document.querySelectorAll("img[data-avatar]").forEach(image => {
     if (image.complete && image.naturalWidth === 0) image.hidden = true
@@ -210,8 +214,21 @@ export function initNavMenus() {
   if (menus.length === 0) return
 
   document.addEventListener("click", event => {
+    const closer = event.target.closest("[data-nav-close]")
+
     menus.forEach(menu => {
-      if (menu.open && !menu.contains(event.target)) menu.open = false
+      if (menu.open && (!menu.contains(event.target) || menu.contains(closer))) menu.open = false
     })
+  })
+
+  document.addEventListener("keydown", event => {
+    if (event.key !== "Escape") return
+
+    menus
+      .filter(menu => menu.open)
+      .forEach(menu => {
+        menu.open = false
+        menu.querySelector("summary")?.focus()
+      })
   })
 }

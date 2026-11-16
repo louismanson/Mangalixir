@@ -2,6 +2,9 @@ defmodule Mangalixir.MetadataProviders.Nhentai do
   @moduledoc """
   Gallery metadata from the nhentai API. nhentai often answers automated
   clients with a bot check; the app then takes it as unavailable.
+
+  It searches with the artist first and again with the title alone when that
+  finds nothing, as `Mangalixir.MetadataProviders.EHentai` does.
   """
   @behaviour Mangalixir.MetadataProviders.Provider
 
@@ -36,8 +39,6 @@ defmodule Mangalixir.MetadataProviders.Nhentai do
 
   defp search_text([], title), do: title
 
-  # Searching with the artist is more precise, but sites name artists in
-  # their own ways, so an empty result is retried with the title alone.
   defp retry_without_artists({:ok, []}, %{title: title, artists: [_ | _]}),
     do: galleries(title)
 

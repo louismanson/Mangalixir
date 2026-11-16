@@ -17,7 +17,7 @@
         </h1>
         <p class="mt-1 max-w-[65ch] text-fg-soft">
           {gettext(
-            "Drop manga folders in the library folder and the scan adds them, refreshes the ones that changed, follows the ones you moved and removes the ones you deleted."
+            "The scan adds the folders you drop in the library and keeps it in step with your changes."
           )}
         </p>
       </div>
@@ -169,7 +169,7 @@
           title={gettext("No scans yet")}
         >
           {gettext(
-            "Put a folder of pages in the library folder, named like [Artist] Title, and start a scan. A folder of chapter folders, like Naruto/Chapter 1, becomes a series. An info.txt next to the pages adds its metadata."
+            "Put a folder of pages in the library, named like [Artist] Title, and start a scan. A folder of chapter folders becomes a series."
           )}
         </MangalixirWeb.PageHTML.empty_state>
       </div>
@@ -182,7 +182,7 @@
           <p class="mt-0.5 max-w-[65ch] text-sm text-fg-soft">
             <%= if @metadata_enabled do %>
               {gettext(
-                "Scanned mangas and series without an info.txt get their metadata from E-Hentai, nhentai, AniList, MangaDex or Bangumi. The ones without a sure match wait here."
+                "Scanned mangas and series without an info.txt get their metadata from the metadata sites. The ones without a sure match wait here."
               )}
             <% else %>
               {gettext("The metadata lookup is off in the settings.")}

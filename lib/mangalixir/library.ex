@@ -14,10 +14,37 @@ defmodule Mangalixir.Library do
 
   @sections ~w(mangas series)
 
+  @doc """
+  The folder `LIBRARY_PATH` fixes, or nil.
+
+  ## Examples
+
+      iex> locked_root()
+      "/library"
+
+  """
   def locked_root, do: Application.get_env(:mangalixir, :library_path_override)
 
+  @doc """
+  True when `LIBRARY_PATH` fixes the folder.
+
+  ## Examples
+
+      iex> locked?()
+      false
+
+  """
   def locked?, do: locked_root() != nil
 
+  @doc """
+  The absolute path of the library folder.
+
+  ## Examples
+
+      iex> root()
+      "/library"
+
+  """
   def root do
     (locked_root() || AppSettings.get_settings().upload_path)
     |> Path.expand()
@@ -25,6 +52,12 @@ defmodule Mangalixir.Library do
 
   @doc """
   The library folder until the admin saves another one.
+
+  ## Examples
+
+      iex> default_root()
+      "/app/priv/static/uploads"
+
   """
   def default_root do
     :mangalixir
@@ -32,17 +65,41 @@ defmodule Mangalixir.Library do
     |> Path.expand()
   end
 
+  @doc """
+  The absolute path of a section of the library.
+
+  ## Examples
+
+      iex> path("series")
+      "/library/series"
+
+  """
   def path(section) when section in @sections, do: Path.join(root(), section)
 
   @doc """
   The sections the app keeps in the library. Any other folder in it holds
   mangas the admin dropped there.
+
+  ## Examples
+
+      iex> sections()
+      ["mangas", "series"]
+
   """
   def sections, do: @sections
 
   @doc """
   The absolute path of a folder given relative to the library root. Returns
   `:error` for a path that would leave the library.
+
+  ## Examples
+
+      iex> absolute_path("mangas/12")
+      {:ok, "/library/mangas/12"}
+
+      iex> absolute_path("../etc")
+      :error
+
   """
   def absolute_path(relative_path) when is_binary(relative_path) do
     relative_path
@@ -57,12 +114,26 @@ defmodule Mangalixir.Library do
   @doc """
   True for a manga kept in one file, such as a CBZ or a PDF, rather than in a
   folder of images. See `Mangalixir.Library.Archive`.
+
+  ## Examples
+
+      iex> archive?("Naruto/Chapter 5.cbz")
+      true
+
+      iex> archive?("Naruto/Chapter 5")
+      false
+
   """
   def archive?(relative_path), do: Archive.archive_file?(relative_path)
 
   @doc """
-  The name of a manga folder or archive, without the extension of an archive:
-  `Chapter 5` for `Naruto/Chapter 5.cbz`.
+  The name of a manga folder or archive, without the extension of an archive.
+
+  ## Examples
+
+      iex> source_name("Naruto/Chapter 5.cbz")
+      "Chapter 5"
+
   """
   def source_name(relative_path) do
     relative_path
@@ -77,6 +148,15 @@ defmodule Mangalixir.Library do
   The pages of a library folder or archive, in reading order: the image files
   directly inside a folder, or the pages of an archive. Returns
   `{:error, message}` for an archive the app can't read.
+
+  ## Examples
+
+      iex> pages("mangas/12")
+      {:ok, ["001.jpg", "002.jpg"]}
+
+      iex> pages("Broken.cbz")
+      {:error, "not a readable zip file (:einval)"}
+
   """
   def pages(relative_path) do
     relative_path
@@ -99,6 +179,15 @@ defmodule Mangalixir.Library do
   @doc """
   The pages of a library folder or archive, as `pages/1`, and none for an
   archive the app can't read.
+
+  ## Examples
+
+      iex> page_files("mangas/12")
+      ["001.jpg", "002.jpg"]
+
+      iex> page_files("Broken.cbz")
+      []
+
   """
   def page_files(relative_path) do
     case pages(relative_path) do
@@ -126,6 +215,12 @@ defmodule Mangalixir.Library do
   The URLs the library serves the pages of a folder or archive at. The pages
   of an archive follow its own URL, as `Book.cbz/001.jpg`, and
   `MangalixirWeb.ArchivePages` serves them.
+
+  ## Examples
+
+      iex> page_urls("Naruto/Chapter 5.cbz", ["001.jpg"])
+      ["/uploads/Naruto/Chapter%205.cbz/001.jpg"]
+
   """
   def page_urls(relative_path, page_files) do
     base = public_path(relative_path)
@@ -145,6 +240,15 @@ defmodule Mangalixir.Library do
   @doc """
   True when the library can serve the files of a folder: `Plug.Static`
   refuses path segments with `:` or `\\`.
+
+  ## Examples
+
+      iex> servable_path?("Naruto/Chapter 5")
+      true
+
+      iex> servable_path?("Re:Zero/Chapter 1")
+      false
+
   """
   def servable_path?(relative_path) do
     relative_path
@@ -156,7 +260,19 @@ defmodule Mangalixir.Library do
   A fingerprint of the pages of a folder or archive, made of the name and size
   of each one. A folder that was moved or renamed keeps it, so the library scan can
   tell it apart from a new manga. It is nil for a folder without pages.
-  `page_files` saves listing the folder again when the caller has them.
+
+  The pages of an archive have no size of their own, so its fingerprint is
+  their names and the size of the archive. `page_files` saves listing the
+  folder again when the caller has them.
+
+  ## Examples
+
+      iex> content_signature("mangas/12")
+      "9f2c1e0d5b7a4c3e8f6a1b2c3d4e5f60718293a4b5c6d7e8f9a0b1c2d3e4f506"
+
+      iex> content_signature("mangas/empty")
+      nil
+
   """
   def content_signature(relative_path, page_files \\ nil) do
     relative_path
@@ -177,8 +293,6 @@ defmodule Mangalixir.Library do
 
   defp signature(:error, _page_files), do: nil
 
-  # The pages of an archive have no size of their own: its fingerprint is
-  # their names and the size of the archive.
   defp signature_text(true = _file?, archive, page_files),
     do: Enum.join(page_files, "\n") <> "\n" <> to_string(file_size(archive))
 
@@ -196,6 +310,15 @@ defmodule Mangalixir.Library do
   @doc """
   Deletes a folder or archive of the library, given relative to the library
   root.
+
+  ## Examples
+
+      iex> remove_folder("mangas/12")
+      :ok
+
+      iex> remove_folder("../etc")
+      {:error, :invalid_path}
+
   """
   # sobelow_skip ["Traversal"]
   def remove_folder(relative_path) do
@@ -215,6 +338,15 @@ defmodule Mangalixir.Library do
 
   @doc """
   Checks the app can keep the library in `path`.
+
+  ## Examples
+
+      iex> check_folder("/library")
+      :ok
+
+      iex> check_folder("library")
+      {:error, "must be an absolute path"}
+
   """
   def check_folder(path) do
     path
@@ -232,16 +364,23 @@ defmodule Mangalixir.Library do
   defp check_folder(_type, _stat), do: {:error, "must be an absolute path"}
 
   @doc """
-  Moves the library from one folder to another. It refuses a folder that
-  already holds a library, so manga folders with the same id don't mix, and
-  puts back what it moved when a folder fails halfway.
+  Moves every entry of the library from one folder to another. It refuses a
+  folder that already holds a library, so manga folders with the same id
+  don't mix, and puts back what it moved when a folder fails halfway.
+
+  ## Examples
+
+      iex> move("/library", "/mnt/library")
+      :ok
+
+      iex> move("/library", "/mnt/taken")
+      {:error, "already holds a library"}
+
   """
   def move(from, to), do: move_library(Path.expand(from), Path.expand(to))
 
   defp move_library(root, root), do: :ok
 
-  # Besides its sections, the library holds the manga folders the admin
-  # dropped in it, so every entry moves.
   defp move_library(from, to) do
     sections = library_entries(File.ls(from))
 
@@ -270,7 +409,6 @@ defmodule Mangalixir.Library do
   # sobelow_skip ["Traversal"]
   defp move_folder(source, target) do
     case File.rename(source, target) do
-      # Another volume, such as an external drive, can't take a rename.
       {:error, :exdev} -> copy_folder(source, target)
       result -> result
     end

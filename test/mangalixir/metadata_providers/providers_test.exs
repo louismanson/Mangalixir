@@ -212,7 +212,8 @@ defmodule Mangalixir.MetadataProvidersProvidersTest do
                author: "Masashi Kishimoto",
                description: "A ninja.\n\nHe wants to be Hokage.",
                status: "finished",
-               cover_url: "https://img.anili.st/naruto.jpg"
+               cover_url: "https://img.anili.st/naruto.jpg",
+               alternative_names: ["Naruto", "NARUTO", "ナルト", "Naruto Uzumaki"]
              }
     end
   end
@@ -229,7 +230,7 @@ defmodule Mangalixir.MetadataProvidersProvidersTest do
               "id" => "abc-123",
               "attributes" => %{
                 "title" => %{"en" => "Naruto"},
-                "altTitles" => [%{"ja" => "ナルト"}],
+                "altTitles" => [%{"ja" => "ナルト"}, %{"ja-ro" => "Naruto"}, %{"ru" => "Наруто"}],
                 "description" => %{"en" => "A [b]ninja[/b]."},
                 "status" => "completed",
                 "year" => 1999
@@ -247,14 +248,15 @@ defmodule Mangalixir.MetadataProvidersProvidersTest do
       assert {:ok, [series]} = MangaDex.search(%{title: "Naruto", artists: []})
 
       assert series.thumbnail_url == nil
-      assert series.alternative_titles == ["ナルト"]
+      assert series.alternative_titles == ["ナルト", "Наруто"]
 
       assert series.metadata == %{
                display_title: "Naruto",
                author: "Kishimoto Masashi",
                description: "A ninja.",
                status: "finished",
-               cover_url: "https://uploads.mangadex.org/covers/abc-123/cover.jpg"
+               cover_url: "https://uploads.mangadex.org/covers/abc-123/cover.jpg",
+               alternative_names: ["Naruto", "ナルト"]
              }
     end
   end
@@ -293,6 +295,7 @@ defmodule Mangalixir.MetadataProvidersProvidersTest do
       assert series.thumbnail_url == "https://lain.bgm.tv/c.jpg"
       assert series.metadata.author == "岸本斉史"
       assert series.metadata.status == nil
+      assert series.metadata.alternative_names == ["NARUTO -ナルト-", "火影忍者"]
     end
   end
 end

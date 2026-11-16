@@ -39,8 +39,6 @@
           label={gettext("Adult mode")}
           hint={gettext("Allows adult content in the app.")}
         />
-        <%!-- Off without adult mode, so the options don't look like they do something.
-             A disabled fieldset sends none of its fields, which keeps their saved values. --%>
         <fieldset
           id="app-settings-adult-options"
           class="group grid min-w-0 gap-4"
@@ -107,7 +105,6 @@
           hint={parodies_setting_hint(@adult_mode)}
         />
         <div>
-          <%!-- A multiple select sends nothing when empty, and removing every tag must save. --%>
           <input type="hidden" name={@form[:blacklisted_tags].name <> "[]"} value="" />
           <.input
             field={@form[:blacklisted_tags]}
@@ -121,7 +118,7 @@
           />
           <p id="app-settings-blacklisted-tags-hint" class="mt-1 text-sm text-fg-soft">
             {gettext(
-              "Mangas with any of these tags stay out of the library and the searches. Type a tag that isn't in the catalog and press Enter to add it."
+              "Mangas with any of these tags are hidden. Press Enter to add a tag that isn't in the catalog."
             )}
           </p>
         </div>
@@ -220,9 +217,7 @@
         id="app-settings-library-scan"
         title={gettext("Library scan")}
         description={
-          gettext(
-            "Folders dropped in the library folder become mangas. Their pages are read from where they are."
-          )
+          gettext("Folders dropped in the library become mangas, read from where they are.")
         }
       >
         <.setting_switch
@@ -243,7 +238,7 @@
           label={gettext("Look up metadata online")}
           hint={
             gettext(
-              "Fills what a scanned folder without an info.txt is missing, such as tags and characters, from the sites below."
+              "Fills in what a scanned folder without an info.txt is missing, from the sites below."
             )
           }
         />

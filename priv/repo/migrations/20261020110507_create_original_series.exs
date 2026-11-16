@@ -5,6 +5,7 @@ defmodule Mangalixir.Repo.Migrations.CreateOriginalSeries do
     create table(:original_series) do
       add :name, :string, null: false
       add :display_title, :string
+      add :alternative_names, {:array, :string}, null: false, default: []
       add :author, :string
       add :status, :string, null: false, default: "ongoing"
       add :language, :string

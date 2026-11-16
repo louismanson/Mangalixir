@@ -324,7 +324,6 @@ defmodule MangalixirWeb.PageControllerTest do
 
     other_manga = manga_fixture(%{title: "Other Story"})
 
-    # Default view shows the official chapters
     conn = get(conn, ~p"/original-series/moon_saga")
     html = html_response(conn, 200) |> LazyHTML.from_fragment()
 
@@ -333,7 +332,6 @@ defmodule MangalixirWeb.PageControllerTest do
     assert html |> LazyHTML.query_by_id("manga-#{parody_manga.id}") |> Enum.count() == 0
     assert html |> LazyHTML.query_by_id("manga-#{other_manga.id}") |> Enum.count() == 0
 
-    # ?view=parodies shows every manga that parodies the series
     conn_parodies = get(conn, ~p"/original-series/moon_saga?view=parodies")
     html_parodies = html_response(conn_parodies, 200) |> LazyHTML.from_fragment()
 
@@ -671,13 +669,27 @@ defmodule MangalixirWeb.PageControllerTest do
     assert html |> LazyHTML.query_by_id("admin-home") |> Enum.count() == 1
     assert html |> LazyHTML.query_by_id("new-manga-link") |> Enum.count() == 1
     assert html |> LazyHTML.query_by_id("admin-link") |> Enum.count() == 0
-    assert html |> LazyHTML.query(".navbar a[href='/admin']") |> Enum.count() == 0
+
+    assert html |> LazyHTML.query(".navbar a[href='/admin']:not(.drawer-item)") |> Enum.count() ==
+             0
+
+    assert html |> LazyHTML.query("#admin-menu-panel a[href='/admin']") |> Enum.count() == 1
     assert html |> LazyHTML.query_by_id("empty-bulk-import-link") |> Enum.count() == 1
 
     assert html |> LazyHTML.query(~s(.sidebar a[href="/admin/mangas/import"])) |> Enum.count() ==
              1
 
     assert html |> LazyHTML.query(~s(.sidebar a[href="/admin/manga-fields"])) |> Enum.count() == 1
+
+    assert html
+           |> LazyHTML.query(~s(.sidebar a[href="/admin/jobs"][target="_blank"][rel="noopener"]))
+           |> Enum.count() == 1
+
+    assert html
+           |> LazyHTML.query(~s(#admin-menu-panel a[href="/admin/jobs"][target="_blank"]))
+           |> Enum.count() == 1
+
+    assert html |> LazyHTML.query("a[href='/admin/manga-fields'][target]") |> Enum.count() == 0
     assert html |> LazyHTML.query_by_id("admin-empty-manga-list") |> Enum.count() == 1
     assert html |> LazyHTML.query_by_id("admin-manga-list") |> Enum.count() == 0
     assert html |> LazyHTML.query_by_id("manga-form") |> Enum.count() == 0
@@ -915,6 +927,14 @@ defmodule MangalixirWeb.PageControllerTest do
              1
 
     assert html |> LazyHTML.query_by_id("admin-delete-manga-#{manga.id}") |> Enum.count() == 1
+
+    assert [confirmation] =
+             html
+             |> LazyHTML.query_by_id("admin-delete-manga-#{manga.id}")
+             |> LazyHTML.attribute("data-confirm")
+
+    assert confirmation == MangalixirWeb.PageHTML.delete_manga_confirmation(manga)
+    assert confirmation =~ MangalixirWeb.PageHTML.chapter_label(manga)
   end
 
   test "GET /admin/mangas/:id/edit renders the manga edit form", %{admin_conn: conn} do
@@ -1435,13 +1455,37 @@ defmodule MangalixirWeb.PageControllerTest do
     conn = get(conn, ~p"/admin/original-series")
     html = html_response(conn, 200) |> LazyHTML.from_fragment()
 
-    assert html |> LazyHTML.query_by_id("original-series-form") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("original-series-form") |> Enum.count() == 0
+    assert html |> LazyHTML.query_by_id("new-original-series-link") |> Enum.count() == 1
 
     assert html |> LazyHTML.query_by_id("admin-original-series-#{series.id}") |> text_content() =~
              "1 chapter"
 
     assert html |> LazyHTML.query_by_id("admin-original-series-#{series.id}") |> text_content() =~
              "1 parody"
+  end
+
+  test "GET /admin/original-series/new renders the form on its own page", %{
+    admin_conn: conn
+  } do
+    html =
+      conn
+      |> get(~p"/admin/original-series/new")
+      |> html_response(200)
+      |> LazyHTML.from_fragment()
+
+    assert html |> LazyHTML.query_by_id("new-original-series-page") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("original-series-form") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("admin-original-series-list") |> Enum.count() == 0
+  end
+
+  test "GET /admin/original-series/new redirects non-admin users home", %{conn: conn} do
+    conn =
+      conn
+      |> log_in_user(user_fixture())
+      |> get(~p"/admin/original-series/new")
+
+    assert redirected_to(conn) == ~p"/"
   end
 
   test "POST /admin/original-series creates a base series", %{admin_conn: conn} do
@@ -1454,6 +1498,42 @@ defmodule MangalixirWeb.PageControllerTest do
 
     assert %{name: "kanojo_okarishimasu", display_title: "Kanojo Okarishimasu"} =
              Mangas.get_original_series_by_name("kanojo okarishimasu")
+  end
+
+  test "POST /admin/original-series saves alternative names", %{admin_conn: conn} do
+    manga_fixture(%{title: "Kanojo Doujin", series: ["kanojo_okarishimasu"]})
+
+    new_html =
+      conn
+      |> get(~p"/admin/original-series/new")
+      |> html_response(200)
+      |> LazyHTML.from_fragment()
+
+    assert new_html
+           |> LazyHTML.query(
+             "#original-series-alternative-names option[value='kanojo_okarishimasu']"
+           )
+           |> Enum.count() == 1
+
+    conn =
+      post(conn, ~p"/admin/original-series", %{
+        "original_series" => %{
+          "name" => "Rent-a-Girlfriend",
+          "alternative_names" => ["", "kanojo_okarishimasu"]
+        }
+      })
+
+    assert redirected_to(conn) == ~p"/admin/original-series"
+    series = Mangas.get_original_series_by_name("rent-a-girlfriend")
+    assert series.alternative_names == ["kanojo_okarishimasu"]
+
+    parodies_html =
+      conn
+      |> recycle()
+      |> get(~p"/original-series/rent-a-girlfriend?view=parodies")
+      |> html_response(200)
+
+    assert parodies_html =~ "Kanojo Doujin"
   end
 
   test "POST /admin/original-series stores an uploaded cover image", %{admin_conn: conn} do
@@ -1522,6 +1602,7 @@ defmodule MangalixirWeb.PageControllerTest do
     conn = post(conn, ~p"/admin/original-series", %{"original_series" => %{"name" => ""}})
 
     html = html_response(conn, 422) |> LazyHTML.from_fragment()
+    assert html |> LazyHTML.query_by_id("new-original-series-page") |> Enum.count() == 1
     assert html |> LazyHTML.query_by_id("original-series-form") |> Enum.count() == 1
   end
 
@@ -1719,7 +1800,6 @@ defmodule MangalixirWeb.PageControllerTest do
     conn = get(conn, ~p"/")
     html = html_response(conn, 200) |> LazyHTML.from_fragment()
 
-    # The series appears as a card
     assert html |> LazyHTML.query_by_id("series-card-#{series.id}") |> Enum.count() == 1
 
     assert html |> LazyHTML.query("#series-card-#{series.id}") |> text_content() =~
@@ -1727,10 +1807,8 @@ defmodule MangalixirWeb.PageControllerTest do
 
     assert html |> LazyHTML.query("#series-card-#{series.id}") |> text_content() =~ "Aki Hamazi"
 
-    # The standalone manga appears in manga-list
     assert html |> LazyHTML.query_by_id("manga-#{standalone.id}") |> Enum.count() == 1
 
-    # The individual chapters do NOT appear as standalone cards in the home grid
     assert html |> LazyHTML.query_by_id("manga-#{chapter1.id}") |> Enum.count() == 0
     assert html |> LazyHTML.query_by_id("manga-#{chapter2.id}") |> Enum.count() == 0
 
@@ -1794,11 +1872,9 @@ defmodule MangalixirWeb.PageControllerTest do
         original_series_id: nil
       })
 
-    # Default view: header represents original series, list shows chapters
     conn = get(conn, ~p"/original-series/frieren")
     html = html_response(conn, 200) |> LazyHTML.from_fragment()
 
-    # Series header banner is shown representing original manga
     assert html |> LazyHTML.query_by_id("current-series-header") |> Enum.count() == 1
 
     assert html |> LazyHTML.query_by_id("current-series-header") |> text_content() =~
@@ -1812,11 +1888,9 @@ defmodule MangalixirWeb.PageControllerTest do
 
     assert html |> LazyHTML.query_by_id("series-view-parodies-link") |> Enum.count() == 1
 
-    # Default list shows the official chapters
     assert html |> LazyHTML.query_by_id("manga-#{chapter1.id}") |> Enum.count() == 1
     assert html |> LazyHTML.query_by_id("manga-#{parody.id}") |> Enum.count() == 0
 
-    # Toggled view with ?view=parodies shows parodies
     conn_parodies = get(conn, ~p"/original-series/frieren?view=parodies")
     html_parodies = html_response(conn_parodies, 200) |> LazyHTML.from_fragment()
 
@@ -1978,12 +2052,10 @@ defmodule MangalixirWeb.PageControllerTest do
         files: ["/uploads/parody-p1.jpg", "/uploads/parody-p2.jpg"]
       })
 
-    # Page 1 of ch1 does not show next chapter link
     conn_p1 = get(conn, ~p"/mangas/#{ch1}/pages/1")
     html_p1 = html_response(conn_p1, 200) |> LazyHTML.from_fragment()
     assert html_p1 |> LazyHTML.query_by_id("reader-next-chapter-link") |> Enum.count() == 0
 
-    # Page 2 (last page) of ch1 shows next chapter link pointing to ch2
     conn_p2 = get(conn, ~p"/mangas/#{ch1}/pages/2")
     html_p2 = html_response(conn_p2, 200) |> LazyHTML.from_fragment()
     assert html_p2 |> LazyHTML.query_by_id("reader-next-chapter-link") |> Enum.count() == 1
@@ -1992,7 +2064,6 @@ defmodule MangalixirWeb.PageControllerTest do
            |> LazyHTML.query("#reader-next-chapter-link[href='/mangas/#{ch2.id}/pages/1']")
            |> Enum.count() == 1
 
-    # Last page of a parody never shows next chapter link
     conn_parody = get(conn, ~p"/mangas/#{parody}/pages/2")
     html_parody = html_response(conn_parody, 200) |> LazyHTML.from_fragment()
     assert html_parody |> LazyHTML.query_by_id("reader-next-chapter-link") |> Enum.count() == 0

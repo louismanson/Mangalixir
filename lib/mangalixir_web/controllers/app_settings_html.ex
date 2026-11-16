@@ -1,4 +1,14 @@
 defmodule MangalixirWeb.AppSettingsHTML do
+  @moduledoc """
+  The settings page and its components. After a failed save the form shows
+  what was posted, and the blacklisted tags keep the ones that left the
+  catalog, so saving doesn't drop them.
+
+  The adult options are disabled without adult mode; a disabled fieldset
+  posts none of its fields, which keeps their saved values. The lists post an
+  empty value too, so removing every item saves.
+  """
+
   use MangalixirWeb, :html
 
   alias Mangalixir.AppSettings
@@ -10,6 +20,16 @@ defmodule MangalixirWeb.AppSettingsHTML do
   embed_templates "app_settings_html/*"
   embed_templates "app_settings_html/components/*"
 
+  @doc """
+  A section of the settings page: a title, what it covers and its fields.
+
+  ## Examples
+
+      <.settings_section id="reader-settings" title={gettext("Reader")} description={gettext("How pages turn.")}>
+        <.input field={@form[:reader_direction]} type="select" options={reader_direction_options()} />
+      </.settings_section>
+
+  """
   attr :id, :string, required: true
   attr :title, :string, required: true
   attr :description, :string, required: true
@@ -17,6 +37,14 @@ defmodule MangalixirWeb.AppSettingsHTML do
 
   def settings_section(assigns)
 
+  @doc """
+  A setting turned on or off, with its label and hint.
+
+  ## Examples
+
+      <.setting_switch field={@form[:adult_mode]} label={gettext("Adult mode")} hint={gettext("Uses the adult wording.")} />
+
+  """
   attr :field, Phoenix.HTML.FormField, required: true
   attr :label, :string, required: true
   attr :hint, :string, required: true
@@ -25,6 +53,11 @@ defmodule MangalixirWeb.AppSettingsHTML do
 
   @doc """
   A checkbox for each metadata provider, grouped by what it identifies.
+
+  ## Examples
+
+      <.metadata_provider_checks id="metadata-providers" field={@form[:metadata_providers]} label={gettext("Providers")} />
+
   """
   attr :id, :string, required: true
   attr :field, Phoenix.HTML.FormField, required: true
@@ -49,6 +82,11 @@ defmodule MangalixirWeb.AppSettingsHTML do
   One of the logos the adult logo switch picks between. It lights up while the
   switch inside the enclosing `group/logo` matches it, so the choice shows
   before saving.
+
+  ## Examples
+
+      <.logo_preview id="logo-preview-cheeky" brand={:cheeky} label={gettext("Adult logo")} />
+
   """
   attr :id, :string, required: true
   attr :brand, :atom, required: true, values: MangalixirWeb.BrandComponents.brands()
@@ -56,7 +94,6 @@ defmodule MangalixirWeb.AppSettingsHTML do
 
   def logo_preview(assigns)
 
-  # The saved value, or the one just posted when the form comes back with errors.
   defp adult_mode_on?(form),
     do: Form.normalize_value("checkbox", form[:adult_mode].value)
 
@@ -69,7 +106,7 @@ defmodule MangalixirWeb.AppSettingsHTML do
   defp library_folder_hint(true = _locked?),
     do:
       gettext(
-        "Set by the LIBRARY_PATH variable, usually in the docker-compose. Change it there and restart the app to use another folder."
+        "Set by the LIBRARY_PATH variable. Change it and restart the app to use another folder."
       )
 
   defp library_folder_hint(false = _locked?),
@@ -104,7 +141,6 @@ defmodule MangalixirWeb.AppSettingsHTML do
   defp reader_page_mode_label("single"), do: gettext("One page")
   defp reader_page_mode_label("double"), do: gettext("Two pages")
 
-  # Keeps tags that left the catalog, so saving the form doesn't drop them.
   defp blacklisted_tag_options(catalog_tags, blacklisted_tags) do
     blacklisted_tags
     |> List.wrap()

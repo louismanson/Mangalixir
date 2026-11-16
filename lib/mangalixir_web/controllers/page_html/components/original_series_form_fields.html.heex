@@ -16,6 +16,30 @@
     label={gettext("Display title")}
     maxlength="160"
   />
+  <div
+    id="original-series-alternative-names-field"
+    data-multiselect-search={gettext("Search {label}")}
+    data-multiselect-any={gettext("options")}
+    data-multiselect-remove={gettext("Remove {option}")}
+    data-multiselect-empty={gettext("No options")}
+    data-multiselect-add={gettext("Add “{option}”")}
+  >
+    <input type="hidden" name={@form[:alternative_names].name <> "[]"} value="" />
+    <.input
+      field={@form[:alternative_names]}
+      id="original-series-alternative-names"
+      type="select"
+      label={gettext("Alternative names")}
+      options={alternative_name_options(@series_names, @form[:alternative_names].value)}
+      multiple
+      data-searchable-multiselect="true"
+      data-multiselect-creatable="true"
+      aria-describedby="original-series-alternative-names-hint"
+    />
+    <p id="original-series-alternative-names-hint" class="mt-1 text-sm text-fg-soft">
+      {original_series_alternative_names_hint(@adult_mode)}
+    </p>
+  </div>
   <.input
     field={@form[:author]}
     id="original-series-author"

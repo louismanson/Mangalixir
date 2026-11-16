@@ -9,6 +9,19 @@
   chrome={:admin}
   active="original_series"
 >
+  <:actions>
+    <a
+      id="new-original-series-link"
+      href={~p"/admin/original-series/new"}
+      class="btn btn-primary btn-sm"
+    >
+      <.icon name="hero-plus-micro" class="size-4" />
+      <span class="hidden sm:inline">
+        {manga_kind_create_label("original_series", @adult_mode)}
+      </span>
+    </a>
+  </:actions>
+
   <main id="admin-original-series-page" class="page pt-2 sm:pt-4">
     <header class="mb-6">
       <h1 class="text-3xl font-semibold tracking-tight sm:text-4xl">
@@ -19,120 +32,104 @@
       </p>
     </header>
 
-    <div class="grid gap-10 lg:grid-cols-[22rem_minmax(0,1fr)] lg:gap-14">
-      <.form
-        for={@form}
-        id="original-series-form"
-        action={~p"/admin/original-series"}
-        method="post"
-        multipart
-        class="panel self-start p-5 sm:p-6 lg:sticky lg:top-20"
-      >
-        <h2 class="mb-5 font-semibold">
-          {manga_kind_create_label("original_series", @adult_mode)}
-        </h2>
-        <.original_series_form_fields
-          form={@form}
-          statuses={@statuses}
-          languages={@languages}
-          adult_mode={@adult_mode}
-        />
-        <button id="submit-original-series-form" type="submit" class="btn btn-primary mt-5 w-full">
-          <.icon name="hero-plus-micro" class="size-4" /> {manga_kind_create_label(
-            "original_series",
-            @adult_mode
-          )}
-        </button>
-      </.form>
-
-      <section>
-        <%= if @original_series_list == [] do %>
-          <.empty_state
-            id="empty-admin-original-series-list"
-            icon="hero-book-open"
-            title={manga_kind_empty_title("original_series", @adult_mode)}
-          >
-            {empty_original_series_description(@adult_mode)}
-          </.empty_state>
-        <% else %>
-          <ul id="admin-original-series-list" class="panel grid gap-0.5 p-1.5">
-            <li
-              :for={original_series <- @original_series_list}
-              id={"admin-original-series-#{original_series.id}"}
-              class="flex items-center gap-3 rounded-lg p-2 transition-colors hover:bg-surface-2 sm:px-3"
+    <section>
+      <%= if @original_series_list == [] do %>
+        <.empty_state
+          id="empty-admin-original-series-list"
+          icon="hero-book-open"
+          title={manga_kind_empty_title("original_series", @adult_mode)}
+        >
+          {empty_original_series_description(@adult_mode)}
+          <:action>
+            <a
+              id="empty-new-original-series-link"
+              href={~p"/admin/original-series/new"}
+              class="btn btn-primary"
             >
-              <span class="cover w-12 shrink-0 rounded-md">
-                <img
-                  :if={original_series_cover(original_series)}
-                  src={original_series_cover(original_series)}
-                  alt=""
-                  loading="lazy"
-                />
-              </span>
-              <div class="min-w-0 flex-1">
-                <p class="truncate font-medium">{original_series_title(original_series)}</p>
-                <p class="mt-0.5 truncate text-sm text-fg-soft">
-                  {original_series.name}
-                  <span :if={original_series.author not in [nil, ""]}>
-                    · {original_series.author}
-                  </span>
-                  <span
-                    :if={original_series.language not in [nil, ""]}
-                    id={"admin-original-series-#{original_series.id}-language"}
-                  >
-                    · <.language_flag language={original_series.language} />
-                    {manga_text(original_series.language)}
-                  </span>
-                </p>
-                <p class="tnum mt-0.5 text-[0.8125rem] text-fg-faint">
-                  {ngettext("1 chapter", "%{count} chapters", original_series.chapter_count)} · {parody_count_label(
-                    @adult_mode,
-                    original_series.parody_count
-                  )}
-                </p>
-              </div>
-              <a
-                id={"view-original-series-#{original_series.id}"}
-                href={~p"/original-series/#{original_series.name}"}
-                class="btn btn-ghost btn-sm"
-              >
-                {gettext("View")}
-              </a>
-              <a
-                id={"edit-original-series-#{original_series.id}"}
-                href={~p"/admin/original-series/#{original_series.id}/edit"}
-                class="btn btn-secondary btn-sm"
-              >
-                <.icon name="hero-pencil-square" class="size-4" />
-                <span class="hidden sm:inline">{gettext("Edit")}</span>
-              </a>
-              <.form
-                for={delete_original_series_form()}
-                id={"delete-original-series-form-#{original_series.id}"}
-                action={~p"/admin/original-series/#{original_series.id}"}
-                method="delete"
-              >
-                <button
-                  id={"delete-original-series-#{original_series.id}"}
-                  type="submit"
-                  data-confirm={
-                    gettext(
-                      "Delete this series? Its chapters stay in the library as standalone mangas."
-                    )
-                  }
-                  class="btn btn-danger btn-sm btn-icon"
-                  aria-label={
-                    gettext("Delete %{name}", name: original_series_title(original_series))
-                  }
-                  title={gettext("Delete")}
+              {manga_kind_create_label("original_series", @adult_mode)}
+            </a>
+          </:action>
+        </.empty_state>
+      <% else %>
+        <ul id="admin-original-series-list" class="panel grid grid-cols-1 gap-0.5 p-1.5">
+          <li
+            :for={original_series <- @original_series_list}
+            id={"admin-original-series-#{original_series.id}"}
+            class="flex items-center gap-3 rounded-lg p-2 transition-colors hover:bg-surface-2 sm:px-3"
+          >
+            <span class="cover w-12 shrink-0 rounded-md">
+              <img
+                :if={original_series_cover(original_series)}
+                src={original_series_cover(original_series)}
+                alt=""
+                loading="lazy"
+              />
+            </span>
+            <div class="min-w-0 flex-1">
+              <p class="truncate font-medium">{original_series_title(original_series)}</p>
+              <p class="mt-0.5 truncate text-sm text-fg-soft">
+                {original_series.name}
+                <span :if={original_series.author not in [nil, ""]}>
+                  · {original_series.author}
+                </span>
+                <span
+                  :if={original_series.language not in [nil, ""]}
+                  id={"admin-original-series-#{original_series.id}-language"}
                 >
-                  <.icon name="hero-trash" class="size-4" />
-                </button>
-              </.form>
-            </li>
-          </ul>
-        <% end %>
-      </section>
-    </div>
+                  · <.language_flag language={original_series.language} />
+                  {manga_text(original_series.language)}
+                </span>
+              </p>
+              <p class="tnum mt-0.5 text-[0.8125rem] text-fg-faint">
+                {ngettext("1 chapter", "%{count} chapters", original_series.chapter_count)} · {parody_count_label(
+                  @adult_mode,
+                  original_series.parody_count
+                )}
+              </p>
+            </div>
+            <a
+              id={"view-original-series-#{original_series.id}"}
+              href={~p"/original-series/#{original_series.name}"}
+              class="btn btn-ghost btn-sm"
+              aria-label={gettext("View")}
+            >
+              <.icon name="hero-eye" class="size-4" />
+              <span class="hidden sm:inline">{gettext("View")}</span>
+            </a>
+            <a
+              id={"edit-original-series-#{original_series.id}"}
+              href={~p"/admin/original-series/#{original_series.id}/edit"}
+              class="btn btn-secondary btn-sm"
+            >
+              <.icon name="hero-pencil-square" class="size-4" />
+              <span class="hidden sm:inline">{gettext("Edit")}</span>
+            </a>
+            <.form
+              for={delete_original_series_form()}
+              id={"delete-original-series-form-#{original_series.id}"}
+              action={~p"/admin/original-series/#{original_series.id}"}
+              method="delete"
+            >
+              <button
+                id={"delete-original-series-#{original_series.id}"}
+                type="submit"
+                data-confirm={
+                  gettext(
+                    "Delete this series? Its chapters stay in the library as standalone mangas."
+                  )
+                }
+                class="btn btn-danger btn-sm btn-icon"
+                aria-label={
+                  gettext("Delete %{name}", name: original_series_title(original_series))
+                }
+                title={gettext("Delete")}
+              >
+                <.icon name="hero-trash" class="size-4" />
+              </button>
+            </.form>
+          </li>
+        </ul>
+      <% end %>
+    </section>
   </main>
 </Layouts.app>
