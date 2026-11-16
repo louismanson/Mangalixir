@@ -3,6 +3,7 @@
     class="page flex flex-wrap items-center gap-x-3 gap-y-1 pt-2 lg:min-h-16 lg:gap-x-6 lg:py-3"
     aria-label={gettext("Main")}
   >
+    {render_slot(@menu)}
     <a href={~p"/"} class="group flex shrink-0 items-center">
       <.brand_logo brand={@brand} class="h-7 w-auto sm:h-8 lg:h-10" />
     </a>

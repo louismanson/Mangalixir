@@ -210,8 +210,21 @@ export function initNavMenus() {
   if (menus.length === 0) return
 
   document.addEventListener("click", event => {
+    const closer = event.target.closest("[data-nav-close]")
+
     menus.forEach(menu => {
-      if (menu.open && !menu.contains(event.target)) menu.open = false
+      if (menu.open && (!menu.contains(event.target) || menu.contains(closer))) menu.open = false
     })
+  })
+
+  document.addEventListener("keydown", event => {
+    if (event.key !== "Escape") return
+
+    menus
+      .filter(menu => menu.open)
+      .forEach(menu => {
+        menu.open = false
+        menu.querySelector("summary")?.focus()
+      })
   })
 }

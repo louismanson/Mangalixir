@@ -257,16 +257,23 @@ defmodule MangalixirWeb.CoreComponents do
     <div class="mb-1">
       <label>
         <span :if={@label} class="field-label">{@label}</span>
-        <select
-          id={@id}
-          name={@name}
-          class={[@class || "field-input", @errors != [] && (@error_class || "is-invalid")]}
-          multiple={@multiple}
-          {@rest}
-        >
-          <option :if={@prompt} value="">{@prompt}</option>
-          {Phoenix.HTML.Form.options_for_select(@options, @value)}
-        </select>
+        <span class="relative block">
+          <select
+            id={@id}
+            name={@name}
+            class={[@class || "field-input", @errors != [] && (@error_class || "is-invalid")]}
+            multiple={@multiple}
+            {@rest}
+          >
+            <option :if={@prompt} value="">{@prompt}</option>
+            {Phoenix.HTML.Form.options_for_select(@options, @value)}
+          </select>
+          <.icon
+            :if={!@multiple}
+            name="hero-chevron-down"
+            class="select-chevron pointer-events-none absolute top-1/2 right-3.5 size-5 -translate-y-1/2 text-fg-soft"
+          />
+        </span>
       </label>
       <.error :for={msg <- @errors}>{msg}</.error>
     </div>

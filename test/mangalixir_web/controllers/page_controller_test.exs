@@ -671,7 +671,11 @@ defmodule MangalixirWeb.PageControllerTest do
     assert html |> LazyHTML.query_by_id("admin-home") |> Enum.count() == 1
     assert html |> LazyHTML.query_by_id("new-manga-link") |> Enum.count() == 1
     assert html |> LazyHTML.query_by_id("admin-link") |> Enum.count() == 0
-    assert html |> LazyHTML.query(".navbar a[href='/admin']") |> Enum.count() == 0
+
+    assert html |> LazyHTML.query(".navbar a[href='/admin']:not(.drawer-item)") |> Enum.count() ==
+             0
+
+    assert html |> LazyHTML.query("#admin-menu-panel a[href='/admin']") |> Enum.count() == 1
     assert html |> LazyHTML.query_by_id("empty-bulk-import-link") |> Enum.count() == 1
 
     assert html |> LazyHTML.query(~s(.sidebar a[href="/admin/mangas/import"])) |> Enum.count() ==

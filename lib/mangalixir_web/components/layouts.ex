@@ -87,6 +87,7 @@ defmodule MangalixirWeb.Layouts do
   attr :search, :list, default: []
   attr :actions, :list, default: []
   attr :admin_current, :boolean, default: false
+  slot :menu, doc: "a navigation menu toggle placed before the logo"
 
   def navbar(assigns)
 
