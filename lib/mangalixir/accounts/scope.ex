@@ -1,19 +1,6 @@
 defmodule Mangalixir.Accounts.Scope do
   @moduledoc """
-  Defines the scope of the caller to be used throughout the app.
-
-  The `Mangalixir.Accounts.Scope` allows public interfaces to receive
-  information about the caller, such as if the call is initiated from an
-  end-user, and if so, which user. Additionally, such a scope can carry fields
-  such as "super user" or other privileges for use as authorization, or to
-  ensure specific code paths can only be access for a given scope.
-
-  It is useful for logging as well as for scoping pubsub subscriptions and
-  broadcasts when a caller subscribes to an interface or performs a particular
-  action.
-
-  Feel free to extend the fields on this struct to fit the needs of
-  growing application requirements.
+  The caller of a request: which user makes it, if any.
   """
 
   alias Mangalixir.Accounts.User
@@ -24,6 +11,15 @@ defmodule Mangalixir.Accounts.Scope do
   Creates a scope for the given user.
 
   Returns nil if no user is given.
+
+  ## Examples
+
+      iex> for_user(%User{id: 1})
+      %Scope{user: %User{id: 1}}
+
+      iex> for_user(nil)
+      nil
+
   """
   def for_user(%User{} = user) do
     %__MODULE__{user: user}
@@ -33,6 +29,15 @@ defmodule Mangalixir.Accounts.Scope do
 
   @doc """
   Returns true when the scope belongs to an admin user.
+
+  ## Examples
+
+      iex> admin?(%Scope{user: %User{role: :admin}})
+      true
+
+      iex> admin?(nil)
+      false
+
   """
   def admin?(%__MODULE__{user: %User{role: :admin}}), do: true
   def admin?(_scope), do: false

@@ -1,4 +1,13 @@
 defmodule Mangalixir.Mangas.Manga do
+  @moduledoc """
+  A manga: an official chapter of an original series, a parody of the
+  original series named in `series`, or a work of its own.
+
+  The app sets `source_path`, where the pages live relative to the library
+  root, and `content_signature`, a fingerprint of them, so `changeset/2`
+  never casts them.
+  """
+
   use Ecto.Schema
 
   import Ecto.Changeset
@@ -8,7 +17,6 @@ defmodule Mangalixir.Mangas.Manga do
 
   @timestamps_opts [type: :utc_datetime]
 
-  # Values the source metadata uses to say "this is not a parody".
   @non_parody_values ["original", "n/a"]
 
   schema "mangas" do
@@ -21,14 +29,11 @@ defmodule Mangalixir.Mangas.Manga do
     field :files, {:array, :string}, default: []
     field :finished, :boolean, default: false
     field :language, :string
-    # Names of the original series this manga parodies (the "Series" metadata).
     field :series, {:array, :string}, default: []
     field :tags, {:array, :string}, default: []
     field :title, :string
     field :type, :string
 
-    # Where the pages live, relative to the library root, and a fingerprint of
-    # them. The app sets these itself, so `changeset/2` never casts them.
     field :source_path, :string
     field :content_signature, :string
     field :metadata_provider, :string
@@ -36,12 +41,23 @@ defmodule Mangalixir.Mangas.Manga do
     field :metadata_status, :string
     field :metadata_checked_at, :utc_datetime
 
-    # Set only when this manga is an official chapter of an original series.
     belongs_to :original_series, OriginalSeries
 
     timestamps()
   end
 
+  @doc """
+  The changeset of the manga form. A chapter number needs an original series.
+
+  ## Examples
+
+      iex> changeset(%Manga{}, %{title: "Naruto 5"}).valid?
+      true
+
+      iex> changeset(%Manga{}, %{title: "Naruto 5", chapter_number: 5}).valid?
+      false
+
+  """
   def changeset(manga, attrs) do
     manga
     |> cast(attrs, [
@@ -80,6 +96,15 @@ defmodule Mangalixir.Mangas.Manga do
   @doc """
   Sets the fields the app tracks about the folder of the pages. Only internal
   callers use it, never the params of a request.
+
+  ## Examples
+
+      iex> source_changeset(%Manga{}, %{source_path: "Naruto/Chapter 5"}).valid?
+      true
+
+      iex> source_changeset(%Manga{}, %{metadata_status: "lost"}).valid?
+      false
+
   """
   def source_changeset(manga, attrs) do
     manga
@@ -97,12 +122,27 @@ defmodule Mangalixir.Mangas.Manga do
 
   @doc """
   The states of the search for external metadata.
+
+  ## Examples
+
+      iex> metadata_statuses()
+      ["pending", "matched", "unmatched", "unavailable"]
+
   """
   def metadata_statuses, do: ~w(pending matched unmatched unavailable)
 
   @doc """
   The folder of the pages, relative to the library root. Mangas saved before
   the app tracked it keep their pages in `mangas/<id>`.
+
+  ## Examples
+
+      iex> source_path(%Manga{id: 12, source_path: "Naruto/Chapter 5"})
+      "Naruto/Chapter 5"
+
+      iex> source_path(%Manga{id: 12})
+      "mangas/12"
+
   """
   def source_path(%__MODULE__{source_path: path}) when is_binary(path), do: path
   def source_path(%__MODULE__{id: id}), do: "mangas/#{id}"
@@ -110,12 +150,28 @@ defmodule Mangalixir.Mangas.Manga do
   @doc """
   True when the pages live in a folder the admin dropped in the library, and
   not in one the app made for an upload.
+
+  ## Examples
+
+      iex> scanned?(%Manga{id: 12, source_path: "Naruto/Chapter 5"})
+      true
+
+      iex> scanned?(%Manga{id: 12, source_path: "mangas/12"})
+      false
+
   """
   def scanned?(%__MODULE__{id: id} = manga), do: source_path(manga) != "mangas/#{id}"
 
   @doc """
   Removes the original series name from `series`, however it is written, so
   an official chapter is never listed as a parody of its own original series.
+
+  ## Examples
+
+      iex> changeset = Ecto.Changeset.change(%Manga{}, series: ["Naruto", "bleach"])
+      iex> reject_own_series(changeset, "naruto").changes.series
+      ["bleach"]
+
   """
   def reject_own_series(changeset, nil), do: changeset
 
@@ -129,6 +185,19 @@ defmodule Mangalixir.Mangas.Manga do
     |> then(&put_change(changeset, :series, &1))
   end
 
+  @doc """
+  The series names as they are stored, without the values the source
+  metadata uses to say "this is not a parody".
+
+  ## Examples
+
+      iex> normalize_series(["Rent a Girlfriend", "Original", "N/A"])
+      ["rent_a_girlfriend"]
+
+      iex> normalize_series(nil)
+      []
+
+  """
   def normalize_series(values) when is_list(values) do
     values
     |> Enum.map(&MangaField.normalize_name/1)
@@ -150,7 +219,13 @@ defmodule Mangalixir.Mangas.Manga do
 
   @doc """
   Title given to an official chapter uploaded without one: the original
-  series title followed by the chapter number, e.g. "Naruto 5".
+  series title followed by the chapter number.
+
+  ## Examples
+
+      iex> default_chapter_title(%OriginalSeries{name: "naruto", display_title: "Naruto"}, Decimal.new("5.0"))
+      "Naruto 5"
+
   """
   def default_chapter_title(%OriginalSeries{} = original_series, %Decimal{} = chapter_number) do
     "#{series_title(original_series)} #{chapter_number_text(chapter_number)}"
@@ -159,6 +234,15 @@ defmodule Mangalixir.Mangas.Manga do
   @doc """
   The title the default chapter titles start with: the display title of the
   series, or else its name.
+
+  ## Examples
+
+      iex> series_title(%OriginalSeries{name: "naruto", display_title: "Naruto"})
+      "Naruto"
+
+      iex> series_title(%OriginalSeries{name: "naruto"})
+      "naruto"
+
   """
   def series_title(%OriginalSeries{display_title: title}) when title not in [nil, ""], do: title
   def series_title(%OriginalSeries{name: name}), do: name
@@ -169,9 +253,33 @@ defmodule Mangalixir.Mangas.Manga do
     |> Decimal.to_string(:normal)
   end
 
+  @doc """
+  True for an official chapter of an original series.
+
+  ## Examples
+
+      iex> original_chapter?(%Manga{original_series_id: 3})
+      true
+
+      iex> original_chapter?(%Manga{})
+      false
+
+  """
   def original_chapter?(%__MODULE__{original_series_id: id}) when not is_nil(id), do: true
   def original_chapter?(_), do: false
 
+  @doc """
+  True for a manga that names the series it parodies.
+
+  ## Examples
+
+      iex> parody?(%Manga{series: ["naruto"]})
+      true
+
+      iex> parody?(%Manga{series: []})
+      false
+
+  """
   def parody?(%__MODULE__{series: [_ | _]}), do: true
   def parody?(_), do: false
 end

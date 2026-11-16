@@ -1,4 +1,8 @@
 defmodule MangalixirWeb.UserSessionHTML do
+  @moduledoc """
+  The log in pages. In development they link to the local mailbox.
+  """
+
   use MangalixirWeb, :html
 
   embed_templates "user_session_html/*"

@@ -1,6 +1,5 @@
 <fieldset id={@id} class="grid gap-3">
   <legend class="mb-2 text-[0.9375rem] font-medium">{@label}</legend>
-  <%!-- Sent when every box is unchecked, so the list can become empty. --%>
   <input type="hidden" name={"#{@field.name}[]"} value="" />
   <div :for={{group, providers} <- @groups} class="grid gap-2">
     <p class="text-sm text-fg-soft">{group}</p>

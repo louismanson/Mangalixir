@@ -4,8 +4,6 @@ defmodule MangalixirWeb.ExqUIAccessTest do
   import Mangalixir.AccountsFixtures
   import Phoenix.LiveViewTest
 
-  # Tests run without Redis, so only the redirects are checked: the dashboard
-  # itself needs the Exq API server.
   test "sends visitors who are not admins away from the jobs dashboard", %{conn: conn} do
     assert {:error, {:redirect, %{to: "/users/log-in"}}} = live(conn, ~p"/admin/jobs")
 

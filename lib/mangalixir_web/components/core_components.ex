@@ -1,27 +1,8 @@
 defmodule MangalixirWeb.CoreComponents do
   @moduledoc """
-  Provides core UI components.
-
-  At first glance, this module may seem daunting, but its goal is to provide
-  core building blocks for your application, such as tables, forms, and
-  inputs. The components consist mostly of markup and are well-documented
-  with doc strings and declarative assigns. You may customize and style
-  them in any way you want, based on your application growth and needs.
-
-  The foundation for styling is Tailwind CSS, a utility-first CSS framework,
-  plus the design tokens and component classes in `assets/css/app.css`.
-  Here are useful references:
-
-    * [Tailwind CSS](https://tailwindcss.com) - the foundational framework
-      we build on. You will use it for layout, sizing, flexbox, grid, and
-      spacing.
-
-    * [Heroicons](https://heroicons.com) - see `icon/1` for usage.
-
-    * [Phoenix.Component](https://hexdocs.pm/phoenix_live_view/Phoenix.Component.html) -
-      the component system used by Phoenix. Some components, such as `<.link>`
-      and `<.form>`, are defined there.
-
+  The basic components of the app: flash messages, buttons, inputs, headers,
+  tables, lists and icons. They are styled with Tailwind and the tokens and
+  component classes in `assets/css/app.css`.
   """
   use Phoenix.Component
   use Gettext, backend: MangalixirWeb.Gettext
@@ -36,6 +17,7 @@ defmodule MangalixirWeb.CoreComponents do
 
       <.flash kind={:info} flash={@flash} />
       <.flash kind={:info} phx-mounted={show("#flash")}>Welcome Back!</.flash>
+
   """
   attr :id, :string, doc: "the optional id of flash container"
   attr :flash, :map, default: %{}, doc: "the map of flash messages to display"
@@ -300,7 +282,6 @@ defmodule MangalixirWeb.CoreComponents do
     """
   end
 
-  # All other inputs text, datetime-local, url, password, etc. are handled here...
   def input(assigns) do
     ~H"""
     <div class="mb-1">
@@ -323,7 +304,6 @@ defmodule MangalixirWeb.CoreComponents do
     """
   end
 
-  # Helper used by inputs to generate form errors
   defp error(assigns) do
     ~H"""
     <p class="field-error flex items-center gap-2">
@@ -335,6 +315,14 @@ defmodule MangalixirWeb.CoreComponents do
 
   @doc """
   Renders a header with title.
+
+  ## Examples
+
+      <.header>
+        {gettext("Settings")}
+        <:subtitle>{gettext("The global settings of the app.")}</:subtitle>
+      </.header>
+
   """
   slot :inner_block, required: true
   slot :subtitle
@@ -473,8 +461,14 @@ defmodule MangalixirWeb.CoreComponents do
     """
   end
 
-  ## JS Commands
+  @doc """
+  Shows `selector` with a fade and slide in.
 
+  ## Examples
+
+      <button phx-click={show("#menu")}>Menu</button>
+
+  """
   def show(js \\ %JS{}, selector) do
     JS.show(js,
       to: selector,
@@ -486,6 +480,14 @@ defmodule MangalixirWeb.CoreComponents do
     )
   end
 
+  @doc """
+  Hides `selector` with a fade and slide out.
+
+  ## Examples
+
+      <button phx-click={hide("#menu")}>Close</button>
+
+  """
   def hide(js \\ %JS{}, selector) do
     JS.hide(js,
       to: selector,
@@ -497,19 +499,19 @@ defmodule MangalixirWeb.CoreComponents do
   end
 
   @doc """
-  Translates an error message using gettext.
+  Translates an error message with the "errors" domain of gettext, in its
+  plural form when it has a count.
+
+  ## Examples
+
+      iex> translate_error({"can't be blank", [validation: :required]})
+      "can't be blank"
+
+      iex> translate_error({"should be at most %{count} character(s)", [count: 120]})
+      "should be at most 120 character(s)"
+
   """
   def translate_error({msg, opts}) do
-    # When using gettext, we typically pass the strings we want
-    # to translate as a static argument:
-    #
-    #     # Translate the number of files with plural rules
-    #     dngettext("errors", "1 file", "%{count} files", count)
-    #
-    # However the error messages in our forms and APIs are generated
-    # dynamically, so we need to translate them by calling Gettext
-    # with our gettext backend as first argument. Translations are
-    # available in the errors.po file (as we use the "errors" domain).
     if count = opts[:count] do
       Gettext.dngettext(MangalixirWeb.Gettext, "errors", msg, msg, count, opts)
     else
@@ -519,6 +521,12 @@ defmodule MangalixirWeb.CoreComponents do
 
   @doc """
   Translates the errors for a field from a keyword list of errors.
+
+  ## Examples
+
+      iex> translate_errors([name: {"can't be blank", []}], :name)
+      ["can't be blank"]
+
   """
   def translate_errors(errors, field) when is_list(errors) do
     for {^field, {msg, opts}} <- errors, do: translate_error({msg, opts})

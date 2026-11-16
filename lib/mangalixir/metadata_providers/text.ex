@@ -3,8 +3,17 @@ defmodule Mangalixir.MetadataProviders.Text do
   Text helpers shared by the metadata providers.
   """
 
-  @doc """
+  @doc ~S"""
   A synopsis as plain text: without HTML tags or BBCode, with its paragraphs.
+
+  ## Examples
+
+      iex> plain("<i>Pirates</i> at sea.<br>[b]Ongoing[/b]")
+      "Pirates at sea.\nOngoing"
+
+      iex> plain("")
+      nil
+
   """
   def plain(nil), do: nil
 
@@ -21,12 +30,27 @@ defmodule Mangalixir.MetadataProviders.Text do
 
   @doc """
   The names joined by commas, or nil without names.
+
+  ## Examples
+
+      iex> join(["Oda Eiichiro", "Boichi"])
+      "Oda Eiichiro, Boichi"
+
+      iex> join([])
+      nil
+
   """
   def join([]), do: nil
   def join(names), do: Enum.join(names, ", ")
 
   @doc """
   The present names, trimmed, each once.
+
+  ## Examples
+
+      iex> names([" One Piece ", nil, "", "One Piece"])
+      ["One Piece"]
+
   """
   def names(names) do
     names

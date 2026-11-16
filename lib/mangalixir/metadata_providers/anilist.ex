@@ -28,7 +28,6 @@ defmodule Mangalixir.MetadataProviders.AniList do
     }
   }
   """
-  # The staff roles that make someone an author of the series.
   @author_role ~r/story|art|original|creator/i
 
   @impl true

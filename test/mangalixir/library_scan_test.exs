@@ -231,7 +231,6 @@ defmodule Mangalixir.LibraryScanTest do
         Path.join(library, "Naruto/Chapter 1/01.png")
       )
 
-      # The same pages, so the manga moved into the series as its chapter 1.
       assert %Scan{moved: 1, created: 0, removed: 0} = scan!()
       chapter = manga_at!("Naruto/Chapter 1")
 
@@ -264,7 +263,6 @@ defmodule Mangalixir.LibraryScanTest do
 
       scan!()
 
-      # The jobs run inline in the tests, where every provider is unavailable.
       assert manga_at!("Neon Tide").metadata_status == "unavailable"
       assert manga_at!("Sea Glass").metadata_status == nil
       assert manga_at!("Naruto/Chapter 1").metadata_status == nil

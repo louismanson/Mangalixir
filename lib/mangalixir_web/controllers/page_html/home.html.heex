@@ -142,7 +142,6 @@
           </p>
         </header>
 
-        <%!-- Filled in by the browser from what this device has been reading --%>
         <section
           :if={@show_continue_reading and @search_query == ""}
           id="continue-reading"
@@ -222,11 +221,9 @@
             }
           >
             <%= if @search_query != "" do %>
-              {gettext("Try another title, artist, circle, tag, or metadata term.")}
+              {gettext("Try another title, artist or tag.")}
             <% else %>
-              {gettext(
-                "When you upload mangas from the admin panel, they will appear here for reading and browsing."
-              )}
+              {gettext("Mangas uploaded from the admin appear here.")}
             <% end %>
             <:action :if={@search_query != ""}>
               <a id="empty-search-clear-link" href={~p"/"} class="btn btn-secondary">

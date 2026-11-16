@@ -8,9 +8,19 @@ defmodule Mangalixir.Accounts do
 
   alias Mangalixir.Accounts.{User, UserNotifier, UserToken}
 
-  defdelegate authorize(action, user, params), to: Mangalixir.Accounts.Policy
+  @doc """
+  Authorizes `action` for `user`, see `Mangalixir.Accounts.Policy`.
 
-  ## Database getters
+  ## Examples
+
+      iex> authorize(:access_admin, %User{role: :admin}, %{})
+      :ok
+
+      iex> authorize(:access_admin, %User{role: :user}, %{})
+      :error
+
+  """
+  defdelegate authorize(action, user, params), to: Mangalixir.Accounts.Policy
 
   @doc """
   Gets a user by email.
@@ -62,8 +72,6 @@ defmodule Mangalixir.Accounts do
   """
   def get_user!(id), do: Repo.get!(User, id)
 
-  ## User registration
-
   @doc """
   Registers a user.
 
@@ -82,13 +90,20 @@ defmodule Mangalixir.Accounts do
     |> Repo.insert()
   end
 
-  ## Settings
-
   @doc """
   Checks whether the user is in sudo mode.
 
   The user is in sudo mode when the last authentication was done no further
   than 20 minutes ago. The limit can be given as second argument in minutes.
+
+  ## Examples
+
+      iex> sudo_mode?(%User{authenticated_at: DateTime.utc_now()})
+      true
+
+      iex> sudo_mode?(%User{authenticated_at: nil})
+      false
+
   """
   def sudo_mode?(user, minutes \\ -20)
 
@@ -117,6 +132,15 @@ defmodule Mangalixir.Accounts do
   Updates the user email using the given token.
 
   If the token matches, the user email is updated and the token is deleted.
+
+  ## Examples
+
+      iex> update_user_email(user, valid_token)
+      {:ok, %User{}}
+
+      iex> update_user_email(user, "invalid")
+      {:error, :transaction_aborted}
+
   """
   def update_user_email(user, token) do
     context = "change:#{user.email}"
@@ -169,10 +193,14 @@ defmodule Mangalixir.Accounts do
     |> update_user_and_delete_all_tokens()
   end
 
-  ## Session
-
   @doc """
   Generates a session token.
+
+  ## Examples
+
+      iex> generate_user_session_token(user)
+      <<91, 12, ...>>
+
   """
   def generate_user_session_token(user) do
     {token, user_token} = UserToken.build_session_token(user)
@@ -184,6 +212,15 @@ defmodule Mangalixir.Accounts do
   Gets the user with the given signed token.
 
   If the token is valid `{user, token_inserted_at}` is returned, otherwise `nil` is returned.
+
+  ## Examples
+
+      iex> get_user_by_session_token(token)
+      {%User{}, ~U[2026-01-01 00:00:00Z]}
+
+      iex> get_user_by_session_token("invalid")
+      nil
+
   """
   def get_user_by_session_token(token) do
     {:ok, query} = UserToken.verify_session_token_query(token)
@@ -192,6 +229,15 @@ defmodule Mangalixir.Accounts do
 
   @doc """
   Gets the user with the given magic link token.
+
+  ## Examples
+
+      iex> get_user_by_magic_link_token(token)
+      %User{}
+
+      iex> get_user_by_magic_link_token("invalid")
+      nil
+
   """
   def get_user_by_magic_link_token(token) do
     with {:ok, query} <- UserToken.verify_magic_link_token_query(token),
@@ -205,26 +251,23 @@ defmodule Mangalixir.Accounts do
   @doc """
   Logs the user in by magic link.
 
-  There are three cases to consider:
+  A confirmed user is logged in and the magic link expires. An unconfirmed
+  user without a password gets confirmed and every token they have expires.
+  An unconfirmed user with a password raises, which prevents session fixation.
 
-  1. The user has already confirmed their email. They are logged in
-     and the magic link is expired.
+  ## Examples
 
-  2. The user has not confirmed their email and no password is set.
-     In this case, the user gets confirmed, logged in, and all tokens -
-     including session ones - are expired. In theory, no other tokens
-     exist but we delete all of them for best security practices.
+      iex> login_user_by_magic_link(token)
+      {:ok, {%User{}, []}}
 
-  3. The user has not confirmed their email but a password is set.
-     This cannot happen in the default implementation but may be the
-     source of security pitfalls. See the "Mixing magic link and password registration" section of
-     `mix help phx.gen.auth`.
+      iex> login_user_by_magic_link("invalid")
+      {:error, :not_found}
+
   """
   def login_user_by_magic_link(token) do
     {:ok, query} = UserToken.verify_magic_link_token_query(token)
 
     case Repo.one(query) do
-      # Prevent session fixation attacks by disallowing magic links for unconfirmed users with password
       {%User{confirmed_at: nil, hashed_password: hash}, _token} when not is_nil(hash) ->
         raise """
         magic link log in is not allowed for unconfirmed users with a password set!
@@ -265,8 +308,14 @@ defmodule Mangalixir.Accounts do
     UserNotifier.deliver_update_email_instructions(user, update_email_url_fun.(encoded_token))
   end
 
-  @doc """
+  @doc ~S"""
   Delivers the magic link login instructions to the given user.
+
+  ## Examples
+
+      iex> deliver_login_instructions(user, &url(~p"/users/log-in/#{&1}"))
+      {:ok, %{to: ..., body: ...}}
+
   """
   def deliver_login_instructions(%User{} = user, magic_link_url_fun)
       when is_function(magic_link_url_fun, 1) do
@@ -276,14 +325,18 @@ defmodule Mangalixir.Accounts do
   end
 
   @doc """
-  Deletes the signed token with the given context.
+  Deletes the session token.
+
+  ## Examples
+
+      iex> delete_user_session_token(token)
+      :ok
+
   """
   def delete_user_session_token(token) do
     Repo.delete_all(from(UserToken, where: [token: ^token, context: "session"]))
     :ok
   end
-
-  ## Token helper
 
   defp update_user_and_delete_all_tokens(changeset) do
     Repo.transact(fn ->

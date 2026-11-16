@@ -77,7 +77,7 @@
                 <p class="text-sm font-medium">{gettext("Pages")}</p>
                 <p id="manga-scanned-pages" class="mt-2 text-sm text-fg-soft">
                   {gettext(
-                    "The pages are read from the library folder %{folder}. Change them there; the next library scan picks them up.",
+                    "The pages are read from %{folder}. Change them there and the next scan picks them up.",
                     folder: Manga.source_path(@manga)
                   )}
                 </p>
@@ -100,13 +100,9 @@
                 />
                 <p class="mt-3 text-sm text-fg-soft">
                   <%= if @manga do %>
-                    {gettext(
-                      "Leave this empty to keep the current pages. Select a new folder to replace them."
-                    )}
+                    {gettext("Select a folder only to replace the current pages.")}
                   <% else %>
-                    {gettext(
-                      "The selected images will be copied and stored as manga pages in filename order."
-                    )}
+                    {gettext("The images become the pages, in file name order.")}
                   <% end %>
                 </p>
               <% end %>

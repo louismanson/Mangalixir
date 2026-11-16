@@ -1,12 +1,14 @@
 defmodule Mangalixir.MangaFields.MangaField do
+  @moduledoc """
+  A value of the catalog: an artist, tag, circle, type, language or character.
+  """
+
   use Ecto.Schema
 
   import Ecto.Changeset
 
   @kinds ~w(artist tag circle type language character)
 
-  # Spaces and punctuation, ASCII, CJK and full width, that a name may carry
-  # or leave out. Valid both as a Regex and as a PostgreSQL regular expression.
   @match_key_pattern String.trim(~S"""
                      [\s_!"#$%&'()*+,./:;<=>?@\[\\\]^`{|}~、。・「」『』【】〈〉《》！？：；，．～〜（）［］｛｝＆＋＝／＼｜＠＃＄％＊‘’“”…·•★☆♡♥-]
                      """)
@@ -19,8 +21,29 @@ defmodule Mangalixir.MangaFields.MangaField do
     timestamps()
   end
 
+  @doc """
+  The kinds of values in the catalog.
+
+  ## Examples
+
+      iex> kinds()
+      ["artist", "tag", "circle", "type", "language", "character"]
+
+  """
   def kinds, do: @kinds
 
+  @doc """
+  The changeset of a catalog value, with its name normalized.
+
+  ## Examples
+
+      iex> changeset(%MangaField{}, %{kind: "tag", name: "Big Glasses"}).changes.name
+      "big_glasses"
+
+      iex> changeset(%MangaField{}, %{kind: "genre", name: "Comedy"}).valid?
+      false
+
+  """
   def changeset(manga_field, attrs) do
     manga_field
     |> cast(attrs, [:kind, :name])
@@ -31,6 +54,18 @@ defmodule Mangalixir.MangaFields.MangaField do
     |> unique_constraint([:kind, :name])
   end
 
+  @doc """
+  The form names are stored in: lowercase, with underscores for spaces.
+
+  ## Examples
+
+      iex> normalize_name(" Female : Big Glasses ")
+      "female:big_glasses"
+
+      iex> normalize_name(nil)
+      nil
+
+  """
   def normalize_name(name) when is_binary(name) do
     name
     |> String.trim()
@@ -43,8 +78,19 @@ defmodule Mangalixir.MangaFields.MangaField do
 
   @doc """
   The key two names are compared by: the normalized name without spaces or
-  punctuation, so `Kanojo, Okarishimasu`, `kanojo_okarishimasu` and
-  `Kanojo-Okarishimasu` are the same name.
+  punctuation, ASCII, CJK or full width.
+
+  ## Examples
+
+      iex> match_key("Kanojo, Okarishimasu")
+      "kanojookarishimasu"
+
+      iex> match_key("kanojo_okarishimasu")
+      "kanojookarishimasu"
+
+      iex> match_key(nil)
+      ""
+
   """
   def match_key(name) when is_binary(name) do
     name
@@ -55,7 +101,14 @@ defmodule Mangalixir.MangaFields.MangaField do
   def match_key(_name), do: ""
 
   @doc """
-  The characters `match_key/1` drops, as a PostgreSQL regular expression.
+  The characters `match_key/1` drops, as a regular expression PostgreSQL
+  reads too.
+
+  ## Examples
+
+      iex> "a-b" =~ Regex.compile!(match_key_pattern(), "u")
+      true
+
   """
   def match_key_pattern, do: @match_key_pattern
 end

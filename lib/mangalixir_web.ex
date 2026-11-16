@@ -1,42 +1,66 @@
 defmodule MangalixirWeb do
   @moduledoc """
-  The entrypoint for defining your web interface, such
-  as controllers, components, channels, and so on.
+  What every controller, LiveView and component of the app uses.
 
-  This can be used in your application as:
+  ## Examples
 
       use MangalixirWeb, :controller
       use MangalixirWeb, :html
 
-  The definitions below will be executed for every controller,
-  component, etc, so keep them short and clean, focused
-  on imports, uses and aliases.
-
-  Do NOT define functions inside the quoted expressions
-  below. Instead, define additional modules and import
-  those modules here.
   """
 
+  @doc """
+  The folders and files of `priv/static` served at the root.
+
+  ## Examples
+
+      iex> static_paths()
+      ["assets", "fonts", "images", "favicon.ico", "robots.txt", "site.webmanifest", "sw.js"]
+
+  """
   def static_paths,
     do: ~w(assets fonts images favicon.ico robots.txt site.webmanifest sw.js)
 
+  @doc """
+  What the router uses, see `__using__/1`.
+
+  ## Examples
+
+      use MangalixirWeb, :router
+
+  """
   def router do
     quote do
       use Phoenix.Router, helpers: false
 
-      # Import common connection and controller functions to use in pipelines
       import Plug.Conn
       import Phoenix.Controller
       import Phoenix.LiveView.Router
     end
   end
 
+  @doc """
+  What a channel uses, see `__using__/1`.
+
+  ## Examples
+
+      use MangalixirWeb, :channel
+
+  """
   def channel do
     quote do
       use Phoenix.Channel
     end
   end
 
+  @doc """
+  What a controller uses, see `__using__/1`.
+
+  ## Examples
+
+      use MangalixirWeb, :controller
+
+  """
   def controller do
     quote do
       use Phoenix.Controller, formats: [:html, :json]
@@ -49,6 +73,14 @@ defmodule MangalixirWeb do
     end
   end
 
+  @doc """
+  What a LiveView uses, see `__using__/1`.
+
+  ## Examples
+
+      use MangalixirWeb, :live_view
+
+  """
   def live_view do
     quote do
       use Phoenix.LiveView
@@ -57,6 +89,14 @@ defmodule MangalixirWeb do
     end
   end
 
+  @doc """
+  What a LiveComponent uses, see `__using__/1`.
+
+  ## Examples
+
+      use MangalixirWeb, :live_component
+
+  """
   def live_component do
     quote do
       use Phoenix.LiveComponent
@@ -65,40 +105,49 @@ defmodule MangalixirWeb do
     end
   end
 
+  @doc """
+  What an HTML module of components and templates uses, see `__using__/1`.
+
+  ## Examples
+
+      use MangalixirWeb, :html
+
+  """
   def html do
     quote do
       use Phoenix.Component
 
-      # Import convenience functions from controllers
       import Phoenix.Controller,
         only: [get_csrf_token: 0, view_module: 1, view_template: 1]
 
-      # Include general helpers for rendering HTML
       unquote(html_helpers())
     end
   end
 
   defp html_helpers do
     quote do
-      # Translation
       use Gettext, backend: MangalixirWeb.Gettext
 
-      # HTML escaping functionality
       import Phoenix.HTML
-      # Core UI components
       import MangalixirWeb.CoreComponents
       import MangalixirWeb.MangaComponents
       import MangalixirWeb.BrandComponents
 
-      # Common modules used in templates
       alias MangalixirWeb.Layouts
       alias Phoenix.LiveView.JS
 
-      # Routes generation with the ~p sigil
       unquote(verified_routes())
     end
   end
 
+  @doc """
+  The `~p` sigil, checked against the router.
+
+  ## Examples
+
+      use MangalixirWeb, :verified_routes
+
+  """
   def verified_routes do
     quote do
       use Phoenix.VerifiedRoutes,
@@ -109,7 +158,12 @@ defmodule MangalixirWeb do
   end
 
   @doc """
-  When used, dispatch to the appropriate controller/live_view/etc.
+  Brings in what a module of the given kind uses.
+
+  ## Examples
+
+      use MangalixirWeb, :live_view
+
   """
   defmacro __using__(which) when is_atom(which) do
     apply(__MODULE__, which, [])

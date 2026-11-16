@@ -324,7 +324,6 @@ defmodule MangalixirWeb.PageControllerTest do
 
     other_manga = manga_fixture(%{title: "Other Story"})
 
-    # Default view shows the official chapters
     conn = get(conn, ~p"/original-series/moon_saga")
     html = html_response(conn, 200) |> LazyHTML.from_fragment()
 
@@ -333,7 +332,6 @@ defmodule MangalixirWeb.PageControllerTest do
     assert html |> LazyHTML.query_by_id("manga-#{parody_manga.id}") |> Enum.count() == 0
     assert html |> LazyHTML.query_by_id("manga-#{other_manga.id}") |> Enum.count() == 0
 
-    # ?view=parodies shows every manga that parodies the series
     conn_parodies = get(conn, ~p"/original-series/moon_saga?view=parodies")
     html_parodies = html_response(conn_parodies, 200) |> LazyHTML.from_fragment()
 
@@ -1802,7 +1800,6 @@ defmodule MangalixirWeb.PageControllerTest do
     conn = get(conn, ~p"/")
     html = html_response(conn, 200) |> LazyHTML.from_fragment()
 
-    # The series appears as a card
     assert html |> LazyHTML.query_by_id("series-card-#{series.id}") |> Enum.count() == 1
 
     assert html |> LazyHTML.query("#series-card-#{series.id}") |> text_content() =~
@@ -1810,10 +1807,8 @@ defmodule MangalixirWeb.PageControllerTest do
 
     assert html |> LazyHTML.query("#series-card-#{series.id}") |> text_content() =~ "Aki Hamazi"
 
-    # The standalone manga appears in manga-list
     assert html |> LazyHTML.query_by_id("manga-#{standalone.id}") |> Enum.count() == 1
 
-    # The individual chapters do NOT appear as standalone cards in the home grid
     assert html |> LazyHTML.query_by_id("manga-#{chapter1.id}") |> Enum.count() == 0
     assert html |> LazyHTML.query_by_id("manga-#{chapter2.id}") |> Enum.count() == 0
 
@@ -1877,11 +1872,9 @@ defmodule MangalixirWeb.PageControllerTest do
         original_series_id: nil
       })
 
-    # Default view: header represents original series, list shows chapters
     conn = get(conn, ~p"/original-series/frieren")
     html = html_response(conn, 200) |> LazyHTML.from_fragment()
 
-    # Series header banner is shown representing original manga
     assert html |> LazyHTML.query_by_id("current-series-header") |> Enum.count() == 1
 
     assert html |> LazyHTML.query_by_id("current-series-header") |> text_content() =~
@@ -1895,11 +1888,9 @@ defmodule MangalixirWeb.PageControllerTest do
 
     assert html |> LazyHTML.query_by_id("series-view-parodies-link") |> Enum.count() == 1
 
-    # Default list shows the official chapters
     assert html |> LazyHTML.query_by_id("manga-#{chapter1.id}") |> Enum.count() == 1
     assert html |> LazyHTML.query_by_id("manga-#{parody.id}") |> Enum.count() == 0
 
-    # Toggled view with ?view=parodies shows parodies
     conn_parodies = get(conn, ~p"/original-series/frieren?view=parodies")
     html_parodies = html_response(conn_parodies, 200) |> LazyHTML.from_fragment()
 
@@ -2061,12 +2052,10 @@ defmodule MangalixirWeb.PageControllerTest do
         files: ["/uploads/parody-p1.jpg", "/uploads/parody-p2.jpg"]
       })
 
-    # Page 1 of ch1 does not show next chapter link
     conn_p1 = get(conn, ~p"/mangas/#{ch1}/pages/1")
     html_p1 = html_response(conn_p1, 200) |> LazyHTML.from_fragment()
     assert html_p1 |> LazyHTML.query_by_id("reader-next-chapter-link") |> Enum.count() == 0
 
-    # Page 2 (last page) of ch1 shows next chapter link pointing to ch2
     conn_p2 = get(conn, ~p"/mangas/#{ch1}/pages/2")
     html_p2 = html_response(conn_p2, 200) |> LazyHTML.from_fragment()
     assert html_p2 |> LazyHTML.query_by_id("reader-next-chapter-link") |> Enum.count() == 1
@@ -2075,7 +2064,6 @@ defmodule MangalixirWeb.PageControllerTest do
            |> LazyHTML.query("#reader-next-chapter-link[href='/mangas/#{ch2.id}/pages/1']")
            |> Enum.count() == 1
 
-    # Last page of a parody never shows next chapter link
     conn_parody = get(conn, ~p"/mangas/#{parody}/pages/2")
     html_parody = html_response(conn_parody, 200) |> LazyHTML.from_fragment()
     assert html_parody |> LazyHTML.query_by_id("reader-next-chapter-link") |> Enum.count() == 0

@@ -24,7 +24,6 @@
     data-multiselect-empty={gettext("No options")}
     data-multiselect-add={gettext("Add “{option}”")}
   >
-    <%!-- A multiple select sends nothing when empty, and removing every name must save. --%>
     <input type="hidden" name={@form[:alternative_names].name <> "[]"} value="" />
     <.input
       field={@form[:alternative_names]}

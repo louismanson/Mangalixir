@@ -13,6 +13,15 @@ defmodule Mangalixir.LibraryScan.Scheduler do
 
   @tick_ms :timer.minutes(1)
 
+  @doc """
+  Starts the scheduler under its own name.
+
+  ## Examples
+
+      iex> start_link()
+      {:ok, #PID<0.321.0>}
+
+  """
   def start_link(opts \\ []), do: GenServer.start_link(__MODULE__, opts, name: __MODULE__)
 
   @impl true

@@ -1,4 +1,8 @@
 defmodule Mangalixir.Accounts.User do
+  @moduledoc """
+  A user of the app, a reader or an admin.
+  """
+
   use Ecto.Schema
   import Ecto.Changeset
 
@@ -23,6 +27,15 @@ defmodule Mangalixir.Accounts.User do
     * `:validate_unique` - Set to false if you don't want to validate the
       uniqueness of the email, useful when displaying live validations.
       Defaults to `true`.
+
+  ## Examples
+
+      iex> email_changeset(%User{}, %{email: "reader@example.com"}).valid?
+      true
+
+      iex> email_changeset(%User{}, %{email: "no at sign"}).valid?
+      false
+
   """
   def email_changeset(user, attrs, opts \\ []) do
     user
@@ -71,6 +84,15 @@ defmodule Mangalixir.Accounts.User do
       password field is not desired (like when using this changeset for
       validations on a LiveView form), this option can be set to `false`.
       Defaults to `true`.
+
+  ## Examples
+
+      iex> password_changeset(%User{}, %{password: "long enough"}).valid?
+      true
+
+      iex> password_changeset(%User{}, %{password: "short"}).valid?
+      false
+
   """
   def password_changeset(user, attrs, opts \\ []) do
     user
@@ -83,10 +105,6 @@ defmodule Mangalixir.Accounts.User do
     changeset
     |> validate_required([:password])
     |> validate_length(:password, min: 6, max: 72)
-    # Examples of additional password validation:
-    # |> validate_format(:password, ~r/[a-z]/, message: "at least one lower case character")
-    # |> validate_format(:password, ~r/[A-Z]/, message: "at least one upper case character")
-    # |> validate_format(:password, ~r/[!?@#$%^&*_0-9]/, message: "at least one digit or punctuation character")
     |> maybe_hash_password(opts)
   end
 
@@ -96,10 +114,7 @@ defmodule Mangalixir.Accounts.User do
 
     if hash_password? && password && changeset.valid? do
       changeset
-      # If using Bcrypt, then further validate it is at most 72 bytes long
       |> validate_length(:password, max: 72, count: :bytes)
-      # Hashing could be done with `Ecto.Changeset.prepare_changes/2`, but that
-      # would keep the database transaction open longer and hurt performance.
       |> put_change(:hashed_password, Bcrypt.hash_pwd_salt(password))
       |> delete_change(:password)
     else
@@ -109,6 +124,12 @@ defmodule Mangalixir.Accounts.User do
 
   @doc """
   Confirms the account by setting `confirmed_at`.
+
+  ## Examples
+
+      iex> confirm_changeset(%User{}).changes
+      %{confirmed_at: ~U[2026-01-01 00:00:00Z]}
+
   """
   def confirm_changeset(user) do
     now = DateTime.utc_now(:second)
@@ -120,6 +141,15 @@ defmodule Mangalixir.Accounts.User do
 
   If there is no user or the user doesn't have a password, we call
   `Bcrypt.no_user_verify/0` to avoid timing attacks.
+
+  ## Examples
+
+      iex> valid_password?(user, "correct password")
+      true
+
+      iex> valid_password?(nil, "any password")
+      false
+
   """
   def valid_password?(%Mangalixir.Accounts.User{hashed_password: hashed_password}, password)
       when is_binary(hashed_password) and byte_size(password) > 0 do

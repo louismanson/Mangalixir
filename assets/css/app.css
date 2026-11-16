@@ -1,29 +1,25 @@
-/* See the Tailwind configuration guide for advanced usage
-   https://tailwindcss.com/docs/configuration */
-
+/*
+ * The styles of the app: Tailwind, the design tokens and the component classes.
+ *
+ * The light theme keeps neutral surfaces so the covers bring the colour, with
+ * one rose-red accent for what you can press. The dark theme is Dracula, as its
+ * VS Code theme defines it, and follows the .dark class on <html> so the user's
+ * choice can override the system preference.
+ */
 @import "tailwindcss" source(none);
 @source "../css";
 @source "../js";
 @source "../../lib/mangalixir_web";
 
-/* A Tailwind plugin that makes "hero-#{ICON}" classes available.
-   The heroicons installation itself is managed by your mix.exs */
 @plugin "../vendor/heroicons";
 
-/* Add variants based on LiveView classes */
 @custom-variant phx-click-loading (.phx-click-loading&, .phx-click-loading &);
 @custom-variant phx-submit-loading (.phx-submit-loading&, .phx-submit-loading &);
 @custom-variant phx-change-loading (.phx-change-loading&, .phx-change-loading &);
 
-/* Dark mode follows the .dark class set on <html>, not the media query, so the
-   user's choice can override the system preference. */
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Make LiveView wrapper divs transparent for layout */
 [data-phx-session], [data-phx-teleported-src] { display: contents }
-
-/* Neutral surfaces so the covers bring the colour, one rose-red accent for what
-   you can press. */
 
 @font-face {
   font-family: "Geist";
@@ -59,7 +55,6 @@
   --color-brand: #ff2a85;
   --color-brand-hover: color-mix(in oklab, var(--color-brand) 85%, var(--color-black));
 
-  /* Dracula, as the official VS Code theme defines it. */
   --color-dracula-bg: #282a36;
   --color-dracula-bg-dark: #21222c;
   --color-dracula-bg-darker: #191a21;
@@ -84,9 +79,6 @@
   color-scheme: light;
 }
 
-/* Areas follow VS Code: editor for the page, title and side bars for the panels,
-   dropdown for fields, selection for what is active. Comment alone is only 3:1
-   on the page, so the muted text mixes it with the foreground. */
 .dark {
   color-scheme: dark;
 
@@ -111,7 +103,6 @@
   --color-on-kind-series: var(--color-dracula-bg);
 }
 
-/* The logo pink is unreadable with this theme's dark button text. */
 .dark .admin-theme {
   --color-accent: var(--color-dracula-pink);
   --color-accent-hover: color-mix(in oklab, var(--color-dracula-pink) 85%, var(--color-dracula-fg));
@@ -123,12 +114,10 @@ html {
   -webkit-tap-highlight-color: transparent;
 }
 
-/* The page stays put behind the open admin drawer. */
 html:has(#admin-menu[open]) {
   overflow: hidden;
 }
 
-/* The page waits behind the adult content alert, see Layouts.adult_alert/1. */
 html:has(#adult-alert[open]) {
   overflow: hidden;
 }
@@ -161,9 +150,7 @@ body {
 .tnum { font-variant-numeric: tabular-nums; }
 
 @layer components {
-  /* App shell */
 
-  /* Admin actions use the logo's pink. */
   .admin-theme {
     --color-accent: var(--color-brand);
     --color-accent-hover: var(--color-brand-hover);
@@ -206,7 +193,6 @@ body {
 
   .nav-item[aria-current="page"] .nav-icon { color: var(--color-accent-soft); }
 
-  /* Material icon button: a 48px round target with a state layer on hover. */
   .icon-btn {
     display: inline-flex;
     align-items: center;
@@ -224,7 +210,6 @@ body {
   .icon-btn:active { background: --alpha(var(--color-fg) / 12%); }
   .icon-btn:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
 
-  /* Material modal navigation drawer, opened by a <details> toggle. */
   .drawer-scrim {
     position: fixed;
     inset: 0;
@@ -332,7 +317,6 @@ body {
     color: var(--color-fg);
   }
 
-  /* Below lg the links are one row that scrolls edge to edge */
   .navbar-scroll {
     width: calc(100% + 2 * var(--gutter));
     margin-inline: calc(-1 * var(--gutter));
@@ -382,8 +366,6 @@ body {
     padding-inline: var(--gutter);
   }
 
-  /* Buttons */
-
   .btn {
     display: inline-flex;
     align-items: center;
@@ -419,8 +401,6 @@ body {
   .btn-icon { width: 2.75rem; padding-inline: 0; }
   .btn-sm.btn-icon { width: 2.25rem; }
 
-  /* Chips and badges */
-
   .chip {
     display: inline-flex;
     align-items: center;
@@ -437,7 +417,6 @@ body {
 
   a.chip:hover { background: var(--color-surface-3); }
 
-  /* Series status: a tinted chip with a dot in the status color. */
   .chip-ongoing { --chip-status: var(--color-status-ongoing); }
   .chip-finished { --chip-status: var(--color-status-finished); }
 
@@ -470,8 +449,6 @@ body {
   .badge-series { background: var(--color-kind-series); color: var(--color-on-kind-series); }
   .badge-doujinshi { background: var(--color-accent); color: var(--color-on-accent); }
 
-  /* Segmented control */
-
   .segmented {
     display: inline-flex;
     gap: 0.25rem;
@@ -495,8 +472,6 @@ body {
 
   .segmented > a:hover { color: var(--color-fg); }
   .segmented > [aria-current="page"] { background: var(--color-surface-3); color: var(--color-fg); }
-
-  /* Form fields */
 
   .field-label {
     display: block;
@@ -535,7 +510,6 @@ body {
   textarea.field-input { min-height: 7rem; }
   select.field-input[multiple] { min-height: 8rem; }
 
-  /* Single selects draw their own chevron, inset like the text. */
   select.field-input:not([multiple]) {
     appearance: none;
     padding-right: 2.75rem;
@@ -616,8 +590,6 @@ body {
     color: var(--color-accent-soft);
   }
 
-  /* Covers and manga cards */
-
   .cover {
     position: relative;
     display: block;
@@ -697,8 +669,6 @@ body {
     background: var(--color-surface);
   }
 
-  /* Manga gallery: spreads, or single pages, in the reading direction set by its dir */
-
   .spreads {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
@@ -730,7 +700,6 @@ body {
 
   .spread-page:hover img { opacity: 0.8; }
 
-  /* On the outer edge of each page of a spread */
   .spread-number {
     position: absolute;
     bottom: 0.375rem;
@@ -740,8 +709,6 @@ body {
   .spread > :first-child:not(:only-child) .spread-number {
     inset-inline: 0.375rem auto;
   }
-
-  /* Reader's page rule: one mark per page, in the reading direction set by its dir */
 
   .page-rule {
     display: flex;
@@ -773,8 +740,6 @@ body {
   .page-rule a:hover::before { background: var(--color-fg); height: 0.625rem; }
 }
 
-/* Motion */
-
 @keyframes rise {
   from { opacity: 0; transform: translateY(12px); }
   to { opacity: 1; transform: none; }
@@ -785,7 +750,6 @@ body {
   to { opacity: 1; transform: none; }
 }
 
-/* Hidden only while scripts run; revealed anyway after 2s if they never do. */
 .js [data-reveal] {
   opacity: 0;
   animation: rise 420ms var(--ease-out-quart) 2s both;
@@ -798,7 +762,6 @@ body {
 
 .reader-image { animation: page-in 300ms var(--ease-out-quart) both; }
 
-/* Pages read left to right come in from the other side */
 .reader-image:dir(ltr) { --page-in-from: 14px; }
 
 @media (prefers-reduced-motion: reduce) {

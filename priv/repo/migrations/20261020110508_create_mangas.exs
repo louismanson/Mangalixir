@@ -17,15 +17,10 @@ defmodule Mangalixir.Repo.Migrations.CreateMangas do
       add :finished, :boolean, null: false, default: false
       add :original_series_id, references(:original_series, on_delete: :restrict)
       add :chapter_number, :decimal, precision: 6, scale: 1
-      # Folder of the pages, relative to the library root.
       add :source_path, :text
-      # Fingerprint of the page files, used to follow a folder that was moved.
       add :content_signature, :string
-      # Where the metadata came from: upload, info_txt, folder, or a provider.
       add :metadata_provider, :string
       add :metadata_provider_id, :string
-      # The search of an external metadata provider: pending, matched,
-      # unmatched or unavailable. Nil when the manga needs none.
       add :metadata_status, :string
       add :metadata_checked_at, :utc_datetime
 

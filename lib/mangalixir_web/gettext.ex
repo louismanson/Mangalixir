@@ -1,25 +1,14 @@
 defmodule MangalixirWeb.Gettext do
   @moduledoc """
-  A module providing Internationalization with a gettext-based API.
+  The Gettext backend of the app, with the translations in `priv/gettext`.
 
-  By using [Gettext](https://hexdocs.pm/gettext), your module compiles translations
-  that you can use in your application. To use this Gettext backend module,
-  call `use Gettext` and pass it as an option:
+  ## Examples
 
       use Gettext, backend: MangalixirWeb.Gettext
 
-      # Simple translation
-      gettext("Here is the string to translate")
+      gettext("Library")
+      ngettext("1 tag", "%{count} tags", count)
 
-      # Plural translation
-      ngettext("Here is the string to translate",
-               "Here are the strings to translate",
-               3)
-
-      # Domain-based translation
-      dgettext("errors", "Here is the error message to translate")
-
-  See the [Gettext Docs](https://hexdocs.pm/gettext) for detailed usage.
   """
   use Gettext.Backend, otp_app: :mangalixir
 end

@@ -1,4 +1,8 @@
 defmodule MangalixirWeb.UserSettingsController do
+  @moduledoc """
+  The account settings: email and password. They need a recent log in.
+  """
+
   use MangalixirWeb, :controller
 
   alias Mangalixir.Accounts
@@ -10,10 +14,27 @@ defmodule MangalixirWeb.UserSettingsController do
   plug :require_sudo_mode
   plug :assign_email_and_password_changesets
 
+  @doc ~S"""
+  The account settings page.
+
+  ## Examples
+
+      GET /users/settings
+
+  """
   def edit(conn, _params) do
     render(conn, :edit)
   end
 
+  @doc ~S"""
+  Sends the link that confirms a new email, or changes the password and
+  logs in again.
+
+  ## Examples
+
+      PUT /users/settings
+
+  """
   def update(conn, %{"action" => "update_email"} = params) do
     %{"user" => user_params} = params
     user = conn.assigns.current_scope.user
@@ -54,6 +75,14 @@ defmodule MangalixirWeb.UserSettingsController do
     end
   end
 
+  @doc ~S"""
+  Changes the email with the link sent to the new address.
+
+  ## Examples
+
+      GET /users/settings/confirm-email/c2lnbmVkLXRva2Vu
+
+  """
   def confirm_email(conn, %{"token" => token}) do
     case Accounts.update_user_email(conn.assigns.current_scope.user, token) do
       {:ok, _user} ->

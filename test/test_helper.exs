@@ -1,4 +1,3 @@
-# The PDF tests need the poppler tools, which the app calls to read PDFs.
 exclude =
   case Mangalixir.Library.Pdf.available?() do
     true -> []

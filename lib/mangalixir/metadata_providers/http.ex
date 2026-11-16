@@ -10,11 +10,31 @@ defmodule Mangalixir.MetadataProviders.HTTP do
   """
 
   @version Mix.Project.config()[:version]
-  # Pages a site serves instead of its content when it wants a browser.
   @challenge_markers ["<title>Just a moment", "cf-browser-verification", "challenge-platform"]
 
+  @doc """
+  The body of a GET request. Takes `Req` options.
+
+  ## Examples
+
+      iex> get("https://api.mangadex.org/manga", params: [title: "One Piece"])
+      {:ok, %{"data" => [...]}}
+
+      iex> get("https://blocked.example.com")
+      {:error, :unavailable}
+
+  """
   def get(url, opts \\ []), do: request([method: :get, url: url] ++ opts)
 
+  @doc """
+  The body of a POST request. Takes `Req` options.
+
+  ## Examples
+
+      iex> post("https://graphql.anilist.co", json: %{query: query})
+      {:ok, %{"data" => %{...}}}
+
+  """
   def post(url, opts \\ []), do: request([method: :post, url: url] ++ opts)
 
   defp request(opts) do

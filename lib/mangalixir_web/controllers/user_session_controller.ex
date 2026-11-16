@@ -1,9 +1,21 @@
 defmodule MangalixirWeb.UserSessionController do
+  @moduledoc """
+  Logging in, with a magic link or a password, and out.
+  """
+
   use MangalixirWeb, :controller
 
   alias Mangalixir.Accounts
   alias MangalixirWeb.UserAuth
 
+  @doc ~S"""
+  The log in page.
+
+  ## Examples
+
+      GET /users/log-in
+
+  """
   def new(conn, _params) do
     email = get_in(conn.assigns, [:current_scope, Access.key(:user), Access.key(:email)])
     form = Phoenix.Component.to_form(%{"email" => email}, as: "user")
@@ -11,7 +23,16 @@ defmodule MangalixirWeb.UserSessionController do
     render(conn, :new, form: form)
   end
 
-  # magic link login
+  @doc ~S"""
+  Logs in with a magic link token, or with email and password. With an
+  email alone, it sends a magic link, and says the same whether the email is
+  registered or not, so the form doesn't reveal accounts.
+
+  ## Examples
+
+      POST /users/log-in
+
+  """
   def create(conn, %{"user" => %{"token" => token} = user_params} = params) do
     info =
       case params do
@@ -32,7 +53,6 @@ defmodule MangalixirWeb.UserSessionController do
     end
   end
 
-  # email + password login
   def create(conn, %{"user" => %{"email" => email, "password" => password} = user_params}) do
     if user = Accounts.get_user_by_email_and_password(email, password) do
       conn
@@ -41,14 +61,12 @@ defmodule MangalixirWeb.UserSessionController do
     else
       form = Phoenix.Component.to_form(user_params, as: "user")
 
-      # In order to prevent user enumeration attacks, don't disclose whether the email is registered.
       conn
       |> put_flash(:error, gettext("Invalid email or password"))
       |> render(:new, form: form)
     end
   end
 
-  # magic link request
   def create(conn, %{"user" => %{"email" => email}}) do
     if user = Accounts.get_user_by_email(email) do
       Accounts.deliver_login_instructions(
@@ -67,6 +85,14 @@ defmodule MangalixirWeb.UserSessionController do
     |> redirect(to: ~p"/users/log-in")
   end
 
+  @doc ~S"""
+  The page that confirms a magic link before logging in with it.
+
+  ## Examples
+
+      GET /users/log-in/c2lnbmVkLXRva2Vu
+
+  """
   def confirm(conn, %{"token" => token}) do
     if user = Accounts.get_user_by_magic_link_token(token) do
       form = Phoenix.Component.to_form(%{"token" => token}, as: "user")
@@ -82,6 +108,14 @@ defmodule MangalixirWeb.UserSessionController do
     end
   end
 
+  @doc ~S"""
+  Logs out.
+
+  ## Examples
+
+      DELETE /users/log-out
+
+  """
   def delete(conn, _params) do
     conn
     |> put_flash(:info, gettext("Logged out successfully."))

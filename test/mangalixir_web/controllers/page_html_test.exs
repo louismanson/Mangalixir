@@ -73,7 +73,7 @@ defmodule MangalixirWeb.PageHTMLTest do
         })
 
       assert text =~ "Chapter 5"
-      assert text =~ "original folder in the library, Naruto/Chapter 5"
+      assert text =~ "Its folder Naruto/Chapter 5 is deleted from disk"
       assert text =~ "move it out of the library"
     end
 
@@ -81,7 +81,7 @@ defmodule MangalixirWeb.PageHTMLTest do
       text =
         PageHTML.delete_manga_confirmation(%Manga{id: 7, title: "x", source_path: "Naruto/5.cbz"})
 
-      assert text =~ "original archive in the library, Naruto/5.cbz"
+      assert text =~ "Its archive Naruto/5.cbz is deleted from disk"
     end
   end
 

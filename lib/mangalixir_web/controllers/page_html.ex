@@ -1,8 +1,8 @@
 defmodule MangalixirWeb.PageHTML do
   @moduledoc """
-  This module contains pages rendered by PageController.
-
-  See the `page_html` directory for all templates available.
+  The pages of `MangalixirWeb.PageController` and the helpers their
+  templates use. The continue reading section of the home page is filled in
+  by the browser from what the device has been reading.
   """
   use MangalixirWeb, :html
 
@@ -16,6 +16,13 @@ defmodule MangalixirWeb.PageHTML do
 
   @doc """
   One row of a manga's details: a label and its linked values.
+
+  ## Examples
+
+      <.info_row id="manga-artists" label={gettext("Artists")}>
+        <.link navigate={~p"/artists/oda_eiichiro"}>Oda Eiichiro</.link>
+      </.info_row>
+
   """
   attr :label, :string, required: true
   attr :id, :string, default: nil
@@ -26,6 +33,15 @@ defmodule MangalixirWeb.PageHTML do
   @doc """
   True for a manga whose pages live in a folder of the library scan, which
   the admin changes on disk instead of uploading.
+
+  ## Examples
+
+      iex> scanned_manga?(%Manga{id: 12, source_path: "Naruto/Chapter 5"})
+      true
+
+      iex> scanned_manga?(nil)
+      false
+
   """
   def scanned_manga?(%Manga{} = manga), do: Manga.scanned?(manga)
 
@@ -34,6 +50,15 @@ defmodule MangalixirWeb.PageHTML do
   @doc """
   True for a saved manga that isn't an official chapter: chapters take the
   metadata of their series.
+
+  ## Examples
+
+      iex> identifiable_manga?(%Manga{id: 12})
+      true
+
+      iex> identifiable_manga?(%Manga{id: 12, original_series_id: 3})
+      false
+
   """
   def identifiable_manga?(%Manga{id: id, original_series_id: nil}) when not is_nil(id), do: true
   def identifiable_manga?(_manga), do: false
@@ -41,6 +66,11 @@ defmodule MangalixirWeb.PageHTML do
   @doc """
   The previous and next links of a page of mangas, which keep the rest of the
   query, such as the search.
+
+  ## Examples
+
+      <.pagination id="mangas-pagination" conn={@conn} pagination={@pagination} />
+
   """
   attr :id, :string, required: true
   attr :conn, Plug.Conn, required: true
@@ -60,6 +90,14 @@ defmodule MangalixirWeb.PageHTML do
 
   @doc """
   An empty state: an icon, what is missing and what to do next.
+
+  ## Examples
+
+      <.empty_state id="empty-mangas" title={gettext("No mangas yet")}>
+        {gettext("Upload one from the admin.")}
+        <:action><.link navigate={~p"/admin/mangas/new"}>{gettext("Upload")}</.link></:action>
+      </.empty_state>
+
   """
   attr :id, :string, required: true
   attr :title, :string, required: true
@@ -69,8 +107,13 @@ defmodule MangalixirWeb.PageHTML do
 
   def empty_state(assigns)
 
-  @doc """
+  @doc ~S"""
   A manga cover card: cover with its badges, title and byline.
+
+  ## Examples
+
+      <.manga_card id={"manga-#{manga.id}"} manga={manga} />
+
   """
   attr :manga, :map, required: true
   attr :id, :string, required: true
@@ -79,8 +122,13 @@ defmodule MangalixirWeb.PageHTML do
 
   def manga_card(assigns)
 
-  @doc """
+  @doc ~S"""
   An original series cover card linking to its chapters.
+
+  ## Examples
+
+      <.original_series_card id={"original-series-#{series.id}"} original_series={series} />
+
   """
   attr :original_series, :map, required: true
   attr :id, :string, required: true
@@ -91,6 +139,11 @@ defmodule MangalixirWeb.PageHTML do
   @doc """
   A manga or chapter label on one line. When it ends with the chapter number,
   only the name is cut short, so "Naruto 5" reads "Nar… 5" in narrow spaces.
+
+  ## Examples
+
+      <.chapter_title id="chapter-title" manga={manga} class="text-sm" />
+
   """
   attr :manga, :map, required: true
   attr :id, :string, default: nil
@@ -109,6 +162,15 @@ defmodule MangalixirWeb.PageHTML do
 
   A series counts as recent as its newest chapter. Without series the mangas
   keep their order, so chapter lists stay sorted by number.
+
+  ## Examples
+
+      iex> library_items([manga], [])
+      [{:manga, manga}]
+
+      iex> library_items([older_manga], [series_with_new_chapter])
+      [{:original_series, series_with_new_chapter}, {:manga, older_manga}]
+
   """
   def library_items(mangas, []), do: Enum.map(mangas, &{:manga, &1})
 
@@ -125,6 +187,18 @@ defmodule MangalixirWeb.PageHTML do
   defp library_item_date({:original_series, original_series}),
     do: DateTime.from_naive!(original_series.latest_chapter_at, "Etc/UTC")
 
+  @doc """
+  The first two letters of a language, in capitals.
+
+  ## Examples
+
+      iex> language_code("japanese")
+      "JA"
+
+      iex> language_code(nil)
+      ""
+
+  """
   def language_code(language) when is_binary(language) do
     language
     |> String.trim()
@@ -136,6 +210,11 @@ defmodule MangalixirWeb.PageHTML do
 
   @doc """
   The flag shown next to a manga's language, if the language is known.
+
+  ## Examples
+
+      <.language_flag id="manga-language-flag" language={@manga.language} />
+
   """
   attr :language, :string, default: nil
   attr :id, :string, default: nil
@@ -143,10 +222,6 @@ defmodule MangalixirWeb.PageHTML do
 
   def language_flag(assigns)
 
-  # Language names, in English, Spanish or native script, and ISO codes mapped
-  # to the country whose flag best stands for them. Languages spoken across the
-  # Americas use an American flag; the European variants keep their own. Keys
-  # are normalized by `normalize_language/1`.
   @language_countries %{
     "english" => "US",
     "ingles" => "US",
@@ -235,6 +310,24 @@ defmodule MangalixirWeb.PageHTML do
     "ar" => "SA"
   }
 
+  @doc """
+  The flag emoji of the country that best stands for a language, written in
+  English, Spanish, its own script or as an ISO code. Case, accents and
+  spaces don't count. Languages spoken across the Americas use an American
+  flag; the European variants keep their own.
+
+  ## Examples
+
+      iex> language_flag_emoji("Español")
+      "🇲🇽"
+
+      iex> language_flag_emoji("castellano")
+      "🇪🇸"
+
+      iex> language_flag_emoji("klingon")
+      nil
+
+  """
   def language_flag_emoji(language) when is_binary(language) do
     @language_countries
     |> Map.get(normalize_language(language))
@@ -243,9 +336,6 @@ defmodule MangalixirWeb.PageHTML do
 
   def language_flag_emoji(_language), do: nil
 
-  # Lowercases, drops accents and collapses spaces, so "Español", "español"
-  # and " espanol " match the same key. NFC afterwards puts Hangul back
-  # together after the NFD split.
   defp normalize_language(language) do
     language
     |> String.trim()
@@ -258,7 +348,6 @@ defmodule MangalixirWeb.PageHTML do
     |> :unicode.characters_to_nfc_binary()
   end
 
-  # A flag emoji is the country code spelled with regional indicator symbols.
   defp country_flag_emoji(nil), do: nil
 
   defp country_flag_emoji(country_code) do
@@ -268,12 +357,37 @@ defmodule MangalixirWeb.PageHTML do
     |> List.to_string()
   end
 
+  @doc """
+  A list of values as one readable text, or "N/A" when it is empty.
+
+  ## Examples
+
+      iex> manga_collection_text(["oda_eiichiro", "boichi"])
+      "Oda Eiichiro, Boichi"
+
+      iex> manga_collection_text([])
+      "N/A"
+
+  """
   def manga_collection_text(value) when is_list(value) and value != [] do
     Enum.map_join(value, ", ", &manga_text/1)
   end
 
   def manga_collection_text(_value), do: gettext("N/A")
 
+  @doc """
+  A stored value as readable text: spaces for underscores and each word
+  capitalized, or "N/A" when it is blank.
+
+  ## Examples
+
+      iex> manga_text("rent_a_girlfriend")
+      "Rent A Girlfriend"
+
+      iex> manga_text(nil)
+      "N/A"
+
+  """
   def manga_text(value) when is_binary(value) and value != "" do
     case String.trim(value) do
       "" ->
@@ -289,6 +403,19 @@ defmodule MangalixirWeb.PageHTML do
 
   def manga_text(_value), do: gettext("N/A")
 
+  @doc """
+  The kind badge of a manga card: the chapter of an official chapter, else
+  its type, else nil.
+
+  ## Examples
+
+      iex> manga_kind_label_text(%Manga{original_series_id: 3, chapter_number: Decimal.new("5")})
+      "Chapter 5"
+
+      iex> manga_kind_label_text(%Manga{type: "doujinshi"})
+      "Doujinshi"
+
+  """
   def manga_kind_label_text(manga) do
     cond do
       original_chapter?(manga) -> chapter_badge_label(manga)
@@ -305,6 +432,15 @@ defmodule MangalixirWeb.PageHTML do
   the other side of the first spread; every spread after it pairs an even page
   with the following odd page. The template lays them out in the reading
   direction.
+
+  ## Examples
+
+      iex> manga_spreads([{"a.jpg", 1}, {"b.jpg", 2}, {"c.jpg", 3}], "double")
+      [[:blank, {"a.jpg", 1}], [{"b.jpg", 2}, {"c.jpg", 3}]]
+
+      iex> manga_spreads([{"a.jpg", 1}, {"b.jpg", 2}], "single")
+      [[{"a.jpg", 1}], [{"b.jpg", 2}]]
+
   """
   def manga_spreads(gallery_files, "single"), do: Enum.map(gallery_files, &[&1])
 
@@ -321,6 +457,12 @@ defmodule MangalixirWeb.PageHTML do
   @doc """
   How the manga gallery lays out its pages, for the reader's page mode and
   direction, and how many pages a section holds.
+
+  ## Examples
+
+      iex> manga_gallery_layout_label("double", "rtl", 40)
+      "Shown as spreads, right to left · up to 40 per section"
+
   """
   def manga_gallery_layout_label("double", "rtl", count),
     do: gettext("Shown as spreads, right to left · up to %{count} per section", count: count)
@@ -343,6 +485,15 @@ defmodule MangalixirWeb.PageHTML do
   @doc """
   The reader's position: the page, or the two pages of a spread, out of the
   manga's page count.
+
+  ## Examples
+
+      iex> reader_pages_label([3], 20)
+      "Page 3 of 20"
+
+      iex> reader_pages_label([2, 3], 20)
+      "Pages 2–3 of 20"
+
   """
   def reader_pages_label([page], count),
     do: gettext("Page %{page} of %{count}", page: page, count: count)
@@ -352,13 +503,29 @@ defmodule MangalixirWeb.PageHTML do
 
   @doc """
   The arrow icon that points to the `:next` or `:previous` page in the
-  reading direction, `"rtl"` or `"ltr"`.
+  reading direction, `"rtl"` or `"ltr"`. The icon names are written in full
+  so Tailwind finds them.
+
+  ## Examples
+
+      iex> reader_arrow(:next, "rtl")
+      "hero-arrow-left"
+
+      iex> reader_arrow(:next, "ltr")
+      "hero-arrow-right"
+
   """
   def reader_arrow(step, direction), do: step |> reader_side(direction) |> arrow_icon()
 
   @doc """
   The arrow key that turns to the `:next` or `:previous` page in the reading
   direction, for `aria-keyshortcuts`. The reader's script follows it too.
+
+  ## Examples
+
+      iex> reader_key(:previous, "rtl")
+      "ArrowRight"
+
   """
   def reader_key(step, direction), do: step |> reader_side(direction) |> arrow_key()
 
@@ -367,7 +534,6 @@ defmodule MangalixirWeb.PageHTML do
   defp reader_side(:previous, "rtl"), do: :right
   defp reader_side(:previous, "ltr"), do: :left
 
-  # Spelled out in full so Tailwind finds the icon classes.
   defp arrow_icon(:left), do: "hero-arrow-left"
   defp arrow_icon(:right), do: "hero-arrow-right"
 
@@ -377,6 +543,12 @@ defmodule MangalixirWeb.PageHTML do
   @doc """
   Groups metadata values under the first letter of their label, like the
   index at the back of a book. Anything that is not a letter goes under "#".
+
+  ## Examples
+
+      iex> index_letters([%MangaField{name: "comedy"}, %MangaField{name: "4koma"}], "tag")
+      [{"C", [%MangaField{name: "comedy"}]}, {"#", [%MangaField{name: "4koma"}]}]
+
   """
   def index_letters(fields, kind) do
     fields
@@ -394,6 +566,12 @@ defmodule MangalixirWeb.PageHTML do
   @doc """
   JSON map of original series id to the artist options credited on its chapters,
   used to fill the artists select when an original series is chosen.
+
+  ## Examples
+
+      iex> original_series_artists_json([%OriginalSeries{id: 3, author: "Oda Eiichiro"}])
+      ~s({"3":[{"label":"Oda Eiichiro","value":"oda_eiichiro"}]})
+
   """
   def original_series_artists_json(original_series) do
     original_series
@@ -407,12 +585,30 @@ defmodule MangalixirWeb.PageHTML do
     |> Enum.map(&%{value: &1, label: manga_field_option_label("artist", &1)})
   end
 
+  @doc """
+  The `{label, value}` options of a select for the catalog values of `kind`.
+
+  ## Examples
+
+      iex> manga_field_options(%{"tag" => [%MangaField{name: "female:glasses"}]}, "tag")
+      [{"Glasses", "female:glasses"}]
+
+  """
   def manga_field_options(manga_fields, kind) do
     manga_fields
     |> Map.get(kind, [])
     |> Enum.map(&{manga_field_option_label(kind, &1.name), &1.name})
   end
 
+  @doc """
+  The `{title, id}` options of the original series select.
+
+  ## Examples
+
+      iex> original_series_options([%OriginalSeries{id: 3, display_title: "Naruto"}])
+      [{"Naruto", 3}]
+
+  """
   def original_series_options(original_series) do
     Enum.map(original_series, &{original_series_title(&1), &1.id})
   end
@@ -420,6 +616,12 @@ defmodule MangalixirWeb.PageHTML do
   @doc """
   Options for the parodied "Series" select: original series, names already used
   by other mangas, and the values currently selected in the form.
+
+  ## Examples
+
+      iex> series_options([%OriginalSeries{name: "naruto", display_title: "Naruto"}], ["bleach"], [])
+      [{"Bleach", "bleach"}, {"Naruto", "naruto"}]
+
   """
   def series_options(original_series, series_names, selected) do
     original_series_options = Enum.map(original_series, &{original_series_title(&1), &1.name})
@@ -434,6 +636,18 @@ defmodule MangalixirWeb.PageHTML do
     Enum.sort_by(original_series_options ++ extra_options, &String.downcase(elem(&1, 0)))
   end
 
+  @doc """
+  The title of an original series: its display title, or else its name.
+
+  ## Examples
+
+      iex> original_series_title(%OriginalSeries{name: "one_piece", display_title: "ONE PIECE"})
+      "ONE PIECE"
+
+      iex> original_series_title(%OriginalSeries{name: "one_piece"})
+      "One Piece"
+
+  """
   def original_series_title(%{display_title: display_title})
       when is_binary(display_title) and display_title != "" do
     display_title
@@ -442,6 +656,19 @@ defmodule MangalixirWeb.PageHTML do
   def original_series_title(%{name: name}), do: manga_text(name)
   def original_series_title(_), do: ""
 
+  @doc """
+  The cover of an original series, or else the first page of its first
+  chapter with pages.
+
+  ## Examples
+
+      iex> original_series_cover(%OriginalSeries{cover: "/uploads/series/naruto.jpg"})
+      "/uploads/series/naruto.jpg"
+
+      iex> original_series_cover(%OriginalSeries{chapters: [%Manga{files: ["/uploads/mangas/12/001.jpg"]}]})
+      "/uploads/mangas/12/001.jpg"
+
+  """
   def original_series_cover(%{cover: cover}) when is_binary(cover) and cover != "", do: cover
 
   def original_series_cover(%{chapters: chapters}) when is_list(chapters) do
@@ -455,23 +682,86 @@ defmodule MangalixirWeb.PageHTML do
 
   def original_series_cover(_), do: nil
 
+  @doc """
+  The label of a publishing status.
+
+  ## Examples
+
+      iex> original_series_status_label("finished")
+      "Finished"
+
+      iex> original_series_status_label("ongoing")
+      "Ongoing"
+
+  """
   def original_series_status_label("finished"), do: gettext("Finished")
   def original_series_status_label(_), do: gettext("Ongoing")
 
+  @doc """
+  The chip class of a publishing status.
+
+  ## Examples
+
+      iex> original_series_status_class("finished")
+      "chip-finished"
+
+  """
   def original_series_status_class("finished"), do: "chip-finished"
   def original_series_status_class(_), do: "chip-ongoing"
 
+  @doc """
+  The text color class of a publishing status.
+
+  ## Examples
+
+      iex> original_series_status_text_class("ongoing")
+      "text-status-ongoing"
+
+  """
   def original_series_status_text_class("finished"), do: "text-status-finished"
   def original_series_status_text_class(_), do: "text-status-ongoing"
 
+  @doc """
+  The publishing status of a manga.
+
+  ## Examples
+
+      iex> manga_status(%Manga{finished: true})
+      "finished"
+
+      iex> manga_status(%Manga{finished: false})
+      "ongoing"
+
+  """
   def manga_status(%{finished: true}), do: "finished"
   def manga_status(_), do: "ongoing"
 
+  @doc """
+  True for an official chapter of an original series.
+
+  ## Examples
+
+      iex> original_chapter?(%Manga{original_series_id: 3})
+      true
+
+  """
   def original_chapter?(manga), do: Manga.original_chapter?(manga)
 
   @doc """
   The color of the kind badge on a manga card: the series color for an
   official chapter, the accent for a doujinshi, the plain badge for anything else.
+
+  ## Examples
+
+      iex> manga_kind_badge_class(%Manga{original_series_id: 3})
+      "badge-series"
+
+      iex> manga_kind_badge_class(%Manga{type: "Doujinshi"})
+      "badge-doujinshi"
+
+      iex> manga_kind_badge_class(%Manga{type: "manga"})
+      nil
+
   """
   def manga_kind_badge_class(manga),
     do: manga |> original_chapter?() |> kind_badge_class(manga.type)
@@ -488,6 +778,15 @@ defmodule MangalixirWeb.PageHTML do
 
   @doc """
   The icon shown before the kind on a manga card badge, a heart for a doujinshi.
+
+  ## Examples
+
+      iex> manga_kind_badge_icon(%Manga{type: "doujinshi"})
+      "hero-heart-micro"
+
+      iex> manga_kind_badge_icon(%Manga{type: "manga"})
+      nil
+
   """
   def manga_kind_badge_icon(manga) do
     case manga_kind_badge_class(manga) do
@@ -496,8 +795,29 @@ defmodule MangalixirWeb.PageHTML do
     end
   end
 
+  @doc """
+  True for a manga that names the series it parodies.
+
+  ## Examples
+
+      iex> parody?(%Manga{series: ["naruto"]})
+      true
+
+  """
   def parody?(manga), do: Manga.parody?(manga)
 
+  @doc """
+  The chapter badge of an official chapter.
+
+  ## Examples
+
+      iex> chapter_badge_label(%Manga{chapter_number: Decimal.new("5.0")})
+      "Chapter 5"
+
+      iex> chapter_badge_label(%Manga{})
+      "Chapter"
+
+  """
   def chapter_badge_label(%{chapter_number: chapter_number}) when not is_nil(chapter_number) do
     gettext("Chapter %{num}", num: chapter_number_text(chapter_number))
   end
@@ -505,7 +825,16 @@ defmodule MangalixirWeb.PageHTML do
   def chapter_badge_label(_), do: gettext("Chapter")
 
   @doc """
-  A chapter number without trailing zeros: 1.0 reads "1", 10.5 stays "10.5".
+  A chapter number without trailing zeros.
+
+  ## Examples
+
+      iex> chapter_number_text(Decimal.new("1.0"))
+      "1"
+
+      iex> chapter_number_text(Decimal.new("10.5"))
+      "10.5"
+
   """
   def chapter_number_text(%Decimal{} = number) do
     number
@@ -513,6 +842,23 @@ defmodule MangalixirWeb.PageHTML do
     |> Decimal.to_string(:normal)
   end
 
+  @doc """
+  The label of a manga or chapter. A chapter titled "Chapter 5", or not at
+  all, reads "Chapter 5"; one whose title already ends with its number, such
+  as "Naruto 5", reads as is; any other title follows the chapter number.
+
+  ## Examples
+
+      iex> chapter_label(%Manga{chapter_number: Decimal.new("5"), title: "Naruto 5"})
+      "Naruto 5"
+
+      iex> chapter_label(%Manga{chapter_number: Decimal.new("5"), title: "The test"})
+      "Chapter 5 - The Test"
+
+      iex> chapter_label(%Manga{title: "one_shot"})
+      "One Shot"
+
+  """
   def chapter_label(%{chapter_number: chapter_number, title: title})
       when not is_nil(chapter_number) do
     title
@@ -526,7 +872,16 @@ defmodule MangalixirWeb.PageHTML do
   @doc """
   Splits `chapter_label/1` into the name and the trailing chapter number, so
   the name can be truncated while the number stays visible. Custom chapter
-  titles and standalone mangas have no trailing number: `{label, nil}`.
+  titles and standalone mangas have no trailing number.
+
+  ## Examples
+
+      iex> chapter_label_parts(%Manga{chapter_number: Decimal.new("5"), title: "Naruto 5"})
+      {"Naruto", "5"}
+
+      iex> chapter_label_parts(%Manga{title: "One Shot"})
+      {"One Shot", nil}
+
   """
   def chapter_label_parts(%{chapter_number: chapter_number, title: title} = manga)
       when not is_nil(chapter_number) do
@@ -563,7 +918,6 @@ defmodule MangalixirWeb.PageHTML do
     end
   end
 
-  # Imports may have stored the number in either form ("1.0" or "1")
   defp chapter_number_texts(chapter_number),
     do: Enum.uniq([to_string(chapter_number), chapter_number_text(chapter_number)])
 
@@ -573,8 +927,6 @@ defmodule MangalixirWeb.PageHTML do
     |> Enum.member?(title)
   end
 
-  # A title that already ends with its chapter number, such as the default
-  # "Naruto 5", reads fine on its own.
   defp numbered_chapter_title?(title, number_texts) do
     trimmed_title = String.trim(title)
     Enum.any?(number_texts, &String.ends_with?(trimmed_title, " #{&1}"))
@@ -589,12 +941,45 @@ defmodule MangalixirWeb.PageHTML do
     do:
       "#{gettext("Chapter %{number}", number: chapter_number_text(chapter_number))} - #{manga_text(title)}"
 
+  @doc """
+  The label of a catalog value in a select.
+
+  ## Examples
+
+      iex> manga_field_option_label("tag", "female:big_glasses")
+      "Big Glasses"
+
+      iex> manga_field_option_label("artist", "oda_eiichiro")
+      "Oda Eiichiro"
+
+  """
   def manga_field_option_label("tag", name), do: tag_label(name)
   def manga_field_option_label(_kind, name), do: manga_text(name)
 
+  @doc """
+  The label of a catalog value in a list.
+
+  ## Examples
+
+      iex> manga_field_value_label("tag", "female:big_glasses")
+      "Big Glasses"
+
+  """
   def manga_field_value_label("tag", name), do: tag_label(name)
   def manga_field_value_label(_kind, name), do: manga_text(name)
 
+  @doc """
+  The label of a tag, without its namespace.
+
+  ## Examples
+
+      iex> tag_label("female:big_glasses")
+      "Big Glasses"
+
+      iex> tag_label("comedy")
+      "Comedy"
+
+  """
   def tag_label(name) when is_binary(name) do
     name
     |> String.split(":", parts: 2)
@@ -604,28 +989,97 @@ defmodule MangalixirWeb.PageHTML do
 
   def tag_label(name), do: name
 
+  @doc """
+  The gender namespace of a tag, or nil.
+
+  ## Examples
+
+      iex> tag_gender("female:glasses")
+      "female"
+
+      iex> tag_gender("comedy")
+      nil
+
+  """
   def tag_gender("female:" <> _name), do: "female"
   def tag_gender("male:" <> _name), do: "male"
   def tag_gender(_name), do: nil
 
+  @doc """
+  The symbol of a tag gender, or nil.
+
+  ## Examples
+
+      iex> tag_gender_icon("female")
+      "♀"
+
+  """
   def tag_gender_icon("female"), do: "♀"
   def tag_gender_icon("male"), do: "♂"
   def tag_gender_icon(_gender), do: nil
 
+  @doc """
+  The label of a tag gender.
+
+  ## Examples
+
+      iex> tag_gender_label("male")
+      "Male"
+
+      iex> tag_gender_label(nil)
+      "General"
+
+  """
   def tag_gender_label("female"), do: gettext("Female")
   def tag_gender_label("male"), do: gettext("Male")
   def tag_gender_label(_gender), do: gettext("General")
 
+  @doc """
+  The classes of a tag gender symbol.
+
+  ## Examples
+
+      iex> tag_gender_symbol_class("female")
+      "align-baseline font-black text-current"
+
+  """
   def tag_gender_symbol_class(_gender), do: "align-baseline font-black text-current"
 
+  @doc """
+  The page of a tag.
+
+  ## Examples
+
+      iex> tag_path("female:big glasses")
+      "/tags/female%3Abig%20glasses"
+
+  """
   def tag_path(name) when is_binary(name) do
     manga_field_value_path("tag", name)
   end
 
+  @doc """
+  The page of a parodied series.
+
+  ## Examples
+
+      iex> series_path("naruto")
+      "/series/naruto"
+
+  """
   def series_path(name) when is_binary(name) do
     manga_field_value_path("series", name)
   end
 
+  @doc """
+  The page that lists the values of a kind.
+
+  ## Examples
+
+      iex> manga_field_index_path("original_series")
+      "/original-series"
+
+  """
   def manga_field_index_path("artist"), do: ~p"/artists"
   def manga_field_index_path("tag"), do: ~p"/tags"
   def manga_field_index_path("circle"), do: ~p"/circles"
@@ -635,10 +1089,32 @@ defmodule MangalixirWeb.PageHTML do
   def manga_field_index_path("series"), do: ~p"/series"
   def manga_field_index_path("original_series"), do: ~p"/original-series"
 
+  @doc """
+  The page of one value of a kind.
+
+  ## Examples
+
+      iex> manga_field_value_path("artist", "oda_eiichiro")
+      "/artists/oda_eiichiro"
+
+  """
   def manga_field_value_path(kind, name) when is_binary(name) do
     manga_field_index_path(kind) <> "/" <> URI.encode(name, &URI.char_unreserved?/1)
   end
 
+  @doc """
+  The plural label of a kind. With adult mode, the second argument, the
+  original series read "Series" and the series "Doujinshi".
+
+  ## Examples
+
+      iex> manga_kind_label("tag")
+      "Tags"
+
+      iex> manga_kind_label("series", true)
+      "Doujinshi"
+
+  """
   def manga_kind_label("artist"), do: gettext("Artists")
   def manga_kind_label("tag"), do: gettext("Tags")
   def manga_kind_label("circle"), do: gettext("Circles")
@@ -649,12 +1125,23 @@ defmodule MangalixirWeb.PageHTML do
   def manga_kind_label("original_series"), do: gettext("Original series")
   def manga_kind_label(kind), do: kind
 
-  # Adult mode calls the original series "Series" and the series "Doujinshi".
-  # The second argument is `@adult_mode`.
   def manga_kind_label("series", true), do: pgettext("plural", "Doujinshi")
   def manga_kind_label("original_series", true), do: gettext("Series")
   def manga_kind_label(kind, _adult_mode), do: manga_kind_label(kind)
 
+  @doc """
+  The singular label of a kind, lowercase, with the adult mode wording of
+  `manga_kind_label/2`.
+
+  ## Examples
+
+      iex> manga_kind_singular_label("character")
+      "character"
+
+      iex> manga_kind_singular_label("original_series", true)
+      "series"
+
+  """
   def manga_kind_singular_label("artist"), do: gettext("artist")
   def manga_kind_singular_label("tag"), do: gettext("tag")
   def manga_kind_singular_label("circle"), do: gettext("circle")
@@ -669,6 +1156,19 @@ defmodule MangalixirWeb.PageHTML do
   def manga_kind_singular_label("original_series", true), do: gettext("series")
   def manga_kind_singular_label(kind, _adult_mode), do: manga_kind_singular_label(kind)
 
+  @doc """
+  The title of an empty list of a kind, with the adult mode wording of
+  `manga_kind_label/2`.
+
+  ## Examples
+
+      iex> manga_kind_empty_title("tag")
+      "No tags have been created yet"
+
+      iex> manga_kind_empty_title("series", true)
+      "No doujinshi have been created yet"
+
+  """
   def manga_kind_empty_title("artist"), do: gettext("No artists have been created yet")
   def manga_kind_empty_title("tag"), do: gettext("No tags have been created yet")
   def manga_kind_empty_title("circle"), do: gettext("No circles have been created yet")
@@ -687,12 +1187,33 @@ defmodule MangalixirWeb.PageHTML do
   def manga_kind_empty_title("original_series", true), do: manga_kind_empty_title("series")
   def manga_kind_empty_title(kind, _adult_mode), do: manga_kind_empty_title(kind)
 
+  @doc """
+  What to do about an empty list of a kind.
+
+  ## Examples
+
+      iex> manga_kind_empty_description("tag", false)
+      "Create tag fields from the admin catalog to make them available here."
+
+  """
   def manga_kind_empty_description(kind, adult_mode) do
-    gettext("Create %{kind} fields from the admin catalog to make them available here.",
+    gettext("Add %{kind} values in the admin catalog to list them here.",
       kind: manga_kind_singular_label(kind, adult_mode)
     )
   end
 
+  @doc """
+  The label of the button that creates values of a kind.
+
+  ## Examples
+
+      iex> manga_kind_create_label("tag")
+      "Create tags"
+
+      iex> manga_kind_create_label("original_series", true)
+      "Create series"
+
+  """
   def manga_kind_create_label("artist"), do: gettext("Create artists")
   def manga_kind_create_label("tag"), do: gettext("Create tags")
   def manga_kind_create_label("circle"), do: gettext("Create circles")
@@ -706,6 +1227,19 @@ defmodule MangalixirWeb.PageHTML do
   def manga_kind_create_label("original_series", true), do: manga_kind_create_label("series")
   def manga_kind_create_label(kind, _adult_mode), do: manga_kind_create_label(kind)
 
+  @doc """
+  How many values of a kind there are, with the adult mode wording of
+  `manga_kind_label/2`.
+
+  ## Examples
+
+      iex> manga_kind_count_label("tag", 3)
+      "3 tags"
+
+      iex> manga_kind_count_label("series", true, 1)
+      "1 doujinshi"
+
+  """
   def manga_kind_count_label("artist", count), do: ngettext("1 artist", "%{count} artists", count)
 
   def manga_kind_count_label("tag", count), do: ngettext("1 tag", "%{count} tags", count)
@@ -734,6 +1268,15 @@ defmodule MangalixirWeb.PageHTML do
 
   def manga_kind_count_label(kind, _adult_mode, count), do: manga_kind_count_label(kind, count)
 
+  @doc """
+  The icon of a kind.
+
+  ## Examples
+
+      iex> manga_kind_icon("tag")
+      "hero-tag"
+
+  """
   def manga_kind_icon("artist"), do: "hero-user"
   def manga_kind_icon("tag"), do: "hero-tag"
   def manga_kind_icon("circle"), do: "hero-users"
@@ -744,12 +1287,70 @@ defmodule MangalixirWeb.PageHTML do
   def manga_kind_icon("original_series"), do: "hero-book-open"
   def manga_kind_icon(_kind), do: "hero-bookmark"
 
+  @doc """
+  The DOM id of the page that lists a kind.
+
+  ## Examples
+
+      iex> manga_kind_page_dom_id("original_series")
+      "original-series-page"
+
+  """
   def manga_kind_page_dom_id(kind), do: "#{manga_kind_route_prefix(kind)}-page"
+
+  @doc """
+  The DOM id of the count of a kind.
+
+  ## Examples
+
+      iex> manga_kind_count_dom_id("tag")
+      "tags-count"
+
+  """
   def manga_kind_count_dom_id(kind), do: "#{manga_kind_route_prefix(kind)}-count"
+
+  @doc """
+  The DOM id of the list of a kind.
+
+  ## Examples
+
+      iex> manga_kind_list_dom_id("tag")
+      "tags-list"
+
+  """
   def manga_kind_list_dom_id(kind), do: "#{manga_kind_route_prefix(kind)}-list"
+
+  @doc """
+  The DOM id of the empty list of a kind.
+
+  ## Examples
+
+      iex> manga_kind_empty_dom_id("tag")
+      "empty-tags-list"
+
+  """
   def manga_kind_empty_dom_id(kind), do: "empty-#{manga_kind_route_prefix(kind)}-list"
+
+  @doc """
+  The DOM id of the admin link of an empty list.
+
+  ## Examples
+
+      iex> manga_kind_empty_admin_dom_id("tag")
+      "empty-tags-admin-link"
+
+  """
   def manga_kind_empty_admin_dom_id(kind), do: "empty-#{manga_kind_route_prefix(kind)}-admin-link"
 
+  @doc """
+  The DOM id of one value of a kind.
+
+  ## Examples
+
+      iex> manga_field_dom_id("tag", "female:Big Glasses")
+      "tag-female-big-glasses"
+
+  """
   def manga_field_dom_id(kind, name) when is_binary(name) do
     name
     |> String.downcase()
@@ -781,6 +1382,22 @@ defmodule MangalixirWeb.PageHTML do
   defp manga_kind_route_prefix("original_series"), do: "original-series"
   defp manga_kind_route_prefix(kind), do: kind
 
+  @doc """
+  The fields of the original series form, shared by its new and edit pages.
+  The alternative names post an empty value too, so removing every name
+  saves.
+
+  ## Examples
+
+      <.original_series_form_fields
+        form={@form}
+        statuses={@statuses}
+        languages={@languages}
+        series_names={@series_names}
+        adult_mode={@adult_mode}
+      />
+
+  """
   attr :form, Phoenix.HTML.Form, required: true
   attr :statuses, :list, required: true
   attr :languages, :list, required: true, doc: "the language manga fields"
@@ -792,6 +1409,12 @@ defmodule MangalixirWeb.PageHTML do
   @doc """
   Options for the alternative names of a series: the series names parodies
   already use, plus the current names, so a name typed earlier stays.
+
+  ## Examples
+
+      iex> alternative_name_options(["kanojo_okarishimasu"], ["rental_girlfriend"])
+      [{"Kanojo Okarishimasu", "kanojo_okarishimasu"}, {"Rental Girlfriend", "rental_girlfriend"}]
+
   """
   def alternative_name_options(series_names, selected) do
     series_names
@@ -805,6 +1428,12 @@ defmodule MangalixirWeb.PageHTML do
   @doc """
   Options for the language of a series: the language manga fields, plus the
   current value when the list does not have it, so saving keeps it.
+
+  ## Examples
+
+      iex> original_series_language_options([%MangaField{name: "english"}], "japanese")
+      [{"English", "english"}, {"Japanese", "japanese"}]
+
   """
   def original_series_language_options(languages, current) do
     languages
@@ -815,52 +1444,118 @@ defmodule MangalixirWeb.PageHTML do
     |> Enum.map(&{manga_field_option_label("language", &1), &1})
   end
 
-  # Adult mode calls parodies doujinshi. The first argument is `@adult_mode`.
-  # English uses "doujinshi" for one and many, the contexts let other languages
-  # tell them apart.
+  @doc """
+  The singular label of a parody, "Doujinshi" in adult mode. English uses
+  "doujinshi" for one and many; the gettext contexts let other languages
+  tell them apart.
 
+  ## Examples
+
+      iex> parody_label(false)
+      "Parody"
+
+      iex> parody_label(true)
+      "Doujinshi"
+
+  """
   def parody_label(true), do: pgettext("singular", "Doujinshi")
   def parody_label(false), do: gettext("Parody")
 
+  @doc """
+  The plural label of parodies, see `parody_label/1`.
+
+  ## Examples
+
+      iex> parodies_label(false)
+      "Parodies"
+
+  """
   def parodies_label(true), do: pgettext("plural", "Doujinshi")
   def parodies_label(false), do: gettext("Parodies")
 
+  @doc """
+  How many parodies there are, see `parody_label/1`.
+
+  ## Examples
+
+      iex> parody_count_label(false, 2)
+      "2 parodies"
+
+      iex> parody_count_label(true, 2)
+      "2 doujinshi"
+
+  """
   def parody_count_label(true, count), do: ngettext("1 doujinshi", "%{count} doujinshi", count)
   def parody_count_label(false, count), do: ngettext("1 parody", "%{count} parodies", count)
 
+  @doc """
+  The title of a series without parodies, see `parody_label/1`.
+
+  ## Examples
+
+      iex> no_parodies_title(false)
+      "No parodies for this series yet"
+
+  """
   def no_parodies_title(true), do: gettext("No doujinshi for this series yet")
   def no_parodies_title(false), do: gettext("No parodies for this series yet")
 
-  def no_parodies_description(true),
-    do:
-      gettext(
-        "There are no independent doujinshi registered for this series. You can read the original manga chapters directly."
-      )
+  @doc """
+  What a series without parodies offers instead.
 
-  def no_parodies_description(false),
-    do:
-      gettext(
-        "There are no independent parodies registered for this series. You can read the original manga chapters directly."
-      )
+  ## Examples
 
+      iex> no_parodies_description(false)
+      "You can read its chapters instead."
+
+  """
+  def no_parodies_description(_adult_mode), do: gettext("You can read its chapters instead.")
+
+  @doc """
+  The introduction of the original series admin, see `parody_label/1`.
+
+  ## Examples
+
+      iex> original_series_intro(false)
+      "The works official chapters belong to. Mangas that name one in their Series field are linked as parodies."
+
+  """
   def original_series_intro(true),
     do:
       gettext(
-        "Base works that official chapters belong to. Mangas whose Series field references it by name are linked automatically as doujinshi once it exists."
+        "The works official chapters belong to. Mangas that name one in their Series field are linked as doujinshi."
       )
 
   def original_series_intro(false),
     do:
       gettext(
-        "Base works that official chapters belong to. Mangas whose Series field references it by name are linked automatically as parodies once it exists."
+        "The works official chapters belong to. Mangas that name one in their Series field are linked as parodies."
       )
 
+  @doc """
+  What to do when there are no original series, see `parody_label/1`.
+
+  ## Examples
+
+      iex> empty_original_series_description(false)
+      "Create one to group its official chapters and the parodies that reference it."
+
+  """
   def empty_original_series_description(true),
     do: gettext("Create one to group its official chapters and the doujinshi that reference it.")
 
   def empty_original_series_description(false),
     do: gettext("Create one to group its official chapters and the parodies that reference it.")
 
+  @doc """
+  The hint of the name field of an original series, see `parody_label/1`.
+
+  ## Examples
+
+      iex> original_series_name_hint(false)
+      "Parodies are linked by this name, exactly as it appears in the Series field of info.txt."
+
+  """
   def original_series_name_hint(true),
     do:
       gettext(
@@ -873,22 +1568,38 @@ defmodule MangalixirWeb.PageHTML do
         "Parodies are linked by this name, exactly as it appears in the Series field of info.txt."
       )
 
+  @doc """
+  The hint of the alternative names field of an original series, see
+  `parody_label/1`.
+
+  ## Examples
+
+      iex> original_series_alternative_names_hint(false)
+      "Other names of the work, such as its Japanese title. Parodies that use them belong here too."
+
+  """
   def original_series_alternative_names_hint(true),
     do:
       gettext(
-        "Other names of the work, such as its Japanese title. Doujinshi that list any of them in their Series field belong to this series too."
+        "Other names of the work, such as its Japanese title. Doujinshi that use them belong here too."
       )
 
   def original_series_alternative_names_hint(false),
     do:
       gettext(
-        "Other names of the work, such as its Japanese title. Parodies that list any of them in their Series field belong to this series too."
+        "Other names of the work, such as its Japanese title. Parodies that use them belong here too."
       )
 
-  @doc """
+  @doc ~S"""
   The confirmation before deleting a manga: its title and what happens to its
   files on disk. A manga the library scan found loses its original folder or
   archive, so the text says how to keep it.
+
+  ## Examples
+
+      iex> delete_manga_confirmation(%Manga{id: 12, title: "One Shot"})
+      "Delete “One Shot”?\n\nThe pages uploaded for it are deleted from the server too.\n\nThis can't be undone."
+
   """
   def delete_manga_confirmation(manga) do
     [
@@ -908,31 +1619,67 @@ defmodule MangalixirWeb.PageHTML do
   defp scanned_files_text(true = _archive?, path),
     do:
       gettext(
-        "Its original archive in the library, %{path}, is deleted from disk too. To keep it, move it out of the library and run a library scan instead.",
+        "Its archive %{path} is deleted from disk too. To keep it, move it out of the library and scan instead.",
         path: path
       )
 
   defp scanned_files_text(false = _archive?, path),
     do:
       gettext(
-        "Its original folder in the library, %{path}, is deleted from disk with all its pages. To keep it, move it out of the library and run a library scan instead.",
+        "Its folder %{path} is deleted from disk with all its pages. To keep it, move it out of the library and scan instead.",
         path: path
       )
 
+  @doc """
+  The empty form of the delete manga button.
+
+  ## Examples
+
+      iex> delete_manga_form().name
+      "delete_manga"
+
+  """
   def delete_manga_form do
     Phoenix.Component.to_form(%{}, as: :delete_manga)
   end
 
+  @doc """
+  The empty form of the delete original series button.
+
+  ## Examples
+
+      iex> delete_original_series_form().name
+      "delete_original_series"
+
+  """
   def delete_original_series_form do
     Phoenix.Component.to_form(%{}, as: :delete_original_series)
   end
 
+  @doc """
+  The empty form of the delete catalog value button.
+
+  ## Examples
+
+      iex> delete_manga_field_form().name
+      "delete_manga_field"
+
+  """
   def delete_manga_field_form do
     Phoenix.Component.to_form(%{}, as: :delete_manga_field)
   end
 
   @doc """
   The metadata admin URL for a list, search and page, leaving defaults out.
+
+  ## Examples
+
+      iex> manga_fields_path("tag", "glasses", 2)
+      "/admin/manga-fields?kind=tag&page=2&q=glasses"
+
+      iex> manga_fields_path("tag")
+      "/admin/manga-fields?kind=tag"
+
   """
   def manga_fields_path(kind, search \\ "", page \\ 1) do
     query =

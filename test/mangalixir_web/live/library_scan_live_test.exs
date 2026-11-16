@@ -99,7 +99,6 @@ defmodule MangalixirWeb.LibraryScanLiveTest do
     assert has_element?(view, "#library-scan-unidentified-empty")
     refute has_element?(view, "#library-scan-unidentified-manga-#{manga.id}")
 
-    # The lookup runs inline in the tests, where every provider is unavailable.
     assert view |> element("#library-scan-fetch-metadata") |> render_click() =~ "1 item"
     assert has_element?(view, "#library-scan-unidentified-manga-#{manga.id}", "Neon Tide")
 

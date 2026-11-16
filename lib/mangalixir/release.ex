@@ -5,6 +5,14 @@ defmodule Mangalixir.Release do
   """
   @app :mangalixir
 
+  @doc """
+  Runs the pending migrations of every repo.
+
+  ## Examples
+
+      $ bin/mangalixir eval "Mangalixir.Release.migrate()"
+
+  """
   def migrate do
     load_app()
 
@@ -18,6 +26,11 @@ defmodule Mangalixir.Release do
   `MANGALIXIR_ADMIN_EMAIL` and `MANGALIXIR_ADMIN_PASSWORD`. A database that
   already has users is left as it is, so restarting the container changes
   nothing.
+
+  ## Examples
+
+      $ bin/mangalixir eval "Mangalixir.Release.seed()"
+
   """
   def seed do
     load_app()
@@ -28,6 +41,14 @@ defmodule Mangalixir.Release do
     end
   end
 
+  @doc """
+  Rolls `repo` back to `version`.
+
+  ## Examples
+
+      $ bin/mangalixir eval "Mangalixir.Release.rollback(Mangalixir.Repo, 20261020110508)"
+
+  """
   def rollback(repo, version) do
     load_app()
     {:ok, _, _} = Ecto.Migrator.with_repo(repo, &Ecto.Migrator.run(&1, :down, to: version))

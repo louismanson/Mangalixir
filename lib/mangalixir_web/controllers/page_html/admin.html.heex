@@ -64,9 +64,7 @@
       <%= if @mangas == [] do %>
         <div class="mt-3">
           <.empty_state id="admin-empty-manga-list" title={gettext("No mangas loaded yet")}>
-            {gettext(
-              "Upload a manga to see its cover, metadata, page count, and reader link here."
-            )}
+            {gettext("Upload a manga to see it here.")}
             <:action>
               <a id="empty-new-manga-link" href={~p"/admin/mangas/new"} class="btn btn-primary">
                 {gettext("New manga")}

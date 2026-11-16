@@ -1,7 +1,9 @@
 defmodule MangalixirWeb.LibraryScanLive do
   @moduledoc """
   The admin page of the library scan: starts a scan, follows its progress
-  live and lists the recent scans with what they found.
+  live and lists the recent scans with what they found. The mangas and
+  series without a metadata match are listed too, refreshed as each lookup
+  finishes.
   """
   use MangalixirWeb, :live_view
 
@@ -60,7 +62,6 @@ defmodule MangalixirWeb.LibraryScanLive do
   defp fetched_metadata(0, socket),
     do: put_flash(socket, :info, gettext("Nothing is waiting for a metadata lookup."))
 
-  # The list refreshes as each lookup finishes, see `handle_info/2`.
   defp fetched_metadata(count, socket) do
     put_flash(
       socket,
@@ -114,12 +115,28 @@ defmodule MangalixirWeb.LibraryScanLive do
 
   defp latest_scan(_current, scan), do: scan
 
-  ## Template helpers
+  @doc """
+  True while the scan runs.
 
+  ## Examples
+
+      iex> running?(%Scan{status: "running"})
+      true
+
+  """
   def running?(scan), do: Scan.running?(scan)
 
   @doc """
   The share of the new folders already imported, from 0 to 100.
+
+  ## Examples
+
+      iex> progress(%Scan{created: 3, failed: 1, pending: 4})
+      50
+
+      iex> progress(%Scan{created: 0, failed: 0, pending: 0})
+      100
+
   """
   def progress(%Scan{created: created, failed: failed, pending: pending}) do
     done = created + failed
@@ -129,21 +146,57 @@ defmodule MangalixirWeb.LibraryScanLive do
   defp progress_percent(_done, 0), do: 100
   defp progress_percent(done, total), do: div(done * 100, total)
 
+  @doc """
+  The label of a scan status.
+
+  ## Examples
+
+      iex> status_label("aborted")
+      "Aborted"
+
+  """
   def status_label("running"), do: gettext("Running")
   def status_label("completed"), do: gettext("Completed")
   def status_label("aborted"), do: gettext("Aborted")
   def status_label("failed"), do: gettext("Failed")
 
+  @doc """
+  The icon of a scan status.
+
+  ## Examples
+
+      iex> status_icon("completed")
+      "hero-check-circle"
+
+  """
   def status_icon("running"), do: "hero-arrow-path"
   def status_icon("completed"), do: "hero-check-circle"
   def status_icon("aborted"), do: "hero-exclamation-triangle"
   def status_icon("failed"), do: "hero-x-circle"
 
+  @doc """
+  The badge classes of a scan status.
+
+  ## Examples
+
+      iex> status_class("failed")
+      "bg-danger/12 text-danger"
+
+  """
   def status_class("running"), do: "bg-accent/12 text-accent"
   def status_class("completed"), do: "bg-success/12 text-success"
   def status_class("aborted"), do: "bg-warning/12 text-warning"
   def status_class("failed"), do: "bg-danger/12 text-danger"
 
+  @doc """
+  The counters of a scan as `{key, label, value, icon}`.
+
+  ## Examples
+
+      iex> counters(%Scan{found: 4}) |> hd()
+      {"found", "Folders", 4, "hero-folder"}
+
+  """
   def counters(%Scan{} = scan) do
     [
       {"found", gettext("Folders"), scan.found, "hero-folder"},
@@ -155,21 +208,84 @@ defmodule MangalixirWeb.LibraryScanLive do
     ]
   end
 
+  @doc """
+  The errors, then the warnings, of a scan.
+
+  ## Examples
+
+      iex> issues(%Scan{errors: [%{"path" => "a", "message" => "no pages"}], warnings: []})
+      [{:error, %{"path" => "a", "message" => "no pages"}}]
+
+  """
   def issues(%Scan{errors: errors, warnings: warnings}) do
     Enum.map(errors, &{:error, &1}) ++ Enum.map(warnings, &{:warning, &1})
   end
 
+  @doc """
+  The page where the admin identifies a manga or series.
+
+  ## Examples
+
+      iex> identify_path(%{kind: :series, id: 3})
+      "/admin/original-series/3/identify"
+
+  """
   def identify_path(%{kind: :manga, id: id}), do: ~p"/admin/mangas/#{id}/identify"
   def identify_path(%{kind: :series, id: id}), do: ~p"/admin/original-series/#{id}/identify"
 
+  @doc """
+  Why an item has no metadata.
+
+  ## Examples
+
+      iex> unidentified_status("unavailable")
+      "Site unavailable"
+
+      iex> unidentified_status("unmatched")
+      "No sure match"
+
+  """
   def unidentified_status("unavailable"), do: gettext("Site unavailable")
   def unidentified_status(_status), do: gettext("No sure match")
 
+  @doc """
+  The folder an issue is about, or the library itself.
+
+  ## Examples
+
+      iex> issue_path(%{"path" => "Naruto/Chapter 5"})
+      "Naruto/Chapter 5"
+
+      iex> issue_path(%{"path" => ""})
+      "Library"
+
+  """
   def issue_path(%{"path" => ""}), do: gettext("Library")
   def issue_path(%{"path" => path}), do: path
 
+  @doc """
+  A time to the minute, in UTC.
+
+  ## Examples
+
+      iex> format_time(~U[2026-11-16 09:05:42Z])
+      "2026-11-16 09:05 UTC"
+
+  """
   def format_time(%DateTime{} = time), do: Calendar.strftime(time, "%Y-%m-%d %H:%M UTC")
 
+  @doc """
+  How long a finished scan took, or nil while it runs.
+
+  ## Examples
+
+      iex> duration(%Scan{started_at: ~U[2026-11-16 09:00:00Z], finished_at: ~U[2026-11-16 09:01:05Z]})
+      "1 min 5 s"
+
+      iex> duration(%Scan{finished_at: nil})
+      nil
+
+  """
   def duration(%Scan{finished_at: nil}), do: nil
 
   def duration(%Scan{started_at: started_at, finished_at: finished_at}) do

@@ -14,6 +14,12 @@ defmodule Mangalixir.Pagination do
 
   Takes `:per_page`, and `:page`, which defaults to the first. Pages past
   the end land on the last one, and an empty query still has one empty page.
+
+  ## Examples
+
+      iex> paginate(from(m in Manga, order_by: m.id), per_page: 24, page: 2)
+      %Pagination{entries: [%Manga{}, ...], page: 2, per_page: 24, total: 60, total_pages: 3}
+
   """
   def paginate(query, opts) do
     per_page = Keyword.fetch!(opts, :per_page)

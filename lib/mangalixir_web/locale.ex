@@ -30,23 +30,49 @@ defmodule MangalixirWeb.Locale do
 
   @doc """
   The supported locales as `{code, name}`, each name written in its own language.
+
+  ## Examples
+
+      iex> locales() |> Enum.take(2)
+      [{"en", "English"}, {"es", "Español"}]
+
   """
   def locales, do: @locales
 
   @doc """
-  The BCP 47 tag of a locale for `lang` attributes: `pt_BR` becomes `pt-BR`.
+  The BCP 47 tag of a locale for `lang` attributes.
+
+  ## Examples
+
+      iex> html_lang("pt_BR")
+      "pt-BR"
+
   """
   def html_lang(locale), do: String.replace(locale, "_", "-")
 
   @doc """
   The session of a `live_session`: the language picked for the request, for
   `MangalixirWeb.LiveLayoutAssigns` to apply in the LiveView process.
+
+  ## Examples
+
+      live_session :admin, session: {MangalixirWeb.Locale, :live_session, []} do
+        ...
+      end
+
   """
   def live_session(conn), do: %{"locale" => current_locale(fetch_cookies(conn))}
 
   @doc """
   Applies `locale` in the current process and returns the language options of
-  the account menu. In a LiveView each option links to the same page.
+  the account menu. In a LiveView each option links to the same page. An
+  unknown locale falls back to the default one.
+
+  ## Examples
+
+      iex> put_live_locale("es") |> Enum.find(& &1.current)
+      %{code: "es", lang: "es", name: "Español", path: "?locale=es", current: true}
+
   """
   def put_live_locale(locale) when locale in @codes do
     Gettext.put_locale(MangalixirWeb.Gettext, locale)
@@ -64,9 +90,28 @@ defmodule MangalixirWeb.Locale do
 
   def put_live_locale(_locale), do: put_live_locale(@default_locale)
 
+  @doc """
+  Takes no options.
+
+  ## Examples
+
+      iex> init([])
+      []
+
+  """
   @impl Plug
   def init(opts), do: opts
 
+  @doc """
+  Applies the language of the request and assigns `:locale_options`, the
+  language links of the account menu. After a form post, which may have no
+  GET route, the links go home.
+
+  ## Examples
+
+      plug MangalixirWeb.Locale
+
+  """
   @impl Plug
   def call(conn, _opts) do
     conn
@@ -101,7 +146,6 @@ defmodule MangalixirWeb.Locale do
     }
   end
 
-  # A form that failed validation renders at a URL that may have no GET route.
   defp locale_path(%{method: "GET", query_params: query_params} = conn, code) do
     current_path(conn, Map.put(query_params, "locale", code))
   end

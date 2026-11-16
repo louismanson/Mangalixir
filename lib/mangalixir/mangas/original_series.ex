@@ -3,6 +3,10 @@ defmodule Mangalixir.Mangas.OriginalSeries do
   A base original work (e.g. Naruto) whose official chapters are uploaded as
   mangas. Mangas that parody it list its `name`, or one of its
   `alternative_names`, in `Manga.series`.
+
+  `alternative_names` are other names the work goes by, such as
+  "kanojo_okarishimasu" for "rent-a-girlfriend". `language` is the language
+  of the official chapters, and changing it changes theirs.
   """
   use Ecto.Schema
 
@@ -18,17 +22,13 @@ defmodule Mangalixir.Mangas.OriginalSeries do
   schema "original_series" do
     field :name, :string
     field :display_title, :string
-    # Other names the work goes by, such as "kanojo_okarishimasu" for
-    # "rent-a-girlfriend": parodies that use any of them belong to the series.
     field :alternative_names, {:array, :string}, default: []
     field :author, :string
     field :status, :string, default: "ongoing"
-    # The language of the official chapters; changing it changes theirs.
     field :language, :string
     field :description, :string
     field :cover, :string
     field :cover_file, :any, virtual: true
-    # Set by the app, never by the params of a request: see `metadata_changeset/2`.
     field :metadata_provider, :string
     field :metadata_provider_id, :string
     field :metadata_status, :string
@@ -36,7 +36,6 @@ defmodule Mangalixir.Mangas.OriginalSeries do
 
     field :chapter_count, :integer, virtual: true, default: 0
     field :parody_count, :integer, virtual: true, default: 0
-    # Loaded raw from a subquery, so it arrives as a naive UTC timestamp
     field :latest_chapter_at, :naive_datetime, virtual: true
 
     has_many :chapters, Manga
@@ -44,8 +43,30 @@ defmodule Mangalixir.Mangas.OriginalSeries do
     timestamps()
   end
 
+  @doc """
+  The statuses of a series.
+
+  ## Examples
+
+      iex> statuses()
+      ["ongoing", "finished"]
+
+  """
   def statuses, do: @statuses
 
+  @doc """
+  The changeset of the series form. The display title defaults to the name,
+  and an alternative name equal to the name is dropped.
+
+  ## Examples
+
+      iex> changeset(%OriginalSeries{}, %{name: "One Piece"}).changes
+      %{name: "one_piece", display_title: "One Piece"}
+
+      iex> changeset(%OriginalSeries{}, %{name: ""}).valid?
+      false
+
+  """
   def changeset(original_series, attrs) do
     original_series
     |> cast(attrs, [
@@ -75,7 +96,16 @@ defmodule Mangalixir.Mangas.OriginalSeries do
 
   @doc """
   Sets the external metadata provider of the series and the state of its
-  search. Only internal callers use it.
+  search. Only internal callers use it, never the params of a request.
+
+  ## Examples
+
+      iex> metadata_changeset(%OriginalSeries{}, %{metadata_status: "matched"}).valid?
+      true
+
+      iex> metadata_changeset(%OriginalSeries{}, %{metadata_status: "lost"}).valid?
+      false
+
   """
   def metadata_changeset(original_series, attrs) do
     original_series
@@ -116,6 +146,15 @@ defmodule Mangalixir.Mangas.OriginalSeries do
     |> Enum.map_join(" ", &String.capitalize/1)
   end
 
+  @doc """
+  The form series names are stored in, see `MangaField.normalize_name/1`.
+
+  ## Examples
+
+      iex> normalize_name("One Piece")
+      "one_piece"
+
+  """
   def normalize_name(name), do: MangaField.normalize_name(name)
 
   defp normalize_names(names) do
@@ -125,8 +164,6 @@ defmodule Mangalixir.Mangas.OriginalSeries do
     |> Enum.uniq_by(&MangaField.match_key/1)
   end
 
-  # The main name already links its parodies, so it is no alternative, and
-  # neither is the same name with other spaces or punctuation.
   defp drop_own_name_from_alternatives(changeset) do
     alternative_names = get_field(changeset, :alternative_names) || []
 
@@ -158,6 +195,12 @@ defmodule Mangalixir.Mangas.OriginalSeries do
   @doc """
   Every name a parody may list in `Manga.series` to belong to the series:
   its name first, then its alternative names.
+
+  ## Examples
+
+      iex> series_names(%OriginalSeries{name: "rent-a-girlfriend", alternative_names: ["kanojo_okarishimasu"]})
+      ["rent-a-girlfriend", "kanojo_okarishimasu"]
+
   """
   def series_names(%__MODULE__{name: name, alternative_names: alternative_names}),
     do: Enum.uniq([name | alternative_names || []])
@@ -165,6 +208,12 @@ defmodule Mangalixir.Mangas.OriginalSeries do
   @doc """
   The ways a folder or a chapter may write the series name: its display
   title, then its name and alternative names with spaces.
+
+  ## Examples
+
+      iex> title_names(%OriginalSeries{name: "one_piece", display_title: "One Piece"})
+      ["One Piece", "one piece"]
+
   """
   def title_names(%__MODULE__{display_title: display_title} = original_series) do
     original_series
@@ -179,6 +228,15 @@ defmodule Mangalixir.Mangas.OriginalSeries do
   @doc """
   Artist names credited on the official chapters: the comma separated `author`,
   normalized like artist manga fields.
+
+  ## Examples
+
+      iex> artist_names(%OriginalSeries{author: "Oda Eiichiro, Boichi"})
+      ["oda_eiichiro", "boichi"]
+
+      iex> artist_names(%OriginalSeries{author: nil})
+      []
+
   """
   def artist_names(%__MODULE__{author: author}) when is_binary(author) do
     author

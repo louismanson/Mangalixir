@@ -7,6 +7,12 @@ defmodule Mangalixir.Jobs do
   @doc """
   Enqueues `worker` with `args`. Takes the Exq enqueue options, such as
   `unique_for: seconds`.
+
+  ## Examples
+
+      iex> enqueue(Mangalixir.Workers.LibraryScanWorker, [scan_id])
+      {:ok, "f5f2a1c0-7d2e-4c1b-9a51-0d6a1b9e2c33"}
+
   """
   def enqueue(worker, args, opts \\ []) when is_atom(worker) and is_list(args) do
     case Exq.enqueue(Exq, worker.queue(), worker, args, opts) do

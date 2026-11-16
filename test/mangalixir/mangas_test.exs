@@ -184,10 +184,8 @@ defmodule Mangalixir.MangasTest do
       assert {:ok, %OriginalSeries{}} =
                Mangas.update_original_series(series, %{language: "español"})
 
-      # Number 1 has no Spanish chapter: the one in the old series language takes it.
       assert %Manga{language: "español"} = Repo.get!(Manga, english.id)
       assert %Manga{language: "japanese"} = Repo.get!(Manga, japanese.id)
-      # Number 2 is already in Spanish, so its English chapter keeps its language.
       assert %Manga{language: "español"} = Repo.get!(Manga, spanish.id)
       assert %Manga{language: "english"} = Repo.get!(Manga, english_2.id)
     end
@@ -584,7 +582,6 @@ defmodule Mangalixir.MangasTest do
           original_series_id: nil
         })
 
-      # Official chapter of the series should NOT be returned as a parody
       _chapter =
         manga_fixture(%{
           title: "Frieren Official Ch 1",

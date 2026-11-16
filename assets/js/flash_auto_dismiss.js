@@ -5,7 +5,9 @@ const dismiss = flash => {
   setTimeout(() => flash.remove(), FADE_MS)
 }
 
-// The countdown waits while the pointer or focus is on the alert, so it can still be read.
+/**
+ * The countdown waits while the pointer or focus is on the alert, so it can still be read.
+ */
 export const initFlashAutoDismiss = () => {
   document.querySelectorAll("[data-auto-dismiss]").forEach(flash => {
     let timer

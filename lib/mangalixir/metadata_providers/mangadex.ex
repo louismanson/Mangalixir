@@ -13,8 +13,6 @@ defmodule Mangalixir.MetadataProviders.MangaDex do
   @search_url "https://api.mangadex.org/manga"
   @content_ratings ~w(safe suggestive erotica pornographic)
   @title_languages ~w(en ja-ro ja)
-  # MangaDex lists a title in every language; the series keeps the ones a
-  # parody would use.
   @alternative_name_languages ~w(en ja ja-ro)
 
   @impl true

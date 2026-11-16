@@ -43,6 +43,18 @@ defmodule Mangalixir.MangaImports.ComicInfo do
   @artist_elements ~w(Writer Penciller Inker CoverArtist)
   @tag_elements ~w(Genre Tags)
 
+  @doc """
+  The metadata in the text of a `ComicInfo.xml`.
+
+  ## Examples
+
+      iex> parse("<ComicInfo><Title>Naruto</Title><Number>5</Number></ComicInfo>")
+      %{title: "Naruto", chapter_number: Decimal.new("5")}
+
+      iex> parse(nil)
+      %{}
+
+  """
   def parse(xml) when is_binary(xml) do
     %{}
     |> put_text(:title, element(xml, "Title"))

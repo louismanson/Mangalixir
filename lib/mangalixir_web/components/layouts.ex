@@ -1,20 +1,20 @@
 defmodule MangalixirWeb.Layouts do
   @moduledoc """
-  This module holds layouts and related functionality
-  used by your application.
+  The layouts of the app and the pieces of its frame: navbar, account menu,
+  footer and flash messages.
+
+  Adult mode calls the original series "Series" and the series "Doujinshi",
+  and the series go away with the parodies. The Exq dashboard opens in its
+  own tab, since it has its own layout without the admin navigation.
   """
   use MangalixirWeb, :html
 
   alias Mangalixir.Accounts.Scope
 
-  # Embed all files in layouts/* within this module.
-  # The default root.html.heex file contains the HTML
-  # skeleton of your application, namely HTML headers
-  # and other static content.
   embed_templates "layouts/*"
 
   @doc """
-  Renders your app layout.
+  The layout of every page.
 
   `chrome` picks the frame around the page: `:site` renders the public top
   navbar with search, `:admin` the admin sidebar, `:auth` centres the page
@@ -77,6 +77,22 @@ defmodule MangalixirWeb.Layouts do
   def app(%{chrome: :admin} = assigns), do: admin_layout(assigns)
   def app(assigns), do: site_layout(assigns)
 
+  @doc """
+  The top bar of the site: logo, browse links, search and account menu.
+
+  ## Examples
+
+      <Layouts.navbar
+        current_scope={@current_scope}
+        locale_options={@locale_options}
+        brand={@brand}
+        adult_mode={@adult_mode}
+        show_parodies={@show_parodies}
+        show_series={@show_series}
+        active="library"
+      />
+
+  """
   attr :current_scope, :map, default: nil
   attr :locale_options, :list, required: true
   attr :brand, :atom, required: true, values: MangalixirWeb.BrandComponents.brands()
@@ -91,6 +107,16 @@ defmodule MangalixirWeb.Layouts do
 
   def navbar(assigns)
 
+  @doc """
+  A link of the admin sidebar.
+
+  ## Examples
+
+      <Layouts.nav_item href={~p"/admin/settings"} icon="hero-cog-6-tooth" current>
+        {gettext("Settings")}
+      </Layouts.nav_item>
+
+  """
   attr :href, :string, required: true
   attr :icon, :string, required: true
   attr :current, :boolean, default: false
@@ -102,29 +128,67 @@ defmodule MangalixirWeb.Layouts do
 
   @doc """
   Renders the Gravatar image for an email. A placeholder sits behind the image,
-  visible until it loads or if it fails.
+  visible until it loads or if it fails. The image is twice the rendered
+  size, for high-density screens.
+
+  ## Examples
+
+      <Layouts.user_avatar email={@current_scope.user.email} size={:lg} />
+
   """
   attr :email, :string, required: true
   attr :size, :atom, default: :md, values: [:md, :lg]
 
   def user_avatar(assigns)
 
+  @doc """
+  The account menu: avatar, languages, settings and log out.
+
+  ## Examples
+
+      <Layouts.user_menu email={@current_scope.user.email} locale_options={@locale_options} />
+
+  """
   attr :email, :string, required: true
   attr :locale_options, :list, required: true
 
   def user_menu(assigns)
 
+  @doc """
+  The footer of the site, with the app version and the languages.
+
+  ## Examples
+
+      <Layouts.site_footer current_scope={@current_scope} locale_options={@locale_options} brand={@brand} />
+
+  """
   attr :current_scope, :map, default: nil
   attr :locale_options, :list, required: true
   attr :brand, :atom, required: true, values: MangalixirWeb.BrandComponents.brands()
 
   def site_footer(assigns)
 
+  @doc """
+  A link for each language, the current one marked.
+
+  ## Examples
+
+      <Layouts.locale_links options={@locale_options} id_prefix="footer-locale" />
+
+  """
   attr :options, :list, required: true
   attr :id_prefix, :string, required: true
 
   def locale_links(assigns)
 
+  @doc """
+  The name of the current language.
+
+  ## Examples
+
+      <Layouts.current_locale_name options={@locale_options} class="text-sm" />
+
+  """
   attr :options, :list, required: true
   attr :class, :string, default: nil
 
@@ -134,6 +198,11 @@ defmodule MangalixirWeb.Layouts do
   Renders the button that switches between light and dark mode. `theme.js`
   handles the click, and the `dark` variant shows the icon and label for the
   mode it switches to, so the server doesn't need to know the current theme.
+
+  ## Examples
+
+      <Layouts.theme_toggle id="theme-toggle" class="btn-ghost" icon_class="size-5" />
+
   """
   attr :id, :string, required: true
   attr :class, :string, required: true
@@ -144,10 +213,8 @@ defmodule MangalixirWeb.Layouts do
 
   @app_version Mix.Project.config()[:version]
 
-  # The `version` from mix.exs, read at compile time.
   defp app_version, do: @app_version
 
-  # Twice the largest rendered size, for high-density screens.
   defp avatar_pixels(:md), do: 72
   defp avatar_pixels(:lg), do: 192
 
@@ -163,8 +230,6 @@ defmodule MangalixirWeb.Layouts do
     |> then(&"https://www.gravatar.com/avatar/#{&1}?s=#{pixels}&d=mp")
   end
 
-  # Adult mode calls the original series "Series" and the series "Doujinshi".
-  # The series are the parodied works, so they go away with the parodies.
   defp browse_items(adult_mode, show_parodies, show_series) do
     [
       {"library", gettext("Library"), ~p"/"},
@@ -218,17 +283,17 @@ defmodule MangalixirWeb.Layouts do
     ]
   end
 
-  # The Exq dashboard has its own layout, without the admin navigation, so it
-  # opens in its own tab and the admin stays where it was.
   defp opens_in_new_tab?("jobs"), do: true
   defp opens_in_new_tab?(_key), do: false
 
   @doc """
-  Shows the flash group with standard titles and content.
+  The flash messages, and the notices shown while the LiveView socket
+  reconnects.
 
   ## Examples
 
       <.flash_group flash={@flash} />
+
   """
   attr :flash, :map, required: true, doc: "the map of flash messages"
   attr :id, :string, default: "flash-group", doc: "the optional id of flash container"
@@ -278,6 +343,11 @@ defmodule MangalixirWeb.Layouts do
   runs; app.js then reopens it as a modal, which makes the page behind inert.
   Accepting posts to `MangalixirWeb.AdultAlertController`, declining follows
   the fallback address.
+
+  ## Examples
+
+      <Layouts.adult_alert fallback_url={@adult_alert_fallback_url} return_to={@adult_alert_return_to} />
+
   """
   attr :fallback_url, :string, required: true
   attr :return_to, :string, required: true

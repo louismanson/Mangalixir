@@ -1,6 +1,9 @@
 defmodule Mangalixir.MangaImports do
   @moduledoc """
-  Helpers for importing manga metadata and page uploads from selected folders.
+  Imports the mangas an admin uploads: their metadata and their pages.
+
+  The pages of an upload live in a folder of the app, `mangas/<id>`, which
+  the library scan recognizes as already imported.
   """
 
   alias Mangalixir.Library
@@ -10,12 +13,34 @@ defmodule Mangalixir.MangaImports do
 
   @collection_params ~w(artists tags files series characters)
 
+  @doc """
+  Fills the blank `params` of the manga form with the metadata of the
+  uploaded folder: its name and its `info.txt`.
+
+  ## Examples
+
+      iex> apply_metadata(%{"title" => "", "page_files" => uploads})
+      %{"title" => "Naruto 5", "artists" => ["kishimoto_masashi"], "page_files" => uploads}
+
+  """
   def apply_metadata(params) do
     params["page_files"]
     |> upload_metadata()
     |> Metadata.apply(params)
   end
 
+  @doc """
+  Turns the params of the manga form into the attrs of a manga: lists split
+  by commas, the chapter number as a decimal, and `existing_files` as the
+  pages. An official chapter without a title is named after its series and
+  number, and only official chapters get a chapter number inferred.
+
+  ## Examples
+
+      iex> normalize_params(%{"title" => "Naruto", "tags" => "action, ninja"})
+      %{"title" => "Naruto", "tags" => ["action", "ninja"], "files" => [], ...}
+
+  """
   def normalize_params(params, existing_files \\ nil) do
     params
     |> put_files(existing_files)
@@ -26,6 +51,19 @@ defmodule Mangalixir.MangaImports do
     |> split_collection_params()
   end
 
+  @doc """
+  Stores the uploaded pages of a manga in `mangas/<id>`, in place of the
+  pages it had.
+
+  ## Examples
+
+      iex> persist_page_uploads(manga, [%Plug.Upload{filename: "001.jpg"}])
+      {:ok, %Manga{files: ["/uploads/mangas/12/001.jpg"]}}
+
+      iex> persist_page_uploads(manga, [])
+      {:ok, %Manga{}}
+
+  """
   def persist_page_uploads(%Manga{} = manga, uploads) do
     case store_page_uploads(uploads, manga.id) do
       [] -> {:ok, manga}
@@ -33,8 +71,6 @@ defmodule Mangalixir.MangaImports do
     end
   end
 
-  # The pages of an upload live in a folder of the app, `mangas/<id>`, which
-  # the library scan then recognizes as already imported.
   defp save_uploaded_files(manga, uploaded_files) do
     source_path = "mangas/#{manga.id}"
 
@@ -69,6 +105,12 @@ defmodule Mangalixir.MangaImports do
 
   When `original_series_id` is given, each folder is imported as an official
   chapter of that original series, numbered from its folder name or metadata.
+
+  ## Examples
+
+      iex> import_many_page_uploads(uploads)
+      %{imported_count: 3, skipped_count: 1}
+
   """
   def import_many_page_uploads(uploads, original_series_id \\ nil) do
     uploads
@@ -243,8 +285,6 @@ defmodule Mangalixir.MangaImports do
 
   # sobelow_skip ["Traversal"]
   defp store_image_uploads(image_uploads, manga_id) do
-    # New pages replace the old ones, so the library scan doesn't find
-    # leftovers of a longer upload.
     manga_dir =
       upload_dir()
       |> manga_upload_dir(manga_id)
@@ -329,7 +369,6 @@ defmodule Mangalixir.MangaImports do
     fallback_chapter_number(Map.delete(params, "chapter_number"))
   end
 
-  # Chapter numbers are only inferred for official chapters of an original series.
   defp fallback_chapter_number(%{"original_series_id" => original_series_id} = params)
        when is_integer(original_series_id) do
     title = Map.get(params, "title", "")
@@ -342,14 +381,21 @@ defmodule Mangalixir.MangaImports do
 
   defp fallback_chapter_number(params), do: Map.put(params, "chapter_number", nil)
 
+  @doc """
+  The chapter number a text names, see `Metadata.parse_chapter_number/1`.
+
+  ## Examples
+
+      iex> parse_chapter_number("Chapter 5")
+      Decimal.new("5")
+
+  """
   defdelegate parse_chapter_number(text), to: Metadata
 
   defp image_upload?(%Plug.Upload{content_type: "image/" <> _subtype}), do: true
   defp image_upload?(%Plug.Upload{filename: filename}), do: Metadata.image_file?(filename)
   defp image_upload?(_upload), do: false
 
-  # An official chapter uploaded without a title is named after its original
-  # series and chapter number.
   defp default_chapter_title(
          %{"chapter_number" => %Decimal{} = chapter_number, "original_series_id" => series_id} =
            params

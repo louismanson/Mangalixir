@@ -5,7 +5,8 @@ defmodule MangalixirWeb.ArchivePages do
 
   It goes before the `Plug.Static` of the library, which serves every other
   file under the same prefix and would refuse the page names it can't take
-  as file names.
+  as file names. The page is what follows the first segment named like an
+  archive. Pages are served with `nosniff`, since they are always images.
   """
 
   @behaviour Plug
@@ -16,9 +17,27 @@ defmodule MangalixirWeb.ArchivePages do
   alias Mangalixir.Library.Archive
   alias Plug.Router.Utils
 
+  @doc """
+  Takes the prefix the pages are served at, `:at`.
+
+  ## Examples
+
+      iex> init(at: "/uploads")
+      ["uploads"]
+
+  """
   @impl Plug
   def init(opts), do: opts |> Keyword.fetch!(:at) |> Utils.split()
 
+  @doc """
+  Serves the page of an archive and halts, with an ETag. Anything else goes
+  on to `Plug.Static`.
+
+  ## Examples
+
+      plug MangalixirWeb.ArchivePages, at: "/uploads"
+
+  """
   @impl Plug
   def call(%Plug.Conn{method: method, path_info: path_info} = conn, at)
       when method in ["GET", "HEAD"] do
@@ -30,7 +49,6 @@ defmodule MangalixirWeb.ArchivePages do
 
   def call(conn, _at), do: conn
 
-  # The archive is the first segment named like one, and the rest is the page.
   defp archive_page(false = _under_prefix?, _segments), do: nil
 
   defp archive_page(true = _under_prefix?, segments) do
@@ -42,8 +60,6 @@ defmodule MangalixirWeb.ArchivePages do
 
   defp split_page(nil, _segments), do: nil
 
-  # The segments of `path_info` are still percent-encoded, as `Plug.Static`
-  # expects them.
   defp split_page(index, segments) do
     {archive, page} =
       segments
@@ -66,7 +82,6 @@ defmodule MangalixirWeb.ArchivePages do
 
   defp archive_file(:error, _page), do: nil
 
-  # Anything that is not the page of an archive goes on to `Plug.Static`.
   defp serve(nil, conn), do: conn
 
   defp serve({path, stat, page}, conn) do
@@ -91,8 +106,6 @@ defmodule MangalixirWeb.ArchivePages do
     |> page_response(conn, page, etag)
   end
 
-  # `Archive.read_page/2` only reads images, so the type is always an image
-  # type, and nosniff keeps the browser from taking it for anything else.
   # sobelow_skip ["XSS.SendResp", "XSS.ContentType"]
   defp page_response({:ok, binary}, conn, page, etag) do
     conn

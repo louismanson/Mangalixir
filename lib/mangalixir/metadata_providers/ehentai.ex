@@ -6,6 +6,10 @@ defmodule Mangalixir.MetadataProviders.EHentai do
   The tags keep the namespaces the app already uses, such as `female:glasses`;
   `artist:`, `group:`, `parody:`, `character:` and `language:` fill the
   fields of the same meaning.
+
+  It searches with the artist first, which is more precise, and again with
+  the title alone when that finds nothing, since sites name artists in their
+  own ways.
   """
   @behaviour Mangalixir.MetadataProviders.Provider
 
@@ -18,9 +22,7 @@ defmodule Mangalixir.MetadataProviders.EHentai do
   @gallery_link ~r"https://e-hentai\.org/g/(\d+)/([0-9a-f]{10})/"
   @results 5
   @tag_namespaces ~w(female male mixed other)
-  # Language tags that say how a gallery was made, not its language.
   @not_languages ["translated", "rewrite", "speechless", "text cleaned"]
-  # The API escapes the titles as HTML.
   @entities [{"&amp;", "&"}, {"&quot;", "\""}, {"&#039;", "'"}, {"&lt;", "<"}, {"&gt;", ">"}]
 
   @impl true
@@ -47,8 +49,6 @@ defmodule Mangalixir.MetadataProviders.EHentai do
 
   defp artist_words(artist), do: String.replace(artist, "_", " ")
 
-  # Searching with the artist is more precise, but sites name artists in
-  # their own ways, so an empty result is retried with the title alone.
   defp retry_without_artists({:ok, []}, %{title: title, artists: [_ | _]}),
     do: galleries(title)
 

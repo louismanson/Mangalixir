@@ -7,8 +7,26 @@ defmodule Mangalixir.Workers.FetchMetadataWorker do
 
   alias Mangalixir.MetadataProviders
 
+  @doc """
+  The Exq queue of the job.
+
+  ## Examples
+
+      iex> queue()
+      "metadata"
+
+  """
   def queue, do: "metadata"
 
+  @doc """
+  Looks up the metadata of the manga or series with `id`.
+
+  ## Examples
+
+      iex> perform("manga", 12)
+      :ok
+
+  """
   def perform("manga", id), do: MetadataProviders.run_fetch(:manga, id)
   def perform("series", id), do: MetadataProviders.run_fetch(:series, id)
 end

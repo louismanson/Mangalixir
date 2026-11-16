@@ -240,7 +240,6 @@ defmodule MangalixirWeb.AppSettingsControllerTest do
           adult_alert_fallback_url: "https://example.com/safe"
         })
 
-      # The disabled fieldset sends only the adult mode switch.
       conn = put(conn, ~p"/admin/settings", %{app_setting: %{adult_mode: "false"}})
 
       assert redirected_to(conn) == ~p"/admin/settings"

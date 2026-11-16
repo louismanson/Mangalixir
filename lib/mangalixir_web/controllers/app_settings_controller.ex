@@ -1,4 +1,8 @@
 defmodule MangalixirWeb.AppSettingsController do
+  @moduledoc """
+  The admin page of the global settings of the app.
+  """
+
   use MangalixirWeb, :controller
 
   import Phoenix.Component, only: [to_form: 1]
@@ -7,12 +11,28 @@ defmodule MangalixirWeb.AppSettingsController do
   alias Mangalixir.Library
   alias Mangalixir.MangaFields
 
+  @doc ~S"""
+  The settings form.
+
+  ## Examples
+
+      GET /admin/settings
+
+  """
   def edit(conn, _params) do
     AppSettings.get_settings()
     |> AppSettings.change_settings()
     |> then(&render_edit(conn, &1))
   end
 
+  @doc ~S"""
+  Saves the settings, see `Mangalixir.AppSettings.update_settings/1`.
+
+  ## Examples
+
+      PUT /admin/settings
+
+  """
   def update(conn, %{"app_setting" => app_setting_params}) do
     case AppSettings.update_settings(app_setting_params) do
       {:ok, _app_setting} ->

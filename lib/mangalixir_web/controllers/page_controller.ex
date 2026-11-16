@@ -1,4 +1,10 @@
 defmodule MangalixirWeb.PageController do
+  @moduledoc """
+  The library pages and the admin pages of mangas, original series and the
+  catalog. The series pages answer not found while the parodies are turned
+  off, and the original series pages while the series are.
+  """
+
   use MangalixirWeb, :controller
 
   alias Mangalixir.MangaFields
@@ -15,6 +21,15 @@ defmodule MangalixirWeb.PageController do
   plug :require_setting, :show_parodies when action in [:series, :series_mangas]
   plug :require_setting, :show_series when action in [:original_series, :original_series_show]
 
+  @doc ~S"""
+  The library: the standalone mangas and the original series, newest first,
+  narrowed by the search `q`.
+
+  ## Examples
+
+      GET /?q=naruto&page=2
+
+  """
   def home(conn, params) do
     search_query = manga_search_query(params)
 
@@ -41,37 +56,143 @@ defmodule MangalixirWeb.PageController do
     )
   end
 
+  @doc ~S"""
+  Every tag, as an index.
+
+  ## Examples
+
+      GET /tags
+
+  """
   def tags(conn, _params) do
     render_manga_field_values(conn, "tag")
   end
 
+  @doc ~S"""
+  The mangas with a tag.
+
+  ## Examples
+
+      GET /tags/female%3Aglasses
+
+  """
   def tag(conn, %{"tag_name" => tag_name}) do
     render_mangas_by_field(conn, "tag", tag_name)
   end
 
+  @doc ~S"""
+  Every artist, as an index.
+
+  ## Examples
+
+      GET /artists
+
+  """
   def artists(conn, _params), do: render_manga_field_values(conn, "artist")
 
+  @doc ~S"""
+  The mangas of an artist.
+
+  ## Examples
+
+      GET /artists/oda_eiichiro
+
+  """
   def artist(conn, %{"artist_name" => artist_name}),
     do: render_mangas_by_field(conn, "artist", artist_name)
 
+  @doc ~S"""
+  Every circle, as an index.
+
+  ## Examples
+
+      GET /circles
+
+  """
   def circles(conn, _params), do: render_manga_field_values(conn, "circle")
 
+  @doc ~S"""
+  The mangas of a circle.
+
+  ## Examples
+
+      GET /circles/team_shanghai
+
+  """
   def circle(conn, %{"circle_name" => circle_name}),
     do: render_mangas_by_field(conn, "circle", circle_name)
 
+  @doc ~S"""
+  Every type, as an index.
+
+  ## Examples
+
+      GET /types
+
+  """
   def types(conn, _params), do: render_manga_field_values(conn, "type")
+
+  @doc ~S"""
+  The mangas of a type.
+
+  ## Examples
+
+      GET /types/doujinshi
+
+  """
   def type(conn, %{"type_name" => type_name}), do: render_mangas_by_field(conn, "type", type_name)
 
+  @doc ~S"""
+  Every language, as an index.
+
+  ## Examples
+
+      GET /languages
+
+  """
   def languages(conn, _params), do: render_manga_field_values(conn, "language")
 
+  @doc ~S"""
+  The mangas in a language.
+
+  ## Examples
+
+      GET /languages/english
+
+  """
   def language(conn, %{"language_name" => language_name}),
     do: render_mangas_by_field(conn, "language", language_name)
 
+  @doc ~S"""
+  Every character, as an index.
+
+  ## Examples
+
+      GET /characters
+
+  """
   def characters(conn, _params), do: render_manga_field_values(conn, "character")
 
+  @doc ~S"""
+  The mangas with a character.
+
+  ## Examples
+
+      GET /characters/naruto_uzumaki
+
+  """
   def character(conn, %{"character_name" => character_name}),
     do: render_mangas_by_field(conn, "character", character_name)
 
+  @doc ~S"""
+  Every series name parodies use, with how many use it. Not found while
+  the parodies are turned off.
+
+  ## Examples
+
+      GET /series
+
+  """
   def series(conn, _params) do
     fields =
       conn
@@ -82,13 +203,21 @@ defmodule MangalixirWeb.PageController do
     render(conn, :manga_field_values, field_kind: "series", fields: fields)
   end
 
+  @doc ~S"""
+  The parodies of a series. A series with an original series of the same
+  name sends to its parodies there.
+
+  ## Examples
+
+      GET /series/naruto
+
+  """
   def series_mangas(conn, %{"series_name" => series_name}) do
     conn.assigns.show_series
     |> original_series_named(series_name)
     |> render_series_mangas(conn, series_name)
   end
 
-  # Without the original series, a series name is only the parodies that use it.
   defp original_series_named(true = _show_series?, name),
     do: Mangas.get_original_series_by_name(name)
 
@@ -100,6 +229,15 @@ defmodule MangalixirWeb.PageController do
   defp render_series_mangas(nil, conn, series_name),
     do: render_mangas_by_field(conn, "series", series_name)
 
+  @doc ~S"""
+  Every original series, with its chapter count. Not found while the
+  original series are turned off.
+
+  ## Examples
+
+      GET /original-series
+
+  """
   def original_series(conn, _params) do
     fields =
       conn
@@ -110,6 +248,15 @@ defmodule MangalixirWeb.PageController do
     render(conn, :manga_field_values, field_kind: "original_series", fields: fields)
   end
 
+  @doc ~S"""
+  The chapters of an original series, or its parodies with `view=parodies`.
+
+  ## Examples
+
+      GET /original-series/naruto
+      GET /original-series/naruto?view=parodies
+
+  """
   def original_series_show(conn, %{"original_series_name" => name} = params) do
     original_series = Mangas.get_original_series_by_name!(name, library_opts(conn))
     view_mode = original_series_view_mode(params["view"], conn.assigns.show_parodies)
@@ -139,6 +286,14 @@ defmodule MangalixirWeb.PageController do
   defp original_series_page(original_series, :parodies, opts),
     do: Mangas.paginate_parodies_for_original_series(original_series, opts)
 
+  @doc ~S"""
+  The details of a manga and one section of its page gallery.
+
+  ## Examples
+
+      GET /mangas/12?page=2
+
+  """
   def show_manga(conn, %{"id" => id} = params) do
     manga = Mangas.get_manga!(id, library_opts(conn))
     gallery_page_number = gallery_page_number(params["page"], manga.files)
@@ -159,6 +314,15 @@ defmodule MangalixirWeb.PageController do
     )
   end
 
+  @doc ~S"""
+  The reader at a page, or at the spread that holds it. A page out of range
+  sends back to the manga.
+
+  ## Examples
+
+      GET /mangas/12/pages/3
+
+  """
   def show_manga_page(conn, %{"id" => id, "page" => page}) do
     manga = Mangas.get_manga!(id, library_opts(conn))
     page_count = length(manga.files)
@@ -187,6 +351,14 @@ defmodule MangalixirWeb.PageController do
     end
   end
 
+  @doc ~S"""
+  The admin dashboard: every manga and the library totals.
+
+  ## Examples
+
+      GET /admin
+
+  """
   def admin(conn, _params) do
     mangas = Mangas.list_mangas()
 
@@ -199,25 +371,56 @@ defmodule MangalixirWeb.PageController do
     )
   end
 
+  @doc ~S"""
+  The form to upload a manga.
+
+  ## Examples
+
+      GET /admin/mangas/new
+
+  """
   def new_manga(conn, _params) do
     render_manga_form(conn, Mangas.change_manga(%Manga{}),
       page_title: gettext("New manga"),
-      page_description:
-        gettext("Load the manga metadata and select the folder that contains its image pages."),
+      page_description: gettext("Fill in the metadata and select the folder of its pages."),
       form_action: ~p"/admin/mangas",
       form_method: "post",
       submit_label: gettext("Load manga")
     )
   end
 
+  @doc ~S"""
+  The form to import many manga folders at once.
+
+  ## Examples
+
+      GET /admin/mangas/import
+
+  """
   def import_mangas_new(conn, _params) do
     render_import_mangas(conn)
   end
 
+  @doc ~S"""
+  The catalog admin: one page of a kind of values, with a search.
+
+  ## Examples
+
+      GET /admin/manga-fields?kind=tag&q=glasses&page=2
+
+  """
   def manga_fields(conn, params) do
     render_manga_fields(conn, MangaFields.change_manga_field(%MangaField{}), params)
   end
 
+  @doc ~S"""
+  Adds a value to the catalog.
+
+  ## Examples
+
+      POST /admin/manga-fields
+
+  """
   def create_manga_field(conn, %{"manga_field" => manga_field_params}) do
     case MangaFields.create_manga_field(normalize_manga_field_params(manga_field_params)) do
       {:ok, manga_field} ->
@@ -232,6 +435,14 @@ defmodule MangalixirWeb.PageController do
     end
   end
 
+  @doc ~S"""
+  Deletes a value of the catalog and goes back to the page it was on.
+
+  ## Examples
+
+      DELETE /admin/manga-fields/7
+
+  """
   def delete_manga_field(conn, %{"id" => id} = params) do
     manga_field = MangaFields.get_manga_field!(id)
     {:ok, _manga_field} = MangaFields.delete_manga_field(manga_field)
@@ -245,6 +456,14 @@ defmodule MangalixirWeb.PageController do
     |> redirect(to: ~p"/admin/manga-fields?#{return_query}")
   end
 
+  @doc ~S"""
+  Creates a manga from the form and its uploaded pages.
+
+  ## Examples
+
+      POST /admin/mangas
+
+  """
   def create_manga(conn, %{"manga" => manga_params}) do
     manga_params = MangaImports.apply_metadata(manga_params)
     page_uploads = manga_params["page_files"]
@@ -265,9 +484,7 @@ defmodule MangalixirWeb.PageController do
               status: :unprocessable_entity,
               page_title: gettext("New manga"),
               page_description:
-                gettext(
-                  "Load the manga metadata and select the folder that contains its image pages."
-                ),
+                gettext("Fill in the metadata and select the folder of its pages."),
               form_action: ~p"/admin/mangas",
               form_method: "post",
               submit_label: gettext("Load manga")
@@ -281,10 +498,7 @@ defmodule MangalixirWeb.PageController do
           changeset,
           status: :unprocessable_entity,
           page_title: gettext("New manga"),
-          page_description:
-            gettext(
-              "Load the manga metadata and select the folder that contains its image pages."
-            ),
+          page_description: gettext("Fill in the metadata and select the folder of its pages."),
           form_action: ~p"/admin/mangas",
           form_method: "post",
           submit_label: gettext("Load manga")
@@ -292,6 +506,15 @@ defmodule MangalixirWeb.PageController do
     end
   end
 
+  @doc ~S"""
+  Imports every uploaded folder as a manga, or as a chapter of the chosen
+  original series.
+
+  ## Examples
+
+      POST /admin/mangas/import
+
+  """
   def import_mangas(conn, %{"manga_import" => %{"page_files" => page_uploads} = import_params}) do
     case MangaImports.import_many_page_uploads(page_uploads, import_params["original_series_id"]) do
       %{imported_count: 0} ->
@@ -336,16 +559,40 @@ defmodule MangalixirWeb.PageController do
     |> render_import_mangas()
   end
 
+  @doc ~S"""
+  The original series admin.
+
+  ## Examples
+
+      GET /admin/original-series
+
+  """
   def admin_original_series(conn, _params) do
     render(conn, :admin_original_series,
       original_series_list: Mangas.list_original_series_with_counts()
     )
   end
 
+  @doc ~S"""
+  The form to create an original series.
+
+  ## Examples
+
+      GET /admin/original-series/new
+
+  """
   def new_original_series(conn, _params) do
     render_new_original_series(conn, Mangas.change_original_series(%OriginalSeries{}))
   end
 
+  @doc ~S"""
+  Creates an original series.
+
+  ## Examples
+
+      POST /admin/original-series
+
+  """
   def create_original_series(conn, %{"original_series" => original_series_params}) do
     case Mangas.create_original_series(original_series_params) do
       {:ok, _original_series} ->
@@ -360,6 +607,14 @@ defmodule MangalixirWeb.PageController do
     end
   end
 
+  @doc ~S"""
+  The form to edit an original series.
+
+  ## Examples
+
+      GET /admin/original-series/3/edit
+
+  """
   def edit_original_series(conn, %{"id" => id}) do
     original_series = Mangas.get_original_series!(id)
 
@@ -371,6 +626,15 @@ defmodule MangalixirWeb.PageController do
     )
   end
 
+  @doc ~S"""
+  Updates an original series and its chapters, see
+  `Mangalixir.Mangas.update_original_series/2`.
+
+  ## Examples
+
+      PUT /admin/original-series/3
+
+  """
   def update_original_series(conn, %{"id" => id, "original_series" => original_series_params}) do
     original_series = Mangas.get_original_series!(id)
 
@@ -393,6 +657,14 @@ defmodule MangalixirWeb.PageController do
     end
   end
 
+  @doc ~S"""
+  Deletes an original series and keeps its chapters as standalone mangas.
+
+  ## Examples
+
+      DELETE /admin/original-series/3
+
+  """
   def delete_original_series(conn, %{"id" => id}) do
     {:ok, _original_series} =
       id
@@ -424,20 +696,36 @@ defmodule MangalixirWeb.PageController do
     render(conn, :import_mangas, original_series: Mangas.list_original_series())
   end
 
+  @doc ~S"""
+  The form to edit a manga.
+
+  ## Examples
+
+      GET /admin/mangas/12/edit
+
+  """
   def edit_manga(conn, %{"id" => id}) do
     manga = Mangas.get_manga!(id)
 
     render_manga_form(conn, Mangas.change_manga(manga),
       manga: manga,
       page_title: gettext("Edit manga"),
-      page_description:
-        gettext("Update metadata or replace the current image pages with a new folder."),
+      page_description: gettext("Update the metadata or replace the pages."),
       form_action: ~p"/admin/mangas/#{manga}",
       form_method: "put",
       submit_label: gettext("Save changes")
     )
   end
 
+  @doc ~S"""
+  Updates a manga. The pages of a scanned manga stay in its library folder,
+  so an upload can't replace them.
+
+  ## Examples
+
+      PUT /admin/mangas/12
+
+  """
   def update_manga(conn, %{"id" => id, "manga" => manga_params}) do
     manga = Mangas.get_manga!(id)
     page_uploads = editable_page_uploads(manga, manga_params["page_files"])
@@ -457,8 +745,7 @@ defmodule MangalixirWeb.PageController do
               status: :unprocessable_entity,
               manga: manga,
               page_title: gettext("Edit manga"),
-              page_description:
-                gettext("Update metadata or replace the current image pages with a new folder."),
+              page_description: gettext("Update the metadata or replace the pages."),
               form_action: ~p"/admin/mangas/#{manga}",
               form_method: "put",
               submit_label: gettext("Save changes")
@@ -472,8 +759,7 @@ defmodule MangalixirWeb.PageController do
           status: :unprocessable_entity,
           manga: manga,
           page_title: gettext("Edit manga"),
-          page_description:
-            gettext("Update metadata or replace the current image pages with a new folder."),
+          page_description: gettext("Update the metadata or replace the pages."),
           form_action: ~p"/admin/mangas/#{manga}",
           form_method: "put",
           submit_label: gettext("Save changes")
@@ -481,8 +767,6 @@ defmodule MangalixirWeb.PageController do
     end
   end
 
-  # The pages of a scanned manga stay in its library folder, so an upload
-  # can't replace them.
   defp editable_page_uploads(manga, page_uploads) do
     manga
     |> Manga.scanned?()
@@ -492,6 +776,14 @@ defmodule MangalixirWeb.PageController do
   defp page_uploads_for(true = _scanned?, _page_uploads), do: nil
   defp page_uploads_for(false = _scanned?, page_uploads), do: page_uploads
 
+  @doc ~S"""
+  Deletes a manga and the folder of its pages.
+
+  ## Examples
+
+      DELETE /admin/mangas/12
+
+  """
   def delete_manga(conn, %{"id" => id}) do
     manga = Mangas.get_manga!(id)
     {:ok, _manga} = Mangas.delete_manga(manga)
@@ -520,8 +812,6 @@ defmodule MangalixirWeb.PageController do
     )
   end
 
-  # Pages of a feature that doesn't exist while its app setting is off: the
-  # series pages list the parodied works, the original series pages the series.
   defp require_setting(conn, setting), do: conn |> setting_on?(setting) |> require_on(conn)
 
   defp setting_on?(conn, setting), do: Map.fetch!(conn.assigns, setting)
@@ -659,13 +949,11 @@ defmodule MangalixirWeb.PageController do
     )
   end
 
-  # Leaves out the mangas with a blacklisted tag, see `MangalixirWeb.SettingsAssigns`.
   defp library_opts(conn), do: [exclude_tags: conn.assigns.blacklisted_tags]
 
   defp page_opts(conn),
     do: [page: page_param(conn.params["page"]), per_page: conn.assigns.mangas_per_page]
 
-  # The series stand above the first page of mangas, and only while they show.
   defp home_original_series(%{assigns: %{show_series: true}} = conn, search_query, %{page: 1}),
     do: Mangas.search_original_series(search_query, library_opts(conn))
 
@@ -692,10 +980,6 @@ defmodule MangalixirWeb.PageController do
   defp next_page(page_number, page_count) when page_number == page_count, do: nil
   defp next_page(page_number, _page_count), do: page_number + 1
 
-  # The pages the reader shows together. Two-page spreads pair as in the manga
-  # gallery, see `MangalixirWeb.PageHTML.manga_spreads/2`: page 1 faces the
-  # inside of the cover and stands alone, then each even page takes the odd
-  # page after it.
   defp spread_pages(page_number, page_count, "double") when page_number > 1 do
     first = page_number - rem(page_number, 2)
 
@@ -704,7 +988,6 @@ defmodule MangalixirWeb.PageController do
 
   defp spread_pages(page_number, _page_count, _page_mode), do: [page_number]
 
-  # The first page of the spread before, so going back lands on its usual address.
   defp previous_spread_page([1 | _pages], _page_count, _page_mode), do: nil
 
   defp previous_spread_page([first | _pages], page_count, page_mode) do

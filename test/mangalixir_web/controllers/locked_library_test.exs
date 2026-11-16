@@ -1,5 +1,4 @@
 defmodule MangalixirWeb.LockedLibraryTest do
-  # LIBRARY_PATH lives in the application env, which every test shares.
   use MangalixirWeb.ConnCase, async: false
 
   alias Mangalixir.AppSettings

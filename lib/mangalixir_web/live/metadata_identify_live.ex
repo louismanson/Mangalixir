@@ -140,16 +140,44 @@ defmodule MangalixirWeb.MetadataIdentifyLive do
     end
   end
 
-  ## Template helpers
+  @doc """
+  The edit page of the manga or series.
 
+  ## Examples
+
+      iex> edit_path(%Manga{id: 12})
+      "/admin/mangas/12/edit"
+
+  """
   def edit_path(%Manga{id: id}), do: ~p"/admin/mangas/#{id}/edit"
   def edit_path(%OriginalSeries{id: id}), do: ~p"/admin/original-series/#{id}/edit"
 
+  @doc """
+  The title of the manga or series.
+
+  ## Examples
+
+      iex> item_title(%Manga{title: "One Shot"})
+      "One Shot"
+
+      iex> item_title(%OriginalSeries{name: "one_piece"})
+      "One Piece"
+
+  """
   def item_title(%Manga{title: title}), do: title
 
   def item_title(%OriginalSeries{} = original_series),
     do: PageHTML.original_series_title(original_series)
 
+  @doc """
+  What the manga or series already has, as `{label, value}`.
+
+  ## Examples
+
+      iex> item_details(%Manga{artists: ["oda"], tags: ["a", "b"], characters: [], language: "english"})
+      [{"Artists", "oda"}, {"Tags", 2}, {"Characters", 0}, {"Language", "english"}]
+
+  """
   def item_details(%Manga{} = manga) do
     [
       {gettext("Artists"), Enum.join(manga.artists, ", ")},
@@ -170,8 +198,29 @@ defmodule MangalixirWeb.MetadataIdentifyLive do
   defp description_state(description) when description in [nil, ""], do: nil
   defp description_state(_description), do: gettext("Yes")
 
+  @doc """
+  The `{label, name}` options of the provider select.
+
+  ## Examples
+
+      iex> provider_options([MangaDex])
+      [{"MangaDex", "mangadex"}]
+
+  """
   def provider_options(providers), do: Enum.map(providers, &{&1.label(), &1.name()})
 
+  @doc """
+  The label of a provider, or its name when it is unknown.
+
+  ## Examples
+
+      iex> provider_label("ehentai")
+      "E-Hentai"
+
+      iex> provider_label("upload")
+      "upload"
+
+  """
   def provider_label(name) do
     case MetadataProviders.get(name) do
       nil -> name
@@ -179,12 +228,33 @@ defmodule MangalixirWeb.MetadataIdentifyLive do
     end
   end
 
+  @doc """
+  The label of a metadata status.
+
+  ## Examples
+
+      iex> metadata_status_label("matched")
+      "Identified"
+
+      iex> metadata_status_label(nil)
+      nil
+
+  """
   def metadata_status_label(nil), do: nil
   def metadata_status_label("pending"), do: gettext("Waiting for the lookup")
   def metadata_status_label("matched"), do: gettext("Identified")
   def metadata_status_label("unmatched"), do: gettext("No sure match")
   def metadata_status_label("unavailable"), do: gettext("Providers unavailable")
 
+  @doc """
+  The badge classes of a metadata status.
+
+  ## Examples
+
+      iex> metadata_status_class("unmatched")
+      "bg-warning/12 text-warning"
+
+  """
   def metadata_status_class("matched"), do: "bg-success/12 text-success"
   def metadata_status_class("unmatched"), do: "bg-warning/12 text-warning"
   def metadata_status_class("unavailable"), do: "bg-danger/12 text-danger"
@@ -193,12 +263,27 @@ defmodule MangalixirWeb.MetadataIdentifyLive do
   @doc """
   The other names of a result: for a series, the alternative names that
   applying it adds.
+
+  ## Examples
+
+      iex> candidate_alternative_names(%Candidate{title: "One Piece", metadata: %{alternative_names: ["One Piece", "ワンピース"]}})
+      ["ワンピース"]
+
   """
   def candidate_alternative_names(%{metadata: %{alternative_names: names}, title: title}),
     do: Enum.reject(names, &(&1 == title))
 
   def candidate_alternative_names(%{alternative_titles: titles}), do: titles
 
+  @doc """
+  The artists, pages and year of a result, the ones it has.
+
+  ## Examples
+
+      iex> candidate_facts(%Candidate{artists: ["Oda"], pages: 24, year: nil})
+      ["Oda", "24 pages"]
+
+  """
   def candidate_facts(candidate) do
     [
       Enum.join(candidate.artists, ", "),

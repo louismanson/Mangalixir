@@ -23,7 +23,6 @@ defmodule MangalixirWeb.ReaderSettingsTest do
     |> LazyHTML.from_document()
   end
 
-  # The page numbers of each spread of the manga gallery, in document order.
   defp gallery_spreads(html) do
     html
     |> LazyHTML.query("#manga-pages .spread")

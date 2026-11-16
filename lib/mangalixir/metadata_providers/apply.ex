@@ -21,7 +21,13 @@ defmodule Mangalixir.MetadataProviders.Apply do
   @manga_fields ~w(title alternative_title artists circle type series characters tags language)a
 
   @doc """
-  Applies `candidate` to the manga or series. Returns `{:ok, item}`.
+  Applies `candidate` to the manga or series.
+
+  ## Examples
+
+      iex> apply_candidate(manga, %Candidate{provider: "ehentai", id: "123", title: "One Piece 5"})
+      {:ok, %Manga{metadata_status: "matched", metadata_provider: "ehentai"}}
+
   """
   def apply_candidate(%Manga{} = manga, %Candidate{} = candidate) do
     manga
@@ -71,7 +77,6 @@ defmodule Mangalixir.MetadataProviders.Apply do
   defp put_when_blank({true, false}, attrs, key, value), do: Map.put(attrs, key, value)
   defp put_when_blank(_blanks, attrs, _key, _value), do: attrs
 
-  # Only a series the scan created still has the default status.
   defp put_status(attrs, %OriginalSeries{metadata_status: "pending"}, status)
        when is_binary(status),
        do: Map.put(attrs, "status", status)
@@ -82,9 +87,6 @@ defmodule Mangalixir.MetadataProviders.Apply do
     do: Map.put(attrs, "alternative_names", original_series.alternative_names ++ names)
 
   defp put_alternative_names(attrs, _original_series, _names), do: attrs
-
-  # Parodies tend to drop the punctuation of a title: "Kanojo, Okarishimasu"
-  # becomes "kanojo okarishimasu". Hyphens stay, as in "rent-a-girlfriend".
 
   defp put_cover(attrs, current, url) do
     {Metadata.blank?(current), Metadata.blank?(url)}

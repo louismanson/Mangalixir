@@ -44,7 +44,6 @@ defmodule Mangalixir.MetadataProvidersTest do
     }
   end
 
-  # E-Hentai answers with `galleries`; every other provider is unavailable.
   defp stub_ehentai(galleries) do
     stub_metadata_providers(fn
       %{host: "e-hentai.org"} = conn ->
@@ -235,7 +234,6 @@ defmodule Mangalixir.MetadataProvidersTest do
                MetadataProviders.list_unidentified()
 
       assert id == waiting.id
-      # Looked up in the last day, so it waits for tomorrow.
       assert MetadataProviders.enqueue_pending_fetches() == 0
     end
   end

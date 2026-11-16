@@ -1,11 +1,8 @@
 defmodule MangalixirWeb.BrandComponents do
   @moduledoc """
-  Mangalixir brand marks.
-
-  The artwork is exported to `priv/static/images/brand` from the brand studio
-  kept in `docs/brand/mangalixir-brand.html`, which also holds the other
-  logo proposals. The cheeky set in `priv/static/images/brand/cheeky` replaces
-  it while adult mode and the adult logo are on, see `MangalixirWeb.SettingsAssigns`.
+  The Mangalixir logo and brand files, in `priv/static/images/brand`. The
+  cheeky set in `priv/static/images/brand/cheeky` replaces them while adult
+  mode and the adult logo are on, see `MangalixirWeb.SettingsAssigns`.
   """
   use Phoenix.Component
 
@@ -17,11 +14,22 @@ defmodule MangalixirWeb.BrandComponents do
 
   @doc """
   The brands `MangalixirWeb.SettingsAssigns` can pick.
+
+  ## Examples
+
+      iex> brands()
+      [:standard, :cheeky]
+
   """
   def brands, do: @brands
 
   @doc """
-  Renders the horizontal logo: isotype plus wordmark.
+  The horizontal logo: isotype and wordmark.
+
+  ## Examples
+
+      <.brand_logo brand={@brand} class="h-8 w-auto" />
+
   """
   attr :brand, :atom, required: true, values: @brands
   attr :class, :any, default: "h-9 w-auto"
@@ -32,6 +40,15 @@ defmodule MangalixirWeb.BrandComponents do
   @doc """
   The path of a brand file. The standard favicon and manifest sit at the root,
   where browsers look for them without a link.
+
+  ## Examples
+
+      iex> brand_asset(:standard, "favicon.ico")
+      "/favicon.ico"
+
+      iex> brand_asset(:cheeky, "favicon.svg")
+      "/images/brand/cheeky/favicon.svg"
+
   """
   def brand_asset(:standard, "favicon.ico"), do: ~p"/favicon.ico"
   def brand_asset(:standard, "site.webmanifest"), do: ~p"/site.webmanifest"
