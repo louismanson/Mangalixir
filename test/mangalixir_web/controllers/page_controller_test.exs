@@ -929,6 +929,14 @@ defmodule MangalixirWeb.PageControllerTest do
              1
 
     assert html |> LazyHTML.query_by_id("admin-delete-manga-#{manga.id}") |> Enum.count() == 1
+
+    assert [confirmation] =
+             html
+             |> LazyHTML.query_by_id("admin-delete-manga-#{manga.id}")
+             |> LazyHTML.attribute("data-confirm")
+
+    assert confirmation == MangalixirWeb.PageHTML.delete_manga_confirmation(manga)
+    assert confirmation =~ MangalixirWeb.PageHTML.chapter_label(manga)
   end
 
   test "GET /admin/mangas/:id/edit renders the manga edit form", %{admin_conn: conn} do

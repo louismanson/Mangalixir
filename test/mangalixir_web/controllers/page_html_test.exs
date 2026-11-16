@@ -54,6 +54,37 @@ defmodule MangalixirWeb.PageHTMLTest do
     end
   end
 
+  describe "delete_manga_confirmation/1" do
+    test "names the manga and says its uploaded pages go too" do
+      text = PageHTML.delete_manga_confirmation(%Manga{id: 7, title: "my doujin"})
+
+      assert text =~ "“My Doujin”"
+      assert text =~ "pages uploaded for it"
+      refute text =~ "mangas/7"
+    end
+
+    test "warns that a scanned folder is deleted from disk and how to keep it" do
+      text =
+        PageHTML.delete_manga_confirmation(%Manga{
+          id: 7,
+          title: "naruto",
+          chapter_number: Decimal.new(5),
+          source_path: "Naruto/Chapter 5"
+        })
+
+      assert text =~ "Chapter 5"
+      assert text =~ "original folder in the library, Naruto/Chapter 5"
+      assert text =~ "move it out of the library"
+    end
+
+    test "calls a scanned archive an archive" do
+      text =
+        PageHTML.delete_manga_confirmation(%Manga{id: 7, title: "x", source_path: "Naruto/5.cbz"})
+
+      assert text =~ "original archive in the library, Naruto/5.cbz"
+    end
+  end
+
   describe "chapter_number_text/1" do
     test "drops the decimal from whole chapter numbers" do
       assert PageHTML.chapter_number_text(Decimal.new("1.0")) == "1"

@@ -7,6 +7,7 @@ defmodule MangalixirWeb.PageHTML do
   use MangalixirWeb, :html
 
   alias Mangalixir.Accounts.Scope
+  alias Mangalixir.Library
   alias Mangalixir.Mangas.Manga
   alias Mangalixir.Mangas.OriginalSeries
 
@@ -882,6 +883,40 @@ defmodule MangalixirWeb.PageHTML do
     do:
       gettext(
         "Other names of the work, such as its Japanese title. Parodies that list any of them in their Series field belong to this series too."
+      )
+
+  @doc """
+  The confirmation before deleting a manga: its title and what happens to its
+  files on disk. A manga the library scan found loses its original folder or
+  archive, so the text says how to keep it.
+  """
+  def delete_manga_confirmation(manga) do
+    [
+      gettext("Delete “%{title}”?", title: chapter_label(manga)),
+      manga |> Manga.scanned?() |> delete_manga_files_text(Manga.source_path(manga)),
+      gettext("This can't be undone.")
+    ]
+    |> Enum.join("\n\n")
+  end
+
+  defp delete_manga_files_text(true = _scanned?, path),
+    do: path |> Library.archive?() |> scanned_files_text(path)
+
+  defp delete_manga_files_text(false = _scanned?, _path),
+    do: gettext("The pages uploaded for it are deleted from the server too.")
+
+  defp scanned_files_text(true = _archive?, path),
+    do:
+      gettext(
+        "Its original archive in the library, %{path}, is deleted from disk too. To keep it, move it out of the library and run a library scan instead.",
+        path: path
+      )
+
+  defp scanned_files_text(false = _archive?, path),
+    do:
+      gettext(
+        "Its original folder in the library, %{path}, is deleted from disk with all its pages. To keep it, move it out of the library and run a library scan instead.",
+        path: path
       )
 
   def delete_manga_form do

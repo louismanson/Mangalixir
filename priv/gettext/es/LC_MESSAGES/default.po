@@ -77,9 +77,9 @@ msgstr "Biblioteca"
 msgid "Mangas"
 msgstr "Mangas"
 
-#: lib/mangalixir_web/controllers/page_html.ex:274
-#: lib/mangalixir_web/controllers/page_html.ex:279
-#: lib/mangalixir_web/controllers/page_html.ex:289
+#: lib/mangalixir_web/controllers/page_html.ex:275
+#: lib/mangalixir_web/controllers/page_html.ex:280
+#: lib/mangalixir_web/controllers/page_html.ex:290
 #: lib/mangalixir_web/controllers/page_html/show_manga.html.heex:164
 #: lib/mangalixir_web/controllers/page_html/show_manga.html.heex:178
 #: lib/mangalixir_web/controllers/page_html/show_manga.html.heex:188
@@ -150,7 +150,7 @@ msgstr "%{first}–%{last} de %{total}"
 msgid "+%{count} more"
 msgstr "+%{count} más"
 
-#: lib/mangalixir_web/controllers/page_html.ex:708
+#: lib/mangalixir_web/controllers/page_html.ex:709
 #, elixir-autogen, elixir-format
 msgid "1 artist"
 msgid_plural "%{count} artists"
@@ -165,21 +165,21 @@ msgid_plural "%{count} chapters"
 msgstr[0] "1 capítulo"
 msgstr[1] "%{count} capítulos"
 
-#: lib/mangalixir_web/controllers/page_html.ex:718
+#: lib/mangalixir_web/controllers/page_html.ex:719
 #, elixir-autogen, elixir-format
 msgid "1 character"
 msgid_plural "%{count} characters"
 msgstr[0] "1 personaje"
 msgstr[1] "%{count} personajes"
 
-#: lib/mangalixir_web/controllers/page_html.ex:711
+#: lib/mangalixir_web/controllers/page_html.ex:712
 #, elixir-autogen, elixir-format
 msgid "1 circle"
 msgid_plural "%{count} circles"
 msgstr[0] "1 círculo"
 msgstr[1] "%{count} círculos"
 
-#: lib/mangalixir_web/controllers/page_html.ex:715
+#: lib/mangalixir_web/controllers/page_html.ex:716
 #, elixir-autogen, elixir-format
 msgid "1 language"
 msgid_plural "%{count} languages"
@@ -207,21 +207,21 @@ msgid_plural "%{count} original chapters"
 msgstr[0] "1 capítulo original"
 msgstr[1] "%{count} capítulos originales"
 
-#: lib/mangalixir_web/controllers/page_html.ex:723
+#: lib/mangalixir_web/controllers/page_html.ex:724
 #, elixir-autogen, elixir-format
 msgid "1 original series"
 msgid_plural "%{count} original series"
 msgstr[0] "1 serie original"
 msgstr[1] "%{count} series originales"
 
-#: lib/mangalixir_web/controllers/page_html.ex:828
+#: lib/mangalixir_web/controllers/page_html.ex:829
 #, elixir-autogen, elixir-format
 msgid "1 parody"
 msgid_plural "%{count} parodies"
 msgstr[0] "1 parodia"
 msgstr[1] "%{count} parodias"
 
-#: lib/mangalixir_web/controllers/page_html.ex:720
+#: lib/mangalixir_web/controllers/page_html.ex:721
 #: lib/mangalixir_web/controllers/page_html/home.html.heex:140
 #, elixir-autogen, elixir-format
 msgid "1 series"
@@ -229,21 +229,21 @@ msgid_plural "%{count} series"
 msgstr[0] "1 serie"
 msgstr[1] "%{count} series"
 
-#: lib/mangalixir_web/controllers/page_html.ex:710
+#: lib/mangalixir_web/controllers/page_html.ex:711
 #, elixir-autogen, elixir-format
 msgid "1 tag"
 msgid_plural "%{count} tags"
 msgstr[0] "1 etiqueta"
 msgstr[1] "%{count} etiquetas"
 
-#: lib/mangalixir_web/controllers/page_html.ex:712
+#: lib/mangalixir_web/controllers/page_html.ex:713
 #, elixir-autogen, elixir-format
 msgid "1 type"
 msgid_plural "%{count} types"
 msgstr[0] "1 tipo"
 msgstr[1] "%{count} tipos"
 
-#: lib/mangalixir_web/controllers/page_html.ex:726
+#: lib/mangalixir_web/controllers/page_html.ex:727
 #, elixir-autogen, elixir-format
 msgid "1 value"
 msgid_plural "%{count} values"
@@ -322,7 +322,7 @@ msgid "Artist"
 msgstr "Artista"
 
 #: lib/mangalixir_web/components/layouts.ex:173
-#: lib/mangalixir_web/controllers/page_html.ex:641
+#: lib/mangalixir_web/controllers/page_html.ex:642
 #: lib/mangalixir_web/controllers/page_html/new_manga.html.heex:169
 #: lib/mangalixir_web/controllers/page_html/show_manga.html.heex:162
 #: lib/mangalixir_web/live/metadata_identify_live.ex:155
@@ -348,7 +348,7 @@ msgstr "Autor"
 msgid "Back to top"
 msgstr "Volver arriba"
 
-#: lib/mangalixir_web/controllers/page_html.ex:853
+#: lib/mangalixir_web/controllers/page_html.ex:854
 #, elixir-autogen, elixir-format
 msgid "Base works that official chapters belong to. Mangas whose Series field references it by name are linked automatically as parodies once it exists."
 msgstr "Obras base a las que pertenecen los capítulos oficiales. Los mangas cuyo campo Serie la mencione por nombre se vinculan automáticamente como parodias en cuanto exista."
@@ -383,18 +383,18 @@ msgstr "Cambiar correo"
 msgid "Changing..."
 msgstr "Cambiando..."
 
-#: lib/mangalixir_web/controllers/page_html.ex:504
+#: lib/mangalixir_web/controllers/page_html.ex:505
 #, elixir-autogen, elixir-format
 msgid "Chapter"
 msgstr "Capítulo"
 
-#: lib/mangalixir_web/controllers/page_html.ex:583
-#: lib/mangalixir_web/controllers/page_html.ex:589
+#: lib/mangalixir_web/controllers/page_html.ex:584
+#: lib/mangalixir_web/controllers/page_html.ex:590
 #, elixir-autogen, elixir-format
 msgid "Chapter %{number}"
 msgstr "Capítulo %{number}"
 
-#: lib/mangalixir_web/controllers/page_html.ex:501
+#: lib/mangalixir_web/controllers/page_html.ex:502
 #: lib/mangalixir_web/controllers/page_html/show_manga.html.heex:77
 #, elixir-autogen, elixir-format
 msgid "Chapter %{num}"
@@ -416,7 +416,7 @@ msgid "Character"
 msgstr "Personaje"
 
 #: lib/mangalixir_web/components/layouts.ex:200
-#: lib/mangalixir_web/controllers/page_html.ex:646
+#: lib/mangalixir_web/controllers/page_html.ex:647
 #: lib/mangalixir_web/controllers/page_html/new_manga.html.heex:189
 #: lib/mangalixir_web/controllers/page_html/show_manga.html.heex:225
 #: lib/mangalixir_web/live/metadata_identify_live.ex:157
@@ -447,7 +447,7 @@ msgid "Circle"
 msgstr "Círculo"
 
 #: lib/mangalixir_web/components/layouts.ex:174
-#: lib/mangalixir_web/controllers/page_html.ex:643
+#: lib/mangalixir_web/controllers/page_html.ex:644
 #, elixir-autogen, elixir-format
 msgid "Circles"
 msgstr "Círculos"
@@ -521,12 +521,12 @@ msgstr "Portada de %{name}"
 msgid "Cover image"
 msgstr "Imagen de portada"
 
-#: lib/mangalixir_web/controllers/page_html.ex:703
+#: lib/mangalixir_web/controllers/page_html.ex:704
 #, elixir-autogen, elixir-format
 msgid "Create %{kind}"
 msgstr "Crear %{kind}"
 
-#: lib/mangalixir_web/controllers/page_html.ex:690
+#: lib/mangalixir_web/controllers/page_html.ex:691
 #, elixir-autogen, elixir-format
 msgid "Create %{kind} fields from the admin catalog to make them available here."
 msgstr "Crea campos de %{kind} desde el catálogo de administración para que estén disponibles aquí."
@@ -536,47 +536,47 @@ msgstr "Crea campos de %{kind} desde el catálogo de administración para que es
 msgid "Create an account"
 msgstr "Crear una cuenta"
 
-#: lib/mangalixir_web/controllers/page_html.ex:695
+#: lib/mangalixir_web/controllers/page_html.ex:696
 #, elixir-autogen, elixir-format
 msgid "Create artists"
 msgstr "Crear artistas"
 
-#: lib/mangalixir_web/controllers/page_html.ex:700
+#: lib/mangalixir_web/controllers/page_html.ex:701
 #, elixir-autogen, elixir-format
 msgid "Create characters"
 msgstr "Crear personajes"
 
-#: lib/mangalixir_web/controllers/page_html.ex:697
+#: lib/mangalixir_web/controllers/page_html.ex:698
 #, elixir-autogen, elixir-format
 msgid "Create circles"
 msgstr "Crear círculos"
 
-#: lib/mangalixir_web/controllers/page_html.ex:699
+#: lib/mangalixir_web/controllers/page_html.ex:700
 #, elixir-autogen, elixir-format
 msgid "Create languages"
 msgstr "Crear idiomas"
 
-#: lib/mangalixir_web/controllers/page_html.ex:861
+#: lib/mangalixir_web/controllers/page_html.ex:862
 #, elixir-autogen, elixir-format
 msgid "Create one to group its official chapters and the parodies that reference it."
 msgstr "Crea una para agrupar sus capítulos oficiales y las parodias que la mencionan."
 
-#: lib/mangalixir_web/controllers/page_html.ex:702
+#: lib/mangalixir_web/controllers/page_html.ex:703
 #, elixir-autogen, elixir-format
 msgid "Create original series"
 msgstr "Crear serie original"
 
-#: lib/mangalixir_web/controllers/page_html.ex:701
+#: lib/mangalixir_web/controllers/page_html.ex:702
 #, elixir-autogen, elixir-format
 msgid "Create series"
 msgstr "Crear series"
 
-#: lib/mangalixir_web/controllers/page_html.ex:696
+#: lib/mangalixir_web/controllers/page_html.ex:697
 #, elixir-autogen, elixir-format
 msgid "Create tags"
 msgstr "Crear etiquetas"
 
-#: lib/mangalixir_web/controllers/page_html.ex:698
+#: lib/mangalixir_web/controllers/page_html.ex:699
 #, elixir-autogen, elixir-format
 msgid "Create types"
 msgstr "Crear tipos"
@@ -676,7 +676,7 @@ msgstr "El enlace para cambiar el correo no es válido o ya caducó."
 msgid "Email changed successfully."
 msgstr "Correo cambiado correctamente."
 
-#: lib/mangalixir_web/controllers/page_html.ex:614
+#: lib/mangalixir_web/controllers/page_html.ex:615
 #: lib/mangalixir_web/controllers/page_html/manga_fields.html.heex:76
 #, elixir-autogen, elixir-format
 msgid "Female"
@@ -707,7 +707,7 @@ msgstr "Filtrar"
 msgid "Filter %{kind}"
 msgstr "Filtrar %{kind}"
 
-#: lib/mangalixir_web/controllers/page_html.ex:457
+#: lib/mangalixir_web/controllers/page_html.ex:458
 #: lib/mangalixir_web/controllers/page_html/new_manga.html.heex:257
 #, elixir-autogen, elixir-format
 msgid "Finished"
@@ -718,7 +718,7 @@ msgstr "Finalizado"
 msgid "Gender"
 msgstr "Género"
 
-#: lib/mangalixir_web/controllers/page_html.ex:616
+#: lib/mangalixir_web/controllers/page_html.ex:617
 #, elixir-autogen, elixir-format
 msgid "General"
 msgstr "General"
@@ -815,7 +815,7 @@ msgid "Language"
 msgstr "Idioma"
 
 #: lib/mangalixir_web/components/layouts.ex:201
-#: lib/mangalixir_web/controllers/page_html.ex:645
+#: lib/mangalixir_web/controllers/page_html.ex:646
 #, elixir-autogen, elixir-format
 msgid "Languages"
 msgstr "Idiomas"
@@ -913,7 +913,7 @@ msgstr "El enlace mágico no es válido o ya caducó."
 msgid "Main"
 msgstr "Principal"
 
-#: lib/mangalixir_web/controllers/page_html.ex:615
+#: lib/mangalixir_web/controllers/page_html.ex:616
 #: lib/mangalixir_web/controllers/page_html/manga_fields.html.heex:77
 #, elixir-autogen, elixir-format
 msgid "Male"
@@ -1028,7 +1028,7 @@ msgstr "Capítulo siguiente"
 msgid "Next page"
 msgstr "Página siguiente"
 
-#: lib/mangalixir_web/controllers/page_html.ex:683
+#: lib/mangalixir_web/controllers/page_html.ex:684
 #, elixir-autogen, elixir-format
 msgid "No %{kind} values have been created yet"
 msgstr "Todavía no se han creado valores de %{kind}"
@@ -1038,22 +1038,22 @@ msgstr "Todavía no se han creado valores de %{kind}"
 msgid "No %{list} yet"
 msgstr "Todavía no hay %{list}"
 
-#: lib/mangalixir_web/controllers/page_html.ex:671
+#: lib/mangalixir_web/controllers/page_html.ex:672
 #, elixir-autogen, elixir-format
 msgid "No artists have been created yet"
 msgstr "Todavía no se han creado artistas"
 
-#: lib/mangalixir_web/controllers/page_html.ex:676
+#: lib/mangalixir_web/controllers/page_html.ex:677
 #, elixir-autogen, elixir-format
 msgid "No characters have been created yet"
 msgstr "Todavía no se han creado personajes"
 
-#: lib/mangalixir_web/controllers/page_html.ex:673
+#: lib/mangalixir_web/controllers/page_html.ex:674
 #, elixir-autogen, elixir-format
 msgid "No circles have been created yet"
 msgstr "Todavía no se han creado círculos"
 
-#: lib/mangalixir_web/controllers/page_html.ex:675
+#: lib/mangalixir_web/controllers/page_html.ex:676
 #, elixir-autogen, elixir-format
 msgid "No languages have been created yet"
 msgstr "Todavía no se han creado idiomas"
@@ -1085,7 +1085,7 @@ msgstr "Sin opciones"
 msgid "No original chapters uploaded yet"
 msgstr "Todavía no se han subido capítulos originales"
 
-#: lib/mangalixir_web/controllers/page_html.ex:680
+#: lib/mangalixir_web/controllers/page_html.ex:681
 #, elixir-autogen, elixir-format
 msgid "No original series have been created yet"
 msgstr "Todavía no se han creado series originales"
@@ -1095,7 +1095,7 @@ msgstr "Todavía no se han creado series originales"
 msgid "No pages yet"
 msgstr "Todavía no hay páginas"
 
-#: lib/mangalixir_web/controllers/page_html.ex:831
+#: lib/mangalixir_web/controllers/page_html.ex:832
 #, elixir-autogen, elixir-format
 msgid "No parodies for this series yet"
 msgstr "Esta serie todavía no tiene parodias"
@@ -1106,17 +1106,17 @@ msgstr "Esta serie todavía no tiene parodias"
 msgid "No results"
 msgstr "Sin resultados"
 
-#: lib/mangalixir_web/controllers/page_html.ex:677
+#: lib/mangalixir_web/controllers/page_html.ex:678
 #, elixir-autogen, elixir-format
 msgid "No series have been created yet"
 msgstr "Todavía no se han creado series"
 
-#: lib/mangalixir_web/controllers/page_html.ex:672
+#: lib/mangalixir_web/controllers/page_html.ex:673
 #, elixir-autogen, elixir-format
 msgid "No tags have been created yet"
 msgstr "Todavía no se han creado etiquetas"
 
-#: lib/mangalixir_web/controllers/page_html.ex:674
+#: lib/mangalixir_web/controllers/page_html.ex:675
 #, elixir-autogen, elixir-format
 msgid "No types have been created yet"
 msgstr "Todavía no se han creado tipos"
@@ -1151,7 +1151,7 @@ msgstr "Capítulo oficial"
 msgid "One folder per manga, named like"
 msgstr "Una carpeta por manga, con un nombre como"
 
-#: lib/mangalixir_web/controllers/page_html.ex:458
+#: lib/mangalixir_web/controllers/page_html.ex:459
 #, elixir-autogen, elixir-format
 msgid "Ongoing"
 msgstr "En curso"
@@ -1184,7 +1184,7 @@ msgstr "Capítulos originales"
 
 #: lib/mangalixir_web/components/layouts.ex:193
 #: lib/mangalixir_web/controllers/app_settings_html.ex:37
-#: lib/mangalixir_web/controllers/page_html.ex:648
+#: lib/mangalixir_web/controllers/page_html.ex:649
 #: lib/mangalixir_web/controllers/page_html/new_manga.html.heex:209
 #: lib/mangalixir_web/controllers/page_html/show_manga.html.heex:211
 #, elixir-autogen, elixir-format
@@ -1223,12 +1223,12 @@ msgstr "Página %{number}"
 msgid "Page %{number} of %{title}"
 msgstr "Página %{number} de %{title}"
 
-#: lib/mangalixir_web/controllers/page_html.ex:347
+#: lib/mangalixir_web/controllers/page_html.ex:348
 #, elixir-autogen, elixir-format
 msgid "Page %{page} of %{count}"
 msgstr "Página %{page} de %{count}"
 
-#: lib/mangalixir_web/controllers/page_html.ex:350
+#: lib/mangalixir_web/controllers/page_html.ex:351
 #, elixir-autogen, elixir-format
 msgid "Pages %{first}–%{last} of %{count}"
 msgstr "Páginas %{first}–%{last} de %{count}"
@@ -1249,17 +1249,17 @@ msgstr "Sus páginas, ordenadas por nombre de archivo: 01.png, 02.png…"
 msgid "Parent folder with mangas"
 msgstr "Carpeta principal con mangas"
 
-#: lib/mangalixir_web/controllers/page_html.ex:825
+#: lib/mangalixir_web/controllers/page_html.ex:826
 #, elixir-autogen, elixir-format
 msgid "Parodies"
 msgstr "Parodias"
 
-#: lib/mangalixir_web/controllers/page_html.ex:871
+#: lib/mangalixir_web/controllers/page_html.ex:872
 #, elixir-autogen, elixir-format
 msgid "Parodies are linked by this name, exactly as it appears in the Series field of info.txt."
 msgstr "Las parodias se vinculan por este nombre, tal como aparece en el campo Series de info.txt."
 
-#: lib/mangalixir_web/controllers/page_html.ex:822
+#: lib/mangalixir_web/controllers/page_html.ex:823
 #, elixir-autogen, elixir-format
 msgid "Parody"
 msgstr "Parodia"
@@ -1430,8 +1430,8 @@ msgstr "Selecciona un tipo"
 #: lib/mangalixir_web/components/layouts.ex:192
 #: lib/mangalixir_web/components/layouts.ex:196
 #: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:166
-#: lib/mangalixir_web/controllers/page_html.ex:647
-#: lib/mangalixir_web/controllers/page_html.ex:654
+#: lib/mangalixir_web/controllers/page_html.ex:648
+#: lib/mangalixir_web/controllers/page_html.ex:655
 #: lib/mangalixir_web/controllers/page_html/admin.html.heex:53
 #: lib/mangalixir_web/controllers/page_html/components/original_series_card.html.heex:15
 #: lib/mangalixir_web/controllers/page_html/home.html.heex:164
@@ -1446,22 +1446,22 @@ msgstr "Series"
 msgid "Series view"
 msgstr "Vista de la serie"
 
-#: lib/mangalixir_web/controllers/page_html.ex:325
+#: lib/mangalixir_web/controllers/page_html.ex:326
 #, elixir-autogen, elixir-format
 msgid "Shown as spreads, right to left · up to %{count} per section"
 msgstr "Se muestran a doble página, de derecha a izquierda · hasta %{count} por sección"
 
-#: lib/mangalixir_web/controllers/page_html.ex:328
+#: lib/mangalixir_web/controllers/page_html.ex:329
 #, elixir-autogen, elixir-format
 msgid "Shown as spreads, left to right · up to %{count} per section"
 msgstr "Se muestran a doble página, de izquierda a derecha · hasta %{count} por sección"
 
-#: lib/mangalixir_web/controllers/page_html.ex:332
+#: lib/mangalixir_web/controllers/page_html.ex:333
 #, elixir-autogen, elixir-format
 msgid "Shown one page at a time, right to left · up to %{count} per section"
 msgstr "Se muestran de una en una, de derecha a izquierda · hasta %{count} por sección"
 
-#: lib/mangalixir_web/controllers/page_html.ex:338
+#: lib/mangalixir_web/controllers/page_html.ex:339
 #, elixir-autogen, elixir-format
 msgid "Shown one page at a time, left to right · up to %{count} per section"
 msgstr "Se muestran de una en una, de izquierda a derecha · hasta %{count} por sección"
@@ -1478,7 +1478,7 @@ msgid "Tag"
 msgstr "Etiqueta"
 
 #: lib/mangalixir_web/components/layouts.ex:175
-#: lib/mangalixir_web/controllers/page_html.ex:642
+#: lib/mangalixir_web/controllers/page_html.ex:643
 #: lib/mangalixir_web/controllers/page_html/admin.html.heex:44
 #: lib/mangalixir_web/controllers/page_html/new_manga.html.heex:179
 #: lib/mangalixir_web/controllers/page_html/show_manga.html.heex:239
@@ -1513,7 +1513,7 @@ msgstr "Las imágenes seleccionadas se copiarán y guardarán como páginas del 
 msgid "The upload failed. Check your connection and try again."
 msgstr "La subida falló. Revisa tu conexión e inténtalo de nuevo."
 
-#: lib/mangalixir_web/controllers/page_html.ex:841
+#: lib/mangalixir_web/controllers/page_html.ex:842
 #, elixir-autogen, elixir-format
 msgid "There are no independent parodies registered for this series. You can read the original manga chapters directly."
 msgstr "Esta serie no tiene parodias independientes registradas. Puedes leer directamente los capítulos originales."
@@ -1553,7 +1553,7 @@ msgid "Type"
 msgstr "Tipo"
 
 #: lib/mangalixir_web/components/layouts.ex:202
-#: lib/mangalixir_web/controllers/page_html.ex:644
+#: lib/mangalixir_web/controllers/page_html.ex:645
 #, elixir-autogen, elixir-format
 msgid "Types"
 msgstr "Tipos"
@@ -1672,17 +1672,17 @@ msgstr "Debes volver a autenticarte para realizar acciones sensibles en tu cuent
 msgid "Your library is empty"
 msgstr "Tu biblioteca está vacía"
 
-#: lib/mangalixir_web/controllers/page_html.ex:657
+#: lib/mangalixir_web/controllers/page_html.ex:658
 #, elixir-autogen, elixir-format
 msgid "artist"
 msgstr "artista"
 
-#: lib/mangalixir_web/controllers/page_html.ex:662
+#: lib/mangalixir_web/controllers/page_html.ex:663
 #, elixir-autogen, elixir-format
 msgid "character"
 msgstr "personaje"
 
-#: lib/mangalixir_web/controllers/page_html.ex:659
+#: lib/mangalixir_web/controllers/page_html.ex:660
 #, elixir-autogen, elixir-format
 msgid "circle"
 msgstr "círculo"
@@ -1697,7 +1697,7 @@ msgstr "p. ej., 1, 2, 10.5"
 msgid "e.g. Kanojo Okarishimasu"
 msgstr "p. ej., Kanojo Okarishimasu"
 
-#: lib/mangalixir_web/controllers/page_html.ex:661
+#: lib/mangalixir_web/controllers/page_html.ex:662
 #, elixir-autogen, elixir-format
 msgid "language"
 msgstr "idioma"
@@ -1714,23 +1714,23 @@ msgstr "opciones"
 msgid "or with your password"
 msgstr "o con tu contraseña"
 
-#: lib/mangalixir_web/controllers/page_html.ex:664
+#: lib/mangalixir_web/controllers/page_html.ex:665
 #, elixir-autogen, elixir-format
 msgid "original series"
 msgstr "serie original"
 
-#: lib/mangalixir_web/controllers/page_html.ex:663
-#: lib/mangalixir_web/controllers/page_html.ex:668
+#: lib/mangalixir_web/controllers/page_html.ex:664
+#: lib/mangalixir_web/controllers/page_html.ex:669
 #, elixir-autogen, elixir-format
 msgid "series"
 msgstr "serie"
 
-#: lib/mangalixir_web/controllers/page_html.ex:658
+#: lib/mangalixir_web/controllers/page_html.ex:659
 #, elixir-autogen, elixir-format
 msgid "tag"
 msgstr "etiqueta"
 
-#: lib/mangalixir_web/controllers/page_html.ex:660
+#: lib/mangalixir_web/controllers/page_html.ex:661
 #, elixir-autogen, elixir-format
 msgid "type"
 msgstr "tipo"
@@ -1927,58 +1927,58 @@ msgstr "Dos páginas"
 msgid "Who can browse the library and what it shows."
 msgstr "Quién puede explorar la biblioteca y qué muestra."
 
-#: lib/mangalixir_web/controllers/page_html.ex:729
-#: lib/mangalixir_web/controllers/page_html.ex:827
+#: lib/mangalixir_web/controllers/page_html.ex:730
+#: lib/mangalixir_web/controllers/page_html.ex:828
 #, elixir-autogen, elixir-format
 msgid "1 doujinshi"
 msgid_plural "%{count} doujinshi"
 msgstr[0] "1 doujinshi"
 msgstr[1] "%{count} doujinshis"
 
-#: lib/mangalixir_web/controllers/page_html.ex:847
+#: lib/mangalixir_web/controllers/page_html.ex:848
 #, elixir-autogen, elixir-format
 msgid "Base works that official chapters belong to. Mangas whose Series field references it by name are linked automatically as doujinshi once it exists."
 msgstr "Obras base a las que pertenecen los capítulos oficiales. Los mangas cuyo campo Serie la mencione por nombre se vinculan automáticamente como doujinshis en cuanto exista."
 
-#: lib/mangalixir_web/controllers/page_html.ex:858
+#: lib/mangalixir_web/controllers/page_html.ex:859
 #, elixir-autogen, elixir-format
 msgid "Create one to group its official chapters and the doujinshi that reference it."
 msgstr "Crea una para agrupar sus capítulos oficiales y los doujinshis que la mencionan."
 
-#: lib/mangalixir_web/controllers/page_html.ex:865
+#: lib/mangalixir_web/controllers/page_html.ex:866
 #, elixir-autogen, elixir-format
 msgid "Doujinshi are linked by this name, exactly as it appears in the Series field of info.txt."
 msgstr "Los doujinshis se vinculan por este nombre, tal como aparece en el campo Series de info.txt."
 
-#: lib/mangalixir_web/controllers/page_html.ex:830
+#: lib/mangalixir_web/controllers/page_html.ex:831
 #, elixir-autogen, elixir-format
 msgid "No doujinshi for this series yet"
 msgstr "Esta serie todavía no tiene doujinshis"
 
-#: lib/mangalixir_web/controllers/page_html.ex:685
+#: lib/mangalixir_web/controllers/page_html.ex:686
 #, elixir-autogen, elixir-format
 msgid "No doujinshi have been created yet"
 msgstr "Todavía no se han creado doujinshis"
 
-#: lib/mangalixir_web/controllers/page_html.ex:835
+#: lib/mangalixir_web/controllers/page_html.ex:836
 #, elixir-autogen, elixir-format
 msgid "There are no independent doujinshi registered for this series. You can read the original manga chapters directly."
 msgstr "Esta serie no tiene doujinshis independientes registrados. Puedes leer directamente los capítulos originales."
 
-#: lib/mangalixir_web/controllers/page_html.ex:667
+#: lib/mangalixir_web/controllers/page_html.ex:668
 #, elixir-autogen, elixir-format
 msgid "doujinshi"
 msgstr "doujinshi"
 
 #: lib/mangalixir_web/components/layouts.ex:195
-#: lib/mangalixir_web/controllers/page_html.ex:653
-#: lib/mangalixir_web/controllers/page_html.ex:824
+#: lib/mangalixir_web/controllers/page_html.ex:654
+#: lib/mangalixir_web/controllers/page_html.ex:825
 #, elixir-autogen, elixir-format
 msgctxt "plural"
 msgid "Doujinshi"
 msgstr "Doujinshis"
 
-#: lib/mangalixir_web/controllers/page_html.ex:821
+#: lib/mangalixir_web/controllers/page_html.ex:822
 #, elixir-autogen, elixir-format
 msgctxt "singular"
 msgid "Doujinshi"
@@ -2119,11 +2119,6 @@ msgstr "Cambiar"
 #, elixir-autogen, elixir-format
 msgid "Completed"
 msgstr "Completado"
-
-#: lib/mangalixir_web/controllers/page_html/admin.html.heex:165
-#, elixir-autogen, elixir-format
-msgid "Delete this manga and its folder of pages?"
-msgstr "¿Eliminar este manga y su carpeta de páginas?"
 
 #: lib/mangalixir_web/live/library_scan_live.html.heex:19
 #, elixir-autogen, elixir-format
@@ -2464,12 +2459,12 @@ msgstr "Cerrar"
 msgid "Alternative names"
 msgstr "Nombres alternativos"
 
-#: lib/mangalixir_web/controllers/page_html.ex:877
+#: lib/mangalixir_web/controllers/page_html.ex:878
 #, elixir-autogen, elixir-format
 msgid "Other names of the work, such as its Japanese title. Doujinshi that list any of them in their Series field belong to this series too."
 msgstr "Otros nombres de la obra, como su título en japonés. Los doujinshis que usen cualquiera de ellos en su campo Series también pertenecen a esta serie."
 
-#: lib/mangalixir_web/controllers/page_html.ex:883
+#: lib/mangalixir_web/controllers/page_html.ex:884
 #, elixir-autogen, elixir-format
 msgid "Other names of the work, such as its Japanese title. Parodies that list any of them in their Series field belong to this series too."
 msgstr "Otros nombres de la obra, como su título en japonés. Las parodias que usen cualquiera de ellos en su campo Series también pertenecen a esta serie."
@@ -2484,3 +2479,28 @@ msgstr "También conocido como"
 #, elixir-autogen, elixir-format
 msgid "(opens in a new tab)"
 msgstr "(se abre en una pestaña nueva)"
+
+#: lib/mangalixir_web/controllers/page_html.ex:895
+#, elixir-autogen, elixir-format
+msgid "Delete “%{title}”?"
+msgstr "¿Eliminar “%{title}”?"
+
+#: lib/mangalixir_web/controllers/page_html.ex:910
+#, elixir-autogen, elixir-format
+msgid "Its original archive in the library, %{path}, is deleted from disk too. To keep it, move it out of the library and run a library scan instead."
+msgstr "Su archivo original en la biblioteca, %{path}, también se borra del disco. Para conservarlo, sácalo de la biblioteca y ejecuta un escaneo de biblioteca en su lugar."
+
+#: lib/mangalixir_web/controllers/page_html.ex:917
+#, elixir-autogen, elixir-format
+msgid "Its original folder in the library, %{path}, is deleted from disk with all its pages. To keep it, move it out of the library and run a library scan instead."
+msgstr "Su carpeta original en la biblioteca, %{path}, se borra del disco con todas sus páginas. Para conservarla, sácala de la biblioteca y ejecuta un escaneo de biblioteca en su lugar."
+
+#: lib/mangalixir_web/controllers/page_html.ex:906
+#, elixir-autogen, elixir-format
+msgid "The pages uploaded for it are deleted from the server too."
+msgstr "Las páginas que se subieron para él también se borran del servidor."
+
+#: lib/mangalixir_web/controllers/page_html.ex:897
+#, elixir-autogen, elixir-format
+msgid "This can't be undone."
+msgstr "Esta acción no se puede deshacer."
