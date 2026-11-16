@@ -755,9 +755,23 @@ defmodule MangalixirWeb.PageHTML do
   attr :form, Phoenix.HTML.Form, required: true
   attr :statuses, :list, required: true
   attr :languages, :list, required: true, doc: "the language manga fields"
+  attr :series_names, :list, required: true, doc: "the series names parodies use"
   attr :adult_mode, :boolean, required: true
 
   def original_series_form_fields(assigns)
+
+  @doc """
+  Options for the alternative names of a series: the series names parodies
+  already use, plus the current names, so a name typed earlier stays.
+  """
+  def alternative_name_options(series_names, selected) do
+    series_names
+    |> Enum.concat(List.wrap(selected))
+    |> Enum.reject(&(&1 in [nil, ""]))
+    |> Enum.uniq()
+    |> Enum.map(&{manga_text(&1), &1})
+    |> Enum.sort_by(&String.downcase(elem(&1, 0)))
+  end
 
   @doc """
   Options for the language of a series: the language manga fields, plus the
@@ -828,6 +842,18 @@ defmodule MangalixirWeb.PageHTML do
     do:
       gettext(
         "Parodies are linked by this name, exactly as it appears in the Series field of info.txt."
+      )
+
+  def original_series_alternative_names_hint(true),
+    do:
+      gettext(
+        "Other names of the work, such as its Japanese title. Doujinshi that list any of them in their Series field belong to this series too."
+      )
+
+  def original_series_alternative_names_hint(false),
+    do:
+      gettext(
+        "Other names of the work, such as its Japanese title. Parodies that list any of them in their Series field belong to this series too."
       )
 
   def delete_manga_form do

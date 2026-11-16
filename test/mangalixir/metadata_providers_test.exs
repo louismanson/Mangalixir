@@ -138,6 +138,7 @@ defmodule Mangalixir.MetadataProvidersTest do
                   %{
                     "id" => 1,
                     "title" => %{"english" => "Naruto", "romaji" => "NARUTO"},
+                    "synonyms" => ["Naruto Shippuden"],
                     "description" => "A ninja.",
                     "status" => "FINISHED",
                     "coverImage" => %{"extraLarge" => "https://img.anili.st/cover.png"},
@@ -206,6 +207,16 @@ defmodule Mangalixir.MetadataProvidersTest do
       assert series.description == "Typed by the admin."
       assert series.status == "ongoing"
       assert series.author == "Masashi Kishimoto"
+    end
+
+    test "adds the provider titles to the alternative names of a series" do
+      {:ok, series} =
+        Mangas.create_original_series(%{name: "Naruto", alternative_names: ["typed_name"]})
+
+      MetadataProviders.run_fetch(:series, series.id)
+      series = Repo.get!(OriginalSeries, series.id)
+
+      assert series.alternative_names == ["typed_name", "naruto_shippuden"]
     end
   end
 

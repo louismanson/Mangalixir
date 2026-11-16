@@ -56,7 +56,8 @@ defmodule Mangalixir.MetadataProviders.Bangumi do
         author: Text.join(authors),
         description: Text.plain(subject["summary"]),
         status: nil,
-        cover_url: cover
+        cover_url: cover,
+        alternative_names: Text.names([subject["name"], subject["name_cn"]])
       }
     }
   end

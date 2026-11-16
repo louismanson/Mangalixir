@@ -772,7 +772,7 @@ defmodule Mangalixir.MangasTest do
           title: "Chapter 5",
           original_series_id: series.id,
           chapter_number: Decimal.new("5"),
-          series: ["Naruto", "Bleach"]
+          series: ["Naruto", "Naruto!", "Bleach"]
         })
 
       assert chapter.series == ["bleach"]
@@ -855,6 +855,131 @@ defmodule Mangalixir.MangasTest do
       assert series.display_title == "Spy x Family"
       assert series.author == "Tatsuya Endo"
       assert series.status == "ongoing"
+    end
+  end
+
+  describe "original series alternative names" do
+    setup do
+      {:ok, series} =
+        Mangas.create_original_series(%{
+          name: "Rent-a-Girlfriend",
+          alternative_names: [
+            "Kanojo Okarishimasu",
+            "",
+            "kanojo okarishimasu",
+            "rent-a-girlfriend"
+          ]
+        })
+
+      %{series: series}
+    end
+
+    test "are normalized, deduplicated and leave out the main name", %{series: series} do
+      assert series.alternative_names == ["kanojo_okarishimasu"]
+    end
+
+    test "link the parodies that use them", %{series: series} do
+      by_name = manga_fixture(%{title: "By Name", series: ["rent-a-girlfriend"]})
+      by_alternative = manga_fixture(%{title: "By Alternative", series: ["kanojo_okarishimasu"]})
+      other = manga_fixture(%{title: "Other", series: ["naruto"]})
+
+      parody_ids = series |> Mangas.list_parodies_for_original_series() |> Enum.map(& &1.id)
+
+      assert by_name.id in parody_ids
+      assert by_alternative.id in parody_ids
+      refute other.id in parody_ids
+
+      assert %{entries: entries} =
+               Mangas.paginate_parodies_for_original_series(series, page: 1, per_page: 10)
+
+      assert length(entries) == 2
+
+      assert [%{parody_count: 2}] = Mangas.list_original_series_with_counts()
+
+      assert [%OriginalSeries{id: id}] = Mangas.get_original_series_for_manga(by_alternative)
+      assert id == series.id
+    end
+
+    test "find the series by name", %{series: series} do
+      assert Mangas.get_original_series_by_name("Kanojo Okarishimasu").id == series.id
+      assert Mangas.get_original_series_by_name("rent-a-girlfriend").id == series.id
+      assert [%{id: id}] = Mangas.search_original_series("okarishimasu")
+      assert id == series.id
+    end
+
+    test "attach the series to the series names parodies use", %{series: series} do
+      manga_fixture(%{title: "By Alternative", series: ["kanojo_okarishimasu"]})
+
+      assert [%{name: "kanojo_okarishimasu", original_series: %OriginalSeries{id: id}}] =
+               Mangas.list_series_names_with_counts()
+
+      assert id == series.id
+    end
+
+    test "can all be removed", %{series: series} do
+      assert {:ok, updated} =
+               Mangas.update_original_series(series, %{"alternative_names" => [""]})
+
+      assert updated.alternative_names == []
+    end
+
+    test "match parodies however they write spaces and punctuation", %{series: series} do
+      {:ok, series} =
+        Mangas.update_original_series(series, %{
+          "alternative_names" => ["Kanojo, Okarishimasu", "彼女、お借りします", "K-On!"]
+        })
+
+      assert series.alternative_names == ["kanojo,_okarishimasu", "彼女、お借りします", "k-on!"]
+
+      parodies =
+        for {title, name} <- [
+              {"Spaced", "Kanojo Okarishimasu"},
+              {"Dashed", "kanojo-okarishimasu"},
+              {"Native", "彼女お借りします"},
+              {"Main", "Rent a Girlfriend"},
+              {"Bang", "k-on"}
+            ],
+            do: manga_fixture(%{title: title, series: [name]})
+
+      other = manga_fixture(%{title: "Other", series: ["kanojo"]})
+
+      parody_ids = series |> Mangas.list_parodies_for_original_series() |> Enum.map(& &1.id)
+
+      assert Enum.sort(parody_ids) == parodies |> Enum.map(& &1.id) |> Enum.sort()
+      refute other.id in parody_ids
+
+      assert %{parody_count: 5} =
+               Enum.find(Mangas.list_original_series_with_counts(), &(&1.id == series.id))
+
+      assert Mangas.get_original_series_by_name("kanojo okarishimasu").id == series.id
+      assert Mangas.get_original_series_by_name("Rent a Girlfriend!").id == series.id
+      refute Mangas.get_original_series_by_name("!!")
+
+      assert Enum.all?(
+               Mangas.list_series_names_with_counts(),
+               &(&1.name == "kanojo" or &1.original_series.id == series.id)
+             )
+    end
+
+    test "drop the ones that only differ from another in punctuation", %{series: series} do
+      {:ok, series} =
+        Mangas.update_original_series(series, %{
+          "alternative_names" => [
+            "Kanojo, Okarishimasu",
+            "Kanojo Okarishimasu",
+            "Rent a girlfriend"
+          ]
+        })
+
+      assert series.alternative_names == ["kanojo,_okarishimasu"]
+    end
+
+    test "are part of the title names a chapter may use", %{series: series} do
+      assert OriginalSeries.title_names(series) == [
+               "Rent-a-girlfriend",
+               "rent-a-girlfriend",
+               "kanojo okarishimasu"
+             ]
     end
   end
 

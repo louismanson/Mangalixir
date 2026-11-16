@@ -366,7 +366,8 @@ defmodule MangalixirWeb.PageController do
     render(conn, :edit_original_series,
       original_series: original_series,
       form: to_form(Mangas.change_original_series(original_series)),
-      languages: MangaFields.list_manga_fields("language")
+      languages: MangaFields.list_manga_fields("language"),
+      series_names: series_names()
     )
   end
 
@@ -386,7 +387,8 @@ defmodule MangalixirWeb.PageController do
         |> render(:edit_original_series,
           original_series: original_series,
           form: to_form(changeset),
-          languages: MangaFields.list_manga_fields("language")
+          languages: MangaFields.list_manga_fields("language"),
+          series_names: series_names()
         )
     end
   end
@@ -411,9 +413,12 @@ defmodule MangalixirWeb.PageController do
     |> render(:new_original_series,
       form: to_form(changeset),
       statuses: OriginalSeries.statuses(),
-      languages: MangaFields.list_manga_fields("language")
+      languages: MangaFields.list_manga_fields("language"),
+      series_names: series_names()
     )
   end
+
+  defp series_names, do: Enum.map(Mangas.list_series_names_with_counts(), & &1.name)
 
   defp render_import_mangas(conn) do
     render(conn, :import_mangas, original_series: Mangas.list_original_series())
@@ -505,7 +510,7 @@ defmodule MangalixirWeb.PageController do
       form: to_form(changeset),
       manga_fields: MangaFields.grouped_manga_fields(),
       original_series: Mangas.list_original_series(),
-      series_names: Enum.map(Mangas.list_series_names_with_counts(), & &1.name),
+      series_names: series_names(),
       manga: Keyword.get(opts, :manga),
       page_title: Keyword.fetch!(opts, :page_title),
       page_description: Keyword.fetch!(opts, :page_description),

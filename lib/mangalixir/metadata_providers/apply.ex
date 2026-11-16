@@ -5,7 +5,9 @@ defmodule Mangalixir.MetadataProviders.Apply do
   always stays.
 
   The status of a series the library scan created is the exception: its
-  `ongoing` is only the default, so the provider's status replaces it.
+  `ongoing` is only the default, so the provider's status replaces it. The
+  alternative names of a series add up: the provider's join the ones it has,
+  each also without its punctuation.
   """
 
   alias Mangalixir.MangaImports.Metadata
@@ -38,6 +40,7 @@ defmodule Mangalixir.MetadataProviders.Apply do
     |> put_blank("description", original_series.description, metadata[:description])
     |> put_blank("author", original_series.author, metadata[:author])
     |> put_status(original_series, metadata[:status])
+    |> put_alternative_names(original_series, metadata[:alternative_names])
     |> put_cover(original_series.cover, metadata[:cover_url])
     |> then(&Mangas.update_original_series(original_series, &1))
     |> record_match(candidate)
@@ -74,6 +77,14 @@ defmodule Mangalixir.MetadataProviders.Apply do
        do: Map.put(attrs, "status", status)
 
   defp put_status(attrs, _original_series, _status), do: attrs
+
+  defp put_alternative_names(attrs, %OriginalSeries{} = original_series, [_ | _] = names),
+    do: Map.put(attrs, "alternative_names", original_series.alternative_names ++ names)
+
+  defp put_alternative_names(attrs, _original_series, _names), do: attrs
+
+  # Parodies tend to drop the punctuation of a title: "Kanojo, Okarishimasu"
+  # becomes "kanojo okarishimasu". Hyphens stay, as in "rent-a-girlfriend".
 
   defp put_cover(attrs, current, url) do
     {Metadata.blank?(current), Metadata.blank?(url)}

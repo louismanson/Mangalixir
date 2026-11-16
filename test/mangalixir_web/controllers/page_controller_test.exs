@@ -1484,6 +1484,42 @@ defmodule MangalixirWeb.PageControllerTest do
              Mangas.get_original_series_by_name("kanojo okarishimasu")
   end
 
+  test "POST /admin/original-series saves alternative names", %{admin_conn: conn} do
+    manga_fixture(%{title: "Kanojo Doujin", series: ["kanojo_okarishimasu"]})
+
+    new_html =
+      conn
+      |> get(~p"/admin/original-series/new")
+      |> html_response(200)
+      |> LazyHTML.from_fragment()
+
+    assert new_html
+           |> LazyHTML.query(
+             "#original-series-alternative-names option[value='kanojo_okarishimasu']"
+           )
+           |> Enum.count() == 1
+
+    conn =
+      post(conn, ~p"/admin/original-series", %{
+        "original_series" => %{
+          "name" => "Rent-a-Girlfriend",
+          "alternative_names" => ["", "kanojo_okarishimasu"]
+        }
+      })
+
+    assert redirected_to(conn) == ~p"/admin/original-series"
+    series = Mangas.get_original_series_by_name("rent-a-girlfriend")
+    assert series.alternative_names == ["kanojo_okarishimasu"]
+
+    parodies_html =
+      conn
+      |> recycle()
+      |> get(~p"/original-series/rent-a-girlfriend?view=parodies")
+      |> html_response(200)
+
+    assert parodies_html =~ "Kanojo Doujin"
+  end
+
   test "POST /admin/original-series stores an uploaded cover image", %{admin_conn: conn} do
     conn =
       post(conn, ~p"/admin/original-series", %{

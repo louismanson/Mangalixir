@@ -8,6 +8,7 @@ defmodule Mangalixir.Mangas do
   alias Ecto.Adapters.SQL
   alias Mangalixir.Library
   alias Mangalixir.MangaFields
+  alias Mangalixir.MangaFields.MangaField
   alias Mangalixir.Mangas.CoverUploads
   alias Mangalixir.Mangas.Manga
   alias Mangalixir.Mangas.OriginalSeries
@@ -16,6 +17,28 @@ defmodule Mangalixir.Mangas do
 
   @search_text_fields [:title, :alternative_title, :circle, :description, :type, :language]
   @search_array_fields [:artists, :tags, :series, :characters]
+
+  # `MangaField.match_key/1` in SQL: series names are compared without spaces
+  # or punctuation. A name with nothing left is NULL, so it matches nothing.
+  defmacrop series_key(name) do
+    quote do
+      fragment(
+        "NULLIF(regexp_replace(?, ?, '', 'g'), '')",
+        unquote(name),
+        ^MangaField.match_key_pattern()
+      )
+    end
+  end
+
+  defmacrop series_keys(names) do
+    quote do
+      fragment(
+        "ARRAY(SELECT NULLIF(regexp_replace(name, ?, '', 'g'), '') FROM unnest(?) AS name)",
+        ^MangaField.match_key_pattern(),
+        unquote(names)
+      )
+    end
+  end
 
   @doc """
   Lists every manga, newest first. Pass `include_parodies: false` to leave the
@@ -50,10 +73,33 @@ defmodule Mangalixir.Mangas do
 
   def get_original_series(id), do: Repo.get(OriginalSeries, id)
 
+  @doc """
+  The original series called `name`, either its main name or one of its
+  alternative names, compared without spaces or punctuation. The exact main
+  name wins, then any main name, then an alternative one.
+  """
   def get_original_series_by_name(name) when is_binary(name) do
     name
-    |> OriginalSeries.normalize_name()
-    |> then(&Repo.get_by(OriginalSeries, name: &1))
+    |> MangaField.match_key()
+    |> original_series_by_key(OriginalSeries.normalize_name(name))
+  end
+
+  defp original_series_by_key("", _normalized), do: nil
+
+  defp original_series_by_key(key, normalized) do
+    OriginalSeries
+    |> where(
+      [original_series],
+      series_key(original_series.name) == ^key or
+        fragment("? = ANY(?)", ^key, series_keys(original_series.alternative_names))
+    )
+    |> order_by([original_series],
+      desc: original_series.name == ^normalized,
+      desc: series_key(original_series.name) == ^key,
+      asc: original_series.id
+    )
+    |> limit(1)
+    |> Repo.one()
   end
 
   def get_original_series_by_name!(name, opts \\ []) when is_binary(name) do
@@ -64,9 +110,19 @@ defmodule Mangalixir.Mangas do
     |> Repo.one!()
   end
 
+  @doc """
+  The original series that any of `names` refers to, by main or alternative
+  name, compared without spaces or punctuation.
+  """
   def list_original_series_by_names(names) when is_list(names) do
+    keys = match_keys(names)
+
     OriginalSeries
-    |> where([original_series], original_series.name in ^names)
+    |> where(
+      [original_series],
+      fragment("? = ANY(?::text[])", series_key(original_series.name), ^keys) or
+        fragment("? && ?::text[]", series_keys(original_series.alternative_names), ^keys)
+    )
     |> order_by([original_series], asc: original_series.name)
     |> Repo.all()
   end
@@ -299,30 +355,38 @@ defmodule Mangalixir.Mangas do
     |> preload(:original_series)
   end
 
-  def list_parodies_for_original_series(%OriginalSeries{name: name}, opts \\ []),
-    do: list_mangas_by_series(name, opts)
+  @doc """
+  The mangas that parody an original series under any of its names.
+  """
+  def list_parodies_for_original_series(%OriginalSeries{} = original_series, opts \\ []) do
+    original_series
+    |> OriginalSeries.series_names()
+    |> series_mangas_query(opts)
+    |> Repo.all()
+  end
 
   @doc """
   One page of the mangas that parody an original series, see
   `Mangalixir.Pagination`. Takes the same options as
   `paginate_chapters_for_original_series/2`.
   """
-  def paginate_parodies_for_original_series(%OriginalSeries{name: name}, opts) do
-    name
+  def paginate_parodies_for_original_series(%OriginalSeries{} = original_series, opts) do
+    original_series
+    |> OriginalSeries.series_names()
     |> series_mangas_query(opts)
     |> Pagination.paginate(opts)
   end
 
   def list_mangas_by_series(name, opts \\ []) when is_binary(name) do
-    name
+    [name]
     |> series_mangas_query(opts)
     |> Repo.all()
   end
 
-  defp series_mangas_query(name, opts) do
-    name
-    |> OriginalSeries.normalize_name()
-    |> then(&where(Manga, [manga], ^&1 in manga.series))
+  defp series_mangas_query(names, opts) do
+    names
+    |> match_keys()
+    |> then(&where(Manga, [manga], fragment("? && ?::text[]", series_keys(manga.series), ^&1)))
     |> exclude_tags(opts)
     |> order_by([manga], desc: manga.inserted_at)
     |> preload(:original_series)
@@ -339,7 +403,13 @@ defmodule Mangalixir.Mangas do
     |> then(
       &from(series in &1,
         left_join: original_series in OriginalSeries,
-        on: original_series.name == series.name,
+        on:
+          series_key(original_series.name) == series_key(series.name) or
+            fragment(
+              "? = ANY(?)",
+              series_key(series.name),
+              series_keys(original_series.alternative_names)
+            ),
         group_by: [series.name, original_series.id],
         order_by: [asc: series.name],
         select: %{name: series.name, manga_count: count(), original_series: original_series}
@@ -368,7 +438,13 @@ defmodule Mangalixir.Mangas do
         parody_count:
           subquery(
             from(manga in visible_mangas,
-              where: parent_as(:original_series).name in manga.series,
+              where:
+                fragment(
+                  "? && array_prepend(?, ?)",
+                  series_keys(manga.series),
+                  series_key(parent_as(:original_series).name),
+                  series_keys(parent_as(:original_series).alternative_names)
+                ),
               select: count()
             )
           ),
@@ -496,7 +572,7 @@ defmodule Mangalixir.Mangas do
     do: array_field_query(:characters, value, opts)
 
   defp mangas_by_field_query("series", value, opts),
-    do: series_mangas_query(value, Keyword.take(opts, [:exclude_tags]))
+    do: series_mangas_query([value], Keyword.take(opts, [:exclude_tags]))
 
   defp mangas_by_field_query("original_series", value, opts) do
     value
@@ -707,7 +783,7 @@ defmodule Mangalixir.Mangas do
 
   defp original_series_search_query(term) do
     like = "%#{escape_like(term)}%"
-    normalized = OriginalSeries.normalize_name(term)
+    key = MangaField.match_key(term)
 
     where(
       OriginalSeries,
@@ -715,8 +791,17 @@ defmodule Mangalixir.Mangas do
       ilike(original_series.name, ^like) or
         ilike(original_series.display_title, ^like) or
         ilike(original_series.author, ^like) or
-        original_series.name == ^normalized
+        fragment("array_to_string(?, ' ') ILIKE ?", original_series.alternative_names, ^like) or
+        series_key(original_series.name) == ^key or
+        fragment("? = ANY(?)", ^key, series_keys(original_series.alternative_names))
     )
+  end
+
+  defp match_keys(names) do
+    names
+    |> Enum.map(&MangaField.match_key/1)
+    |> Enum.reject(&(&1 == ""))
+    |> Enum.uniq()
   end
 
   defp search_terms(query) do

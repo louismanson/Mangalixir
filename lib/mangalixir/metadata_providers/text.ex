@@ -25,6 +25,17 @@ defmodule Mangalixir.MetadataProviders.Text do
   def join([]), do: nil
   def join(names), do: Enum.join(names, ", ")
 
+  @doc """
+  The present names, trimmed, each once.
+  """
+  def names(names) do
+    names
+    |> Enum.filter(&is_binary/1)
+    |> Enum.map(&String.trim/1)
+    |> Enum.reject(&(&1 == ""))
+    |> Enum.uniq()
+  end
+
   defp blank_to_nil(""), do: nil
   defp blank_to_nil(text), do: text
 end

@@ -114,16 +114,18 @@ defmodule Mangalixir.Mangas.Manga do
   def scanned?(%__MODULE__{id: id} = manga), do: source_path(manga) != "mangas/#{id}"
 
   @doc """
-  Removes the original series name from `series`, so an official chapter is
-  never listed as a parody of its own original series.
+  Removes the original series name from `series`, however it is written, so
+  an official chapter is never listed as a parody of its own original series.
   """
   def reject_own_series(changeset, nil), do: changeset
 
   def reject_own_series(changeset, original_series_name) do
+    own_key = MangaField.match_key(original_series_name)
+
     changeset
     |> get_field(:series)
     |> List.wrap()
-    |> List.delete(original_series_name)
+    |> Enum.reject(&(MangaField.match_key(&1) == own_key))
     |> then(&put_change(changeset, :series, &1))
   end
 

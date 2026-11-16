@@ -1,7 +1,8 @@
 defmodule Mangalixir.Mangas.OriginalSeries do
   @moduledoc """
   A base original work (e.g. Naruto) whose official chapters are uploaded as
-  mangas. Mangas that parody it list its `name` in `Manga.series`.
+  mangas. Mangas that parody it list its `name`, or one of its
+  `alternative_names`, in `Manga.series`.
   """
   use Ecto.Schema
 
@@ -17,6 +18,9 @@ defmodule Mangalixir.Mangas.OriginalSeries do
   schema "original_series" do
     field :name, :string
     field :display_title, :string
+    # Other names the work goes by, such as "kanojo_okarishimasu" for
+    # "rent-a-girlfriend": parodies that use any of them belong to the series.
+    field :alternative_names, {:array, :string}, default: []
     field :author, :string
     field :status, :string, default: "ongoing"
     # The language of the official chapters; changing it changes theirs.
@@ -47,6 +51,7 @@ defmodule Mangalixir.Mangas.OriginalSeries do
     |> cast(attrs, [
       :name,
       :display_title,
+      :alternative_names,
       :author,
       :status,
       :language,
@@ -55,9 +60,12 @@ defmodule Mangalixir.Mangas.OriginalSeries do
       :cover_file
     ])
     |> update_change(:name, &normalize_name/1)
+    |> update_change(:alternative_names, &normalize_names/1)
+    |> drop_own_name_from_alternatives()
     |> validate_required([:name, :status])
     |> validate_length(:name, max: 120)
     |> validate_length(:display_title, max: 160)
+    |> validate_change(:alternative_names, &validate_alternative_names/2)
     |> validate_length(:author, max: 120)
     |> validate_inclusion(:status, @statuses)
     |> validate_change(:cover_file, &validate_cover_file/2)
@@ -110,12 +118,60 @@ defmodule Mangalixir.Mangas.OriginalSeries do
 
   def normalize_name(name), do: MangaField.normalize_name(name)
 
+  defp normalize_names(names) do
+    names
+    |> Enum.map(&normalize_name/1)
+    |> Enum.reject(&(&1 in [nil, ""]))
+    |> Enum.uniq_by(&MangaField.match_key/1)
+  end
+
+  # The main name already links its parodies, so it is no alternative, and
+  # neither is the same name with other spaces or punctuation.
+  defp drop_own_name_from_alternatives(changeset) do
+    alternative_names = get_field(changeset, :alternative_names) || []
+
+    changeset
+    |> get_field(:name)
+    |> MangaField.match_key()
+    |> then(fn own_key ->
+      Enum.reject(alternative_names, &(MangaField.match_key(&1) == own_key))
+    end)
+    |> put_alternative_names(alternative_names, changeset)
+  end
+
+  defp put_alternative_names(names, names, changeset), do: changeset
+
+  defp put_alternative_names(names, _previous_names, changeset),
+    do: put_change(changeset, :alternative_names, names)
+
+  defp validate_alternative_names(:alternative_names, names) do
+    names
+    |> Enum.any?(&(String.length(&1) > 120))
+    |> alternative_names_errors()
+  end
+
+  defp alternative_names_errors(false), do: []
+
+  defp alternative_names_errors(true),
+    do: [alternative_names: "should be at most 120 character(s) each"]
+
+  @doc """
+  Every name a parody may list in `Manga.series` to belong to the series:
+  its name first, then its alternative names.
+  """
+  def series_names(%__MODULE__{name: name, alternative_names: alternative_names}),
+    do: Enum.uniq([name | alternative_names || []])
+
   @doc """
   The ways a folder or a chapter may write the series name: its display
-  title and its name with spaces.
+  title, then its name and alternative names with spaces.
   """
-  def title_names(%__MODULE__{name: name, display_title: display_title}) do
-    [display_title, name && String.replace(name, "_", " ")]
+  def title_names(%__MODULE__{display_title: display_title} = original_series) do
+    original_series
+    |> series_names()
+    |> Enum.reject(&is_nil/1)
+    |> Enum.map(&String.replace(&1, "_", " "))
+    |> then(&[display_title | &1])
     |> Enum.reject(&(&1 in [nil, ""]))
     |> Enum.uniq()
   end

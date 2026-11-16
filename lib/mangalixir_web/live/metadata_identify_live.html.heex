@@ -163,6 +163,14 @@
           <div class="min-w-0 flex-1">
             <p class="break-words font-medium leading-snug">{candidate.title}</p>
             <p
+              :if={candidate_alternative_names(candidate) != []}
+              id={"#{dom_id}-alternative-names"}
+              class="mt-0.5 text-sm break-words text-fg-soft"
+            >
+              <span class="text-fg-faint">{gettext("Also known as")}</span>
+              {Enum.join(candidate_alternative_names(candidate), " · ")}
+            </p>
+            <p
               :if={candidate_facts(candidate) != []}
               class="mt-1 text-sm text-fg-soft tnum"
             >

@@ -190,6 +190,15 @@ defmodule MangalixirWeb.MetadataIdentifyLive do
   def metadata_status_class("unavailable"), do: "bg-danger/12 text-danger"
   def metadata_status_class(_status), do: "bg-accent/12 text-accent"
 
+  @doc """
+  The other names of a result: for a series, the alternative names that
+  applying it adds.
+  """
+  def candidate_alternative_names(%{metadata: %{alternative_names: names}, title: title}),
+    do: Enum.reject(names, &(&1 == title))
+
+  def candidate_alternative_names(%{alternative_titles: titles}), do: titles
+
   def candidate_facts(candidate) do
     [
       Enum.join(candidate.artists, ", "),

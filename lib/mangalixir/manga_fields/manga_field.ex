@@ -4,6 +4,12 @@ defmodule Mangalixir.MangaFields.MangaField do
   import Ecto.Changeset
 
   @kinds ~w(artist tag circle type language character)
+
+  # Spaces and punctuation, ASCII, CJK and full width, that a name may carry
+  # or leave out. Valid both as a Regex and as a PostgreSQL regular expression.
+  @match_key_pattern String.trim(~S"""
+                     [\s_!"#$%&'()*+,./:;<=>?@\[\\\]^`{|}~、。・「」『』【】〈〉《》！？：；，．～〜（）［］｛｝＆＋＝／＼｜＠＃＄％＊‘’“”…·•★☆♡♥-]
+                     """)
   @timestamps_opts [type: :utc_datetime]
 
   schema "manga_fields" do
@@ -34,4 +40,22 @@ defmodule Mangalixir.MangaFields.MangaField do
   end
 
   def normalize_name(name), do: name
+
+  @doc """
+  The key two names are compared by: the normalized name without spaces or
+  punctuation, so `Kanojo, Okarishimasu`, `kanojo_okarishimasu` and
+  `Kanojo-Okarishimasu` are the same name.
+  """
+  def match_key(name) when is_binary(name) do
+    name
+    |> normalize_name()
+    |> String.replace(Regex.compile!(@match_key_pattern, "u"), "")
+  end
+
+  def match_key(_name), do: ""
+
+  @doc """
+  The characters `match_key/1` drops, as a PostgreSQL regular expression.
+  """
+  def match_key_pattern, do: @match_key_pattern
 end
