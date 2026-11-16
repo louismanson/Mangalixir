@@ -95,6 +95,7 @@ defmodule MangalixirWeb.Layouts do
   attr :icon, :string, required: true
   attr :current, :boolean, default: false
   attr :id, :string, default: nil
+  attr :new_tab, :boolean, default: false, doc: "opens the link in a new browser tab"
   slot :inner_block, required: true
 
   def nav_item(assigns)
@@ -216,6 +217,11 @@ defmodule MangalixirWeb.Layouts do
       {"settings", gettext("Settings"), "hero-cog-6-tooth", ~p"/admin/settings"}
     ]
   end
+
+  # The Exq dashboard has its own layout, without the admin navigation, so it
+  # opens in its own tab and the admin stays where it was.
+  defp opens_in_new_tab?("jobs"), do: true
+  defp opens_in_new_tab?(_key), do: false
 
   @doc """
   Shows the flash group with standard titles and content.

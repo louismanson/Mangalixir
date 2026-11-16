@@ -38,9 +38,19 @@
             href={path}
             class="drawer-item"
             aria-current={@active == key && "page"}
+            target={opens_in_new_tab?(key) && "_blank"}
+            rel={opens_in_new_tab?(key) && "noopener"}
           >
             <.icon name={icon} class="size-6 shrink-0" />
             {label}
+            <.icon
+              :if={opens_in_new_tab?(key)}
+              name="hero-arrow-top-right-on-square-micro"
+              class="ml-auto size-4 shrink-0 text-fg-faint"
+            />
+            <span :if={opens_in_new_tab?(key)} class="sr-only">
+              {gettext("(opens in a new tab)")}
+            </span>
           </a>
           <p class="drawer-divider mt-auto px-4 pt-4 text-[0.8125rem] text-fg-faint tabular-nums">
             Mangalixir v{app_version()}
@@ -58,6 +68,7 @@
           href={path}
           icon={icon}
           current={@active == key}
+          new_tab={opens_in_new_tab?(key)}
         >
           {label}
         </.nav_item>
