@@ -467,6 +467,34 @@ defmodule MangalixirWeb.PageHTML do
   def manga_status(_), do: "ongoing"
 
   def original_chapter?(manga), do: Manga.original_chapter?(manga)
+
+  @doc """
+  The color of the kind badge on a manga card: the series color for an
+  official chapter, the accent for a doujinshi, the plain badge for anything else.
+  """
+  def manga_kind_badge_class(manga),
+    do: manga |> original_chapter?() |> kind_badge_class(manga.type)
+
+  defp kind_badge_class(true, _type), do: "badge-series"
+
+  defp kind_badge_class(false, type) when is_binary(type),
+    do: type |> String.trim() |> String.downcase() |> type_badge_class()
+
+  defp kind_badge_class(false, _type), do: nil
+
+  defp type_badge_class("doujinshi"), do: "badge-doujinshi"
+  defp type_badge_class(_type), do: nil
+
+  @doc """
+  The icon shown before the kind on a manga card badge, a heart for a doujinshi.
+  """
+  def manga_kind_badge_icon(manga) do
+    case manga_kind_badge_class(manga) do
+      "badge-doujinshi" -> "hero-heart-micro"
+      _class -> nil
+    end
+  end
+
   def parody?(manga), do: Manga.parody?(manga)
 
   def chapter_badge_label(%{chapter_number: chapter_number}) when not is_nil(chapter_number) do

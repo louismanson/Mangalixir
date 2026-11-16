@@ -53,6 +53,8 @@
   --color-shade: var(--color-gray-900);
   --color-status-ongoing: var(--color-emerald-700);
   --color-status-finished: var(--color-violet-700);
+  --color-kind-series: var(--color-sky-700);
+  --color-on-kind-series: var(--color-white);
 
   --color-brand: #ff2a85;
   --color-brand-hover: color-mix(in oklab, var(--color-brand) 85%, var(--color-black));
@@ -70,6 +72,7 @@
   --color-dracula-green: #50fa7b;
   --color-dracula-orange: #ffb86c;
   --color-dracula-purple: #bd93f9;
+  --color-dracula-cyan: #8be9fd;
 
   --radius-card: 0.75rem;
   --radius-control: 0.625rem;
@@ -104,6 +107,8 @@
   --color-shade: var(--color-dracula-bg-darker);
   --color-status-ongoing: var(--color-dracula-green);
   --color-status-finished: var(--color-dracula-purple);
+  --color-kind-series: var(--color-dracula-cyan);
+  --color-on-kind-series: var(--color-dracula-bg);
 }
 
 /* The logo pink is unreadable with this theme's dark button text. */
@@ -462,7 +467,8 @@ body {
     line-height: 1.4;
   }
 
-  .badge-accent { background: var(--color-accent); color: var(--color-on-accent); }
+  .badge-series { background: var(--color-kind-series); color: var(--color-on-kind-series); }
+  .badge-doujinshi { background: var(--color-accent); color: var(--color-on-accent); }
 
   /* Segmented control */
 

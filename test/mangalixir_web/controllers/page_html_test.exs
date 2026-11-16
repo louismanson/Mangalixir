@@ -1,6 +1,7 @@
 defmodule MangalixirWeb.PageHTMLTest do
   use ExUnit.Case, async: true
 
+  alias Mangalixir.Mangas.Manga
   alias MangalixirWeb.PageHTML
 
   describe "language_flag_emoji/1" do
@@ -29,6 +30,27 @@ defmodule MangalixirWeb.PageHTMLTest do
       assert PageHTML.language_flag_emoji("klingon") == nil
       assert PageHTML.language_flag_emoji("") == nil
       assert PageHTML.language_flag_emoji(nil) == nil
+    end
+  end
+
+  describe "manga_kind_badge_class/1" do
+    test "colors official chapters and doujinshi" do
+      assert PageHTML.manga_kind_badge_class(%Manga{original_series_id: 1, type: "doujinshi"}) ==
+               "badge-series"
+
+      assert PageHTML.manga_kind_badge_class(%Manga{type: "doujinshi"}) == "badge-doujinshi"
+      assert PageHTML.manga_kind_badge_class(%Manga{type: " Doujinshi "}) == "badge-doujinshi"
+      assert PageHTML.manga_kind_badge_class(%Manga{type: "manga"}) == nil
+      assert PageHTML.manga_kind_badge_class(%Manga{type: nil}) == nil
+    end
+
+    test "puts a heart on doujinshi only" do
+      assert PageHTML.manga_kind_badge_icon(%Manga{type: "Doujinshi"}) == "hero-heart-micro"
+
+      assert PageHTML.manga_kind_badge_icon(%Manga{original_series_id: 1, type: "doujinshi"}) ==
+               nil
+
+      assert PageHTML.manga_kind_badge_icon(%Manga{type: "manga"}) == nil
     end
   end
 
