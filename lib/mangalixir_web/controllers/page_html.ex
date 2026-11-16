@@ -457,6 +457,12 @@ defmodule MangalixirWeb.PageHTML do
   def original_series_status_label("finished"), do: gettext("Finished")
   def original_series_status_label(_), do: gettext("Ongoing")
 
+  def original_series_status_class("finished"), do: "chip-finished"
+  def original_series_status_class(_), do: "chip-ongoing"
+
+  def manga_status(%{finished: true}), do: "finished"
+  def manga_status(_), do: "ongoing"
+
   def original_chapter?(manga), do: Manga.original_chapter?(manga)
   def parody?(manga), do: Manga.parody?(manga)
 

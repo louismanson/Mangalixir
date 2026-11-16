@@ -108,8 +108,14 @@
           <span id="manga-page-count" class="chip tnum min-h-7 text-[0.8125rem]">
             {ngettext("1 page", "%{count} pages", length(@manga.files))}
           </span>
-          <span id="manga-finished-status" class="chip min-h-7 text-[0.8125rem]">
-            {if @manga.finished, do: gettext("Finished"), else: gettext("Ongoing")}
+          <span
+            id="manga-finished-status"
+            class={[
+              "chip min-h-7 text-[0.8125rem]",
+              original_series_status_class(manga_status(@manga))
+            ]}
+          >
+            {original_series_status_label(manga_status(@manga))}
           </span>
         </div>
 
