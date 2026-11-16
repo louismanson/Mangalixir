@@ -1435,13 +1435,37 @@ defmodule MangalixirWeb.PageControllerTest do
     conn = get(conn, ~p"/admin/original-series")
     html = html_response(conn, 200) |> LazyHTML.from_fragment()
 
-    assert html |> LazyHTML.query_by_id("original-series-form") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("original-series-form") |> Enum.count() == 0
+    assert html |> LazyHTML.query_by_id("new-original-series-link") |> Enum.count() == 1
 
     assert html |> LazyHTML.query_by_id("admin-original-series-#{series.id}") |> text_content() =~
              "1 chapter"
 
     assert html |> LazyHTML.query_by_id("admin-original-series-#{series.id}") |> text_content() =~
              "1 parody"
+  end
+
+  test "GET /admin/original-series/new renders the form on its own page", %{
+    admin_conn: conn
+  } do
+    html =
+      conn
+      |> get(~p"/admin/original-series/new")
+      |> html_response(200)
+      |> LazyHTML.from_fragment()
+
+    assert html |> LazyHTML.query_by_id("new-original-series-page") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("original-series-form") |> Enum.count() == 1
+    assert html |> LazyHTML.query_by_id("admin-original-series-list") |> Enum.count() == 0
+  end
+
+  test "GET /admin/original-series/new redirects non-admin users home", %{conn: conn} do
+    conn =
+      conn
+      |> log_in_user(user_fixture())
+      |> get(~p"/admin/original-series/new")
+
+    assert redirected_to(conn) == ~p"/"
   end
 
   test "POST /admin/original-series creates a base series", %{admin_conn: conn} do
@@ -1522,6 +1546,7 @@ defmodule MangalixirWeb.PageControllerTest do
     conn = post(conn, ~p"/admin/original-series", %{"original_series" => %{"name" => ""}})
 
     html = html_response(conn, 422) |> LazyHTML.from_fragment()
+    assert html |> LazyHTML.query_by_id("new-original-series-page") |> Enum.count() == 1
     assert html |> LazyHTML.query_by_id("original-series-form") |> Enum.count() == 1
   end
 

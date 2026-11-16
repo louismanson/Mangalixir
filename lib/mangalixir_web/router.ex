@@ -67,6 +67,7 @@ defmodule MangalixirWeb.Router do
     post "/manga-fields", PageController, :create_manga_field
     delete "/manga-fields/:id", PageController, :delete_manga_field
     get "/original-series", PageController, :admin_original_series
+    get "/original-series/new", PageController, :new_original_series
     post "/original-series", PageController, :create_original_series
     get "/original-series/:id/edit", PageController, :edit_original_series
     put "/original-series/:id", PageController, :update_original_series

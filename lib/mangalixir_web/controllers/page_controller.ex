@@ -337,7 +337,13 @@ defmodule MangalixirWeb.PageController do
   end
 
   def admin_original_series(conn, _params) do
-    render_admin_original_series(conn, Mangas.change_original_series(%OriginalSeries{}))
+    render(conn, :admin_original_series,
+      original_series_list: Mangas.list_original_series_with_counts()
+    )
+  end
+
+  def new_original_series(conn, _params) do
+    render_new_original_series(conn, Mangas.change_original_series(%OriginalSeries{}))
   end
 
   def create_original_series(conn, %{"original_series" => original_series_params}) do
@@ -350,7 +356,7 @@ defmodule MangalixirWeb.PageController do
       {:error, changeset} ->
         conn
         |> put_flash(:error, gettext("Please review the original series details."))
-        |> render_admin_original_series(changeset, :unprocessable_entity)
+        |> render_new_original_series(changeset, :unprocessable_entity)
     end
   end
 
@@ -399,12 +405,11 @@ defmodule MangalixirWeb.PageController do
     |> redirect(to: ~p"/admin/original-series")
   end
 
-  defp render_admin_original_series(conn, changeset, status \\ :ok) do
+  defp render_new_original_series(conn, changeset, status \\ :ok) do
     conn
     |> put_status(status)
-    |> render(:admin_original_series,
+    |> render(:new_original_series,
       form: to_form(changeset),
-      original_series_list: Mangas.list_original_series_with_counts(),
       statuses: OriginalSeries.statuses(),
       languages: MangaFields.list_manga_fields("language")
     )
