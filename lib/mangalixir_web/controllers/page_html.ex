@@ -460,6 +460,9 @@ defmodule MangalixirWeb.PageHTML do
   def original_series_status_class("finished"), do: "chip-finished"
   def original_series_status_class(_), do: "chip-ongoing"
 
+  def original_series_status_text_class("finished"), do: "text-status-finished"
+  def original_series_status_text_class(_), do: "text-status-ongoing"
+
   def manga_status(%{finished: true}), do: "finished"
   def manga_status(_), do: "ongoing"
 
