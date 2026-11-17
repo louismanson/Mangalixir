@@ -526,6 +526,29 @@ defmodule Mangalixir.MangasTest do
       assert Enum.map(chapters, & &1.id) == [ch1.id, ch2.id, ch10.id, ch10_5.id]
     end
 
+    test "chapter numbers keep every decimal place" do
+      {:ok, series} = Mangas.create_original_series(%{name: "Berserk"})
+
+      chapters =
+        ["1", "0.12", "0.03", "0.1"]
+        |> Enum.map(
+          &manga_fixture(%{
+            title: "Prologue #{&1}",
+            original_series_id: series.id,
+            chapter_number: Decimal.new(&1)
+          })
+        )
+
+      [ch1, ch0_12, ch0_03, ch0_1] = chapters
+
+      listed = Mangas.list_chapters_for_original_series(series.id)
+
+      assert Enum.map(listed, & &1.id) == [ch0_03.id, ch0_1.id, ch0_12.id, ch1.id]
+
+      assert Enum.map(listed, &Decimal.to_string(Decimal.normalize(&1.chapter_number))) ==
+               ["0.03", "0.1", "0.12", "1"]
+    end
+
     test "get_adjacent_chapters/1 returns previous and next chapter in series" do
       {:ok, series} = Mangas.create_original_series(%{name: "Chainsaw Man"})
 
