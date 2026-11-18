@@ -1,7 +1,8 @@
 defmodule Mangalixir.LibraryScan.Scheduler do
   @moduledoc """
-  Starts the periodic library scan. Every minute it checks the settings and
-  starts a scan when the last one is older than the interval the admin set.
+  Starts the periodic library scan. Every minute it gives up the scans that
+  stopped making progress, then checks the settings and starts a scan when
+  the last one is older than the interval the admin set.
   Since the last scan lives in the database, a restart doesn't reset the
   interval.
   """
@@ -32,6 +33,8 @@ defmodule Mangalixir.LibraryScan.Scheduler do
 
   @impl true
   def handle_info(:tick, state) do
+    LibraryScan.expire_stale_scans()
+
     AppSettings.get_settings()
     |> maybe_start_scan()
 

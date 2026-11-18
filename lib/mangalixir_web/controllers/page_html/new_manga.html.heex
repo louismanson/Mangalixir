@@ -54,14 +54,14 @@
               field={@form[:title]}
               id="manga-title"
               label={gettext("Title")}
-              maxlength="160"
+              maxlength={Manga.title_max_length()}
             />
 
             <.input
               field={@form[:alternative_title]}
               id="manga-alternative-title"
               label={gettext("Alternative title")}
-              maxlength="160"
+              maxlength={Manga.title_max_length()}
             />
 
             <.input

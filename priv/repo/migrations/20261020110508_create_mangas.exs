@@ -3,15 +3,15 @@ defmodule Mangalixir.Repo.Migrations.CreateMangas do
 
   def change do
     create table(:mangas) do
-      add :title, :string, null: false
-      add :alternative_title, :string
+      add :title, :text, null: false
+      add :alternative_title, :text
       add :artists, {:array, :string}, null: false, default: []
       add :description, :text
       add :circle, :string
       add :tags, {:array, :string}, null: false, default: []
       add :type, :string
       add :language, :string
-      add :files, {:array, :string}, null: false, default: []
+      add :files, {:array, :text}, null: false, default: []
       add :series, {:array, :string}, null: false, default: []
       add :characters, {:array, :string}, null: false, default: []
       add :finished, :boolean, null: false, default: false

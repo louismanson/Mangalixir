@@ -61,6 +61,26 @@ defmodule Mangalixir.LibraryScanTest do
              ]
     end
 
+    test "imports a folder whose page urls are longer than 255 characters", %{
+      library: library
+    } do
+      folder = "[やひろぽち] その着せ替え人形はHをする 第五巻 マイ・セクシー・ドレスアップ・ダーリン"
+      put_pages(library, folder, ["01.png"])
+
+      assert %Scan{created: 1, failed: 0} = scan!()
+      assert [page_url] = manga_at!(folder).files
+      assert String.length(page_url) > 255
+    end
+
+    test "keeps the whole title of a folder with a very long name", %{library: library} do
+      title = String.trim(String.duplicate("Long Title ", 20))
+      folder = "[Ana Ray] #{title} (456)"
+      put_pages(library, folder, ["01.png"])
+
+      assert %Scan{created: 1, failed: 0} = scan!()
+      assert manga_at!(folder).title == title
+    end
+
     test "reads the info.txt of the folder", %{library: library} do
       dir = put_pages(library, "Some Folder", ["01.png"])
 
@@ -293,6 +313,60 @@ defmodule Mangalixir.LibraryScanTest do
 
       assert LibraryScan.start_scan() == {:error, :already_running}
     end
+
+    @tag :capture_log
+    test "counts an import that crashes as failed and still completes", %{library: library} do
+      put_pages(library, "Crash Test", ["01.png"])
+      put_pages(library, "Neon Tide", ["01.png"])
+      # Rolled back with the test transaction.
+      Repo.query!("ALTER TABLE mangas ADD CONSTRAINT crash_test CHECK (title <> 'Crash Test')")
+
+      scan = scan!()
+
+      assert %Scan{status: "completed", pending: 0, created: 1, failed: 1} = scan
+      assert [%{"path" => "Crash Test", "message" => message}] = scan.errors
+      assert message =~ "crash_test"
+    end
+
+    @tag :capture_log
+    test "fails the scan when the scan itself crashes", %{library: library} do
+      put_pages(library, "Neon Tide", ["01.png"])
+      # Rolled back with the test transaction.
+      Repo.query!("ALTER TABLE library_scans ADD CONSTRAINT crash_test CHECK (found = 0)")
+
+      scan = scan!()
+
+      assert %Scan{status: "failed", finished_at: %DateTime{}} = scan
+      assert [%{"message" => "the scan crashed: " <> _reason}] = scan.errors
+      assert {:ok, %Scan{}} = LibraryScan.start_scan()
+    end
+  end
+
+  describe "expire_stale_scans/0" do
+    test "fails the running scans with no progress for an hour" do
+      stale = insert_running_scan!(DateTime.add(DateTime.utc_now(:second), -61, :minute))
+
+      assert LibraryScan.expire_stale_scans() == 1
+
+      assert %Scan{status: "failed", finished_at: %DateTime{}, errors: [_error]} =
+               Repo.get!(Scan, stale.id)
+
+      assert {:ok, %Scan{}} = LibraryScan.start_scan()
+    end
+
+    test "leaves a scan that is making progress" do
+      scan = insert_running_scan!(DateTime.add(DateTime.utc_now(:second), -5, :minute))
+
+      assert LibraryScan.expire_stale_scans() == 0
+      assert %Scan{status: "running"} = Repo.get!(Scan, scan.id)
+    end
+  end
+
+  defp insert_running_scan!(updated_at) do
+    %Scan{}
+    |> Scan.changeset(%{status: "running", started_at: updated_at})
+    |> Ecto.Changeset.force_change(:updated_at, updated_at)
+    |> Repo.insert!()
   end
 
   describe "start_scan/0 with archives" do
