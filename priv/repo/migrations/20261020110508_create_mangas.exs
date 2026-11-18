@@ -16,7 +16,7 @@ defmodule Mangalixir.Repo.Migrations.CreateMangas do
       add :characters, {:array, :string}, null: false, default: []
       add :finished, :boolean, null: false, default: false
       add :original_series_id, references(:original_series, on_delete: :restrict)
-      add :chapter_number, :decimal, precision: 6, scale: 1
+      add :chapter_number, :decimal
       add :source_path, :text
       add :content_signature, :string
       add :metadata_provider, :string
