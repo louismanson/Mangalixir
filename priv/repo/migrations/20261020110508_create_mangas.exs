@@ -11,7 +11,7 @@ defmodule Mangalixir.Repo.Migrations.CreateMangas do
       add :tags, {:array, :string}, null: false, default: []
       add :type, :string
       add :language, :string
-      add :files, {:array, :string}, null: false, default: []
+      add :files, {:array, :text}, null: false, default: []
       add :series, {:array, :string}, null: false, default: []
       add :characters, {:array, :string}, null: false, default: []
       add :finished, :boolean, null: false, default: false
