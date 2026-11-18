@@ -61,6 +61,17 @@ defmodule Mangalixir.LibraryScanTest do
              ]
     end
 
+    test "imports a folder whose page urls are longer than 255 characters", %{
+      library: library
+    } do
+      folder = "[やひろぽち] その着せ替え人形はHをする 第五巻 マイ・セクシー・ドレスアップ・ダーリン"
+      put_pages(library, folder, ["01.png"])
+
+      assert %Scan{created: 1, failed: 0} = scan!()
+      assert [page_url] = manga_at!(folder).files
+      assert String.length(page_url) > 255
+    end
+
     test "reads the info.txt of the folder", %{library: library} do
       dir = put_pages(library, "Some Folder", ["01.png"])
 
