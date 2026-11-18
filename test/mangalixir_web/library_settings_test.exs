@@ -192,6 +192,32 @@ defmodule MangalixirWeb.LibrarySettingsTest do
       assert count(tag_page, "#manga-pagination-next") == 1
     end
 
+    test "page the admin dashboard and keep its totals", %{conn: conn} do
+      admin_conn = log_in_user(conn, admin_user_fixture())
+
+      first = get(admin_conn, ~p"/admin")
+      assert count(first, "#admin-manga-list > [id^='admin-manga-']") == 2
+      assert count(first, "#admin-manga-pagination-next") == 1
+      assert count(first, "#admin-manga-pagination-prev") == 0
+
+      stats =
+        for id <- ~w(admin-manga-count admin-page-count admin-tag-count), into: %{} do
+          {id,
+           first |> document() |> LazyHTML.query_by_id(id) |> LazyHTML.text() |> String.trim()}
+        end
+
+      assert stats == %{
+               "admin-manga-count" => "5",
+               "admin-page-count" => "5",
+               "admin-tag-count" => "1"
+             }
+
+      last = get(admin_conn, ~p"/admin?page=3")
+      assert count(last, "#admin-manga-list > [id^='admin-manga-']") == 1
+      assert count(last, "#admin-manga-pagination-prev") == 1
+      assert count(last, "#admin-manga-pagination-next") == 0
+    end
+
     test "hide the links when everything fits", %{conn: conn} do
       {:ok, _app_setting} = AppSettings.update_settings(%{mangas_per_page: 200})
 
