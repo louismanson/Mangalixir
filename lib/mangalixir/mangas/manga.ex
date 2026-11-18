@@ -19,6 +19,8 @@ defmodule Mangalixir.Mangas.Manga do
 
   @non_parody_values ["original", "n/a"]
 
+  @title_max_length 500
+
   schema "mangas" do
     field :alternative_title, :string
     field :artists, {:array, :string}, default: []
@@ -78,8 +80,8 @@ defmodule Mangalixir.Mangas.Manga do
     ])
     |> update_change(:series, &normalize_series/1)
     |> validate_required([:title])
-    |> validate_length(:title, max: 160)
-    |> validate_length(:alternative_title, max: 160)
+    |> validate_length(:title, max: @title_max_length)
+    |> validate_length(:alternative_title, max: @title_max_length)
     |> validate_number(:chapter_number, greater_than_or_equal_to: 0)
     |> validate_chapter_requires_original_series()
     |> foreign_key_constraint(:original_series_id)
@@ -92,6 +94,17 @@ defmodule Mangalixir.Mangas.Manga do
       message: "already exists for this series and language"
     )
   end
+
+  @doc """
+  The most characters a title or an alternative title can have.
+
+  ## Examples
+
+      iex> title_max_length()
+      500
+
+  """
+  def title_max_length, do: @title_max_length
 
   @doc """
   Sets the fields the app tracks about the folder of the pages. Only internal

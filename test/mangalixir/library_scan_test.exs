@@ -72,6 +72,15 @@ defmodule Mangalixir.LibraryScanTest do
       assert String.length(page_url) > 255
     end
 
+    test "keeps the whole title of a folder with a very long name", %{library: library} do
+      title = String.trim(String.duplicate("Long Title ", 20))
+      folder = "[Ana Ray] #{title} (456)"
+      put_pages(library, folder, ["01.png"])
+
+      assert %Scan{created: 1, failed: 0} = scan!()
+      assert manga_at!(folder).title == title
+    end
+
     test "reads the info.txt of the folder", %{library: library} do
       dir = put_pages(library, "Some Folder", ["01.png"])
 
