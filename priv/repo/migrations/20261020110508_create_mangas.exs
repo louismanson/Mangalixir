@@ -12,7 +12,7 @@ defmodule Mangalixir.Repo.Migrations.CreateMangas do
       add :type, :string
       add :language, :string
       add :files, {:array, :text}, null: false, default: []
-      add :series, {:array, :string}, null: false, default: []
+      add :series, {:array, :text}, null: false, default: []
       add :characters, {:array, :string}, null: false, default: []
       add :finished, :boolean, null: false, default: false
       add :original_series_id, references(:original_series, on_delete: :restrict)

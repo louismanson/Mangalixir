@@ -224,6 +224,30 @@ defmodule Mangalixir.LibraryScanTest do
       assert Repo.aggregate(Mangalixir.Mangas.OriginalSeries, :count) == 1
     end
 
+    test "imports a series whose cover url is longer than 255 characters", %{library: library} do
+      series_folder = "その着せ替え人形は恋をする・マイ・ドレスアップ・ダーリン"
+      put_pages(library, series_folder, ["01.png", "cover.jpg"])
+      put_pages(library, Path.join(series_folder, "第1話"), ["01.png"])
+
+      assert %Scan{status: "completed", created: 1, failed: 0} = scan!()
+      series = Mangas.get_original_series_by_name(series_folder)
+
+      assert String.length(series.cover) > 255
+      assert manga_at!(Path.join(series_folder, "第1話")).original_series_id == series.id
+    end
+
+    test "keeps a series name longer than 255 characters from the info.txt", %{
+      library: library
+    } do
+      series = String.duplicate("very long parody series ", 12)
+      dir = put_pages(library, "Some Folder", ["01.png"])
+      File.write!(Path.join(dir, "info.txt"), "Title: Sea Glass\nSeries: #{series}\n")
+
+      assert %Scan{created: 1, failed: 0} = scan!()
+      assert [stored] = manga_at!("Some Folder").series
+      assert String.length(stored) > 255
+    end
+
     test "numbers the chapters of a series after their folder or info.txt", %{
       library: library
     } do
