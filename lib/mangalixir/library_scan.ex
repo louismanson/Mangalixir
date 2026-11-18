@@ -21,11 +21,16 @@ defmodule Mangalixir.LibraryScan do
   enqueues one `ImportFolderWorker` per new folder. The progress is broadcast
   on the `"library_scan"` PubSub topic as `{:library_scan, %Scan{}}`.
 
-  A running scan with no progress for an hour is taken as lost, for example
-  after a restart that dropped its jobs.
+  A folder whose import crashes counts as failed, with the error, instead of
+  being retried, so the scan always finishes; the next scan tries the folder
+  again. A running scan with no progress for an hour is taken as lost, for
+  example after a restart that dropped its jobs, and `expire_stale_scans/0`
+  marks it failed so new scans can start.
   """
 
   import Ecto.Query, warn: false
+
+  require Logger
 
   alias Mangalixir.Jobs
   alias Mangalixir.Library
@@ -97,12 +102,37 @@ defmodule Mangalixir.LibraryScan do
     |> then(&{:error, {:enqueue_failed, &1}})
   end
 
-  defp expire_stale_scans do
-    stale_before = DateTime.add(now(), -@stale_after_seconds, :second)
+  @doc """
+  Marks failed the running scans with no progress for an hour, which no job
+  will finish anymore, so they stop blocking new scans. Returns how many it
+  marked. The scheduler runs it every minute.
 
-    Scan
-    |> where([scan], scan.status == "running" and scan.updated_at < ^stale_before)
-    |> Repo.update_all(set: [status: "failed", finished_at: now(), updated_at: now()])
+  ## Examples
+
+      iex> expire_stale_scans()
+      1
+
+  """
+  def expire_stale_scans do
+    stale_before = DateTime.add(now(), -@stale_after_seconds, :second)
+    issues = [issue("", "the scan stopped making progress and was given up")]
+
+    {count, scans} =
+      Scan
+      |> where([scan], scan.status == "running" and scan.updated_at < ^stale_before)
+      |> select([scan], scan)
+      |> update([scan],
+        set: [
+          status: "failed",
+          finished_at: ^now(),
+          updated_at: ^now(),
+          errors: fragment("? || ?", scan.errors, type(^issues, {:array, :map}))
+        ]
+      )
+      |> Repo.update_all([])
+
+    Enum.each(scans, &broadcast/1)
+    count
   end
 
   @doc """
@@ -172,10 +202,36 @@ defmodule Mangalixir.LibraryScan do
   """
   def run_scan(scan_id) do
     case Repo.get(Scan, scan_id) do
-      %Scan{status: "running"} = scan -> scan_library(scan, Library.root())
+      %Scan{status: "running"} = scan -> scan_library_or_fail(scan)
       _finished_or_missing -> :ok
     end
   end
+
+  defp scan_library_or_fail(scan) do
+    scan_library(scan, Library.root())
+  rescue
+    exception ->
+      log_crash("the library scan #{scan.id}", exception, __STACKTRACE__)
+      crash_scan(scan.id, "the scan crashed: #{Exception.message(exception)}")
+  end
+
+  defp crash_scan(scan_id, message) do
+    append_issues(scan_id, :errors, [issue("", message)])
+
+    scan_id
+    |> scan_query()
+    |> where([scan], scan.status == "running")
+    |> Repo.update_all(set: [status: "failed", finished_at: now(), updated_at: now()])
+
+    Scan
+    |> Repo.get(scan_id)
+    |> broadcast()
+
+    :ok
+  end
+
+  defp log_crash(subject, exception, stacktrace),
+    do: Logger.error("#{subject} crashed:\n" <> Exception.format(:error, exception, stacktrace))
 
   defp scan_library(scan, root) do
     case File.dir?(root) do
@@ -507,6 +563,10 @@ defmodule Mangalixir.LibraryScan do
   """
   def run_import(scan_id, path) do
     record_import(scan_id, path, import_folder(path))
+  rescue
+    exception ->
+      log_crash("the import of #{path}", exception, __STACKTRACE__)
+      record_import(scan_id, path, {:error, Exception.message(exception)})
   end
 
   @doc """
