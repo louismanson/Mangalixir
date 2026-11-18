@@ -360,13 +360,14 @@ defmodule MangalixirWeb.PageController do
 
   """
   def admin(conn, _params) do
-    mangas = Mangas.list_mangas()
+    mangas_page = conn |> page_opts() |> Mangas.paginate_mangas()
 
     render(conn, :admin,
-      mangas: mangas,
-      manga_count: length(mangas),
-      page_count: Enum.reduce(mangas, 0, fn manga, total -> total + length(manga.files) end),
-      tag_count: mangas |> Enum.flat_map(& &1.tags) |> Enum.uniq() |> length(),
+      mangas: mangas_page.entries,
+      pagination: mangas_page,
+      manga_count: mangas_page.total,
+      page_count: Mangas.count_manga_pages(),
+      tag_count: Mangas.count_manga_tags(),
       series_count: Mangas.count_original_series()
     )
   end

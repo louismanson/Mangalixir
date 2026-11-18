@@ -56,12 +56,65 @@ defmodule Mangalixir.Mangas do
 
   """
   def list_mangas(opts \\ []) when is_list(opts) do
+    opts
+    |> mangas_query()
+    |> Repo.all()
+  end
+
+  @doc """
+  One page of `list_mangas/1`, see `Mangalixir.Pagination` for the `:page`
+  and `:per_page` options.
+
+  ## Examples
+
+      iex> paginate_mangas(page: 2, per_page: 24)
+      %Pagination{entries: [%Manga{}, ...], page: 2}
+
+  """
+  def paginate_mangas(opts) when is_list(opts) do
+    opts
+    |> mangas_query()
+    |> Pagination.paginate(opts)
+  end
+
+  defp mangas_query(opts) do
     Manga
     |> filter_parodies(Keyword.get(opts, :include_parodies, true))
     |> exclude_tags(opts)
     |> preload(:original_series)
-    |> order_by([manga], desc: manga.inserted_at)
-    |> Repo.all()
+    |> order_by([manga], desc: manga.inserted_at, desc: manga.id)
+  end
+
+  @doc """
+  Counts the pages of every manga.
+
+  ## Examples
+
+      iex> count_manga_pages()
+      1280
+
+  """
+  def count_manga_pages do
+    Manga
+    |> select([manga], coalesce(sum(fragment("cardinality(?)", manga.files)), 0))
+    |> Repo.one()
+  end
+
+  @doc """
+  Counts the distinct tags used by the mangas.
+
+  ## Examples
+
+      iex> count_manga_tags()
+      42
+
+  """
+  def count_manga_tags do
+    Manga
+    |> select([manga], %{tag: fragment("unnest(?)", manga.tags)})
+    |> distinct(true)
+    |> subquery()
+    |> Repo.aggregate(:count)
   end
 
   @doc """
