@@ -1,23 +1,24 @@
 defmodule Mangalixir.Library.Archive do
   @moduledoc """
   A manga kept in one file instead of a folder of images: a CBZ or ZIP, whose
-  pages are the images inside it, or a PDF, whose pages the app renders as
-  images with `Mangalixir.Library.Pdf`.
+  pages are the images inside it, a PDF, whose pages the app renders as images
+  with `Mangalixir.Library.Pdf`, or an EPUB, read with
+  `Mangalixir.Library.Epub`.
 
   The pages of an archive are named like files, so the library serves them
   at the URL of the archive followed by the page: `Book.cbz/001.jpg`, or
-  `Book.pdf/1.jpg` for the first page of a PDF.
+  `Book.pdf/1.jpg` for the first page of a PDF. The pages of an EPUB of text
+  are its documents, which are never served: the reader shows them.
   """
 
-  require Record
-
+  alias Mangalixir.Library.Epub
   alias Mangalixir.Library.Pdf
+  alias Mangalixir.Library.Zip
   alias Mangalixir.MangaImports.Metadata
-
-  Record.defrecordp(:zip_file, Record.extract(:zip_file, from_lib: "stdlib/include/zip.hrl"))
 
   @zip_extensions ~w(.cbz .zip)
   @pdf_extensions ~w(.pdf)
+  @epub_extensions ~w(.epub)
 
   @doc """
   The file extensions of the archives the app reads.
@@ -25,14 +26,14 @@ defmodule Mangalixir.Library.Archive do
   ## Examples
 
       iex> extensions()
-      [".cbz", ".zip", ".pdf"]
+      [".cbz", ".zip", ".pdf", ".epub"]
 
   """
-  def extensions, do: @zip_extensions ++ @pdf_extensions
+  def extensions, do: @zip_extensions ++ @pdf_extensions ++ @epub_extensions
 
   @doc """
-  The format of an archive after its file name: `:zip`, `:pdf`, or nil for a
-  file that is not an archive.
+  The format of an archive after its file name: `:zip`, `:pdf`, `:epub`, or
+  nil for a file that is not an archive.
 
   ## Examples
 
@@ -41,6 +42,9 @@ defmodule Mangalixir.Library.Archive do
 
       iex> format("Book.pdf")
       :pdf
+
+      iex> format("Book.epub")
+      :epub
 
       iex> format("cover.jpg")
       nil
@@ -55,6 +59,7 @@ defmodule Mangalixir.Library.Archive do
 
   defp extension_format(extension) when extension in @zip_extensions, do: :zip
   defp extension_format(extension) when extension in @pdf_extensions, do: :pdf
+  defp extension_format(extension) when extension in @epub_extensions, do: :epub
   defp extension_format(_extension), do: nil
 
   @doc """
@@ -91,9 +96,64 @@ defmodule Mangalixir.Library.Archive do
   defp pages(:zip, path), do: zip_pages(path)
   defp pages(:pdf, path), do: Pdf.pages(path)
 
+  defp pages(:epub, path) do
+    case Epub.open(path) do
+      {:ok, epub} -> {:ok, Epub.pages(epub)}
+      {:error, reason} -> {:error, Epub.error_message(reason)}
+    end
+  end
+
   @doc """
-  The contents of one page of the archive at the absolute `path`, as
-  `{:ok, binary}`.
+  What the pages of the archive at the absolute `path` are: `"ebook"` for the
+  documents of an EPUB of text, else `"images"`.
+
+  ## Examples
+
+      iex> layout("/library/Novel.epub")
+      "ebook"
+
+      iex> layout("/library/Book.cbz")
+      "images"
+
+  """
+  def layout(path), do: layout(format(path), path)
+
+  defp layout(:epub, path) do
+    case Epub.open(path) do
+      {:ok, epub} -> epub.layout
+      {:error, _reason} -> "images"
+    end
+  end
+
+  defp layout(_format, _path), do: "images"
+
+  @doc """
+  The name of the cover of the archive at the absolute `path`, or nil when
+  its first page is the cover. Only the EPUBs of text have one.
+
+  ## Examples
+
+      iex> cover("/library/Novel.epub")
+      "OEBPS/Images/cover.jpg"
+
+      iex> cover("/library/Book.cbz")
+      nil
+
+  """
+  def cover(path), do: cover(format(path), path)
+
+  defp cover(:epub, path) do
+    case Epub.open(path) do
+      {:ok, %Epub{layout: "ebook"} = epub} -> Epub.cover(epub)
+      _images_or_error -> nil
+    end
+  end
+
+  defp cover(_format, _path), do: nil
+
+  @doc """
+  The contents of one image of the archive at the absolute `path`, as
+  `{:ok, binary}`: a page, or an illustration of an EPUB.
 
   ## Examples
 
@@ -106,7 +166,8 @@ defmodule Mangalixir.Library.Archive do
   """
   def read_page(path, page) when is_binary(page), do: read_page(format(path), path, page)
 
-  defp read_page(:zip, path, page), do: read_zip_page(path, page, Metadata.image_file?(page))
+  defp read_page(:zip, path, page), do: read_image(path, page, Metadata.image_file?(page))
+  defp read_page(:epub, path, page), do: read_image(path, page, Metadata.image_file?(page))
   defp read_page(:pdf, path, page), do: Pdf.render_page(path, page)
 
   @doc """
@@ -126,15 +187,16 @@ defmodule Mangalixir.Library.Archive do
 
   defp comic_info(:zip, path) do
     path
-    |> zip_entries()
+    |> Zip.entries()
     |> comic_info_entry()
     |> read_comic_info(path)
   end
 
-  defp comic_info(:pdf, _path), do: nil
+  defp comic_info(_format, _path), do: nil
 
   defp comic_info_entry({:ok, entries}) do
     entries
+    |> Map.keys()
     |> Enum.filter(&(&1 |> Path.basename() |> String.downcase() == "comicinfo.xml"))
     |> Enum.min_by(&length(Path.split(&1)), fn -> nil end)
   end
@@ -144,19 +206,19 @@ defmodule Mangalixir.Library.Archive do
   defp read_comic_info(nil, _path), do: nil
 
   defp read_comic_info(entry, path) do
-    case extract_entry(path, entry) do
+    case Zip.read(path, entry) do
       {:ok, text} -> text
       {:error, _reason} -> nil
     end
   end
 
   defp zip_pages(path) do
-    case zip_entries(path) do
-      {:ok, entries} ->
-        {:ok, entries |> Enum.filter(&zip_page?/1) |> Enum.sort_by(&String.downcase/1)}
-
-      error ->
-        error
+    with {:ok, entries} <- Zip.entries(path) do
+      entries
+      |> Map.keys()
+      |> Enum.filter(&zip_page?/1)
+      |> Enum.sort_by(&String.downcase/1)
+      |> then(&{:ok, &1})
     end
   end
 
@@ -166,43 +228,6 @@ defmodule Mangalixir.Library.Archive do
       not String.starts_with?(Path.basename(entry), ".")
   end
 
-  # sobelow_skip ["Traversal"]
-  defp zip_entries(path) do
-    path
-    |> String.to_charlist()
-    |> :zip.list_dir()
-    |> zip_entry_names()
-  end
-
-  defp zip_entry_names({:ok, records}) do
-    records
-    |> Enum.flat_map(&zip_file_name/1)
-    |> then(&{:ok, &1})
-  end
-
-  defp zip_entry_names({:error, reason}),
-    do: {:error, "not a readable zip file (#{inspect(reason)})"}
-
-  defp zip_file_name(zip_file(name: name, info: info)),
-    do: zip_file_name(name, File.Stat.from_record(info))
-
-  defp zip_file_name(_comment), do: []
-
-  defp zip_file_name(name, %File.Stat{type: :regular}), do: [List.to_string(name)]
-  defp zip_file_name(_name, %File.Stat{}), do: []
-
-  defp read_zip_page(_path, _page, false = _image?), do: {:error, :not_found}
-  defp read_zip_page(path, page, true = _image?), do: extract_entry(path, page)
-
-  # sobelow_skip ["Traversal"]
-  defp extract_entry(path, entry) do
-    path
-    |> String.to_charlist()
-    |> :zip.extract([:memory, {:file_list, [String.to_charlist(entry)]}])
-    |> extracted_entry()
-  end
-
-  defp extracted_entry({:ok, [{_name, binary}]}), do: {:ok, binary}
-  defp extracted_entry({:ok, []}), do: {:error, :not_found}
-  defp extracted_entry({:error, reason}), do: {:error, reason}
+  defp read_image(_path, _page, false = _image?), do: {:error, :not_found}
+  defp read_image(path, page, true = _image?), do: Zip.read(path, page)
 end

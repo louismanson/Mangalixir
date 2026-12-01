@@ -35,6 +35,7 @@ defmodule Mangalixir.Mangas.OriginalSeries do
     field :metadata_checked_at, :utc_datetime
 
     field :chapter_count, :integer, virtual: true, default: 0
+    field :novel_count, :integer, virtual: true, default: 0
     field :parody_count, :integer, virtual: true, default: 0
     field :latest_chapter_at, :naive_datetime, virtual: true
 

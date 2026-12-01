@@ -224,6 +224,13 @@ export const initMangaFolderMetadata = () => {
   const updateTitlePlaceholder =
     initDefaultTitlePlaceholder(titleInput, chapterInput, originalSeriesSelect)
 
+  document.getElementById("manga-ebook-file")?.addEventListener("change", event => {
+    const ebook = event.target.files[0]
+
+    titleInput.dataset.folderTitle = ebook ? ebook.name.replace(/\.epub$/iu, "") : ""
+    updateTitlePlaceholder()
+  })
+
   if (!pageFilesInput) return
 
   pageFilesInput.addEventListener("change", async () => {

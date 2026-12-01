@@ -8,6 +8,7 @@ defmodule MangalixirWeb.PageHTML do
 
   alias Mangalixir.Accounts.Scope
   alias Mangalixir.Library
+  alias Mangalixir.Library.Epub.Html
   alias Mangalixir.Mangas.Manga
   alias Mangalixir.Mangas.OriginalSeries
 
@@ -60,6 +61,7 @@ defmodule MangalixirWeb.PageHTML do
       false
 
   """
+  def identifiable_manga?(%Manga{format: "ebook"}), do: false
   def identifiable_manga?(%Manga{id: id, original_series_id: nil}) when not is_nil(id), do: true
   def identifiable_manga?(_manga), do: false
 
@@ -135,6 +137,260 @@ defmodule MangalixirWeb.PageHTML do
   attr :rest, :global
 
   def original_series_card(assigns)
+
+  @doc """
+  The table of contents of an ebook, as links to its sections. `current` is
+  the section being read, if any.
+
+  ## Examples
+
+      <.ebook_contents id="manga-contents" manga={manga} contents={contents} />
+
+  """
+  attr :id, :string, required: true
+  attr :manga, :map, required: true
+  attr :contents, :list, required: true
+  attr :current, :integer, default: nil
+  attr :class, :any, default: nil
+
+  def ebook_contents(assigns)
+
+  @doc """
+  The entry of the table of contents that holds the section being read: the
+  last one at or before it.
+
+  ## Examples
+
+      iex> current_entry([%{section: 1}, %{section: 3}], 2)
+      %{section: 1}
+
+      iex> current_entry([%{section: 1}], nil)
+      nil
+
+  """
+  def current_entry(_contents, nil), do: nil
+
+  def current_entry(contents, section) do
+    contents
+    |> Enum.filter(&(&1.section <= section))
+    |> Enum.max_by(& &1.section, fn -> nil end)
+  end
+
+  @doc """
+  The reader URL of an entry of the table of contents.
+
+  ## Examples
+
+      iex> contents_path(%Manga{id: 12}, %{section: 3, anchor: nil})
+      "/mangas/12/pages/3"
+
+      iex> contents_path(%Manga{id: 12}, %{section: 3, anchor: "part2"})
+      "/mangas/12/pages/3#book-part2"
+
+  """
+  def contents_path(manga, %{section: section, anchor: nil}),
+    do: ~p"/mangas/#{manga}/pages/#{section}"
+
+  def contents_path(manga, %{anchor: anchor} = entry),
+    do: contents_path(manga, %{entry | anchor: nil}) <> "#" <> URI.encode(Html.book_id(anchor))
+
+  @doc """
+  The title of an entry of the table of contents, or its section number when
+  the book names none.
+
+  ## Examples
+
+      iex> contents_label(%{title: "Prologue", section: 2})
+      "Prologue"
+
+      iex> contents_label(%{title: nil, section: 2})
+      "Section 2"
+
+  """
+  def contents_label(%{title: nil, section: section}),
+    do: gettext("Section %{number}", number: section)
+
+  def contents_label(%{title: title}), do: title
+
+  @doc """
+  The reader's position in an ebook.
+
+  ## Examples
+
+      iex> reader_section_label("Prologue", 2, 14)
+      "Prologue · 2 of 14"
+
+      iex> reader_section_label(nil, 2, 14)
+      "Section 2 of 14"
+
+  """
+  def reader_section_label(nil, number, count),
+    do: gettext("Section %{number} of %{count}", number: number, count: count)
+
+  def reader_section_label(title, number, count),
+    do: gettext("%{title} · %{number} of %{count}", title: title, number: number, count: count)
+
+  @doc """
+  True for a manga of text, such as a light novel.
+
+  ## Examples
+
+      iex> ebook?(%Manga{format: "ebook"})
+      true
+
+  """
+  def ebook?(manga), do: Manga.ebook?(manga)
+
+  @doc """
+  The cover of a manga, see `Mangalixir.Mangas.Manga.cover/1`.
+
+  ## Examples
+
+      iex> manga_cover(%Manga{files: ["/uploads/mangas/12/0001.jpg"]})
+      "/uploads/mangas/12/0001.jpg"
+
+      iex> manga_cover(%Manga{files: []})
+      nil
+
+  """
+  def manga_cover(manga), do: Manga.cover(manga)
+
+  @doc """
+  How long a manga is: its pages, or its sections when it is an ebook.
+
+  ## Examples
+
+      iex> manga_length(%Manga{files: ["1.jpg", "2.jpg"]})
+      "2 pages"
+
+      iex> manga_length(%Manga{format: "ebook", files: ["1.xhtml", "2.xhtml"]})
+      "2 sections"
+
+  """
+  def manga_length(%{format: "ebook", files: files}),
+    do: ngettext("1 section", "%{count} sections", length(files))
+
+  def manga_length(%{files: files}), do: ngettext("1 page", "%{count} pages", length(files))
+
+  @doc """
+  What an original series holds: its chapters, its novels, or both.
+
+  ## Examples
+
+      iex> series_contents_labels(%OriginalSeries{chapter_count: 12, novel_count: 3})
+      ["12 chapters", "3 novels"]
+
+      iex> series_contents_labels(%OriginalSeries{chapter_count: 0, novel_count: 3})
+      ["3 novels"]
+
+  """
+  def series_contents_labels(%{chapter_count: chapters, novel_count: 0}),
+    do: [ngettext("1 chapter", "%{count} chapters", chapters)]
+
+  def series_contents_labels(%{chapter_count: 0, novel_count: novels}),
+    do: [ngettext("1 novel", "%{count} novels", novels)]
+
+  def series_contents_labels(%{chapter_count: chapters, novel_count: novels}) do
+    [
+      ngettext("1 chapter", "%{count} chapters", chapters),
+      ngettext("1 novel", "%{count} novels", novels)
+    ]
+  end
+
+  @doc """
+  The views of the page of an original series: its chapters, its novels when
+  it has any, and its parodies while they are shown. A series that only has
+  novels has no view of chapters.
+
+  ## Examples
+
+      iex> series_views(%OriginalSeries{chapter_count: 12, novel_count: 3}, true)
+      [:original_chapters, :novels, :parodies]
+
+      iex> series_views(%OriginalSeries{chapter_count: 0, novel_count: 3}, false)
+      [:novels]
+
+  """
+  def series_views(%{chapter_count: chapters, novel_count: novels}, show_parodies) do
+    [
+      {:original_chapters, chapters > 0 or novels == 0},
+      {:novels, novels > 0},
+      {:parodies, show_parodies}
+    ]
+    |> Enum.filter(&elem(&1, 1))
+    |> Keyword.keys()
+  end
+
+  @doc """
+  The label of a view of an original series.
+
+  ## Examples
+
+      iex> series_view_label(:novels, false)
+      "Novels"
+
+  """
+  def series_view_label(:original_chapters, _adult_mode), do: gettext("Original chapters")
+  def series_view_label(:novels, _adult_mode), do: gettext("Novels")
+  def series_view_label(:parodies, adult_mode), do: parodies_label(adult_mode)
+
+  @doc """
+  How many mangas a view of an original series has.
+
+  ## Examples
+
+      iex> series_view_count(:novels, %OriginalSeries{novel_count: 3})
+      3
+
+  """
+  def series_view_count(:original_chapters, %{chapter_count: count}), do: count
+  def series_view_count(:novels, %{novel_count: count}), do: count
+  def series_view_count(:parodies, %{parody_count: count}), do: count
+
+  @doc """
+  The URL of a view of an original series.
+
+  ## Examples
+
+      iex> series_view_path(:novels, %OriginalSeries{name: "naruto"})
+      "/original-series/naruto?view=novels"
+
+  """
+  def series_view_path(:original_chapters, %{name: name}), do: ~p"/original-series/#{name}"
+  def series_view_path(:novels, %{name: name}), do: ~p"/original-series/#{name}?view=novels"
+  def series_view_path(:parodies, %{name: name}), do: ~p"/original-series/#{name}?view=parodies"
+
+  @doc """
+  What to read of an original series without parodies: its chapters, or its
+  novels when it only has those.
+
+  ## Examples
+
+      iex> parodies_alternative_label(%OriginalSeries{chapter_count: 12})
+      "View original chapters (12)"
+
+      iex> parodies_alternative_label(%OriginalSeries{chapter_count: 0, novel_count: 3})
+      "View novels (3)"
+
+  """
+  def parodies_alternative_label(%{chapter_count: 0, novel_count: novels}) when novels > 0,
+    do: gettext("View novels (%{count})", count: novels)
+
+  def parodies_alternative_label(%{chapter_count: chapters}),
+    do: gettext("View original chapters (%{count})", count: chapters)
+
+  @doc """
+  The DOM id of the link to a view of an original series.
+
+  ## Examples
+
+      iex> series_view_link_id(:original_chapters)
+      "series-view-original-chapters-link"
+
+  """
+  def series_view_link_id(:original_chapters), do: "series-view-original-chapters-link"
+  def series_view_link_id(:novels), do: "series-view-novels-link"
+  def series_view_link_id(:parodies), do: "series-view-parodies-link"
 
   @doc """
   A manga or chapter label on one line. When it ends with the chapter number,
@@ -405,7 +661,7 @@ defmodule MangalixirWeb.PageHTML do
 
   @doc """
   The kind badge of a manga card: the chapter of an official chapter, else
-  its type, else nil.
+  its type, or that it is a novel, else nil.
 
   ## Examples
 
@@ -420,6 +676,7 @@ defmodule MangalixirWeb.PageHTML do
     cond do
       original_chapter?(manga) -> chapter_badge_label(manga)
       manga.type not in [nil, ""] -> manga_text(manga.type)
+      ebook?(manga) -> gettext("Novel")
       true -> nil
     end
   end
@@ -657,8 +914,8 @@ defmodule MangalixirWeb.PageHTML do
   def original_series_title(_), do: ""
 
   @doc """
-  The cover of an original series, or else the first page of its first
-  chapter with pages.
+  The cover of an original series, or else the one of its first chapter that
+  has any.
 
   ## Examples
 
@@ -671,14 +928,8 @@ defmodule MangalixirWeb.PageHTML do
   """
   def original_series_cover(%{cover: cover}) when is_binary(cover) and cover != "", do: cover
 
-  def original_series_cover(%{chapters: chapters}) when is_list(chapters) do
-    Enum.find_value(chapters, fn manga ->
-      case manga.files do
-        [first_file | _] -> first_file
-        _ -> nil
-      end
-    end)
-  end
+  def original_series_cover(%{chapters: chapters}) when is_list(chapters),
+    do: Enum.find_value(chapters, &Manga.cover/1)
 
   def original_series_cover(_), do: nil
 
@@ -777,7 +1028,8 @@ defmodule MangalixirWeb.PageHTML do
   defp type_badge_class(_type), do: nil
 
   @doc """
-  The icon shown before the kind on a manga card badge, a heart for a doujinshi.
+  The icon shown before the kind on a manga card badge: a book for an ebook, a
+  heart for a doujinshi.
 
   ## Examples
 
@@ -788,6 +1040,8 @@ defmodule MangalixirWeb.PageHTML do
       nil
 
   """
+  def manga_kind_badge_icon(%{format: "ebook"}), do: "hero-book-open-micro"
+
   def manga_kind_badge_icon(manga) do
     case manga_kind_badge_class(manga) do
       "badge-doujinshi" -> "hero-heart-micro"
@@ -814,15 +1068,25 @@ defmodule MangalixirWeb.PageHTML do
       iex> chapter_badge_label(%Manga{chapter_number: Decimal.new("5.0")})
       "Chapter 5"
 
+      iex> chapter_badge_label(%Manga{format: "ebook", chapter_number: Decimal.new("5.0")})
+      "Volume 5"
+
       iex> chapter_badge_label(%Manga{})
       "Chapter"
 
   """
-  def chapter_badge_label(%{chapter_number: chapter_number}) when not is_nil(chapter_number) do
-    gettext("Chapter %{num}", num: chapter_number_text(chapter_number))
-  end
+  def chapter_badge_label(%{chapter_number: chapter_number} = manga)
+      when not is_nil(chapter_number),
+      do: numbered_label(manga)
 
+  def chapter_badge_label(%{format: "ebook"}), do: gettext("Novel")
   def chapter_badge_label(_), do: gettext("Chapter")
+
+  defp numbered_label(%{format: "ebook", chapter_number: number}),
+    do: gettext("Volume %{num}", num: chapter_number_text(number))
+
+  defp numbered_label(%{chapter_number: number}),
+    do: gettext("Chapter %{num}", num: chapter_number_text(number))
 
   @doc """
   A chapter number without trailing zeros.
@@ -855,15 +1119,18 @@ defmodule MangalixirWeb.PageHTML do
       iex> chapter_label(%Manga{chapter_number: Decimal.new("5"), title: "The test"})
       "Chapter 5 - The Test"
 
+      iex> chapter_label(%Manga{format: "ebook", chapter_number: Decimal.new("5"), title: "The test"})
+      "Volume 5 - The Test"
+
       iex> chapter_label(%Manga{title: "one_shot"})
       "One Shot"
 
   """
-  def chapter_label(%{chapter_number: chapter_number, title: title})
+  def chapter_label(%{chapter_number: chapter_number, title: title} = manga)
       when not is_nil(chapter_number) do
     title
     |> chapter_title_kind(chapter_number)
-    |> chapter_label_text(chapter_number, title)
+    |> chapter_label_text(manga)
   end
 
   def chapter_label(%{title: title}), do: manga_text(title)
@@ -923,7 +1190,7 @@ defmodule MangalixirWeb.PageHTML do
 
   defp generic_chapter_title?(title, number_texts) do
     number_texts
-    |> Enum.flat_map(&["Capítulo #{&1}", "Chapter #{&1}"])
+    |> Enum.flat_map(&["Capítulo #{&1}", "Chapter #{&1}", "Volumen #{&1}", "Volume #{&1}"])
     |> Enum.member?(title)
   end
 
@@ -932,14 +1199,11 @@ defmodule MangalixirWeb.PageHTML do
     Enum.any?(number_texts, &String.ends_with?(trimmed_title, " #{&1}"))
   end
 
-  defp chapter_label_text(:generic, chapter_number, _title),
-    do: gettext("Chapter %{number}", number: chapter_number_text(chapter_number))
+  defp chapter_label_text(:generic, manga), do: numbered_label(manga)
+  defp chapter_label_text(:numbered, %{title: title}), do: manga_text(title)
 
-  defp chapter_label_text(:numbered, _chapter_number, title), do: manga_text(title)
-
-  defp chapter_label_text(:custom, chapter_number, title),
-    do:
-      "#{gettext("Chapter %{number}", number: chapter_number_text(chapter_number))} - #{manga_text(title)}"
+  defp chapter_label_text(:custom, %{title: title} = manga),
+    do: "#{numbered_label(manga)} - #{manga_text(title)}"
 
   @doc """
   The label of a catalog value in a select.

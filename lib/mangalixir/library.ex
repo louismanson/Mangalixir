@@ -10,6 +10,7 @@ defmodule Mangalixir.Library do
   """
   alias Mangalixir.AppSettings
   alias Mangalixir.Library.Archive
+  alias Mangalixir.Library.Epub
   alias Mangalixir.MangaImports.Metadata
 
   @sections ~w(mangas series)
@@ -210,6 +211,71 @@ defmodule Mangalixir.Library do
   end
 
   defp page_file_names({:error, _reason}, _folder), do: []
+
+  @doc """
+  What the app keeps about the pages of a folder or archive: their URLs,
+  their fingerprint, what they are and the cover, which is nil when the first
+  page is the cover. `page_files` are the ones of `pages/1`.
+
+  ## Examples
+
+      iex> content("Naruto/Chapter 5", ["001.jpg"])
+      %{
+        files: ["/uploads/Naruto/Chapter%205/001.jpg"],
+        content_signature: "9f2c1e…",
+        format: "images",
+        cover: nil
+      }
+
+      iex> content("Overlord/Volume 1.epub", ["OEBPS/chapter1.xhtml"])
+      %{
+        files: ["/uploads/Overlord/Volume%201.epub/OEBPS%2Fchapter1.xhtml"],
+        content_signature: "1b2c3d…",
+        format: "ebook",
+        cover: "/uploads/Overlord/Volume%201.epub/cover.jpg"
+      }
+
+  """
+  def content(relative_path, page_files) do
+    Map.merge(
+      %{
+        files: page_urls(relative_path, page_files),
+        content_signature: content_signature(relative_path, page_files)
+      },
+      archive_content(archive?(relative_path), relative_path)
+    )
+  end
+
+  defp archive_content(false = _archive?, _relative_path), do: %{format: "images", cover: nil}
+
+  defp archive_content(true = _archive?, relative_path) do
+    {:ok, path} = absolute_path(relative_path)
+
+    %{format: Archive.layout(path), cover: cover_url(relative_path, Archive.cover(path))}
+  end
+
+  defp cover_url(_relative_path, nil), do: nil
+  defp cover_url(relative_path, cover), do: relative_path |> page_urls([cover]) |> hd()
+
+  @doc """
+  Opens the EPUB at a path relative to the library root, see
+  `Mangalixir.Library.Epub.open/1`.
+
+  ## Examples
+
+      iex> open_epub("Overlord/Volume 1.epub")
+      {:ok, %Epub{layout: "ebook"}}
+
+      iex> open_epub("../etc")
+      {:error, :not_epub}
+
+  """
+  def open_epub(relative_path) do
+    case absolute_path(relative_path) do
+      {:ok, path} -> Epub.open(path)
+      :error -> {:error, :not_epub}
+    end
+  end
 
   @doc """
   The URLs the library serves the pages of a folder or archive at. The pages

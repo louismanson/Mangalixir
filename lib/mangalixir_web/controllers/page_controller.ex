@@ -7,6 +7,8 @@ defmodule MangalixirWeb.PageController do
 
   use MangalixirWeb, :controller
 
+  alias Mangalixir.Library
+  alias Mangalixir.Library.Epub
   alias Mangalixir.MangaFields
   alias Mangalixir.MangaFields.MangaField
   alias Mangalixir.MangaImports
@@ -243,23 +245,29 @@ defmodule MangalixirWeb.PageController do
       conn
       |> library_opts()
       |> Mangas.list_original_series_with_counts()
-      |> Enum.map(&%{name: &1.name, manga_count: &1.chapter_count, cover: &1.cover})
+      |> Enum.map(
+        &%{name: &1.name, manga_count: &1.chapter_count + &1.novel_count, cover: &1.cover}
+      )
 
     render(conn, :manga_field_values, field_kind: "original_series", fields: fields)
   end
 
   @doc ~S"""
-  The chapters of an original series, or its parodies with `view=parodies`.
+  The chapters of an original series, its novels with `view=novels`, or its
+  parodies with `view=parodies`. A series that only has novels starts there.
 
   ## Examples
 
       GET /original-series/naruto
+      GET /original-series/naruto?view=novels
       GET /original-series/naruto?view=parodies
 
   """
   def original_series_show(conn, %{"original_series_name" => name} = params) do
     original_series = Mangas.get_original_series_by_name!(name, library_opts(conn))
-    view_mode = original_series_view_mode(params["view"], conn.assigns.show_parodies)
+
+    view_mode =
+      original_series_view_mode(params["view"], conn.assigns.show_parodies, original_series)
 
     mangas_page =
       original_series_page(original_series, view_mode, library_opts(conn) ++ page_opts(conn))
@@ -277,17 +285,28 @@ defmodule MangalixirWeb.PageController do
     )
   end
 
-  defp original_series_view_mode("parodies", true), do: :parodies
-  defp original_series_view_mode(_view, _show_parodies), do: :original_chapters
+  defp original_series_view_mode("parodies", true = _show_parodies?, _series), do: :parodies
+  defp original_series_view_mode("novels", _show_parodies?, _series), do: :novels
+
+  defp original_series_view_mode(view, _show_parodies?, %{chapter_count: 0, novel_count: count})
+       when view != "chapters" and count > 0,
+       do: :novels
+
+  defp original_series_view_mode(_view, _show_parodies?, _series), do: :original_chapters
 
   defp original_series_page(original_series, :original_chapters, opts),
-    do: Mangas.paginate_chapters_for_original_series(original_series, opts)
+    do:
+      Mangas.paginate_chapters_for_original_series(original_series, [{:format, "images"} | opts])
+
+  defp original_series_page(original_series, :novels, opts),
+    do: Mangas.paginate_chapters_for_original_series(original_series, [{:format, "ebook"} | opts])
 
   defp original_series_page(original_series, :parodies, opts),
     do: Mangas.paginate_parodies_for_original_series(original_series, opts)
 
   @doc ~S"""
-  The details of a manga and one section of its page gallery.
+  The details of a manga and one section of its page gallery, or the table of
+  contents of an ebook.
 
   ## Examples
 
@@ -296,12 +315,14 @@ defmodule MangalixirWeb.PageController do
   """
   def show_manga(conn, %{"id" => id} = params) do
     manga = Mangas.get_manga!(id, library_opts(conn))
-    gallery_page_number = gallery_page_number(params["page"], manga.files)
-    gallery_page_count = gallery_page_count(manga.files)
+    files = gallery_source(manga)
+    gallery_page_number = gallery_page_number(params["page"], files)
+    gallery_page_count = gallery_page_count(files)
     {prev_chapter, next_chapter} = Mangas.get_adjacent_chapters(manga, library_opts(conn))
 
     render(conn, :show_manga,
       manga: manga,
+      contents: ebook_contents(manga),
       prev_chapter: prev_chapter,
       next_chapter: next_chapter,
       original_series: manga_original_series(conn, manga),
@@ -310,13 +331,43 @@ defmodule MangalixirWeb.PageController do
       manga_gallery_page_count: gallery_page_count,
       manga_gallery_previous_page: previous_page(gallery_page_number),
       manga_gallery_next_page: next_gallery_page(gallery_page_number, gallery_page_count),
-      manga_gallery_files: gallery_files(manga.files, gallery_page_number)
+      manga_gallery_files: gallery_files(files, gallery_page_number)
     )
   end
 
+  defp gallery_source(%Manga{format: "ebook"}), do: []
+  defp gallery_source(%Manga{files: files}), do: files
+
+  defp ebook_contents(%Manga{format: "ebook"} = manga) do
+    case open_ebook(manga) do
+      {:ok, epub} -> contents(epub)
+      {:error, _reason} -> []
+    end
+  end
+
+  defp ebook_contents(_manga), do: []
+
+  defp open_ebook(manga) do
+    manga
+    |> Manga.source_path()
+    |> Library.open_epub()
+  end
+
+  defp contents(epub) do
+    epub
+    |> Epub.toc()
+    |> contents_or_sections(epub)
+  end
+
+  defp contents_or_sections([], %Epub{sections: sections}) do
+    Enum.map(1..length(sections), &%{title: nil, section: &1, anchor: nil, depth: 0})
+  end
+
+  defp contents_or_sections(toc, _epub), do: toc
+
   @doc ~S"""
-  The reader at a page, or at the spread that holds it. A page out of range
-  sends back to the manga.
+  The reader at a page, or at the spread that holds it, or at a section of an
+  ebook. A page out of range sends back to the manga.
 
   ## Examples
 
@@ -325,30 +376,85 @@ defmodule MangalixirWeb.PageController do
   """
   def show_manga_page(conn, %{"id" => id, "page" => page}) do
     manga = Mangas.get_manga!(id, library_opts(conn))
+
+    manga
+    |> Manga.ebook?()
+    |> render_reader(conn, manga, Integer.parse(page))
+  end
+
+  defp render_reader(true = _ebook?, conn, manga, {number, ""}) when number > 0 do
+    with {:ok, epub} <- open_ebook(manga),
+         {:ok, html} <- Epub.section(epub, number, section_urls(manga)) do
+      render_section(conn, manga, epub, number, html)
+    else
+      {:error, _reason} -> page_not_available(conn, manga)
+    end
+  end
+
+  defp render_reader(false = _ebook?, conn, %Manga{files: files} = manga, {number, ""})
+       when number > 0 and number <= length(files),
+       do: render_page(conn, manga, number)
+
+  defp render_reader(_ebook?, conn, manga, _invalid_page), do: page_not_available(conn, manga)
+
+  defp page_not_available(conn, manga) do
+    conn
+    |> put_flash(:error, gettext("That page is not available."))
+    |> redirect(to: ~p"/mangas/#{manga}")
+  end
+
+  defp section_urls(manga) do
+    source_path = Manga.source_path(manga)
+
+    [
+      image_url: &(source_path |> Library.page_urls([&1]) |> hd()),
+      section_url: &section_url(manga, &1, &2)
+    ]
+  end
+
+  defp section_url(manga, number, nil = _anchor), do: ~p"/mangas/#{manga}/pages/#{number}"
+
+  defp section_url(manga, number, anchor),
+    do: section_url(manga, number, nil) <> "#" <> URI.encode(Epub.Html.book_id(anchor))
+
+  defp render_section(conn, manga, epub, number, html) do
+    {_prev_chapter, next_chapter} = Mangas.get_adjacent_chapters(manga, library_opts(conn))
+    page_count = length(epub.sections)
+    contents = contents(epub)
+
+    render(conn, :show_manga_section,
+      manga: manga,
+      section_html: html,
+      language: section_language(Epub.metadata(epub)),
+      section_title: Epub.section_title(contents, number),
+      contents: contents,
+      page_number: number,
+      page_count: page_count,
+      previous_page: previous_page(number),
+      next_page: next_page(number, page_count),
+      next_chapter: next_chapter
+    )
+  end
+
+  defp section_language(%{language: ""}), do: nil
+  defp section_language(%{language: language}), do: language
+
+  defp render_page(conn, manga, page_number) do
     page_count = length(manga.files)
     page_mode = conn.assigns.reader_page_mode
+    page_numbers = spread_pages(page_number, page_count, page_mode)
     {prev_chapter, next_chapter} = Mangas.get_adjacent_chapters(manga, library_opts(conn))
 
-    with {page_number, ""} <- Integer.parse(page),
-         true <- page_number >= 1 and page_number <= page_count do
-      page_numbers = spread_pages(page_number, page_count, page_mode)
-
-      render(conn, :show_manga_page,
-        manga: manga,
-        page_number: page_number,
-        page_numbers: page_numbers,
-        page_count: page_count,
-        prev_chapter: prev_chapter,
-        next_chapter: next_chapter,
-        previous_page: previous_spread_page(page_numbers, page_count, page_mode),
-        next_page: page_numbers |> List.last() |> next_page(page_count)
-      )
-    else
-      _invalid_page ->
-        conn
-        |> put_flash(:error, gettext("That page is not available."))
-        |> redirect(to: ~p"/mangas/#{manga}")
-    end
+    render(conn, :show_manga_page,
+      manga: manga,
+      page_number: page_number,
+      page_numbers: page_numbers,
+      page_count: page_count,
+      prev_chapter: prev_chapter,
+      next_chapter: next_chapter,
+      previous_page: previous_spread_page(page_numbers, page_count, page_mode),
+      next_page: page_numbers |> List.last() |> next_page(page_count)
+    )
   end
 
   @doc ~S"""
@@ -381,9 +487,14 @@ defmodule MangalixirWeb.PageController do
 
   """
   def new_manga(conn, _params) do
-    render_manga_form(conn, Mangas.change_manga(%Manga{}),
+    render_new_manga(conn, Mangas.change_manga(%Manga{}), :ok)
+  end
+
+  defp render_new_manga(conn, changeset, status) do
+    render_manga_form(conn, changeset,
+      status: status,
       page_title: gettext("New manga"),
-      page_description: gettext("Fill in the metadata and select the folder of its pages."),
+      page_description: gettext("Fill in the metadata and choose a folder of pages or an EPUB."),
       form_action: ~p"/admin/mangas",
       form_method: "post",
       submit_label: gettext("Load manga")
@@ -458,7 +569,8 @@ defmodule MangalixirWeb.PageController do
   end
 
   @doc ~S"""
-  Creates a manga from the form and its uploaded pages.
+  Creates a manga from the form and its uploaded pages, or from the uploaded
+  EPUB, which wins over the pages.
 
   ## Examples
 
@@ -466,50 +578,47 @@ defmodule MangalixirWeb.PageController do
 
   """
   def create_manga(conn, %{"manga" => manga_params}) do
-    manga_params = MangaImports.apply_metadata(manga_params)
-    page_uploads = manga_params["page_files"]
-
-    case Mangas.create_manga(MangaImports.normalize_params(manga_params)) do
-      {:ok, manga} ->
-        case MangaImports.persist_page_uploads(manga, page_uploads) do
-          {:ok, _manga} ->
-            conn
-            |> put_flash(:info, gettext("Manga loaded successfully."))
-            |> redirect(to: ~p"/admin")
-
-          {:error, changeset} ->
-            conn
-            |> put_flash(:error, gettext("Please review the manga details."))
-            |> render_manga_form(
-              changeset,
-              status: :unprocessable_entity,
-              page_title: gettext("New manga"),
-              page_description:
-                gettext("Fill in the metadata and select the folder of its pages."),
-              form_action: ~p"/admin/mangas",
-              form_method: "post",
-              submit_label: gettext("Load manga")
-            )
-        end
-
-      {:error, changeset} ->
+    with :ok <- MangaImports.check_ebook(manga_params["ebook_file"]),
+         {:ok, _manga} <- create_uploaded_manga(manga_params) do
+      conn
+      |> put_flash(:info, gettext("Manga loaded successfully."))
+      |> redirect(to: ~p"/admin")
+    else
+      {:error, %Ecto.Changeset{} = changeset} ->
         conn
         |> put_flash(:error, gettext("Please review the manga details."))
-        |> render_manga_form(
-          changeset,
-          status: :unprocessable_entity,
-          page_title: gettext("New manga"),
-          page_description: gettext("Fill in the metadata and select the folder of its pages."),
-          form_action: ~p"/admin/mangas",
-          form_method: "post",
-          submit_label: gettext("Load manga")
-        )
+        |> render_new_manga(changeset, :unprocessable_entity)
+
+      {:error, reason} ->
+        conn
+        |> put_flash(:error, ebook_error(reason))
+        |> render_new_manga(typed_manga(%Manga{}, manga_params), :unprocessable_entity)
     end
   end
 
+  defp create_uploaded_manga(%{"ebook_file" => %Plug.Upload{}} = manga_params),
+    do: MangaImports.create_with_ebook(manga_params)
+
+  defp create_uploaded_manga(manga_params) do
+    manga_params = MangaImports.apply_metadata(manga_params)
+
+    with {:ok, manga} <- Mangas.create_manga(MangaImports.normalize_params(manga_params)) do
+      MangaImports.persist_page_uploads(manga, manga_params["page_files"])
+    end
+  end
+
+  defp typed_manga(%Manga{files: files} = manga, manga_params),
+    do: Mangas.change_manga(manga, MangaImports.normalize_params(manga_params, files))
+
+  defp ebook_error(:drm),
+    do: gettext("That EPUB is protected with DRM, so it can't be read here.")
+
+  defp ebook_error(:no_sections), do: gettext("That EPUB has no text to read.")
+  defp ebook_error(:not_epub), do: gettext("That file is not a readable EPUB.")
+
   @doc ~S"""
-  Imports every uploaded folder as a manga, or as a chapter of the chosen
-  original series.
+  Imports every uploaded folder and EPUB as a manga, or as a chapter of the
+  chosen original series.
 
   ## Examples
 
@@ -520,7 +629,10 @@ defmodule MangalixirWeb.PageController do
     case MangaImports.import_many_page_uploads(page_uploads, import_params["original_series_id"]) do
       %{imported_count: 0} ->
         conn
-        |> put_flash(:error, gettext("Select a folder that contains manga folders."))
+        |> put_flash(
+          :error,
+          gettext("Select a folder that contains manga folders or EPUB files.")
+        )
         |> put_status(:unprocessable_entity)
         |> render_import_mangas()
 
@@ -542,8 +654,8 @@ defmodule MangalixirWeb.PageController do
         |> put_flash(
           :info,
           ngettext(
-            "1 manga imported successfully. %{skipped_count} folder skipped.",
-            "%{count} mangas imported successfully. %{skipped_count} folders skipped.",
+            "1 manga imported successfully. %{skipped_count} skipped.",
+            "%{count} mangas imported successfully. %{skipped_count} skipped.",
             imported_count,
             count: imported_count,
             skipped_count: skipped_count
@@ -555,7 +667,7 @@ defmodule MangalixirWeb.PageController do
 
   def import_mangas(conn, _params) do
     conn
-    |> put_flash(:error, gettext("Select a folder that contains manga folders."))
+    |> put_flash(:error, gettext("Select a folder that contains manga folders or EPUB files."))
     |> put_status(:unprocessable_entity)
     |> render_import_mangas()
   end
@@ -708,7 +820,12 @@ defmodule MangalixirWeb.PageController do
   def edit_manga(conn, %{"id" => id}) do
     manga = Mangas.get_manga!(id)
 
-    render_manga_form(conn, Mangas.change_manga(manga),
+    render_edit_manga(conn, manga, Mangas.change_manga(manga), :ok)
+  end
+
+  defp render_edit_manga(conn, manga, changeset, status) do
+    render_manga_form(conn, changeset,
+      status: status,
       manga: manga,
       page_title: gettext("Edit manga"),
       page_description: gettext("Update the metadata or replace the pages."),
@@ -719,8 +836,9 @@ defmodule MangalixirWeb.PageController do
   end
 
   @doc ~S"""
-  Updates a manga. The pages of a scanned manga stay in its library folder,
-  so an upload can't replace them.
+  Updates a manga and replaces its pages with the uploaded ones, or with the
+  uploaded EPUB. The pages of a scanned manga stay in the library, so an
+  upload can't replace them.
 
   ## Examples
 
@@ -729,53 +847,42 @@ defmodule MangalixirWeb.PageController do
   """
   def update_manga(conn, %{"id" => id, "manga" => manga_params}) do
     manga = Mangas.get_manga!(id)
-    page_uploads = editable_page_uploads(manga, manga_params["page_files"])
+    uploads = editable_uploads(manga, manga_params)
 
-    case Mangas.update_manga(manga, MangaImports.normalize_params(manga_params, manga.files)) do
-      {:ok, manga} ->
-        case MangaImports.persist_page_uploads(manga, page_uploads) do
-          {:ok, _manga} ->
-            conn
-            |> put_flash(:info, gettext("Manga updated successfully."))
-            |> redirect(to: ~p"/admin")
-
-          {:error, changeset} ->
-            conn
-            |> put_flash(:error, gettext("Please review the manga details."))
-            |> render_manga_form(changeset,
-              status: :unprocessable_entity,
-              manga: manga,
-              page_title: gettext("Edit manga"),
-              page_description: gettext("Update the metadata or replace the pages."),
-              form_action: ~p"/admin/mangas/#{manga}",
-              form_method: "put",
-              submit_label: gettext("Save changes")
-            )
-        end
-
-      {:error, changeset} ->
+    with :ok <- MangaImports.check_ebook(uploads["ebook_file"]),
+         {:ok, manga} <-
+           Mangas.update_manga(manga, MangaImports.normalize_params(manga_params, manga.files)),
+         {:ok, _manga} <- replace_pages(manga, uploads) do
+      conn
+      |> put_flash(:info, gettext("Manga updated successfully."))
+      |> redirect(to: ~p"/admin")
+    else
+      {:error, %Ecto.Changeset{} = changeset} ->
         conn
         |> put_flash(:error, gettext("Please review the manga details."))
-        |> render_manga_form(changeset,
-          status: :unprocessable_entity,
-          manga: manga,
-          page_title: gettext("Edit manga"),
-          page_description: gettext("Update the metadata or replace the pages."),
-          form_action: ~p"/admin/mangas/#{manga}",
-          form_method: "put",
-          submit_label: gettext("Save changes")
-        )
+        |> render_edit_manga(manga, changeset, :unprocessable_entity)
+
+      {:error, reason} ->
+        conn
+        |> put_flash(:error, ebook_error(reason))
+        |> render_edit_manga(manga, typed_manga(manga, manga_params), :unprocessable_entity)
     end
   end
 
-  defp editable_page_uploads(manga, page_uploads) do
+  defp replace_pages(manga, %{"ebook_file" => %Plug.Upload{} = upload}),
+    do: MangaImports.persist_ebook_upload(manga, upload)
+
+  defp replace_pages(manga, uploads),
+    do: MangaImports.persist_page_uploads(manga, uploads["page_files"])
+
+  defp editable_uploads(manga, manga_params) do
     manga
     |> Manga.scanned?()
-    |> page_uploads_for(page_uploads)
+    |> uploads_for(Map.take(manga_params, ["page_files", "ebook_file"]))
   end
 
-  defp page_uploads_for(true = _scanned?, _page_uploads), do: nil
-  defp page_uploads_for(false = _scanned?, page_uploads), do: page_uploads
+  defp uploads_for(true = _scanned?, _uploads), do: %{}
+  defp uploads_for(false = _scanned?, uploads), do: uploads
 
   @doc ~S"""
   Deletes a manga and the folder of its pages.

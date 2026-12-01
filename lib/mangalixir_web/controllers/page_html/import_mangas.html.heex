@@ -15,7 +15,7 @@
         {gettext("Import many mangas")}
       </h1>
       <p class="mt-1 max-w-[65ch] text-fg-soft">
-        {gettext("Choose a parent folder. Each folder inside it becomes a manga.")}
+        {gettext("Choose a parent folder. Each folder or EPUB inside it becomes a manga.")}
       </p>
     </header>
 
@@ -140,6 +140,12 @@
                 info.txt
               </code>
               {gettext("with title, artists, tags and the rest of the metadata.")}
+            </span>
+          </li>
+          <li class="flex gap-3">
+            <.icon name="hero-book-open" class="mt-0.5 size-5 shrink-0 text-fg-faint" />
+            <span>
+              {gettext("EPUB files, each one a light novel with the metadata of the book.")}
             </span>
           </li>
         </ul>

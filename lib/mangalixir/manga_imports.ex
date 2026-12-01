@@ -2,11 +2,15 @@ defmodule Mangalixir.MangaImports do
   @moduledoc """
   Imports the mangas an admin uploads: their metadata and their pages.
 
-  The pages of an upload live in a folder of the app, `mangas/<id>`, which
-  the library scan recognizes as already imported.
+  The pages of an upload live in a folder of the app, `mangas/<id>`, and an
+  uploaded EPUB in `mangas/<id>.epub`. The library scan recognizes both as
+  already imported.
   """
 
   alias Mangalixir.Library
+  alias Mangalixir.Library.Archive
+  alias Mangalixir.Library.Epub
+  alias Mangalixir.MangaImports.EpubMetadata
   alias Mangalixir.MangaImports.Metadata
   alias Mangalixir.Mangas
   alias Mangalixir.Mangas.Manga
@@ -15,7 +19,7 @@ defmodule Mangalixir.MangaImports do
 
   @doc """
   Fills the blank `params` of the manga form with the metadata of the
-  uploaded folder: its name and its `info.txt`.
+  uploaded folder, its name and its `info.txt`, or of the uploaded EPUB.
 
   ## Examples
 
@@ -23,6 +27,16 @@ defmodule Mangalixir.MangaImports do
       %{"title" => "Naruto 5", "artists" => ["kishimoto_masashi"], "page_files" => uploads}
 
   """
+  def apply_metadata(%{"ebook_file" => %Plug.Upload{filename: filename} = upload} = params) do
+    folder_name = Library.source_name(filename)
+
+    folder_name
+    |> Metadata.parse_folder_name()
+    |> Map.merge(ebook_metadata(upload))
+    |> Metadata.apply(params)
+    |> Metadata.put_folder_title_if_blank(folder_name)
+  end
+
   def apply_metadata(params) do
     params["page_files"]
     |> upload_metadata()
@@ -44,7 +58,7 @@ defmodule Mangalixir.MangaImports do
   def normalize_params(params, existing_files \\ nil) do
     params
     |> put_files(existing_files)
-    |> Map.delete("page_files")
+    |> Map.drop(["page_files", "ebook_file"])
     |> normalize_original_series_id()
     |> normalize_chapter_number()
     |> default_chapter_title()
@@ -65,21 +79,98 @@ defmodule Mangalixir.MangaImports do
 
   """
   def persist_page_uploads(%Manga{} = manga, uploads) do
-    case store_page_uploads(uploads, manga.id) do
-      [] -> {:ok, manga}
-      uploaded_files -> save_uploaded_files(manga, uploaded_files)
+    uploads
+    |> List.wrap()
+    |> Enum.filter(&image_upload?/1)
+    |> persist_images(manga)
+  end
+
+  defp persist_images([], manga), do: {:ok, manga}
+
+  defp persist_images(image_uploads, %Manga{id: id} = manga) do
+    with {:ok, manga} <- Mangas.update_manga_source(manga, %{format: "images"}) do
+      files = store_image_uploads(image_uploads, id)
+      Library.remove_folder(Manga.ebook_upload_path(id))
+
+      save_source(manga, "mangas/#{id}", %{files: files}, "upload")
     end
   end
 
-  defp save_uploaded_files(manga, uploaded_files) do
-    source_path = "mangas/#{manga.id}"
+  defp save_source(manga, source_path, content, provider) do
+    content =
+      source_path
+      |> Library.content(Library.page_files(source_path))
+      |> Map.merge(content)
 
-    with {:ok, manga} <- Mangas.update_manga(manga, %{files: uploaded_files}) do
-      Mangas.update_manga_source(manga, %{
+    with {:ok, manga} <- Mangas.update_manga(manga, Map.take(content, [:files])) do
+      content
+      |> Map.take([:content_signature, :format, :cover])
+      |> Map.merge(%{
         source_path: source_path,
-        content_signature: Library.content_signature(source_path),
-        metadata_provider: manga.metadata_provider || "upload"
+        metadata_provider: manga.metadata_provider || provider
       })
+      |> then(&Mangas.update_manga_source(manga, &1))
+    end
+  end
+
+  @doc """
+  Checks the app can read an uploaded EPUB. The error is one of
+  `Mangalixir.Library.Epub.open/1`. Without an upload there is nothing to
+  check.
+
+  ## Examples
+
+      iex> check_ebook(%Plug.Upload{filename: "Overlord 1.epub"})
+      :ok
+
+      iex> check_ebook(%Plug.Upload{filename: "notes.txt"})
+      {:error, :not_epub}
+
+      iex> check_ebook(nil)
+      :ok
+
+  """
+  def check_ebook(%Plug.Upload{filename: filename, path: path}) do
+    filename
+    |> Archive.format()
+    |> check_ebook_file(path)
+  end
+
+  def check_ebook(_no_upload), do: :ok
+
+  defp check_ebook_file(:epub, path) do
+    with {:ok, _epub} <- Epub.open(path), do: :ok
+  end
+
+  defp check_ebook_file(_format, _path), do: {:error, :not_epub}
+
+  @doc """
+  Stores the uploaded EPUB of a manga as `mangas/<id>.epub`, in place of the
+  pages it had.
+
+  ## Examples
+
+      iex> persist_ebook_upload(manga, %Plug.Upload{filename: "Overlord 1.epub"})
+      {:ok, %Manga{source_path: "mangas/12.epub", format: "ebook"}}
+
+  """
+  # sobelow_skip ["Traversal"]
+  def persist_ebook_upload(%Manga{id: id} = manga, %Plug.Upload{path: path} = upload) do
+    source_path = Manga.ebook_upload_path(id)
+
+    with {:ok, manga} <- Mangas.update_manga_source(manga, ebook_source(upload)) do
+      File.mkdir_p!(upload_dir())
+      File.cp!(path, Path.join(upload_dir(), Path.basename(source_path)))
+      Library.remove_folder("mangas/#{id}")
+
+      save_source(manga, source_path, %{}, "epub")
+    end
+  end
+
+  defp ebook_metadata(%Plug.Upload{path: path}) do
+    case Epub.open(path) do
+      {:ok, epub} -> EpubMetadata.parse(epub)
+      {:error, _reason} -> %{}
     end
   end
 
@@ -101,10 +192,11 @@ defmodule Mangalixir.MangaImports do
   end
 
   @doc """
-  Imports every manga folder in `uploads`.
+  Imports every manga folder in `uploads`, and every EPUB as a manga of its
+  own.
 
-  When `original_series_id` is given, each folder is imported as an official
-  chapter of that original series, numbered from its folder name or metadata.
+  When `original_series_id` is given, each one is imported as an official
+  chapter of that original series, numbered from its name or metadata.
 
   ## Examples
 
@@ -113,36 +205,83 @@ defmodule Mangalixir.MangaImports do
 
   """
   def import_many_page_uploads(uploads, original_series_id \\ nil) do
-    uploads
+    {ebooks, pages} = uploads |> List.wrap() |> Enum.split_with(&ebook_upload?/1)
+
+    pages
     |> grouped_manga_uploads()
-    |> Enum.reduce(
-      %{imported_count: 0, skipped_count: 0},
-      &import_manga_upload_group(&1, &2, original_series_id)
-    )
+    |> Enum.map(&import_manga_upload_group(&1, original_series_id))
+    |> Enum.concat(Enum.map(ebooks, &import_ebook_upload(&1, original_series_id)))
+    |> Enum.reduce(%{imported_count: 0, skipped_count: 0}, &count_import/2)
   end
 
-  defp import_manga_upload_group({folder_name, uploads}, import_summary, original_series_id) do
+  defp count_import({:ok, _manga}, summary), do: Map.update!(summary, :imported_count, &(&1 + 1))
+
+  defp count_import({:error, _reason}, summary),
+    do: Map.update!(summary, :skipped_count, &(&1 + 1))
+
+  defp import_manga_upload_group({folder_name, uploads}, original_series_id) do
     manga_params =
-      %{
-        "title" => "",
-        "alternative_title" => "",
-        "artists" => [],
-        "tags" => [],
-        "characters" => [],
-        "series" => [],
-        "original_series_id" => to_string(original_series_id || ""),
-        "page_files" => uploads
-      }
+      original_series_id
+      |> import_params()
+      |> Map.put("page_files", uploads)
       |> apply_metadata()
       |> Metadata.put_folder_title_if_blank(folder_name)
 
-    with {:ok, manga} <- Mangas.create_manga(normalize_params(manga_params)),
-         {:ok, _manga} <- persist_page_uploads(manga, uploads) do
-      Map.update!(import_summary, :imported_count, &(&1 + 1))
-    else
-      {:error, _changeset} -> Map.update!(import_summary, :skipped_count, &(&1 + 1))
+    with {:ok, manga} <- Mangas.create_manga(normalize_params(manga_params)) do
+      persist_page_uploads(manga, uploads)
     end
   end
+
+  defp import_ebook_upload(upload, original_series_id) do
+    with :ok <- check_ebook(upload) do
+      original_series_id
+      |> import_params()
+      |> Map.put("ebook_file", upload)
+      |> create_with_ebook()
+    end
+  end
+
+  @doc """
+  Creates a manga from the params of its form and the uploaded EPUB in them,
+  which `check_ebook/1` found readable.
+
+  ## Examples
+
+      iex> create_with_ebook(%{"title" => "", "ebook_file" => %Plug.Upload{filename: "Overlord 1.epub"}})
+      {:ok, %Manga{title: "Overlord, Vol. 1", format: "ebook"}}
+
+  """
+  def create_with_ebook(%{"ebook_file" => upload} = params) do
+    params
+    |> apply_metadata()
+    |> normalize_params()
+    |> Mangas.create_manga(ebook_source(upload))
+    |> persist_created_ebook(upload)
+  end
+
+  defp ebook_source(%Plug.Upload{path: path}) do
+    {:ok, epub} = Epub.open(path)
+
+    %{format: epub.layout}
+  end
+
+  defp persist_created_ebook({:ok, manga}, upload), do: persist_ebook_upload(manga, upload)
+  defp persist_created_ebook(error, _upload), do: error
+
+  defp import_params(original_series_id) do
+    %{
+      "title" => "",
+      "alternative_title" => "",
+      "artists" => [],
+      "tags" => [],
+      "characters" => [],
+      "series" => [],
+      "original_series_id" => to_string(original_series_id || "")
+    }
+  end
+
+  defp ebook_upload?(%Plug.Upload{filename: filename}), do: Archive.format(filename) == :epub
+  defp ebook_upload?(_upload), do: false
 
   defp manga_info_metadata(uploads) when is_list(uploads) do
     uploads
@@ -270,19 +409,6 @@ defmodule Mangalixir.MangaImports do
     String.split(filename, ~r/[\/\\]/u, trim: true)
   end
 
-  defp store_page_uploads(nil, _manga_id), do: []
-
-  defp store_page_uploads(uploads, manga_id) when is_list(uploads) do
-    uploads
-    |> Enum.filter(&image_upload?/1)
-    |> Enum.sort_by(&String.downcase(&1.filename || ""))
-    |> store_image_uploads(manga_id)
-  end
-
-  defp store_page_uploads(upload, manga_id), do: store_page_uploads([upload], manga_id)
-
-  defp store_image_uploads([], _manga_id), do: []
-
   # sobelow_skip ["Traversal"]
   defp store_image_uploads(image_uploads, manga_id) do
     manga_dir =
@@ -292,6 +418,7 @@ defmodule Mangalixir.MangaImports do
       |> tap(&File.mkdir_p!/1)
 
     image_uploads
+    |> Enum.sort_by(&String.downcase(&1.filename || ""))
     |> Enum.with_index(1)
     |> Enum.map(&store_page_upload(&1, manga_dir))
   end

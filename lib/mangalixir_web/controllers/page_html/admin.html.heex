@@ -103,8 +103,8 @@
               class="cover rounded-md"
             >
               <img
-                :if={manga.files != []}
-                src={Enum.at(manga.files, 0)}
+                :if={manga_cover(manga)}
+                src={manga_cover(manga)}
                 alt={gettext("Cover for %{title}", title: manga.title)}
                 loading="lazy"
               />
@@ -127,7 +127,7 @@
                     {gettext("Unknown author")}
                 <% end %>
                 <span class="xl:hidden">
-                  · {ngettext("1 page", "%{count} pages", length(manga.files))}
+                  · {manga_length(manga)}
                 </span>
               </p>
             </div>
@@ -138,7 +138,7 @@
               {manga_text(manga.language)}
             </div>
             <div class="tnum hidden text-sm text-fg-soft xl:block">
-              {ngettext("1 page", "%{count} pages", length(manga.files))}
+              {manga_length(manga)}
             </div>
 
             <div class="flex gap-1.5 xl:justify-end">

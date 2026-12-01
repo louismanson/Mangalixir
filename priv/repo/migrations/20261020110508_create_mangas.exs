@@ -12,6 +12,8 @@ defmodule Mangalixir.Repo.Migrations.CreateMangas do
       add :type, :string
       add :language, :string
       add :files, {:array, :text}, null: false, default: []
+      add :format, :string, null: false, default: "images"
+      add :cover, :text
       add :series, {:array, :text}, null: false, default: []
       add :characters, {:array, :string}, null: false, default: []
       add :finished, :boolean, null: false, default: false
@@ -35,7 +37,7 @@ defmodule Mangalixir.Repo.Migrations.CreateMangas do
 
     create unique_index(
              :mangas,
-             [:original_series_id, :chapter_number, "coalesce(language, '')"],
+             [:original_series_id, :chapter_number, "coalesce(language, '')", :format],
              name: :mangas_original_series_chapter_language_index
            )
 

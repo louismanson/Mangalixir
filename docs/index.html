@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Mangalixir: self-hosted manga and comics server for your NAS</title>
-  <meta name="description" content="Mangalixir is a self-hosted manga and comics library and reader built with Elixir and Phoenix. It scans folders, CBZ, ZIP and PDF files and serves them from your NAS or as your own manga site.">
+  <meta name="description" content="Self-hosted library and reader for mangas, manhwas, manhuas, doujinshi, comics, ebooks and galleries, built with Elixir and Phoenix. Scans folders, CBZ, ZIP, PDF and EPUB files. Run it on your NAS or as your own manga site.">
   <meta name="theme-color" content="#16181f">
   <meta property="og:title" content="Mangalixir">
-  <meta property="og:description" content="Self-hosted manga and comics library and reader. Elixir, Phoenix, Docker.">
+  <meta property="og:description" content="Self-hosted library and reader for mangas, manhwas, manhuas, doujinshi, comics, ebooks and galleries. Elixir, Phoenix, Docker.">
   <meta property="og:type" content="website">
   <meta property="og:image" content="assets/icon-512.png">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
@@ -57,8 +57,12 @@
     <div class="wrap">
       <span class="vjp vjp-hero" lang="ja" aria-hidden="true">自己ホスト型</span>
       <p class="jp-tag">// ELIXIR &amp; PHOENIX LIVEVIEW</p>
-      <h1>Your mangas and comics. Your server.</h1>
-      <p class="hero-sub">Run it on your NAS or host your own manga site. Folders, CBZ, ZIP, PDF.</p>
+      <h1>
+        <span class="sr-only">Your mangas, manhwas, manhuas, doujinshi, comics, ebooks and galleries. Your server.</span>
+        <span class="h1-line" aria-hidden="true">Your <span class="swap" data-swap="mangas manhwas manhuas doujinshi comics ebooks galleries"><span class="swap-word">mangas.</span></span></span>
+        <span class="h1-line" aria-hidden="true">Your server.</span>
+      </h1>
+      <p class="hero-sub">Run it on your NAS or host your own manga site. Folders, CBZ, ZIP, PDF, EPUB.</p>
       <div class="hero-actions">
         <a class="btn btn-neon" href="#deploy">
           Deploy on NAS
@@ -78,7 +82,7 @@
               <div class="app-tabs" role="group" aria-label="Browse the sample library">
                 <button type="button" data-view="library" aria-pressed="true">Library</button>
                 <button type="button" data-view="series" aria-pressed="false">Series</button>
-                <button type="button" data-view="doujinshi" aria-pressed="false">Doujinshi</button>
+                <button type="button" data-view="parodies" aria-pressed="false">Parodies</button>
                 <button type="button" data-view="artists" aria-pressed="false">Artists</button>
                 <button type="button" data-view="circles" aria-pressed="false">Circles</button>
                 <button type="button" data-view="tags" aria-pressed="false">Tags</button>
@@ -166,7 +170,7 @@
         <div class="fact" data-rise><dt><b>One compiled release</b></dt><dd><span>No Node or JVM runtime</span></dd></div>
         <div class="fact" data-rise style="--d:80ms"><dt><b>LiveView scan progress</b></dt><dd><span>Pushed over WebSocket</span></dd></div>
         <div class="fact" data-rise style="--d:160ms"><dt><b>Hourly folder scanner</b></dt><dd><span>Or any interval you set</span></dd></div>
-        <div class="fact" data-rise style="--d:240ms"><dt><b>CBZ / ZIP / PDF</b></dt><dd><span>Reads ComicInfo.xml from comics</span></dd></div>
+        <div class="fact" data-rise style="--d:240ms"><dt><b>CBZ / ZIP / PDF / EPUB</b></dt><dd><span>Reads ComicInfo.xml from comics</span></dd></div>
       </dl>
     </div>
   </section>
@@ -404,8 +408,8 @@ docker run -d --name mangalixir \
 
       <div class="road">
         <div class="road-col glass" data-rise>
-          <h3><b class="road-title"><img class="shipit" src="assets/shipit.png" width="75" height="75" alt="" loading="lazy">Shipped</b> <span>6 of 14</span></h3>
-          <div class="road-meter" role="img" aria-label="6 of 14 roadmap items shipped"><i></i></div>
+          <h3><b class="road-title"><img class="shipit" src="assets/shipit.png" width="75" height="75" alt="" loading="lazy">Shipped</b> <span>7 of 15</span></h3>
+          <div class="road-meter" role="img" aria-label="7 of 15 roadmap items shipped"><i></i></div>
           <ol class="pipe pipe-done">
             <li><b>Manga and comics library</b><span>Browse and read in the browser</span></li>
             <li><b>Automatic folder imports</b><span>Scheduled library scans</span></li>
@@ -413,6 +417,7 @@ docker run -d --name mangalixir \
             <li><b>Multi-language interface</b><span>English, Spanish, Portuguese, Japanese, Chinese, Korean</span></li>
             <li><b>Docker image</b><span>amd64 and arm64</span></li>
             <li><b>ExqUI dashboard</b><span>Visibility into background workers</span></li>
+            <li><b>EPUB support</b><span>Read EPUB files from your library</span></li>
           </ol>
         </div>
 

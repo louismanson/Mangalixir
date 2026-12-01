@@ -1,0 +1,15 @@
+<ol id={@id} class={["ebook-contents", @class]}>
+  <li
+    :for={{entry, index} <- Enum.with_index(@contents, 1)}
+    style={"--depth: #{min(entry.depth, 3)}"}
+  >
+    <a
+      id={"#{@id}-entry-#{index}"}
+      href={contents_path(@manga, entry)}
+      data-nav-close
+      aria-current={entry == current_entry(@contents, @current) && "true"}
+    >
+      {contents_label(entry)}
+    </a>
+  </li>
+</ol>

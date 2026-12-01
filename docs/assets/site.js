@@ -17,26 +17,34 @@ const SERIES = [
 ]
 
 const MANGAS = [
-  {title: "Umi no Koe", jp: "海の声", cv: "cv-5", artist: "sample artist", circle: "paper moon", tags: ["comedy", "slice_of_life"], series: "Kaze no Tabi", characters: ["sample hero"], language: "english", pages: 24},
-  {title: "Natsu no Owari", jp: "夏の終わり", cv: "cv-6", artist: "sample artist", circle: "paper moon", tags: ["drama"], series: "Kaze no Tabi", characters: ["sample hero", "sample rival"], language: "spanish", pages: 32},
-  {title: "Hoshi no Mise", jp: "星の店", cv: "cv-2", artist: "second artist", circle: "demo circle", tags: ["fantasy", "comedy"], series: "Tsuki no Niwa", characters: ["sample rival"], language: "english", pages: 18},
-  {title: "Ame no Hi", jp: "雨の日", cv: "", artist: "second artist", circle: "demo circle", tags: ["slice_of_life"], series: "Tetsu no Machi", characters: ["sample hero"], language: "korean", pages: 20},
-  {title: "Kumo no Ue", jp: "雲の上", cv: "cv-4", artist: "third artist", circle: "ink works", tags: ["adventure", "fantasy"], series: "Tetsu no Machi", characters: ["sample mentor"], language: "english", pages: 48},
-  {title: "Aki no Sora", jp: "秋の空", cv: "cv-3", artist: "third artist", circle: "ink works", tags: ["drama", "adventure"], series: "Tetsu no Machi", characters: ["sample mentor"], language: "spanish", pages: 26},
-  {title: "Yoru no Eki", jp: "夜の駅", cv: "cv-5", artist: "sample artist", circle: "paper moon", tags: ["comedy"], series: "Yukiguni", characters: ["sample rival"], language: "english", pages: 16},
+  {type: "manga", title: "Akari no Kaidan", jp: "灯りの階段", cv: "cv-8", artist: "fourth artist", circle: "", tags: ["fantasy"], series: "", characters: [], language: "japanese", pages: 190},
+  {type: "doujinshi", title: "Umi no Koe", jp: "海の声", cv: "cv-5", artist: "sample artist", circle: "paper moon", tags: ["comedy", "slice_of_life"], series: "Kaze no Tabi", characters: ["sample hero"], language: "english", pages: 24},
+  {type: "manhwa", title: "Angae Suriso", jp: "안개", lang: "ko", cv: "cv-7", artist: "fifth artist", circle: "", tags: ["drama", "fantasy"], series: "", characters: [], language: "korean", pages: 64},
+  {type: "doujinshi", title: "Natsu no Owari", jp: "夏の終わり", cv: "cv-6", artist: "sample artist", circle: "paper moon", tags: ["drama"], series: "Kaze no Tabi", characters: ["sample hero", "sample rival"], language: "spanish", pages: 32},
+  {type: "manhua", title: "Zhihe Mache", jp: "纸鹤马车", lang: "zh-Hans", cv: "cv-9", artist: "sixth artist", circle: "", tags: ["adventure"], series: "", characters: [], language: "chinese", pages: 52},
+  {type: "comic", title: "Tin Cartographer", jp: "TIN MAP", lang: "en", cv: "cv-4", artist: "seventh artist", circle: "", tags: ["adventure"], series: "", characters: [], language: "english", pages: 28},
+  {type: "doujinshi", title: "Hoshi no Mise", jp: "星の店", cv: "cv-2", artist: "second artist", circle: "demo circle", tags: ["fantasy", "comedy"], series: "Tsuki no Niwa", characters: ["sample rival"], language: "english", pages: 18},
+  {type: "ebook", title: "Slow Comet Notes", jp: "COMET", lang: "en", cv: "cv-2", artist: "eighth artist", circle: "", tags: ["slice_of_life"], series: "", characters: [], language: "english", pages: 212},
+  {type: "doujinshi", title: "Ame no Hi", jp: "雨の日", cv: "", artist: "second artist", circle: "demo circle", tags: ["slice_of_life"], series: "Tetsu no Machi", characters: ["sample hero"], language: "korean", pages: 20},
+  {type: "gallery", title: "Rooftop Lantern Studies", jp: "LANTERN", lang: "en", cv: "cv-7", artist: "ninth artist", circle: "", tags: ["fantasy"], series: "", characters: [], language: "english", pages: 36},
+  {type: "doujinshi", title: "Kumo no Ue", jp: "雲の上", cv: "cv-4", artist: "third artist", circle: "ink works", tags: ["adventure", "fantasy"], series: "Tetsu no Machi", characters: ["sample mentor"], language: "english", pages: 48},
+  {type: "doujinshi", title: "Garasu Kakashi", jp: "硝子案山子", cv: "cv-6", artist: "third artist", circle: "ink works", tags: ["drama", "adventure"], series: "Tetsu no Machi", characters: ["sample mentor"], language: "spanish", pages: 26},
+  {type: "doujinshi", title: "Yoru no Eki", jp: "夜の駅", cv: "cv-5", artist: "sample artist", circle: "paper moon", tags: ["comedy"], series: "Yukiguni", characters: ["sample rival"], language: "english", pages: 16},
 ]
 
 const FACETS = {
   artists: {label: "Artists", one: "Artist", values: manga => [manga.artist], route: "/artists"},
-  circles: {label: "Circles", one: "Circle", values: manga => [manga.circle], route: "/circles"},
+  circles: {label: "Circles", one: "Circle", values: manga => [manga.circle].filter(Boolean), route: "/circles"},
   tags: {label: "Tags", one: "Tag", values: manga => manga.tags, route: "/tags"},
   characters: {label: "Characters", one: "Character", values: manga => manga.characters, route: "/characters"},
   languages: {label: "Languages", one: "Language", values: manga => [manga.language], route: "/languages"},
-  types: {label: "Types", one: "Type", values: () => ["doujinshi"], route: "/types"},
+  types: {label: "Types", one: "Type", values: manga => [manga.type], route: "/types"},
 }
 
 const plural = (count, one, many) => `${count} ${count === 1 ? one : many}`
-const parodiesOf = series => MANGAS.filter(manga => manga.series === series.title).length
+const capitalize = text => text[0].toUpperCase() + text.slice(1)
+const PARODIES = MANGAS.filter(manga => manga.type === "doujinshi")
+const parodiesOf = series => PARODIES.filter(manga => manga.series === series.title).length
 
 const facetCounts = kind => {
   const counts = new Map()
@@ -49,7 +57,7 @@ const seriesCard = (series, index) => `
     <span class="cv ${series.cv}"><i lang="ja">${series.jp}</i>
       <span class="bdg bdg-kind">Series</span>
       <span class="bdg bdg-count">${plural(series.chapters, "chapter", "chapters")}</span>
-      <span class="bdg-num" title="${plural(parodiesOf(series), "doujinshi", "doujinshi")}">${parodiesOf(series)}</span>
+      <span class="bdg-num" title="${plural(parodiesOf(series), "parody", "parodies")}">${parodiesOf(series)}</span>
     </span>
     <p class="app-card-title">${series.title}</p>
     <p class="app-card-meta">${series.author} · ${series.status}</p>
@@ -57,12 +65,12 @@ const seriesCard = (series, index) => `
 
 const mangaCard = (manga, index) => `
   <article class="app-card" style="--i:${index}">
-    <span class="cv ${manga.cv}"><i lang="ja">${manga.jp}</i>
-      <span class="bdg bdg-kind">Doujinshi</span>
+    <span class="cv ${manga.cv}"><i lang="${manga.lang || "ja"}">${manga.jp}</i>
+      <span class="bdg ${manga.type === "doujinshi" ? "bdg-kind" : "bdg-type"}">${capitalize(manga.type)}</span>
       <span class="bdg bdg-count">${manga.pages} pages</span>
     </span>
     <p class="app-card-title">${manga.title}</p>
-    <p class="app-card-meta">${manga.artist} · ${manga.circle}</p>
+    <p class="app-card-meta">${[manga.artist, manga.circle].filter(Boolean).join(" · ")}</p>
   </article>`
 
 // ---------- Library mockup ----------
@@ -92,7 +100,7 @@ const initApp = () => {
 
     series: () => head("Series", `${SERIES.length} series`) + grid(SERIES.map(seriesCard)),
 
-    doujinshi: () => head("Doujinshi", plural(MANGAS.length, "manga", "mangas")) + grid(MANGAS.map(mangaCard)),
+    parodies: () => head("Parodies", `${PARODIES.length} doujinshi`) + grid(PARODIES.map(mangaCard)),
   }
 
   const facetView = kind => {
@@ -114,7 +122,7 @@ const initApp = () => {
     const query = state.query.toLowerCase()
     const hit = fields => fields.some(field => field.toLowerCase().includes(query))
     const series = SERIES.filter(item => hit([item.title, item.author]))
-    const mangas = MANGAS.filter(item => hit([item.title, item.artist, item.circle, item.series, ...item.tags]))
+    const mangas = MANGAS.filter(item => hit([item.title, item.type, item.artist, item.circle, item.series, ...item.tags]))
     const total = series.length + mangas.length
     const title = `Results for “${escapeHtml(state.query)}”`
 
@@ -546,6 +554,68 @@ const copyText = async text => {
   if (!copied) throw new Error("copy failed")
 }
 
+// Hero headline: one word of the list at a time. A beam crosses the line and,
+// wherever it has passed, the old word is gone and the next one is there.
+const initSwap = () => {
+  const slot = $("[data-swap]")
+  if (!slot) return
+
+  const words = slot.dataset.swap.split(" ")
+  const beam = document.createElement("span")
+  beam.className = "swap-beam"
+  slot.append(beam)
+
+  let index = 0
+  let current = $(".swap-word", slot)
+  let onScreen = true
+  let held = false
+
+  const sweep = (old, next, from) => {
+    const to = slot.getBoundingClientRect().width
+    const reach = Math.max(from, to)
+    const timing = {duration: 950, easing: "cubic-bezier(0.6, 0, 0.3, 1)", fill: "backwards"}
+    const clip = (right, left) => `inset(-0.3em ${right}px -0.3em ${left}px)`
+    const nextWidth = next.offsetWidth
+
+    slot.animate([{width: `${from}px`}, {width: `${to}px`}], timing)
+    next.animate([{clipPath: clip(nextWidth, -20)}, {clipPath: clip(nextWidth - reach, -20)}], timing)
+    next.animate([
+      {filter: "brightness(1.9) drop-shadow(0 0 0.22em rgba(255, 30, 122, 0.95))"},
+      {filter: "brightness(1) drop-shadow(0 0 0 rgba(255, 30, 122, 0))"},
+    ], {duration: 1700, easing: "ease-in"})
+    beam.animate([
+      {transform: "translateX(0)", opacity: 0},
+      {opacity: 1, offset: 0.08},
+      {opacity: 1, offset: 0.9},
+      {transform: `translateX(${reach}px)`, opacity: 0},
+    ], timing)
+    old.animate([{clipPath: clip(-20, 0)}, {clipPath: clip(-20, reach)}], {...timing, fill: "both"})
+      .finished.then(() => old.remove(), () => old.remove())
+  }
+
+  const advance = () => {
+    if (document.hidden || held || !onScreen) return
+
+    const from = slot.getBoundingClientRect().width
+    const old = current
+    index = (index + 1) % words.length
+    current = document.createElement("span")
+    current.className = "swap-word"
+    current.textContent = `${words[index]}.`
+    old.classList.add("is-out")
+    slot.insertBefore(current, beam)
+
+    if (reducedMotion) return old.remove()
+    sweep(old, current, from)
+  }
+
+  onView([slot], {threshold: 0}, (_element, visible) => { onScreen = visible })
+  slot.addEventListener("pointerenter", () => { held = true })
+  slot.addEventListener("pointerleave", () => { held = false })
+  setInterval(advance, 2700)
+}
+
+initSwap()
 initApp()
 initScroll()
 initReveal()

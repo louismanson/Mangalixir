@@ -6,8 +6,8 @@
     aria-label={chapter_label(@manga)}
   >
     <img
-      :if={@manga.files != []}
-      src={Enum.at(@manga.files, 0)}
+      :if={manga_cover(@manga)}
+      src={manga_cover(@manga)}
       alt={gettext("Cover for %{title}", title: @manga.title)}
       loading="lazy"
     />
@@ -53,7 +53,7 @@
         <% true -> %>
           {gettext("Unknown author")}
       <% end %>
-      · <span class="tnum">{ngettext("1 page", "%{count} pages", length(@manga.files))}</span>
+      · <span class="tnum">{manga_length(@manga)}</span>
     </p>
   </div>
 </article>

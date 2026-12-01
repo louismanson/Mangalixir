@@ -13,8 +13,10 @@
     />
     <span class="cover-badges">
       <span class="badge badge-series">{gettext("Series")}</span>
-      <span class="badge">
-        {ngettext("1 chapter", "%{count} chapters", @original_series.chapter_count)}
+      <span class="flex flex-col items-end gap-1">
+        <span :for={label <- series_contents_labels(@original_series)} class="badge">
+          {label}
+        </span>
       </span>
     </span>
   </span>
