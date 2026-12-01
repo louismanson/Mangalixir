@@ -13,8 +13,10 @@ computer.
 
 * Imports a whole folder of mangas at once. Each subfolder becomes a manga, and
   its metadata comes from the folder name and an optional `info.txt`.
-* Scans the library folder for manga folders and CBZ, ZIP and PDF files, and
-  reads them where they are.
+* Takes light novels as EPUB files, on their own or inside an imported folder,
+  and reads them as text.
+* Scans the library folder for manga folders and CBZ, ZIP, PDF and EPUB
+  files, and reads them where they are.
 * Browses the library by artist, circle, type, language, character, tag and
   series, with a search box in the navbar.
 * Groups official chapters under an original series (say, Naruto) and links
@@ -164,12 +166,22 @@ The scan runs as background jobs on Exq, so the app needs Redis.
   folder (`:page_cache_path`, by default in the system temp folder). PDFs need
   `poppler-utils`, which the Docker image includes; without it, the scan
   reports each PDF and leaves it alone.
+* An EPUB is a light novel, read as text: the reader shows one section of the
+  book at a time, with its table of contents, its illustrations and a text
+  size you can change. Its title, authors, illustrators, language, subjects,
+  description, cover and number in its series come from the book. The styles
+  and scripts of the book are never used, so vertical Japanese text reads
+  across. An EPUB with a fixed layout is a manga instead, with the images in
+  its documents as pages. A book with DRM is reported and left alone.
 * A folder of chapter folders or archives is an original series, created when
   missing: `Naruto/Chapter 1` and `Naruto/Chapter 1.cbz` are chapter 1 of
   Naruto. Besides the chapter names above, a chapter takes the last number of
   its name (`Naruto 001`), or the `Chapter:` of its `info.txt` or the `Number`
   of its `ComicInfo.xml`. An image next to the chapters, such as `cover.jpg`,
-  is the series cover. The library root and `mangas/` are no series: what is
+  is the series cover. The EPUBs of text in the folder are the novels of the
+  series, listed apart from its chapters and numbered on their own:
+  `Naruto/Volume 1.epub` and `Naruto/Chapter 1` live in the same series. The
+  library root and `mangas/` are no series: what is
   directly inside them is a manga of its own.
 * A folder or archive whose pages changed gets the new pages, and a moved or
   renamed one keeps its manga, found by its pages. An archive the scan can't
