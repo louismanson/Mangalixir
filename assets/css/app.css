@@ -31,6 +31,7 @@
 
 @theme {
   --font-sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-book: "Iowan Old Style", "Charter", "Palatino Linotype", Georgia, ui-serif, serif;
 
   --color-bg: var(--color-gray-100);
   --color-surface: var(--color-white);
@@ -738,6 +739,106 @@ body {
   .page-rule a.is-read::before { background: var(--color-fg-soft); }
   .page-rule a.is-current::before { background: var(--color-accent); height: 0.625rem; }
   .page-rule a:hover::before { background: var(--color-fg); height: 0.625rem; }
+
+  .ebook-contents li { break-inside: avoid; }
+
+  .ebook-contents a {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0.375rem 0.75rem;
+    padding-inline-start: calc(0.75rem + var(--depth, 0) * 1rem);
+    border-radius: var(--radius-control);
+    color: var(--color-fg-soft);
+    font-size: 0.9375rem;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+    transition: background-color 150ms ease, color 150ms ease;
+  }
+
+  .ebook-contents a:hover { background: var(--color-surface-2); color: var(--color-fg); }
+
+  .ebook-contents a[aria-current="true"] {
+    background: var(--color-surface-2);
+    color: var(--color-fg);
+    font-weight: 600;
+  }
+
+  .novel-prose {
+    max-width: 42rem;
+    margin-inline: auto;
+    font-family: var(--font-book);
+    font-size: calc(1.125rem * var(--novel-scale, 1));
+    line-height: 1.75;
+    overflow-wrap: break-word;
+  }
+
+  .novel-prose p { margin-block: 0 1em; }
+
+  .novel-prose :is(h2, h3, h4, h5, h6) {
+    margin-block: 2em 0.75em;
+    font-weight: 600;
+    line-height: 1.25;
+    text-wrap: balance;
+  }
+
+  .novel-prose > :first-child,
+  .novel-prose > :first-child > :is(h2, h3, h4, h5, h6):first-child { margin-top: 0; }
+
+  .novel-prose h2 { font-size: 1.75em; }
+  .novel-prose h3 { font-size: 1.4em; }
+  .novel-prose h4 { font-size: 1.2em; }
+
+  .novel-prose a {
+    color: var(--color-accent-soft);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .novel-prose a:hover { color: var(--color-accent-hover); }
+
+  .novel-prose img {
+    display: inline-block;
+    max-width: 100%;
+    max-height: calc(100dvh - 7rem);
+    width: auto;
+    height: auto;
+    vertical-align: middle;
+  }
+
+  .novel-prose :is(p, div, figure):has(> img:only-child) { text-align: center; }
+
+  .novel-prose blockquote {
+    margin: 1.5em 0;
+    padding-inline-start: 1.5em;
+    color: var(--color-fg-soft);
+  }
+
+  .novel-prose hr {
+    width: 6rem;
+    margin: 2.5em auto;
+    border-color: var(--color-fg-faint);
+  }
+
+  .novel-prose ul { margin-block: 1em; padding-inline-start: 1.5em; list-style: disc; }
+  .novel-prose ol { margin-block: 1em; padding-inline-start: 1.5em; list-style: decimal; }
+  .novel-prose dd { padding-inline-start: 1.5em; }
+  .novel-prose figcaption { color: var(--color-fg-soft); font-size: 0.875em; }
+  .novel-prose rt { font-size: 0.55em; }
+
+  .novel-prose pre { overflow-x: auto; white-space: pre-wrap; }
+
+  .novel-prose table { display: block; max-width: 100%; margin-block: 1.5em; overflow-x: auto; }
+
+  .novel-prose :is(th, td) {
+    padding: 0.375em 0.75em;
+    border: 1px solid var(--color-surface-3);
+    text-align: start;
+  }
+
+  .novel-prose [id] { scroll-margin-top: 5rem; }
+  .novel-prose :is(p, h2, h3, h4, h5, h6, li, blockquote, img) { scroll-margin-top: 4.5rem; }
+  .novel-prose :target { background: --alpha(var(--color-accent) / 14%); }
 }
 
 @keyframes rise {

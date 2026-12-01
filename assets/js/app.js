@@ -6,6 +6,7 @@ import {initAdultAlert} from "./adult_alert"
 import {initDependentSettings} from "./dependent_settings"
 import {initFlashAutoDismiss} from "./flash_auto_dismiss"
 import {initMangaFolderMetadata} from "./manga_folder_metadata"
+import {initNovelReader} from "./novel_reader"
 import {initMangaSearchAutocomplete} from "./manga_search_autocomplete"
 import {initSearchableMultiselects} from "./searchable_multiselect"
 import {
@@ -303,6 +304,7 @@ const initPage = () => {
   initSubmittingForms()
   initReveal()
   recordReading()
+  initNovelReader()
   initContinueReading()
   initIndexFilter()
   initNavMenus()

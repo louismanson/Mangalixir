@@ -1,0 +1,168 @@
+<Layouts.app
+  flash={@flash}
+  current_scope={@current_scope}
+  locale_options={@locale_options}
+  brand={@brand}
+  adult_mode={@adult_mode}
+  show_parodies={@show_parodies}
+  show_series={@show_series}
+  chrome={:none}
+>
+  <div
+    id="manga-reader"
+    class="flex min-h-dvh flex-col bg-bg text-fg"
+    data-reading-id={@manga.id}
+    data-reading-title={chapter_label(@manga)}
+    data-reading-name={elem(chapter_label_parts(@manga), 0)}
+    data-reading-number={elem(chapter_label_parts(@manga), 1)}
+    data-reading-cover={manga_cover(@manga)}
+    data-reading-page={@page_number}
+    data-reading-count={@page_count}
+    data-reading-url={~p"/mangas/#{@manga}/pages/#{@page_number}"}
+    data-novel-reader
+  >
+    <header class="navbar">
+      <nav class="flex h-14 items-center gap-1.5 px-2 sm:px-4" aria-label={gettext("Reader")}>
+        <a
+          id="reader-back-link"
+          href={~p"/mangas/#{@manga}"}
+          class="btn btn-ghost btn-sm btn-icon shrink-0"
+          aria-label={gettext("Manga info")}
+          title={gettext("Manga info")}
+        >
+          <.icon name="hero-chevron-left" class="size-5" />
+        </a>
+
+        <div class="min-w-0 flex-1">
+          <h1 id="reader-title" class="text-[0.9375rem] font-semibold">
+            <.chapter_title manga={@manga} />
+          </h1>
+          <p id="reader-section-label" class="tnum truncate text-xs text-fg-soft">
+            {reader_section_label(@section_title, @page_number, @page_count)}
+          </p>
+        </div>
+
+        <details id="reader-text-size" class="relative shrink-0" data-nav-more>
+          <summary
+            class="btn btn-ghost btn-icon list-none text-base [&::-webkit-details-marker]:hidden"
+            aria-label={gettext("Text size")}
+            title={gettext("Text size")}
+          >
+            <span aria-hidden="true">
+              <span class="text-sm">A</span><span class="text-lg">A</span>
+            </span>
+          </summary>
+          <div class="absolute top-full right-0 z-40 mt-2 flex items-center gap-1 rounded-xl bg-surface p-1.5 shadow-xl">
+            <button
+              id="reader-text-smaller"
+              type="button"
+              class="btn btn-secondary btn-icon text-sm"
+              data-novel-text-step="-1"
+              aria-label={gettext("Smaller text")}
+            >
+              A
+            </button>
+            <output
+              id="reader-text-size-value"
+              class="tnum w-14 text-center text-sm text-fg-soft"
+              data-novel-text-size
+            >
+              100%
+            </output>
+            <button
+              id="reader-text-larger"
+              type="button"
+              class="btn btn-secondary btn-icon text-lg"
+              data-novel-text-step="1"
+              aria-label={gettext("Larger text")}
+            >
+              A
+            </button>
+          </div>
+        </details>
+
+        <details id="reader-contents-menu" class="relative shrink-0" data-nav-more>
+          <summary
+            class="btn btn-ghost btn-icon list-none [&::-webkit-details-marker]:hidden"
+            aria-label={gettext("Contents")}
+            title={gettext("Contents")}
+          >
+            <.icon name="hero-list-bullet" class="size-5" />
+          </summary>
+          <div class="absolute top-full right-0 z-40 mt-2 max-h-[min(32rem,70dvh)] w-[min(22rem,calc(100vw-1rem))] overflow-y-auto overscroll-contain rounded-xl bg-surface p-1.5 shadow-xl">
+            <.ebook_contents
+              id="reader-contents"
+              manga={@manga}
+              contents={@contents}
+              current={@page_number}
+            />
+          </div>
+        </details>
+      </nav>
+    </header>
+
+    <main class="flex-1 px-5 py-8 sm:px-8 sm:py-12">
+      <article
+        id="reader-section"
+        class="novel-prose"
+        lang={@language}
+        dir="auto"
+        data-novel-prose
+      >
+        {raw(@section_html)}
+      </article>
+    </main>
+
+    <footer class="px-5 pb-6 sm:px-8">
+      <nav
+        id="reader-nav"
+        class="mx-auto flex max-w-[42rem] items-center justify-between gap-2"
+        aria-label={gettext("Sections")}
+      >
+        <a
+          :if={@previous_page}
+          id="reader-previous-link"
+          href={~p"/mangas/#{@manga}/pages/#{@previous_page}"}
+          aria-keyshortcuts="ArrowLeft"
+          class="btn btn-secondary"
+        >
+          <.icon name="hero-arrow-left" class="size-4" /> {gettext("Previous")}
+        </a>
+        <a
+          :if={@next_page}
+          id="reader-next-link"
+          href={~p"/mangas/#{@manga}/pages/#{@next_page}"}
+          aria-keyshortcuts="ArrowRight"
+          class="btn btn-primary ml-auto"
+        >
+          {gettext("Next")} <.icon name="hero-arrow-right" class="size-4" />
+        </a>
+        <a
+          :if={is_nil(@next_page) and @next_chapter}
+          id="reader-next-chapter-link"
+          href={~p"/mangas/#{@next_chapter}/pages/1"}
+          class="btn btn-primary ml-auto min-w-0"
+        >
+          <span class="shrink-0">{gettext("Next volume")}:</span>
+          <.chapter_title id="reader-next-chapter-title" manga={@next_chapter} />
+        </a>
+      </nav>
+
+      <nav
+        id="reader-page-rule"
+        class="page-rule mx-auto mt-4 max-w-[42rem]"
+        aria-label={gettext("Progress")}
+      >
+        <a
+          :for={page <- 1..@page_count}
+          href={~p"/mangas/#{@manga}/pages/#{page}"}
+          class={[page < @page_number && "is-read", page == @page_number && "is-current"]}
+          aria-label={gettext("Section %{number}", number: page)}
+          aria-current={page == @page_number && "page"}
+          title={gettext("Section %{number}", number: page)}
+        >
+        </a>
+      </nav>
+    </footer>
+  </div>
+</Layouts.app>
