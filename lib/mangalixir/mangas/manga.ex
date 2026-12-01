@@ -5,7 +5,9 @@ defmodule Mangalixir.Mangas.Manga do
 
   The app sets `source_path`, where the pages live relative to the library
   root, and `content_signature`, a fingerprint of them, so `changeset/2`
-  never casts them.
+  never casts them. It also sets `format`: the `files` of `"images"` are the
+  pages, and the ones of an `"ebook"`, such as a light novel, are the sections
+  of its text, with the `cover` apart.
   """
 
   use Ecto.Schema
@@ -21,6 +23,8 @@ defmodule Mangalixir.Mangas.Manga do
 
   @title_max_length 500
 
+  @formats ~w(images ebook)
+
   schema "mangas" do
     field :alternative_title, :string
     field :artists, {:array, :string}, default: []
@@ -29,6 +33,8 @@ defmodule Mangalixir.Mangas.Manga do
     field :chapter_number, :decimal
     field :description, :string
     field :files, {:array, :string}, default: []
+    field :format, :string, default: "images"
+    field :cover, :string
     field :finished, :boolean, default: false
     field :language, :string
     field :series, {:array, :string}, default: []
@@ -89,7 +95,11 @@ defmodule Mangalixir.Mangas.Manga do
       name: :chapter_number_requires_original_series,
       message: "requires an original series"
     )
-    |> unique_constraint(:chapter_number,
+    |> unique_chapter_number()
+  end
+
+  defp unique_chapter_number(changeset) do
+    unique_constraint(changeset, :chapter_number,
       name: :mangas_original_series_chapter_language_index,
       message: "already exists for this series and language"
     )
@@ -123,6 +133,8 @@ defmodule Mangalixir.Mangas.Manga do
     manga
     |> cast(attrs, [
       :source_path,
+      :format,
+      :cover,
       :content_signature,
       :metadata_provider,
       :metadata_provider_id,
@@ -130,7 +142,9 @@ defmodule Mangalixir.Mangas.Manga do
       :metadata_checked_at
     ])
     |> validate_inclusion(:metadata_status, metadata_statuses())
+    |> validate_inclusion(:format, @formats)
     |> unique_constraint(:source_path)
+    |> unique_chapter_number()
   end
 
   @doc """
@@ -173,7 +187,51 @@ defmodule Mangalixir.Mangas.Manga do
       false
 
   """
-  def scanned?(%__MODULE__{id: id} = manga), do: source_path(manga) != "mangas/#{id}"
+  def scanned?(%__MODULE__{id: id} = manga),
+    do: source_path(manga) not in ["mangas/#{id}", ebook_upload_path(id)]
+
+  @doc """
+  Where the app keeps the EPUB uploaded for a manga, relative to the library
+  root.
+
+  ## Examples
+
+      iex> ebook_upload_path(12)
+      "mangas/12.epub"
+
+  """
+  def ebook_upload_path(id), do: "mangas/#{id}.epub"
+
+  @doc """
+  True for a manga of text, such as a light novel, read by sections.
+
+  ## Examples
+
+      iex> ebook?(%Manga{format: "ebook"})
+      true
+
+      iex> ebook?(%Manga{format: "images"})
+      false
+
+  """
+  def ebook?(%__MODULE__{format: "ebook"}), do: true
+  def ebook?(_manga), do: false
+
+  @doc """
+  The URL of the cover: the one of an ebook, or the first page. Nil without
+  any.
+
+  ## Examples
+
+      iex> cover(%Manga{files: ["/uploads/mangas/12/0001.jpg"]})
+      "/uploads/mangas/12/0001.jpg"
+
+      iex> cover(%Manga{format: "ebook", cover: "/uploads/mangas/12.epub/cover.jpg"})
+      "/uploads/mangas/12.epub/cover.jpg"
+
+  """
+  def cover(%__MODULE__{format: "ebook", cover: cover}), do: cover
+  def cover(%__MODULE__{files: files}), do: List.first(files)
 
   @doc """
   Removes the original series name from `series`, however it is written, so

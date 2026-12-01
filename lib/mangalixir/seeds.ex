@@ -36,6 +36,7 @@ defmodule Mangalixir.Seeds do
 
   @types [
     "manga",
+    "light novel",
     "artist cg",
     "game cg",
     "western"
@@ -63,7 +64,7 @@ defmodule Mangalixir.Seeds do
   ## Examples
 
       iex> seed!()
-      %{manga_fields: %{requested: 16, inserted: 16}, admin_user: %User{role: :admin}}
+      %{manga_fields: %{requested: 17, inserted: 17}, admin_user: %User{role: :admin}}
 
   """
   def seed! do

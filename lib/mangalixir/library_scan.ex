@@ -10,12 +10,13 @@ defmodule Mangalixir.LibraryScan do
       fingerprint of its pages;
     * the manga of a folder that is gone is deleted.
 
-  A folder is a manga when it holds pages directly, and so is a CBZ, ZIP or
-  PDF file (see `Mangalixir.Library.Archive`), whose `ComicInfo.xml` plays
-  the part of `info.txt`. A folder whose subfolders or archives hold pages is
+  A folder is a manga when it holds pages directly, and so is a CBZ, ZIP, PDF
+  or EPUB file (see `Mangalixir.Library.Archive`). The `ComicInfo.xml` of a
+  CBZ and the package of an EPUB play the part of `info.txt`. A folder whose subfolders or archives hold pages is
   an original series instead, created when missing: each one is one of its
   chapters, numbered after its name (`Chapter 5`, `Chapter 5.cbz`), and an
-  image next to them (`cover.jpg`) is the series cover.
+  image next to them (`cover.jpg`) is the series cover. The EPUBs of text are
+  its novels, numbered apart from its chapters.
 
   The scan runs on Exq: `LibraryScanWorker` reconciles the library and
   enqueues one `ImportFolderWorker` per new folder. The progress is broadcast
@@ -38,6 +39,7 @@ defmodule Mangalixir.LibraryScan do
   alias Mangalixir.LibraryScan.Scan
   alias Mangalixir.MangaImports
   alias Mangalixir.MangaImports.ComicInfo
+  alias Mangalixir.MangaImports.EpubMetadata
   alias Mangalixir.MangaImports.Metadata
   alias Mangalixir.Mangas
   alias Mangalixir.Mangas.Manga
@@ -50,7 +52,7 @@ defmodule Mangalixir.LibraryScan do
   @topic "library_scan"
   @max_depth 6
   @stale_after_seconds 60 * 60
-  @upload_folder ~r{\Amangas/\d+\z}
+  @upload_source ~r{\Amangas/\d+(?:\.epub)?\z}
   @sections Library.sections()
 
   @doc """
@@ -411,7 +413,7 @@ defmodule Mangalixir.LibraryScan do
     folder_paths = MapSet.new(Enum.map(folders, & &1.path) ++ kept_paths)
 
     {known, new} = Enum.split_with(folders, &MapSet.member?(known_paths, &1.path))
-    {orphans, new} = Enum.split_with(new, &Regex.match?(@upload_folder, &1.path))
+    {orphans, new} = Enum.split_with(new, &Regex.match?(@upload_source, &1.path))
 
     missing =
       Enum.reject(sources, &(MapSet.member?(folder_paths, &1.source_path) or &1.files == []))
@@ -456,13 +458,16 @@ defmodule Mangalixir.LibraryScan do
   end
 
   defp move_manga(source, folder) do
+    content = Library.content(folder.path, folder.page_files)
+
     Manga
     |> where([manga], manga.id == ^source.id)
     |> Repo.update_all(
       set:
         [
           source_path: folder.path,
-          files: Library.page_urls(folder.path, folder.page_files),
+          files: content.files,
+          cover: content.cover,
           updated_at: now()
         ] ++ moved_series_fields(Path.dirname(folder.path), folder.path, source)
     )
@@ -487,16 +492,17 @@ defmodule Mangalixir.LibraryScan do
         path
         |> Library.source_name()
         |> Metadata.parse_series_chapter_number(OriginalSeries.title_names(original_series))
-        |> free_chapter_number(original_series.id, source.language)
+        |> free_chapter_number(original_series.id, source)
     ]
   end
 
-  defp free_chapter_number(nil, _series_id, _language), do: nil
+  defp free_chapter_number(nil, _series_id, _source), do: nil
 
-  defp free_chapter_number(chapter_number, series_id, language) do
+  defp free_chapter_number(chapter_number, series_id, %{language: language, format: format}) do
     from(manga in Manga,
       where:
         manga.original_series_id == ^series_id and manga.chapter_number == ^chapter_number and
+          manga.format == ^format and
           fragment("coalesce(?, '') = coalesce(?, '')", manga.language, type(^language, :string))
     )
     |> Repo.exists?()
@@ -530,20 +536,18 @@ defmodule Mangalixir.LibraryScan do
     refresh_pages(
       {files == source.files, signature == source.content_signature},
       source.id,
-      folder.path,
-      files,
-      signature
+      folder
     )
   end
 
-  defp refresh_pages({true, true}, _id, _path, _files, _signature), do: :unchanged
+  defp refresh_pages({true, true}, _id, _folder), do: :unchanged
 
-  defp refresh_pages({same_files?, _same_signature?}, id, path, files, signature) do
-    Manga
-    |> where([manga], manga.id == ^id)
-    |> Repo.update_all(
-      set: [source_path: path, files: files, content_signature: signature, updated_at: now()]
-    )
+  defp refresh_pages({same_files?, _same_signature?}, id, folder) do
+    folder.path
+    |> Library.content(folder.page_files)
+    |> Map.merge(%{source_path: folder.path, updated_at: now()})
+    |> Enum.to_list()
+    |> then(&Repo.update_all(where(Manga, [manga], manga.id == ^id), set: &1))
 
     pages_result(same_files?)
   end
@@ -599,6 +603,7 @@ defmodule Mangalixir.LibraryScan do
 
   defp create_folder_manga(path, page_files) do
     folder_name = Library.source_name(path)
+    content = Library.content(path, page_files)
     {original_series, series_warnings} = parent_original_series(path)
     {metadata_provider, source_metadata} = source_metadata(path)
 
@@ -619,10 +624,12 @@ defmodule Mangalixir.LibraryScan do
     }
     |> then(&Metadata.apply(metadata, &1))
     |> Metadata.put_folder_title_if_blank(folder_name)
-    |> MangaImports.normalize_params(Library.page_urls(path, page_files))
+    |> MangaImports.normalize_params(content.files)
     |> Mangas.create_manga(%{
       source_path: path,
-      content_signature: Library.content_signature(path, page_files),
+      content_signature: content.content_signature,
+      format: content.format,
+      cover: content.cover,
       metadata_provider: metadata_provider,
       metadata_status: metadata_status(metadata_provider, original_series)
     })
@@ -634,19 +641,26 @@ defmodule Mangalixir.LibraryScan do
   defp add_warnings({:ok, manga, warnings}, more), do: {:ok, manga, warnings ++ more}
   defp add_warnings(error, _more), do: error
 
-  defp source_metadata(path), do: source_metadata(Library.archive?(path), path)
+  defp source_metadata(path), do: source_metadata(Archive.format(path), path)
 
-  defp source_metadata(true = _archive?, path) do
+  defp source_metadata(:epub, path) do
+    case Library.open_epub(path) do
+      {:ok, epub} -> {"epub", EpubMetadata.parse(epub)}
+      {:error, _reason} -> {"epub", %{}}
+    end
+  end
+
+  defp source_metadata(nil = _format, path) do
+    path
+    |> read_info_text()
+    |> info_text_metadata()
+  end
+
+  defp source_metadata(_format, path) do
     path
     |> read_comic_info()
     |> ComicInfo.parse()
     |> comic_info_metadata()
-  end
-
-  defp source_metadata(false = _archive?, path) do
-    path
-    |> read_info_text()
-    |> info_text_metadata()
   end
 
   defp comic_info_metadata(metadata) when map_size(metadata) == 0, do: {"folder", %{}}

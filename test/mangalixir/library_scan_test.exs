@@ -393,6 +393,110 @@ defmodule Mangalixir.LibraryScanTest do
     |> Repo.insert!()
   end
 
+  describe "start_scan/0 with EPUBs" do
+    @novel [
+      images: ["cover.jpg"],
+      metadata: """
+      <dc:title>Neon Tide, Vol. 1</dc:title><dc:creator>Mina Fox</dc:creator>
+      <dc:language>en</dc:language><meta name="cover" content="cover-jpg"/>
+      """
+    ]
+
+    test "imports an EPUB as a light novel with its metadata", %{library: library} do
+      write_epub!(Path.join(library, "Neon.epub"), @novel)
+
+      assert %Scan{found: 1, created: 1, failed: 0, errors: []} = scan!()
+      manga = manga_at!("Neon.epub")
+
+      assert manga.title == "Neon Tide, Vol. 1"
+      assert manga.artists == ["mina_fox"]
+      assert manga.language == "english"
+      assert manga.type == "light_novel"
+      assert manga.format == "ebook"
+      assert manga.files == ["/uploads/Neon.epub/OEBPS%2Fchapter1.xhtml"]
+      assert manga.cover == "/uploads/Neon.epub/OEBPS%2Fcover.jpg"
+      assert manga.metadata_provider == "epub"
+      assert manga.metadata_status == nil
+
+      assert %Scan{created: 0, updated: 0} = scan!()
+    end
+
+    test "keeps the novels and the chapters of a series apart", %{library: library} do
+      put_pages(library, "Neon Tide/Chapter 1", ["01.png"])
+      put_pages(library, "Neon Tide/Chapter 2", ["01.png"])
+      write_epub!(Path.join(library, "Neon Tide/Volume 1.epub"))
+      write_epub!(Path.join(library, "Neon Tide/Neon Tide 02.epub"))
+
+      assert %Scan{created: 4, failed: 0} = scan!()
+      series = Mangas.get_original_series_by_name!("Neon Tide")
+      assert %{chapter_count: 2, novel_count: 2} = series
+
+      volume = manga_at!("Neon Tide/Volume 1.epub")
+      second = manga_at!("Neon Tide/Neon Tide 02.epub")
+      chapter = manga_at!("Neon Tide/Chapter 1")
+
+      assert Decimal.equal?(volume.chapter_number, 1)
+      assert Decimal.equal?(second.chapter_number, 2)
+      assert {nil, %{id: next}} = Mangas.get_adjacent_chapters(volume)
+      assert next == second.id
+      assert {nil, %{source_path: "Neon Tide/Chapter 2"}} = Mangas.get_adjacent_chapters(chapter)
+    end
+
+    test "follows a moved EPUB, with its cover and its number", %{library: library} do
+      put_pages(library, "Neon Tide/Chapter 1", ["01.png"])
+      epub = write_epub!(Path.join(library, "Volume 1.epub"), @novel)
+      scan!()
+      manga = manga_at!("Volume 1.epub")
+
+      File.rename!(epub, Path.join(library, "Neon Tide/Volume 1.epub"))
+      assert %Scan{moved: 1, created: 0, removed: 0} = scan!()
+
+      moved = manga_at!("Neon Tide/Volume 1.epub")
+      assert moved.id == manga.id
+      assert moved.cover == "/uploads/Neon%20Tide/Volume%201.epub/OEBPS%2Fcover.jpg"
+      assert Decimal.equal?(moved.chapter_number, 1)
+    end
+
+    test "takes the new sections and cover of a changed EPUB", %{library: library} do
+      epub = write_epub!(Path.join(library, "Neon.epub"))
+      scan!()
+      assert manga_at!("Neon.epub").cover == nil
+
+      write_epub!(
+        epub,
+        [sections: [{"a.xhtml", "<p>a</p>"}, {"b.xhtml", "<p>b</p>"}]] ++ @novel
+      )
+
+      assert %Scan{updated: 1} = scan!()
+      manga = manga_at!("Neon.epub")
+      assert length(manga.files) == 2
+      assert manga.cover == "/uploads/Neon.epub/OEBPS%2Fcover.jpg"
+    end
+
+    test "imports a fixed layout as a manga of images", %{library: library} do
+      write_epub!(Path.join(library, "Neon.epub"),
+        sections: [{"1.xhtml", ~s(<img src="1.jpg"/>)}],
+        images: ["1.jpg"],
+        metadata: ~s(<meta property="rendition:layout">pre-paginated</meta>)
+      )
+
+      assert %Scan{created: 1} = scan!()
+
+      assert %Manga{format: "images", cover: nil, files: ["/uploads/Neon.epub/OEBPS%2F1.jpg"]} =
+               manga_at!("Neon.epub")
+    end
+
+    test "reports an EPUB it can't read and keeps its manga", %{library: library} do
+      epub = write_epub!(Path.join(library, "Neon.epub"))
+      scan!()
+      File.write!(epub, "broken")
+
+      assert %Scan{removed: 0, errors: [%{"path" => "Neon.epub", "message" => message}]} = scan!()
+      assert message =~ "not a readable EPUB"
+      assert manga_at!("Neon.epub")
+    end
+  end
+
   describe "start_scan/0 with archives" do
     test "imports a CBZ as a manga with the metadata of its ComicInfo.xml", %{library: library} do
       write_cbz!(Path.join(library, "[Mina Fox] Neon Tide.cbz"), [

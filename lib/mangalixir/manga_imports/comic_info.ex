@@ -16,29 +16,8 @@ defmodule Mangalixir.MangaImports.ComicInfo do
   without an XML parser.
   """
 
+  alias Mangalixir.MangaImports.Languages
   alias Mangalixir.MangaImports.Metadata
-
-  @languages %{
-    "ar" => "arabic",
-    "de" => "german",
-    "en" => "english",
-    "es" => "spanish",
-    "fr" => "french",
-    "id" => "indonesian",
-    "it" => "italian",
-    "ja" => "japanese",
-    "ko" => "korean",
-    "nl" => "dutch",
-    "pl" => "polish",
-    "pt" => "portuguese",
-    "pt-br" => "brazilian portuguese",
-    "ru" => "russian",
-    "th" => "thai",
-    "tr" => "turkish",
-    "uk" => "ukrainian",
-    "vi" => "vietnamese",
-    "zh" => "chinese"
-  }
 
   @artist_elements ~w(Writer Penciller Inker CoverArtist)
   @tag_elements ~w(Genre Tags)
@@ -64,7 +43,7 @@ defmodule Mangalixir.MangaImports.ComicInfo do
     |> put_list(:groups, list(xml, "Teams"))
     |> put_list(:tags, Enum.flat_map(@tag_elements, &list(xml, &1)))
     |> put_list(:characters, list(xml, "Characters"))
-    |> put_list(:language, xml |> element("LanguageISO") |> language())
+    |> put_list(:language, xml |> element("LanguageISO") |> Languages.names())
   end
 
   def parse(_xml), do: %{}
@@ -105,15 +84,6 @@ defmodule Mangalixir.MangaImports.ComicInfo do
   end
 
   defp blank?(value), do: Metadata.blank?(value) or String.downcase(value) == "n/a"
-
-  defp language(""), do: []
-
-  defp language(code) do
-    code
-    |> String.downcase()
-    |> then(&Map.get(@languages, &1, &1))
-    |> List.wrap()
-  end
 
   defp put_text(metadata, key, value) do
     value

@@ -19,7 +19,7 @@ defmodule Mangalixir.MixProject do
   def application do
     [
       mod: {Mangalixir.Application, []},
-      extra_applications: [:logger, :runtime_tools]
+      extra_applications: [:logger, :runtime_tools, :xmerl]
     ]
   end
 
@@ -60,7 +60,7 @@ defmodule Mangalixir.MixProject do
        compile: false,
        depth: 1},
       {:jason, "~> 1.2"},
-      {:lazy_html, ">= 0.1.0", only: :test},
+      {:lazy_html, ">= 0.1.0"},
       {:phoenix, "~> 1.8.3"},
       {:phoenix_ecto, "~> 4.5"},
       {:phoenix_html, "~> 4.1"},

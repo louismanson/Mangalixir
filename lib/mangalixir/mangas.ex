@@ -86,7 +86,7 @@ defmodule Mangalixir.Mangas do
   end
 
   @doc """
-  Counts the pages of every manga.
+  Counts the pages of every manga. The sections of an ebook are no pages.
 
   ## Examples
 
@@ -96,6 +96,7 @@ defmodule Mangalixir.Mangas do
   """
   def count_manga_pages do
     Manga
+    |> where([manga], manga.format == "images")
     |> select([manga], coalesce(sum(fragment("cardinality(?)", manga.files)), 0))
     |> Repo.one()
   end
@@ -345,7 +346,7 @@ defmodule Mangalixir.Mangas do
   series, such as "Naruto 5", take the new title. Without an author or a
   language, the chapters keep theirs.
 
-  A series keeps one chapter per number and language. When a number is there
+  A series keeps one chapter per number, language and format. When a number is there
   in several languages, the chapter already in the new language takes it,
   else the one in the old language of the series, else the oldest.
 
@@ -427,7 +428,7 @@ defmodule Mangalixir.Mangas do
     id
     |> chapters_query()
     |> order_by([manga], asc: manga.id)
-    |> select([manga], map(manga, [:id, :chapter_number, :language]))
+    |> select([manga], map(manga, [:id, :chapter_number, :language, :format]))
     |> Repo.all()
     |> chapters_to_relanguage(previous.language, language)
     |> set_chapter_language(language)
@@ -437,7 +438,7 @@ defmodule Mangalixir.Mangas do
     {unnumbered, numbered} = Enum.split_with(chapters, &is_nil(&1.chapter_number))
 
     numbered
-    |> Enum.group_by(&Decimal.normalize(&1.chapter_number))
+    |> Enum.group_by(&{&1.format, Decimal.normalize(&1.chapter_number)})
     |> Enum.map(fn {_number, same_number} ->
       chapter_taking_language(same_number, previous_language, language)
     end)
@@ -542,7 +543,8 @@ defmodule Mangalixir.Mangas do
 
   @doc """
   One page of the chapters of an original series, see `Mangalixir.Pagination`.
-  Takes the options of `list_mangas/1` and the pagination ones.
+  Takes the options of `list_mangas/1`, the pagination ones, and `:format` to
+  keep only the chapters (`"images"`) or the novels (`"ebook"`).
 
   ## Examples
 
@@ -559,9 +561,13 @@ defmodule Mangalixir.Mangas do
   defp chapters_for_series_query(series_id, opts) do
     chapters_query()
     |> where([manga], manga.original_series_id == ^series_id)
+    |> filter_format(opts[:format])
     |> exclude_tags(opts)
     |> preload(:original_series)
   end
+
+  defp filter_format(query, nil), do: query
+  defp filter_format(query, format), do: where(query, [manga], manga.format == ^format)
 
   @doc """
   The mangas that parody an original series under any of its names.
@@ -667,7 +673,18 @@ defmodule Mangalixir.Mangas do
         chapter_count:
           subquery(
             from(manga in visible_mangas,
-              where: manga.original_series_id == parent_as(:original_series).id,
+              where:
+                manga.original_series_id == parent_as(:original_series).id and
+                  manga.format == "images",
+              select: count()
+            )
+          ),
+        novel_count:
+          subquery(
+            from(manga in visible_mangas,
+              where:
+                manga.original_series_id == parent_as(:original_series).id and
+                  manga.format == "ebook",
               select: count()
             )
           ),
@@ -719,6 +736,7 @@ defmodule Mangalixir.Mangas do
 
   @doc """
   The chapters before and after an official chapter, nil where there is none.
+  Only those of its format: a novel follows a novel.
 
   ## Examples
 
@@ -733,8 +751,9 @@ defmodule Mangalixir.Mangas do
 
   def get_adjacent_chapters(%Manga{original_series_id: series_id} = current_manga, opts)
       when not is_nil(series_id) do
-    chapters = list_chapters_for_original_series(series_id, opts)
-    find_adjacent_chapters(chapters, current_manga.id)
+    series_id
+    |> list_chapters_for_original_series(Keyword.put(opts, :format, current_manga.format))
+    |> find_adjacent_chapters(current_manga.id)
   end
 
   def get_adjacent_chapters(_manga, _opts), do: {nil, nil}
@@ -1084,7 +1103,7 @@ defmodule Mangalixir.Mangas do
 
   @doc """
   What the library scan needs to know about every manga: its id, the folder
-  of its pages, their fingerprint and their URLs.
+  of its pages, their fingerprint, format and URLs.
 
   ## Examples
 
@@ -1095,6 +1114,7 @@ defmodule Mangalixir.Mangas do
           source_path: "Naruto/Chapter 5",
           content_signature: "9f2c1e…",
           files: ["/uploads/Naruto/Chapter%205/001.jpg"],
+          format: "images",
           original_series_id: 3,
           language: "english"
         }
@@ -1108,6 +1128,7 @@ defmodule Mangalixir.Mangas do
       source_path: manga.source_path,
       content_signature: manga.content_signature,
       files: manga.files,
+      format: manga.format,
       original_series_id: manga.original_series_id,
       language: manga.language
     })

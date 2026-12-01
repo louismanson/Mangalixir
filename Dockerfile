@@ -10,7 +10,7 @@
 #   - https://bob.hex.pm/docker?repo=hexpm/elixir&os=debian&sort=elixir_version,erlang_version,os_version
 #
 # Builder and runner use the same Debian version, so the NIFs built here
-# (bcrypt) link against the same libraries at runtime.
+# (bcrypt, lazy_html) link against the same libraries at runtime.
 
 ARG ELIXIR_VERSION=1.20.2
 ARG OTP_VERSION=27.0.1
