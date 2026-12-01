@@ -59,6 +59,29 @@ defmodule MangalixirWeb.ArchivePagesTest do
     assert conn |> get("/uploads/Neon%20Tide/cover.png") |> response(200) == "cover"
   end
 
+  test "serves the images of an EPUB and never its documents", %{conn: conn, library: library} do
+    write_epub!(Path.join(library, "Novel.epub"),
+      sections: [{"chapter1.xhtml", "<script>alert(1)</script>"}],
+      images: ["Images/cover.jpg"],
+      entries: [{"OEBPS/evil.svg", "<svg onload='alert(1)'/>"}]
+    )
+
+    [image, document, svg] =
+      Library.page_urls("Novel.epub", [
+        "OEBPS/Images/cover.jpg",
+        "OEBPS/chapter1.xhtml",
+        "OEBPS/evil.svg"
+      ])
+
+    conn = get(conn, image)
+    assert response(conn, 200) == "image Images/cover.jpg"
+    assert response_content_type(conn, :jpeg)
+    assert get_resp_header(conn, "x-content-type-options") == ["nosniff"]
+
+    assert build_conn() |> get(document) |> response(404)
+    assert build_conn() |> get(svg) |> response(404)
+  end
+
   @tag :pdf
   test "serves the pages of a PDF as JPEGs", %{conn: conn, library: library} do
     write_pdf!(Path.join(library, "Moon Drift.pdf"), 2)
