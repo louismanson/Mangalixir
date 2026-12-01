@@ -81,7 +81,7 @@
                 </span>
               </p>
               <p class="tnum mt-0.5 text-[0.8125rem] text-fg-faint">
-                {ngettext("1 chapter", "%{count} chapters", original_series.chapter_count)} · {parody_count_label(
+                {Enum.join(series_contents_labels(original_series), " · ")} · {parody_count_label(
                   @adult_mode,
                   original_series.parody_count
                 )}

@@ -44,12 +44,26 @@
               >
                 {original_series_status_label(@current_original_series.status)}
               </span>
-              <span id="series-original-chapters-count" class="chip min-h-7 text-[0.8125rem]">
+              <span
+                :if={
+                  @current_original_series.chapter_count > 0 or
+                    @current_original_series.novel_count == 0
+                }
+                id="series-original-chapters-count"
+                class="chip min-h-7 text-[0.8125rem]"
+              >
                 {ngettext(
                   "1 original chapter",
                   "%{count} original chapters",
                   @current_original_series.chapter_count
                 )}
+              </span>
+              <span
+                :if={@current_original_series.novel_count > 0}
+                id="series-novels-count"
+                class="chip min-h-7 text-[0.8125rem]"
+              >
+                {ngettext("1 novel", "%{count} novels", @current_original_series.novel_count)}
               </span>
               <span
                 :if={@show_parodies and @current_original_series.parody_count > 0}
@@ -74,31 +88,29 @@
           </div>
         </section>
 
-        <nav :if={@show_parodies} class="segmented mt-6" aria-label={gettext("Series view")}>
-          <%= if @view_mode == :original_chapters do %>
-            <span aria-current="page">
-              {gettext("Original chapters")}
-              <span class="tnum text-fg-soft">{@current_original_series.chapter_count}</span>
+        <nav
+          :if={length(series_views(@current_original_series, @show_parodies)) > 1}
+          id="series-views"
+          class="segmented mt-6 max-w-full overflow-x-auto"
+          aria-label={gettext("Series view")}
+        >
+          <%= for view <- series_views(@current_original_series, @show_parodies) do %>
+            <span :if={view == @view_mode} aria-current="page">
+              {series_view_label(view, @adult_mode)}
+              <span class="tnum text-fg-soft">
+                {series_view_count(view, @current_original_series)}
+              </span>
             </span>
             <a
-              id="series-view-parodies-link"
-              href={~p"/original-series/#{@current_original_series.name}?view=parodies"}
+              :if={view != @view_mode}
+              id={series_view_link_id(view)}
+              href={series_view_path(view, @current_original_series)}
             >
-              {parodies_label(@adult_mode)}
-              <span class="tnum text-fg-soft">{@current_original_series.parody_count}</span>
+              {series_view_label(view, @adult_mode)}
+              <span class="tnum text-fg-soft">
+                {series_view_count(view, @current_original_series)}
+              </span>
             </a>
-          <% else %>
-            <a
-              id="series-view-original-chapters-link"
-              href={~p"/original-series/#{@current_original_series.name}"}
-            >
-              {gettext("Original chapters")}
-              <span class="tnum text-fg-soft">{@current_original_series.chapter_count}</span>
-            </a>
-            <span aria-current="page">
-              {parodies_label(@adult_mode)}
-              <span class="tnum text-fg-soft">{@current_original_series.parody_count}</span>
-            </span>
           <% end %>
         </nav>
       <% @selected_field_value -> %>
@@ -194,14 +206,16 @@
             <:action>
               <a
                 id="empty-parodies-view-original-link"
-                href={~p"/original-series/#{@current_original_series.name}"}
+                href={series_view_path(:original_chapters, @current_original_series)}
                 class="btn btn-primary"
               >
-                {gettext("View original chapters (%{count})",
-                  count: @current_original_series.chapter_count
-                )}
+                {parodies_alternative_label(@current_original_series)}
               </a>
             </:action>
+          </.empty_state>
+        <% @mangas == [] and @current_original_series != nil and @view_mode == :novels -> %>
+          <.empty_state id="empty-series-novels" title={gettext("No novels uploaded yet")}>
+            {gettext("EPUBs uploaded for this series will appear here.")}
           </.empty_state>
         <% @mangas == [] and @current_original_series != nil and @view_mode == :original_chapters -> %>
           <.empty_state
