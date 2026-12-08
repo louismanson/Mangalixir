@@ -2505,7 +2505,7 @@ msgstr ""
 
 #: lib/mangalixir_web/controllers/page_html/import_mangas.html.heex:148
 #, elixir-autogen, elixir-format
-msgid "EPUB files, each one a light novel with the metadata of the book."
+msgid "EPUB files, each one an ebook with the metadata of the book."
 msgstr ""
 
 #: lib/mangalixir_web/controllers/page_html/home.html.heex:218
@@ -2552,7 +2552,7 @@ msgstr ""
 
 #: lib/mangalixir_web/controllers/page_html/new_manga.html.heex:113
 #, elixir-autogen, elixir-format
-msgid "Or a light novel (EPUB)"
+msgid "Or an ebook (EPUB)"
 msgstr ""
 
 #: lib/mangalixir_web/controllers/page_html/show_manga.html.heex:65

@@ -84,7 +84,7 @@ defmodule MangalixirWeb.EbookTest do
       refute one?(html, "#manga-pages-section")
 
       assert html |> LazyHTML.query("#manga-cover img") |> LazyHTML.attribute("src") == [
-               "/uploads/mangas/#{manga.id}.epub/OEBPS%2Fcover.jpg"
+               "/uploads/ebooks/Neon%20Tide.epub/OEBPS%2Fcover.jpg"
              ]
 
       assert html |> LazyHTML.query("#manga-page-count") |> LazyHTML.text() =~ "3 sections"

@@ -61,12 +61,12 @@ the log-in page and read it in the logs.
 Everything stays in the folders next to `docker-compose.yml`, so it survives
 updates:
 
-| Folder      | Holds                                                 |
-| ----------- | ----------------------------------------------------- |
-| `mangas/`   | The library: `mangas/` (pages) and `series/` (covers) |
-| `postgres/` | The database                                          |
-| `redis/`    | The queue of the background jobs                      |
-| `data/`     | The secret key generated on the first start           |
+| Folder      | Holds                                                         |
+| ----------- | ------------------------------------------------------------- |
+| `mangas/`   | The library: `series/`, `mangas/` and `ebooks/` (see below)   |
+| `postgres/` | The database                                                  |
+| `redis/`    | The queue of the background jobs                              |
+| `data/`     | The secret key generated on the first start                   |
 
 To update:
 
@@ -138,8 +138,23 @@ exist once per series and language.
 ## Library folder
 
 The manga pages and the series covers live in the library folder, which keeps
-them out of the app and its container. It holds `mangas/` and `series/`, and
-the app serves it at `/uploads`.
+them out of the app and its container. The app serves it at `/uploads` and
+keeps what is uploaded in three folders, each entry named after its title:
+
+```
+series/Naruto/cover.jpg        the cover of the series
+series/Naruto/Naruto 1/        a chapter uploaded to it
+series/Naruto/Volume 1.epub    a novel uploaded to it
+mangas/Moon Drift/             a standalone manga
+ebooks/Overlord 1.epub         a standalone ebook
+```
+
+A title taken there is numbered, as `Moon Drift (2)`. Renaming a series moves
+its folder, so you can manage a series from the folder too: drop new chapters
+in `series/Naruto/` and the next scan adds them to Naruto. Libraries made
+before this layout, with folders named after ids, are moved to it when the
+container starts (`bin/mangalixir eval "Mangalixir.Release.migrate_library()"`,
+or `mix run -e "Mangalixir.LibraryLayout.migrate()"` in development).
 
 With Docker, the image sets `LIBRARY_PATH=/library` and the compose file mounts
 a folder from the host there. The settings then show the folder but can't
@@ -147,7 +162,7 @@ change it.
 
 Without `LIBRARY_PATH`, an admin types the absolute path of a folder on the
 server in Settings → Storage. Saving another folder moves everything in the
-library there, and a folder that already has `mangas/` or `series/` is refused.
+library there, and a folder that already holds a library is refused.
 In development the folder starts at `priv/static/uploads`.
 
 ### Library scan
@@ -181,8 +196,9 @@ The scan runs as background jobs on Exq, so the app needs Redis.
   is the series cover. The EPUBs of text in the folder are the novels of the
   series, listed apart from its chapters and numbered on their own:
   `Naruto/Volume 1.epub` and `Naruto/Chapter 1` live in the same series. The
-  library root and `mangas/` are no series: what is
-  directly inside them is a manga of its own.
+  library root, `mangas/` and `ebooks/` are no series: what is directly inside
+  them is a manga of its own. Each folder of `series/` is the series it is the
+  folder of, even before it holds chapters.
 * A folder or archive whose pages changed gets the new pages, and a moved or
   renamed one keeps its manga, found by its pages. An archive the scan can't
   read is reported and its manga kept.

@@ -12,6 +12,7 @@ defmodule Mangalixir.Mangas.OriginalSeries do
 
   import Ecto.Changeset
 
+  alias Mangalixir.Library
   alias Mangalixir.MangaFields.MangaField
   alias Mangalixir.Mangas.CoverUploads
   alias Mangalixir.Mangas.Manga
@@ -146,6 +147,22 @@ defmodule Mangalixir.Mangas.OriginalSeries do
     |> String.split(~r/\s+/, trim: true)
     |> Enum.map_join(" ", &String.capitalize/1)
   end
+
+  @doc """
+  The folder of the series in the library, relative to its root, named after
+  its display title: its cover and the chapters uploaded to it live there.
+
+  ## Examples
+
+      iex> folder_path(%OriginalSeries{name: "one_piece", display_title: "One Piece"})
+      "series/One Piece"
+
+  """
+  def folder_path(%__MODULE__{display_title: title, name: name}),
+    do: Path.join("series", Library.folder_name(folder_title(title, name)))
+
+  defp folder_title(title, name) when title in [nil, ""], do: name
+  defp folder_title(title, _name), do: title
 
   @doc """
   The form series names are stored in, see `MangaField.normalize_name/1`.

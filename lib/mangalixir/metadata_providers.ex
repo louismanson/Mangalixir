@@ -13,6 +13,9 @@ defmodule Mangalixir.MetadataProviders do
 
   Each search ends in a `metadata_status`: `matched`, `unmatched`, or
   `unavailable` when no provider answered, which the app may retry later.
+
+  An ebook only asks AniList whether it is a light novel, by the name of its
+  series or else its own title, and becomes one when it is.
   """
 
   import Ecto.Query, warn: false
@@ -176,6 +179,22 @@ defmodule Mangalixir.MetadataProviders do
   end
 
   @doc """
+  Enqueues whether a new or replaced ebook is a light novel, given the result
+  of saving it. Anything else needs no search.
+
+  ## Examples
+
+      iex> enqueue_ebook_check({:ok, %Manga{id: 12, type: "ebook"}})
+      {:ok, "f5f2a1c0-7d2e-4c1b-9a51-0d6a1b9e2c33"}
+
+      iex> enqueue_ebook_check({:error, changeset})
+      :ok
+
+  """
+  def enqueue_ebook_check({:ok, %Manga{type: "ebook", id: id}}), do: enqueue_fetch(:manga, id)
+  def enqueue_ebook_check(_saved), do: :ok
+
+  @doc """
   Enqueues the search of every manga and series still without metadata that
   wasn't looked up in the last day. Returns how many it enqueued.
 
@@ -235,6 +254,16 @@ defmodule Mangalixir.MetadataProviders do
 
   defp fetch_item(nil), do: :ok
   defp fetch_item(%{metadata_status: "matched"}), do: :ok
+
+  defp fetch_item(%Manga{type: "ebook"} = manga) do
+    (AniList in enabled(:series))
+    |> light_novel?(ebook_title(manga))
+    |> put_light_novel(manga)
+
+    :ok
+  end
+
+  defp fetch_item(%Manga{format: "ebook"}), do: :ok
   defp fetch_item(%Manga{original_series_id: id}) when not is_nil(id), do: :ok
 
   defp fetch_item(item) do
@@ -246,6 +275,20 @@ defmodule Mangalixir.MetadataProviders do
 
     :ok
   end
+
+  defp ebook_title(%Manga{original_series_id: nil, title: title}), do: title
+
+  defp ebook_title(%Manga{original_series_id: id}),
+    do: id |> Mangas.get_original_series!() |> search_terms() |> Map.fetch!(:title)
+
+  defp light_novel?(true = _anilist_enabled?, title), do: AniList.light_novel?(title)
+  defp light_novel?(false = _anilist_enabled?, _title), do: {:ok, false}
+
+  # shortcut: an ebook AniList didn't answer for stays an ebook; the admin can set its type by hand.
+  defp put_light_novel({:ok, true}, manga),
+    do: Mangas.update_manga(manga, %{"type" => "light_novel"})
+
+  defp put_light_novel(_not_light_novel, manga), do: {:ok, manga}
 
   defp fetch_result({:ok, candidate}, item), do: Apply.apply_candidate(item, candidate)
   defp fetch_result(status, item), do: mark(item, Atom.to_string(status))

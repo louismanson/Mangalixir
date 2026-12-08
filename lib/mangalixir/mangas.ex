@@ -366,8 +366,75 @@ defmodule Mangalixir.Mangas do
       |> Ecto.Changeset.prepare_changes(&store_original_series_cover/1)
       |> Repo.update()
       |> sync_chapters(original_series)
+      |> move_series_folder(original_series, attrs)
     end)
   end
+
+  # The paths change in the database first, so a folder that can't move rolls them back.
+  defp move_series_folder(updated, previous, attrs) do
+    {OriginalSeries.folder_path(previous), OriginalSeries.folder_path(updated)}
+    |> move_folder_to(updated, {previous, attrs})
+  end
+
+  defp move_folder_to({same, same}, updated, _form), do: updated
+
+  defp move_folder_to({from, to}, updated, form) do
+    relocated = relocate_series_files(from, to, updated)
+
+    from
+    |> Library.move_entry(to)
+    |> moved_series_folder(relocated, form, to)
+  end
+
+  defp relocate_series_files(from, to, updated) do
+    rebase = [
+      {from <> "/", to <> "/"},
+      {Library.public_path(from) <> "/", Library.public_path(to) <> "/"}
+    ]
+
+    Manga
+    |> where([manga], fragment("starts_with(?, ?)", manga.source_path, ^(from <> "/")))
+    |> select([manga], map(manga, [:id, :source_path, :files, :cover]))
+    |> Repo.all()
+    |> Enum.each(&rebase_manga(&1, rebase))
+
+    updated
+    |> Ecto.Changeset.change(cover: rebase_path(updated.cover, rebase))
+    |> Repo.update!()
+  end
+
+  defp rebase_manga(manga, rebase) do
+    Manga
+    |> where([row], row.id == ^manga.id)
+    |> Repo.update_all(
+      set: [
+        source_path: rebase_path(manga.source_path, rebase),
+        files: Enum.map(manga.files, &rebase_path(&1, rebase)),
+        cover: rebase_path(manga.cover, rebase),
+        updated_at: DateTime.utc_now(:second)
+      ]
+    )
+  end
+
+  defp rebase_path(nil, _rebase), do: nil
+
+  defp rebase_path(path, rebase) do
+    Enum.reduce(rebase, path, fn {from, to}, path -> String.replace_prefix(path, from, to) end)
+  end
+
+  defp moved_series_folder(result, updated, _form, _to) when result in [:ok, {:error, :enoent}],
+    do: updated
+
+  defp moved_series_folder({:error, reason}, _updated, {previous, attrs}, to) do
+    previous
+    |> OriginalSeries.changeset(attrs)
+    |> Ecto.Changeset.add_error(:display_title, folder_error(reason), folder: to)
+    |> Map.put(:action, :update)
+    |> Repo.rollback()
+  end
+
+  defp folder_error(:eexist), do: "the folder %{folder} already exists in the library"
+  defp folder_error(_reason), do: "could not rename the folder to %{folder}"
 
   defp sync_chapters({:ok, updated}, previous) do
     sync_chapter_artists(
@@ -504,8 +571,22 @@ defmodule Mangalixir.Mangas do
 
   defp put_stored_cover(nil, changeset), do: changeset
 
-  defp put_stored_cover(%Plug.Upload{} = upload, changeset),
-    do: Ecto.Changeset.put_change(changeset, :cover, CoverUploads.store!(upload))
+  defp put_stored_cover(%Plug.Upload{} = upload, changeset) do
+    upload
+    |> CoverUploads.store!(cover_folder(changeset))
+    |> then(&Ecto.Changeset.put_change(changeset, :cover, &1))
+  end
+
+  # An update stores the cover in the folder the series has now, which
+  # move_series_folder/3 then renames.
+  defp cover_folder(%Ecto.Changeset{data: %OriginalSeries{id: nil}} = changeset) do
+    changeset
+    |> Ecto.Changeset.apply_changes()
+    |> OriginalSeries.folder_path()
+  end
+
+  defp cover_folder(%Ecto.Changeset{data: original_series}),
+    do: OriginalSeries.folder_path(original_series)
 
   @doc """
   Returns an `%Ecto.Changeset{}` for the series form.

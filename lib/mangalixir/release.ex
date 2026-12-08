@@ -42,6 +42,26 @@ defmodule Mangalixir.Release do
   end
 
   @doc """
+  Moves the uploads still in the old layout of the library, see
+  `Mangalixir.LibraryLayout`. The image's `bin/start` runs it after `migrate`.
+
+  ## Examples
+
+      $ bin/mangalixir eval "Mangalixir.Release.migrate_library()"
+
+  """
+  def migrate_library do
+    load_app()
+
+    for repo <- repos() do
+      {:ok, moved, _} =
+        Ecto.Migrator.with_repo(repo, fn _repo -> Mangalixir.LibraryLayout.migrate() end)
+
+      IO.puts("Library layout: moved #{moved.mangas} mangas and #{moved.covers} series covers")
+    end
+  end
+
+  @doc """
   Rolls `repo` back to `version`.
 
   ## Examples

@@ -1,7 +1,10 @@
 defmodule Mangalixir.Mangas.CoverUploads do
   @moduledoc """
-  Stores uploaded original series cover images in the library folder.
+  Stores the cover of an original series in its folder of the library, as
+  `series/<Series>/cover.jpg`, so it sits beside its chapters.
   """
+
+  alias Mangalixir.Library
 
   @image_extensions ~w(.jpg .jpeg .png .gif .webp .avif)
 
@@ -23,44 +26,76 @@ defmodule Mangalixir.Mangas.CoverUploads do
   def image?(_upload), do: false
 
   @doc """
-  Copies the upload into the series cover directory and returns its public path.
+  Copies the upload into the series folder `folder`, relative to the library
+  root, as its `cover`, and returns its public path. The version in the query
+  makes browsers fetch a cover that replaced another.
 
   ## Examples
 
-      iex> store!(%Plug.Upload{path: "/tmp/plug-1", filename: "cover.png"})
-      "/uploads/series/0b0a7c1e-5d2f-4a8e-9c3b-1f2e3d4c5b6a.png"
+      iex> store!(%Plug.Upload{path: "/tmp/plug-1", filename: "cover.png"}, "series/Naruto")
+      "/uploads/series/Naruto/cover.png?v=1765123456"
 
   """
   # sobelow_skip ["Traversal"]
-  def store!(%Plug.Upload{path: path, filename: filename}),
-    do: filename |> extension() |> store_cover(&File.cp!(path, &1))
+  def store!(%Plug.Upload{path: path, filename: filename}, folder),
+    do: filename |> extension() |> store_cover(folder, &File.cp!(path, &1))
 
   @doc """
-  Saves downloaded image bytes in the series cover directory and returns
-  their public path. `url` gives the extension, `.jpg` when it has none of
-  the image ones.
+  Saves downloaded image bytes as the cover of the series folder `folder`, as
+  `store!/2`. `url` gives the extension, `.jpg` when it has none of the image
+  ones.
 
   ## Examples
 
-      iex> store_binary!(image, "https://example.com/covers/12?size=large")
-      "/uploads/series/0b0a7c1e-5d2f-4a8e-9c3b-1f2e3d4c5b6a.jpg"
+      iex> store_binary!(image, "https://example.com/covers/12?size=large", "series/Naruto")
+      "/uploads/series/Naruto/cover.jpg?v=1765123456"
 
   """
   # sobelow_skip ["Traversal"]
-  def store_binary!(image, url) when is_binary(image),
-    do: url |> image_extension() |> store_cover(&File.write!(&1, image))
+  def store_binary!(image, url, folder) when is_binary(image),
+    do: url |> image_extension() |> store_cover(folder, &File.write!(&1, image))
+
+  @doc """
+  Moves the image file at the absolute `path` into the series folder `folder`
+  as its cover, as `store!/2`.
+
+  ## Examples
+
+      iex> move!("/library/series/0b0a7c1e.png", "series/Naruto")
+      "/uploads/series/Naruto/cover.png?v=1765123456"
+
+  """
+  # sobelow_skip ["Traversal"]
+  def move!(path, folder),
+    do: path |> extension() |> store_cover(folder, &File.rename!(path, &1))
 
   # sobelow_skip ["Traversal"]
-  defp store_cover(extension, write) do
-    stored_name = "#{Ecto.UUID.generate()}#{extension}"
+  defp store_cover(extension, folder, write) do
+    name = "cover" <> extension
+    {:ok, dir} = Library.absolute_path(folder)
 
-    upload_dir()
-    |> tap(&File.mkdir_p!/1)
-    |> Path.join(stored_name)
-    |> write.()
+    File.mkdir_p!(dir)
+    write.(Path.join(dir, name))
+    remove_other_covers(dir, name)
 
-    "/uploads/series/#{stored_name}"
+    folder
+    |> Library.page_urls([name])
+    |> hd()
+    |> Kernel.<>("?v=#{System.os_time(:second)}")
   end
+
+  # sobelow_skip ["Traversal"]
+  defp remove_other_covers(dir, name) do
+    dir
+    |> File.ls!()
+    |> Enum.filter(&(&1 != name and cover_image?(&1)))
+    |> Enum.each(&File.rm(Path.join(dir, &1)))
+  end
+
+  defp cover_image?(file),
+    do:
+      file |> Path.rootname() |> String.downcase() == "cover" and
+        extension(file) in @image_extensions
 
   defp image_extension(url) do
     url
@@ -79,6 +114,4 @@ defmodule Mangalixir.Mangas.CoverUploads do
     |> Path.extname()
     |> String.downcase()
   end
-
-  defp upload_dir, do: Mangalixir.Library.path("series")
 end

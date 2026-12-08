@@ -186,9 +186,8 @@ defmodule Mangalixir.MetadataProvidersTest do
       assert series.description == "A ninja."
       assert series.author == "Masashi Kishimoto"
       assert series.status == "finished"
-      assert "/uploads/series/" <> file = series.cover
-      assert String.ends_with?(file, ".png")
-      assert File.read!(Path.join([library, "series", file])) == "png bytes"
+      assert "/uploads/series/Naruto/cover.png?v=" <> _version = series.cover
+      assert File.read!(Path.join(library, "series/Naruto/cover.png")) == "png bytes"
     end
 
     test "keeps what the admin typed in a series" do
@@ -216,6 +215,65 @@ defmodule Mangalixir.MetadataProvidersTest do
       series = Repo.get!(OriginalSeries, series.id)
 
       assert series.alternative_names == ["typed_name", "naruto_shippuden"]
+    end
+  end
+
+  describe "run_fetch/2 for an ebook" do
+    setup do
+      stub_metadata_providers(fn %{host: "graphql.anilist.co"} = conn ->
+        Req.Test.json(conn, %{
+          "data" => %{
+            "Page" => %{
+              "media" => [
+                %{
+                  "title" => %{
+                    "english" => "Mushoku Tensei: Jobless Reincarnation",
+                    "romaji" => "Mushoku Tensei: Isekai Ittara Honki Dasu"
+                  },
+                  "synonyms" => []
+                }
+              ]
+            }
+          }
+        })
+      end)
+    end
+
+    defp ebook!(title, series_id \\ nil) do
+      {:ok, manga} =
+        Mangas.create_manga(
+          %{title: title, type: "ebook", original_series_id: series_id},
+          %{format: "ebook"}
+        )
+
+      manga
+    end
+
+    test "makes a light novel of an ebook AniList knows as one" do
+      manga = ebook!("Mushoku Tensei - Volumen 01 [SC]")
+
+      assert MetadataProviders.run_fetch(:manga, manga.id) == :ok
+      assert Repo.get!(Manga, manga.id).type == "light_novel"
+    end
+
+    test "leaves any other book an ebook" do
+      manga = ebook!("The Dark Tower")
+
+      assert MetadataProviders.run_fetch(:manga, manga.id) == :ok
+      assert %Manga{type: "ebook", metadata_status: nil} = Repo.get!(Manga, manga.id)
+    end
+
+    test "looks up an ebook of a series by the name of the series" do
+      {:ok, mushoku} = Mangas.create_original_series(%{name: "Mushoku Tensei"})
+      {:ok, saga} = Mangas.create_original_series(%{name: "The Dark Tower"})
+
+      novel = ebook!("Volume 1", mushoku.id)
+      book = ebook!("Volume 1", saga.id)
+
+      assert MetadataProviders.run_fetch(:manga, novel.id) == :ok
+      assert MetadataProviders.run_fetch(:manga, book.id) == :ok
+      assert Repo.get!(Manga, novel.id).type == "light_novel"
+      assert Repo.get!(Manga, book.id).type == "ebook"
     end
   end
 

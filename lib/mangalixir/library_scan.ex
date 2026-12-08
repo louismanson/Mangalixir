@@ -16,7 +16,9 @@ defmodule Mangalixir.LibraryScan do
   an original series instead, created when missing: each one is one of its
   chapters, numbered after its name (`Chapter 5`, `Chapter 5.cbz`), and an
   image next to them (`cover.jpg`) is the series cover. The EPUBs of text are
-  its novels, numbered apart from its chapters.
+  its novels, numbered apart from its chapters. Each folder of `series/` is
+  an original series, the one it is the folder of (see
+  `OriginalSeries.folder_path/1`), even before it holds chapters.
 
   The scan runs on Exq: `LibraryScanWorker` reconciles the library and
   enqueues one `ImportFolderWorker` per new folder. The progress is broadcast
@@ -304,10 +306,10 @@ defmodule Mangalixir.LibraryScan do
   end
 
   @doc """
-  The mangas of the library: every folder with pages, out of the series
-  covers, and every archive, with its path relative to the library root and
-  its pages. An archive the app can't read comes with an `:error` instead of
-  its pages.
+  The mangas of the library: every folder with pages, out of the sections
+  and the series folders, and every archive, with its path relative to the
+  library root and its pages. An archive the app can't read comes with an
+  `:error` instead of its pages.
 
   ## Examples
 
@@ -323,7 +325,6 @@ defmodule Mangalixir.LibraryScan do
 
     root
     |> child_folders("")
-    |> Enum.reject(&(&1 == "series"))
     |> Enum.flat_map(&discover_folder(root, &1, 1))
     |> Kernel.++(archive_mangas(root, ""))
     |> Enum.sort_by(& &1.path)
@@ -356,6 +357,7 @@ defmodule Mangalixir.LibraryScan do
   defp own_manga_folder(subfolders, path) do
     subfolders
     |> Enum.any?(&chapter_of?(&1, path))
+    |> Kernel.or(path in @sections or Path.dirname(path) == "series")
     |> manga_unless_series(path)
   end
 
@@ -694,7 +696,7 @@ defmodule Mangalixir.LibraryScan do
   defp fetch_metadata({:ok, %Manga{metadata_status: "pending", id: id}}),
     do: MetadataProviders.enqueue_fetch(:manga, id)
 
-  defp fetch_metadata(_created), do: :ok
+  defp fetch_metadata(created), do: MetadataProviders.enqueue_ebook_check(created)
 
   defp created_manga({:ok, manga}, requested_id),
     do: {:ok, manga, id_warnings(manga, requested_id)}
@@ -736,7 +738,18 @@ defmodule Mangalixir.LibraryScan do
 
   defp folder_series(parent) when parent in ["." | @sections], do: {nil, []}
 
-  defp folder_series(parent) do
+  defp folder_series("series/" <> _name = parent) do
+    Mangas.list_original_series()
+    |> Enum.find(&(OriginalSeries.folder_path(&1) == parent))
+    |> series_of_folder(parent)
+  end
+
+  defp folder_series(parent), do: create_folder_series(parent)
+
+  defp series_of_folder(nil, parent), do: create_folder_series(parent)
+  defp series_of_folder(original_series, _parent), do: {original_series, []}
+
+  defp create_folder_series(parent) do
     parent
     |> series_attrs()
     |> Mangas.get_or_create_original_series(%{metadata_status: "pending"})
