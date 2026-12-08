@@ -37,6 +37,7 @@ defmodule Mangalixir.Seeds do
   @types [
     "manga",
     "light novel",
+    "ebook",
     "artist cg",
     "game cg",
     "western"

@@ -9,7 +9,8 @@ defmodule Mangalixir.MangaImports.EpubMetadata do
     * its language, by its name when the code is known;
     * its number in its collection is the chapter number, else the volume its
       title names;
-    * an EPUB of text is a light novel.
+    * an EPUB of text is an ebook. It becomes a light novel only when AniList
+      knows it as one, see `Mangalixir.MetadataProviders`.
   """
 
   alias Mangalixir.Library.Epub
@@ -30,7 +31,7 @@ defmodule Mangalixir.MangaImports.EpubMetadata do
         artists: ["Kugane Maruyama", "so-bin"],
         language: ["english"],
         chapter_number: Decimal.new("1"),
-        types: ["light novel"]
+        types: ["ebook"]
       }
 
   """
@@ -68,7 +69,7 @@ defmodule Mangalixir.MangaImports.EpubMetadata do
     |> Enum.map(& &1.name)
   end
 
-  defp types("ebook"), do: ["light novel"]
+  defp types("ebook"), do: ["ebook"]
   defp types(_images), do: []
 
   defp put_text(metadata, key, value) do

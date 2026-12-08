@@ -73,7 +73,7 @@ defmodule Mangalixir.MangaImportsTest do
 
       assert manga.title == "Neon Tide"
       assert manga.artists == ["mina_fox"]
-      assert manga.type == "light_novel"
+      assert manga.type == "ebook"
       assert manga.format == "ebook"
       assert manga.source_path == "ebooks/Neon Tide.epub"
       assert manga.files == ["/uploads/ebooks/Neon%20Tide.epub/OEBPS%2Fchapter1.xhtml"]

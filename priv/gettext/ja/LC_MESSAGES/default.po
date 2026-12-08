@@ -2484,8 +2484,8 @@ msgstr "続きを読む · セクション%{section}"
 
 #: lib/mangalixir_web/controllers/page_html/import_mangas.html.heex:148
 #, elixir-autogen, elixir-format
-msgid "EPUB files, each one a light novel with the metadata of the book."
-msgstr "EPUBファイル。1つずつ、本のメタデータを持つライトノベルになります。"
+msgid "EPUB files, each one an ebook with the metadata of the book."
+msgstr "EPUBファイル。1つずつ、本のメタデータを持つ電子書籍になります。"
 
 #: lib/mangalixir_web/controllers/page_html/home.html.heex:218
 #, elixir-autogen, elixir-format
@@ -2531,8 +2531,8 @@ msgstr "小説"
 
 #: lib/mangalixir_web/controllers/page_html/new_manga.html.heex:113
 #, elixir-autogen, elixir-format
-msgid "Or a light novel (EPUB)"
-msgstr "またはライトノベル（EPUB）"
+msgid "Or an ebook (EPUB)"
+msgstr "または電子書籍（EPUB）"
 
 #: lib/mangalixir_web/controllers/page_html/show_manga.html.heex:65
 #, elixir-autogen, elixir-format

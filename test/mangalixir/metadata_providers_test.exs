@@ -218,6 +218,65 @@ defmodule Mangalixir.MetadataProvidersTest do
     end
   end
 
+  describe "run_fetch/2 for an ebook" do
+    setup do
+      stub_metadata_providers(fn %{host: "graphql.anilist.co"} = conn ->
+        Req.Test.json(conn, %{
+          "data" => %{
+            "Page" => %{
+              "media" => [
+                %{
+                  "title" => %{
+                    "english" => "Mushoku Tensei: Jobless Reincarnation",
+                    "romaji" => "Mushoku Tensei: Isekai Ittara Honki Dasu"
+                  },
+                  "synonyms" => []
+                }
+              ]
+            }
+          }
+        })
+      end)
+    end
+
+    defp ebook!(title, series_id \\ nil) do
+      {:ok, manga} =
+        Mangas.create_manga(
+          %{title: title, type: "ebook", original_series_id: series_id},
+          %{format: "ebook"}
+        )
+
+      manga
+    end
+
+    test "makes a light novel of an ebook AniList knows as one" do
+      manga = ebook!("Mushoku Tensei - Volumen 01 [SC]")
+
+      assert MetadataProviders.run_fetch(:manga, manga.id) == :ok
+      assert Repo.get!(Manga, manga.id).type == "light_novel"
+    end
+
+    test "leaves any other book an ebook" do
+      manga = ebook!("The Dark Tower")
+
+      assert MetadataProviders.run_fetch(:manga, manga.id) == :ok
+      assert %Manga{type: "ebook", metadata_status: nil} = Repo.get!(Manga, manga.id)
+    end
+
+    test "looks up an ebook of a series by the name of the series" do
+      {:ok, mushoku} = Mangas.create_original_series(%{name: "Mushoku Tensei"})
+      {:ok, saga} = Mangas.create_original_series(%{name: "The Dark Tower"})
+
+      novel = ebook!("Volume 1", mushoku.id)
+      book = ebook!("Volume 1", saga.id)
+
+      assert MetadataProviders.run_fetch(:manga, novel.id) == :ok
+      assert MetadataProviders.run_fetch(:manga, book.id) == :ok
+      assert Repo.get!(Manga, novel.id).type == "light_novel"
+      assert Repo.get!(Manga, book.id).type == "ebook"
+    end
+  end
+
   describe "enqueue_pending_fetches/0 and list_unidentified/1" do
     test "looks up what is still waiting and lists what has no match" do
       waiting = folder_manga!()

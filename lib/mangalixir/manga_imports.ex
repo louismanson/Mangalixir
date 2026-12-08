@@ -18,6 +18,7 @@ defmodule Mangalixir.MangaImports do
   alias Mangalixir.Mangas
   alias Mangalixir.Mangas.Manga
   alias Mangalixir.Mangas.OriginalSeries
+  alias Mangalixir.MetadataProviders
 
   @collection_params ~w(artists tags files series characters)
 
@@ -212,7 +213,9 @@ defmodule Mangalixir.MangaImports do
       File.mkdir_p!(Path.dirname(target))
       File.cp!(path, target)
 
-      save_source(manga, source_path, %{}, "epub")
+      manga
+      |> save_source(source_path, %{}, "epub")
+      |> tap(&MetadataProviders.enqueue_ebook_check/1)
     end
   end
 

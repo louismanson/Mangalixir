@@ -402,7 +402,7 @@ defmodule Mangalixir.LibraryScanTest do
       """
     ]
 
-    test "imports an EPUB as a light novel with its metadata", %{library: library} do
+    test "imports an EPUB as an ebook with its metadata", %{library: library} do
       write_epub!(Path.join(library, "Neon.epub"), @novel)
 
       assert %Scan{found: 1, created: 1, failed: 0, errors: []} = scan!()
@@ -411,7 +411,7 @@ defmodule Mangalixir.LibraryScanTest do
       assert manga.title == "Neon Tide, Vol. 1"
       assert manga.artists == ["mina_fox"]
       assert manga.language == "english"
-      assert manga.type == "light_novel"
+      assert manga.type == "ebook"
       assert manga.format == "ebook"
       assert manga.files == ["/uploads/Neon.epub/OEBPS%2Fchapter1.xhtml"]
       assert manga.cover == "/uploads/Neon.epub/OEBPS%2Fcover.jpg"
@@ -437,6 +437,7 @@ defmodule Mangalixir.LibraryScanTest do
 
       assert Decimal.equal?(volume.chapter_number, 1)
       assert Decimal.equal?(second.chapter_number, 2)
+      assert volume.type == "ebook"
       assert {nil, %{id: next}} = Mangas.get_adjacent_chapters(volume)
       assert next == second.id
       assert {nil, %{source_path: "Neon Tide/Chapter 2"}} = Mangas.get_adjacent_chapters(chapter)

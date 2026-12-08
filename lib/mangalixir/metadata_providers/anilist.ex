@@ -2,12 +2,14 @@ defmodule Mangalixir.MetadataProviders.AniList do
   @moduledoc """
   Original series metadata from the AniList GraphQL API: titles, synopsis,
   publishing status, the authors among the staff, and the cover. Every title
-  and synonym becomes an alternative name of the series.
+  and synonym becomes an alternative name of the series. It also tells the
+  ebooks that are light novels apart, see `light_novel?/1`.
   """
   @behaviour Mangalixir.MetadataProviders.Provider
 
   alias Mangalixir.MetadataProviders.Candidate
   alias Mangalixir.MetadataProviders.HTTP
+  alias Mangalixir.MetadataProviders.Match
   alias Mangalixir.MetadataProviders.Text
 
   @api_url "https://graphql.anilist.co"
@@ -28,7 +30,15 @@ defmodule Mangalixir.MetadataProviders.AniList do
     }
   }
   """
+  @novel_query """
+  query ($search: String) {
+    Page(perPage: 10) {
+      media(search: $search, type: MANGA, format: NOVEL) { title { romaji english } synonyms }
+    }
+  }
+  """
   @author_role ~r/story|art|original|creator/i
+  @volume ~r/\s+(?:vol|volume|volumen|tomo|book|libro|v)?\s*\d.*$/u
 
   @impl true
   def name, do: "anilist"
@@ -41,16 +51,43 @@ defmodule Mangalixir.MetadataProviders.AniList do
 
   @impl true
   def search(%{title: title}) do
-    case HTTP.post(@api_url, json: %{query: @query, variables: %{search: title}}) do
-      {:ok, %{"data" => %{"Page" => %{"media" => media}}}} when is_list(media) ->
-        {:ok, Enum.map(media, &candidate/1)}
+    with {:ok, media} <- media(@query, title), do: {:ok, Enum.map(media, &candidate/1)}
+  end
 
-      {:ok, _body} ->
-        {:ok, []}
+  @doc """
+  True when AniList has a light novel named like the ebook `title`, out of
+  its volume: one of its titles is the same, or starts with it, as
+  "Mushoku Tensei: Jobless Reincarnation" for "Mushoku Tensei - Volumen 01".
+  Returns `{:error, reason}` when AniList doesn't answer.
 
-      {:error, reason} ->
-        {:error, reason}
+  ## Examples
+
+      iex> light_novel?("Overlord, Vol. 1")
+      {:ok, true}
+
+      iex> light_novel?("The Dark Tower")
+      {:ok, false}
+
+  """
+  def light_novel?(title) do
+    series = title |> Match.normalize() |> String.replace(@volume, "")
+
+    with {:ok, media} <- media(@novel_query, series),
+         do: {:ok, series != "" and Enum.any?(media, &novel_named?(&1, series))}
+  end
+
+  defp media(query, search) do
+    case HTTP.post(@api_url, json: %{query: query, variables: %{search: search}}) do
+      {:ok, %{"data" => %{"Page" => %{"media" => media}}}} when is_list(media) -> {:ok, media}
+      {:ok, _body} -> {:ok, []}
+      error -> error
     end
+  end
+
+  defp novel_named?(media, series) do
+    [media["title"]["romaji"], media["title"]["english"] | media["synonyms"] || []]
+    |> Enum.map(&Match.normalize/1)
+    |> Enum.any?(&(&1 == series or String.starts_with?(&1, series <> " ")))
   end
 
   defp candidate(media) do

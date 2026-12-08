@@ -19,7 +19,7 @@ defmodule Mangalixir.MangaImports.EpubMetadataTest do
     EpubMetadata.parse(epub)
   end
 
-  test "reads a light novel", %{path: path} do
+  test "reads an ebook", %{path: path} do
     assert parse(path,
              metadata: """
              <dc:title>Neon Tide, Vol. 2</dc:title>
@@ -35,7 +35,7 @@ defmodule Mangalixir.MangaImports.EpubMetadataTest do
              language: ["spanish"],
              tags: ["Fantasy"],
              description: "A tide.",
-             types: ["light novel"],
+             types: ["ebook"],
              chapter_number: Decimal.new("2")
            }
   end
@@ -65,8 +65,8 @@ defmodule Mangalixir.MangaImports.EpubMetadataTest do
     assert Decimal.equal?(number, 5)
   end
 
-  test "a book without metadata is still a light novel", %{path: path} do
-    assert parse(path, []) == %{types: ["light novel"]}
+  test "a book without metadata is still an ebook", %{path: path} do
+    assert parse(path, []) == %{types: ["ebook"]}
   end
 
   test "a fixed layout is no light novel", %{path: path} do

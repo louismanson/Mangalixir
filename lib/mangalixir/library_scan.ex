@@ -696,7 +696,7 @@ defmodule Mangalixir.LibraryScan do
   defp fetch_metadata({:ok, %Manga{metadata_status: "pending", id: id}}),
     do: MetadataProviders.enqueue_fetch(:manga, id)
 
-  defp fetch_metadata(_created), do: :ok
+  defp fetch_metadata(created), do: MetadataProviders.enqueue_ebook_check(created)
 
   defp created_manga({:ok, manga}, requested_id),
     do: {:ok, manga, id_warnings(manga, requested_id)}
