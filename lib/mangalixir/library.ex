@@ -1,8 +1,15 @@
 defmodule Mangalixir.Library do
   @moduledoc """
-  The folder that holds the manga library: the pages of each manga under
-  `mangas/` and the original series covers under `series/`. It is served at
-  `/uploads`, so the paths saved in the database don't depend on where it is.
+  The folder that holds the manga library. It is served at `/uploads`, so the
+  paths saved in the database don't depend on where it is. The app keeps what
+  it is given in three sections, each entry named after its title:
+
+      series/<Series>/cover.jpg        the cover of an original series
+      series/<Series>/<Chapter>/       its chapters and novels
+      mangas/<Title>/                  the pages of a standalone manga
+      ebooks/<Title>.epub              a standalone ebook
+
+  Any other folder in it holds mangas the admin dropped there.
 
   The `LIBRARY_PATH` environment variable fixes the folder, as a docker-compose
   does for the volume it mounts. Without it, the folder is the upload path of
@@ -13,7 +20,7 @@ defmodule Mangalixir.Library do
   alias Mangalixir.Library.Epub
   alias Mangalixir.MangaImports.Metadata
 
-  @sections ~w(mangas series)
+  @sections ~w(series mangas ebooks)
 
   @doc """
   The folder `LIBRARY_PATH` fixes, or nil.
@@ -84,10 +91,64 @@ defmodule Mangalixir.Library do
   ## Examples
 
       iex> sections()
-      ["mangas", "series"]
+      ["series", "mangas", "ebooks"]
 
   """
   def sections, do: @sections
+
+  @doc """
+  A title as the name of a folder or file of the library: without the
+  characters `Plug.Static` or a Windows share refuse, and "Untitled" when
+  nothing is left.
+
+  ## Examples
+
+      iex> folder_name("Re:Zero / Volume 1")
+      "Re Zero Volume 1"
+
+      iex> folder_name("...")
+      "Untitled"
+
+  """
+  def folder_name(title) do
+    title
+    |> to_string()
+    |> String.replace(~r/[\/\\:*?"<>|\x00-\x1f]/u, " ")
+    |> String.replace(~r/\s+/u, " ")
+    |> String.slice(0, 120)
+    |> String.trim(" ")
+    |> String.trim(".")
+    |> String.trim(" ")
+    |> named_or_untitled()
+  end
+
+  defp named_or_untitled(""), do: "Untitled"
+  defp named_or_untitled(name), do: name
+
+  @doc """
+  The path of `name` with `extension` in `folder`, relative to the library
+  root, numbered as "Name (2)" while that one is taken.
+
+  ## Examples
+
+      iex> free_path("mangas", "Moon Drift")
+      "mangas/Moon Drift (2)"
+
+      iex> free_path("ebooks", "Overlord 1", ".epub")
+      "ebooks/Overlord 1.epub"
+
+  """
+  def free_path(folder, name, extension \\ "") do
+    1
+    |> Stream.iterate(&(&1 + 1))
+    |> Stream.map(&numbered_path(folder, name, extension, &1))
+    |> Enum.find(&(not File.exists?(Path.join(root(), &1))))
+  end
+
+  defp numbered_path(folder, name, extension, 1), do: Path.join(folder, name <> extension)
+
+  defp numbered_path(folder, name, extension, number),
+    do: Path.join(folder, "#{name} (#{number})#{extension}")
 
   @doc """
   The absolute path of a folder given relative to the library root. Returns
@@ -294,7 +355,16 @@ defmodule Mangalixir.Library do
     Enum.map(page_files, &(base <> "/" <> encode_segment(&1)))
   end
 
-  defp public_path(relative_path) do
+  @doc """
+  The URL the library serves a folder or file at.
+
+  ## Examples
+
+      iex> public_path("series/One Piece")
+      "/uploads/series/One%20Piece"
+
+  """
+  def public_path(relative_path) do
     relative_path
     |> Path.split()
     |> Enum.map_join("/", &encode_segment/1)
@@ -375,17 +445,22 @@ defmodule Mangalixir.Library do
 
   @doc """
   Deletes a folder or archive of the library, given relative to the library
-  root.
+  root. A manga without pages has none to delete.
 
   ## Examples
 
       iex> remove_folder("mangas/12")
       :ok
 
+      iex> remove_folder(nil)
+      :ok
+
       iex> remove_folder("../etc")
       {:error, :invalid_path}
 
   """
+  def remove_folder(nil), do: :ok
+
   # sobelow_skip ["Traversal"]
   def remove_folder(relative_path) do
     case absolute_path(relative_path) do
@@ -400,6 +475,37 @@ defmodule Mangalixir.Library do
       {:ok, _removed} -> :ok
       {:error, reason, _file} -> {:error, reason}
     end
+  end
+
+  @doc """
+  Moves a folder or file of the library to another path of it, both relative
+  to the library root. It refuses a target that is taken.
+
+  ## Examples
+
+      iex> move_entry("mangas/12", "mangas/Moon Drift")
+      :ok
+
+      iex> move_entry("series/Naruto", "series/Bleach")
+      {:error, :eexist}
+
+  """
+  def move_entry(from, to) do
+    with {:ok, source} <- absolute_path(from),
+         {:ok, target} <- absolute_path(to) do
+      move_free_entry({File.exists?(source), File.exists?(target)}, source, target)
+    else
+      :error -> {:error, :invalid_path}
+    end
+  end
+
+  defp move_free_entry({false, _target_exists?}, _source, _target), do: {:error, :enoent}
+  defp move_free_entry({true, true}, _source, _target), do: {:error, :eexist}
+
+  # sobelow_skip ["Traversal"]
+  defp move_free_entry({true, false}, source, target) do
+    File.mkdir_p!(Path.dirname(target))
+    move_folder(source, target)
   end
 
   @doc """

@@ -14,6 +14,7 @@ defmodule Mangalixir.Mangas.Manga do
 
   import Ecto.Changeset
 
+  alias Mangalixir.Library
   alias Mangalixir.MangaFields.MangaField
   alias Mangalixir.Mangas.OriginalSeries
 
@@ -159,48 +160,45 @@ defmodule Mangalixir.Mangas.Manga do
   def metadata_statuses, do: ~w(pending matched unmatched unavailable)
 
   @doc """
-  The folder of the pages, relative to the library root. Mangas saved before
-  the app tracked it keep their pages in `mangas/<id>`.
+  The folder or file of the pages, relative to the library root. Mangas
+  uploaded before the app tracked it keep their pages in `mangas/<id>`. It is
+  nil for a manga without pages.
 
   ## Examples
 
       iex> source_path(%Manga{id: 12, source_path: "Naruto/Chapter 5"})
       "Naruto/Chapter 5"
 
-      iex> source_path(%Manga{id: 12})
+      iex> source_path(%Manga{id: 12, files: ["/uploads/mangas/12/0001.png"]})
       "mangas/12"
 
   """
   def source_path(%__MODULE__{source_path: path}) when is_binary(path), do: path
-  def source_path(%__MODULE__{id: id}), do: "mangas/#{id}"
+  def source_path(%__MODULE__{id: id, files: [_ | _]}), do: "mangas/#{id}"
+  def source_path(%__MODULE__{}), do: nil
 
   @doc """
-  True when the pages live in a folder the admin dropped in the library, and
-  not in one the app made for an upload.
+  True when the pages live in a folder the admin dropped in the library, out
+  of the sections the app keeps its uploads in (see `Mangalixir.Library`).
+  An upload can replace the pages of the others.
 
   ## Examples
 
       iex> scanned?(%Manga{id: 12, source_path: "Naruto/Chapter 5"})
       true
 
-      iex> scanned?(%Manga{id: 12, source_path: "mangas/12"})
+      iex> scanned?(%Manga{id: 12, source_path: "series/Naruto/Chapter 5"})
       false
 
   """
-  def scanned?(%__MODULE__{id: id} = manga),
-    do: source_path(manga) not in ["mangas/#{id}", ebook_upload_path(id)]
+  def scanned?(%__MODULE__{} = manga) do
+    manga
+    |> source_path()
+    |> scanned_path?()
+  end
 
-  @doc """
-  Where the app keeps the EPUB uploaded for a manga, relative to the library
-  root.
-
-  ## Examples
-
-      iex> ebook_upload_path(12)
-      "mangas/12.epub"
-
-  """
-  def ebook_upload_path(id), do: "mangas/#{id}.epub"
+  defp scanned_path?(nil), do: false
+  defp scanned_path?(path), do: hd(Path.split(path)) not in Library.sections()
 
   @doc """
   True for a manga of text, such as a light novel, read by sections.

@@ -47,7 +47,7 @@ defmodule Mangalixir.MetadataProviders.Apply do
     |> put_blank("author", original_series.author, metadata[:author])
     |> put_status(original_series, metadata[:status])
     |> put_alternative_names(original_series, metadata[:alternative_names])
-    |> put_cover(original_series.cover, metadata[:cover_url])
+    |> put_cover(original_series, metadata[:cover_url])
     |> then(&Mangas.update_original_series(original_series, &1))
     |> record_match(candidate)
   end
@@ -88,20 +88,23 @@ defmodule Mangalixir.MetadataProviders.Apply do
 
   defp put_alternative_names(attrs, _original_series, _names), do: attrs
 
-  defp put_cover(attrs, current, url) do
-    {Metadata.blank?(current), Metadata.blank?(url)}
-    |> download_cover(url)
+  defp put_cover(attrs, original_series, url) do
+    {Metadata.blank?(original_series.cover), Metadata.blank?(url)}
+    |> download_cover(url, OriginalSeries.folder_path(original_series))
     |> put_downloaded_cover(attrs)
   end
 
-  defp download_cover({true, false}, url) do
+  defp download_cover({true, false}, url, folder) do
     case HTTP.get(url, decode_body: false) do
-      {:ok, image} when is_binary(image) and image != "" -> CoverUploads.store_binary!(image, url)
-      _not_downloaded -> nil
+      {:ok, image} when is_binary(image) and image != "" ->
+        CoverUploads.store_binary!(image, url, folder)
+
+      _not_downloaded ->
+        nil
     end
   end
 
-  defp download_cover(_blanks, _url), do: nil
+  defp download_cover(_blanks, _url, _folder), do: nil
 
   defp put_downloaded_cover(nil, attrs), do: attrs
   defp put_downloaded_cover(cover, attrs), do: Map.put(attrs, "cover", cover)

@@ -75,9 +75,9 @@ defmodule Mangalixir.MangaImportsTest do
       assert manga.artists == ["mina_fox"]
       assert manga.type == "light_novel"
       assert manga.format == "ebook"
-      assert manga.source_path == "mangas/#{manga.id}.epub"
-      assert manga.files == ["/uploads/mangas/#{manga.id}.epub/OEBPS%2Fchapter1.xhtml"]
-      assert manga.cover == "/uploads/mangas/#{manga.id}.epub/OEBPS%2Fcover.jpg"
+      assert manga.source_path == "ebooks/Neon Tide.epub"
+      assert manga.files == ["/uploads/ebooks/Neon%20Tide.epub/OEBPS%2Fchapter1.xhtml"]
+      assert manga.cover == "/uploads/ebooks/Neon%20Tide.epub/OEBPS%2Fcover.jpg"
       assert manga.metadata_provider == "epub"
       assert manga.metadata_status == nil
       assert is_binary(manga.content_signature)
@@ -119,13 +119,13 @@ defmodule Mangalixir.MangaImportsTest do
     test "with an EPUB removes the folder of images", %{library: library} do
       {:ok, manga} = Mangas.create_manga(%{"title" => "Neon Tide"})
       {:ok, manga} = MangaImports.persist_page_uploads(manga, [image_upload(library, "1.png")])
-      assert File.dir?(Path.join(library, "mangas/#{manga.id}"))
+      assert File.dir?(Path.join(library, "mangas/Neon Tide"))
 
       {:ok, manga} = MangaImports.persist_ebook_upload(manga, epub_upload("Novel.epub"))
 
       assert manga.format == "ebook"
-      assert manga.source_path == "mangas/#{manga.id}.epub"
-      refute File.exists?(Path.join(library, "mangas/#{manga.id}"))
+      assert manga.source_path == "ebooks/Neon Tide.epub"
+      refute File.exists?(Path.join(library, "mangas/Neon Tide"))
     end
 
     test "with images removes the EPUB", %{library: library} do
@@ -136,9 +136,9 @@ defmodule Mangalixir.MangaImportsTest do
 
       assert manga.format == "images"
       assert manga.cover == nil
-      assert manga.source_path == "mangas/#{manga.id}"
-      assert manga.files == ["/uploads/mangas/#{manga.id}/0001.png"]
-      refute File.exists?(Path.join(library, "mangas/#{manga.id}.epub"))
+      assert manga.source_path == "mangas/Novel"
+      assert manga.files == ["/uploads/mangas/Novel/0001.png"]
+      refute File.exists?(Path.join(library, "ebooks/Novel.epub"))
     end
 
     test "keeps the pages when the number is taken in the other format", %{library: library} do
@@ -155,8 +155,20 @@ defmodule Mangalixir.MangaImportsTest do
       assert {:error, %Ecto.Changeset{errors: [chapter_number: _taken]}} =
                MangaImports.persist_ebook_upload(chapter, epub_upload("Novel.epub"))
 
-      assert Library.page_files("mangas/#{chapter.id}") == ["0001.png"]
-      refute File.exists?(Path.join(library, "mangas/#{chapter.id}.epub"))
+      assert chapter.source_path == "series/Neon Tide/One"
+      assert Library.page_files("series/Neon Tide/One") == ["0001.png"]
+      refute File.exists?(Path.join(library, "series/Neon Tide/One.epub"))
+    end
+
+    test "numbers a title already taken", %{library: library} do
+      {:ok, first} = Mangas.create_manga(%{"title" => "Neon Tide"})
+      {:ok, second} = Mangas.create_manga(%{"title" => "Neon: Tide"})
+
+      {:ok, first} = MangaImports.persist_page_uploads(first, [image_upload(library, "1.png")])
+      {:ok, second} = MangaImports.persist_page_uploads(second, [image_upload(library, "1.png")])
+
+      assert first.source_path == "mangas/Neon Tide"
+      assert second.source_path == "mangas/Neon Tide (2)"
     end
   end
 

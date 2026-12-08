@@ -2,9 +2,12 @@ defmodule Mangalixir.MangaImports do
   @moduledoc """
   Imports the mangas an admin uploads: their metadata and their pages.
 
-  The pages of an upload live in a folder of the app, `mangas/<id>`, and an
-  uploaded EPUB in `mangas/<id>.epub`. The library scan recognizes both as
-  already imported.
+  An upload is kept in the library under its title: the pages of an official
+  chapter in the folder of its series, `series/<Series>/<Title>`, those of
+  any other manga in `mangas/<Title>`, and an EPUB beside them as
+  `<Title>.epub`, standalone ones in `ebooks/`. A title already taken there
+  is numbered, as "Title (2)". The library scan recognizes them as already
+  imported.
   """
 
   alias Mangalixir.Library
@@ -14,6 +17,7 @@ defmodule Mangalixir.MangaImports do
   alias Mangalixir.MangaImports.Metadata
   alias Mangalixir.Mangas
   alias Mangalixir.Mangas.Manga
+  alias Mangalixir.Mangas.OriginalSeries
 
   @collection_params ~w(artists tags files series characters)
 
@@ -66,13 +70,13 @@ defmodule Mangalixir.MangaImports do
   end
 
   @doc """
-  Stores the uploaded pages of a manga in `mangas/<id>`, in place of the
-  pages it had.
+  Stores the uploaded pages of a manga in a folder named after it, in place
+  of the pages it had.
 
   ## Examples
 
       iex> persist_page_uploads(manga, [%Plug.Upload{filename: "001.jpg"}])
-      {:ok, %Manga{files: ["/uploads/mangas/12/001.jpg"]}}
+      {:ok, %Manga{files: ["/uploads/mangas/Moon%20Drift/0001.jpg"]}}
 
       iex> persist_page_uploads(manga, [])
       {:ok, %Manga{}}
@@ -87,14 +91,58 @@ defmodule Mangalixir.MangaImports do
 
   defp persist_images([], manga), do: {:ok, manga}
 
-  defp persist_images(image_uploads, %Manga{id: id} = manga) do
+  defp persist_images(image_uploads, manga) do
     with {:ok, manga} <- Mangas.update_manga_source(manga, %{format: "images"}) do
-      files = store_image_uploads(image_uploads, id)
-      Library.remove_folder(Manga.ebook_upload_path(id))
+      remove_uploaded_source(manga)
+      source_path = upload_path(manga, "")
+      files = store_image_uploads(image_uploads, source_path)
 
-      save_source(manga, "mangas/#{id}", %{files: files}, "upload")
+      save_source(manga, source_path, %{files: files}, "upload")
     end
   end
+
+  @doc """
+  Where an upload of the manga goes, as the folder and the name without
+  `extension`: the folder of its series for an official chapter, else
+  `mangas/` for pages and `ebooks/` for an EPUB.
+
+  ## Examples
+
+      iex> upload_location(%Manga{title: "Naruto 5", original_series_id: 3}, "")
+      {"series/Naruto", "Naruto 5"}
+
+      iex> upload_location(%Manga{title: "Overlord: 1"}, ".epub")
+      {"ebooks", "Overlord 1"}
+
+  """
+  def upload_location(%Manga{title: title} = manga, extension),
+    do: {upload_folder(manga, extension), Library.folder_name(title)}
+
+  defp upload_folder(%Manga{original_series_id: nil}, ".epub"), do: "ebooks"
+  defp upload_folder(%Manga{original_series_id: nil}, _extension), do: "mangas"
+
+  defp upload_folder(%Manga{original_series_id: id}, _extension) do
+    id
+    |> Mangas.get_original_series!()
+    |> OriginalSeries.folder_path()
+  end
+
+  # shortcut: a scan may list the folder before save_source/4 saves its path;
+  # LibraryScan.import_folder/1 checks the path again before importing it.
+  defp upload_path(manga, extension) do
+    {folder, name} = upload_location(manga, extension)
+
+    Library.free_path(folder, name, extension)
+  end
+
+  defp remove_uploaded_source(%Manga{source_path: path} = manga) do
+    manga
+    |> Manga.scanned?()
+    |> remove_unless_scanned(path)
+  end
+
+  defp remove_unless_scanned(true = _scanned?, _path), do: :ok
+  defp remove_unless_scanned(false = _scanned?, path), do: Library.remove_folder(path)
 
   defp save_source(manga, source_path, content, provider) do
     content =
@@ -145,23 +193,24 @@ defmodule Mangalixir.MangaImports do
   defp check_ebook_file(_format, _path), do: {:error, :not_epub}
 
   @doc """
-  Stores the uploaded EPUB of a manga as `mangas/<id>.epub`, in place of the
+  Stores the uploaded EPUB of a manga as `<Title>.epub`, in place of the
   pages it had.
 
   ## Examples
 
       iex> persist_ebook_upload(manga, %Plug.Upload{filename: "Overlord 1.epub"})
-      {:ok, %Manga{source_path: "mangas/12.epub", format: "ebook"}}
+      {:ok, %Manga{source_path: "ebooks/Overlord 1.epub", format: "ebook"}}
 
   """
   # sobelow_skip ["Traversal"]
-  def persist_ebook_upload(%Manga{id: id} = manga, %Plug.Upload{path: path} = upload) do
-    source_path = Manga.ebook_upload_path(id)
-
+  def persist_ebook_upload(%Manga{} = manga, %Plug.Upload{path: path} = upload) do
     with {:ok, manga} <- Mangas.update_manga_source(manga, ebook_source(upload)) do
-      File.mkdir_p!(upload_dir())
-      File.cp!(path, Path.join(upload_dir(), Path.basename(source_path)))
-      Library.remove_folder("mangas/#{id}")
+      remove_uploaded_source(manga)
+      source_path = upload_path(manga, ".epub")
+      {:ok, target} = Library.absolute_path(source_path)
+
+      File.mkdir_p!(Path.dirname(target))
+      File.cp!(path, target)
 
       save_source(manga, source_path, %{}, "epub")
     end
@@ -410,17 +459,15 @@ defmodule Mangalixir.MangaImports do
   end
 
   # sobelow_skip ["Traversal"]
-  defp store_image_uploads(image_uploads, manga_id) do
-    manga_dir =
-      upload_dir()
-      |> manga_upload_dir(manga_id)
-      |> tap(&File.rm_rf!/1)
-      |> tap(&File.mkdir_p!/1)
+  defp store_image_uploads(image_uploads, source_path) do
+    {:ok, manga_dir} = Library.absolute_path(source_path)
+    File.mkdir_p!(manga_dir)
 
     image_uploads
     |> Enum.sort_by(&String.downcase(&1.filename || ""))
     |> Enum.with_index(1)
     |> Enum.map(&store_page_upload(&1, manga_dir))
+    |> then(&Library.page_urls(source_path, &1))
   end
 
   # sobelow_skip ["Traversal"]
@@ -430,13 +477,7 @@ defmodule Mangalixir.MangaImports do
 
     File.cp!(path, Path.join(manga_dir, filename))
 
-    "/uploads/mangas/#{Path.basename(manga_dir)}/#{filename}"
-  end
-
-  defp upload_dir, do: Library.path("mangas")
-
-  defp manga_upload_dir(upload_dir, manga_id) do
-    Path.join(upload_dir, Integer.to_string(manga_id))
+    filename
   end
 
   defp page_filename(filename, index) do

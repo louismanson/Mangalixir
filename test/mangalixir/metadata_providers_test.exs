@@ -186,9 +186,8 @@ defmodule Mangalixir.MetadataProvidersTest do
       assert series.description == "A ninja."
       assert series.author == "Masashi Kishimoto"
       assert series.status == "finished"
-      assert "/uploads/series/" <> file = series.cover
-      assert String.ends_with?(file, ".png")
-      assert File.read!(Path.join([library, "series", file])) == "png bytes"
+      assert "/uploads/series/Naruto/cover.png?v=" <> _version = series.cover
+      assert File.read!(Path.join(library, "series/Naruto/cover.png")) == "png bytes"
     end
 
     test "keeps what the admin typed in a series" do
