@@ -554,59 +554,38 @@ const copyText = async text => {
   if (!copied) throw new Error("copy failed")
 }
 
-// Hero headline: one word of the list at a time. A beam crosses the line and,
-// wherever it has passed, the old word is gone and the next one is there.
+// Hero headline: one word of the list at a time. A short glitch hides the
+// change: the word swaps halfway through it.
 const initSwap = () => {
   const slot = $("[data-swap]")
   if (!slot) return
 
   const words = slot.dataset.swap.split(" ")
-  const beam = document.createElement("span")
-  beam.className = "swap-beam"
-  slot.append(beam)
-
+  const word = $(".swap-word", slot)
   let index = 0
-  let current = $(".swap-word", slot)
   let onScreen = true
   let held = false
 
-  const sweep = (old, next, from) => {
-    const to = slot.getBoundingClientRect().width
-    const reach = Math.max(from, to)
-    const timing = {duration: 950, easing: "cubic-bezier(0.6, 0, 0.3, 1)", fill: "backwards"}
-    const clip = (right, left) => `inset(-0.3em ${right}px -0.3em ${left}px)`
-    const nextWidth = next.offsetWidth
-
-    slot.animate([{width: `${from}px`}, {width: `${to}px`}], timing)
-    next.animate([{clipPath: clip(nextWidth, -20)}, {clipPath: clip(nextWidth - reach, -20)}], timing)
-    next.animate([
-      {filter: "brightness(1.9) drop-shadow(0 0 0.22em rgba(255, 30, 122, 0.95))"},
-      {filter: "brightness(1) drop-shadow(0 0 0 rgba(255, 30, 122, 0))"},
-    ], {duration: 1700, easing: "ease-in"})
-    beam.animate([
-      {transform: "translateX(0)", opacity: 0},
-      {opacity: 1, offset: 0.08},
-      {opacity: 1, offset: 0.9},
-      {transform: `translateX(${reach}px)`, opacity: 0},
-    ], timing)
-    old.animate([{clipPath: clip(-20, 0)}, {clipPath: clip(-20, reach)}], {...timing, fill: "both"})
-      .finished.then(() => old.remove(), () => old.remove())
+  const show = text => {
+    word.textContent = text
+    slot.dataset.text = text
   }
 
   const advance = () => {
     if (document.hidden || held || !onScreen) return
 
-    const from = slot.getBoundingClientRect().width
-    const old = current
     index = (index + 1) % words.length
-    current = document.createElement("span")
-    current.className = "swap-word"
-    current.textContent = `${words[index]}.`
-    old.classList.add("is-out")
-    slot.insertBefore(current, beam)
+    const next = `${words[index]}.`
+    if (reducedMotion) return show(next)
 
-    if (reducedMotion) return old.remove()
-    sweep(old, current, from)
+    slot.dataset.text = word.textContent
+    slot.classList.add("glitching")
+    setTimeout(() => {
+      const from = slot.getBoundingClientRect().width
+      show(next)
+      slot.animate([{width: `${from}px`}, {width: `${slot.getBoundingClientRect().width}px`}], {duration: 180, easing: "steps(3, end)"})
+    }, 250)
+    setTimeout(() => slot.classList.remove("glitching"), 560)
   }
 
   onView([slot], {threshold: 0}, (_element, visible) => { onScreen = visible })
