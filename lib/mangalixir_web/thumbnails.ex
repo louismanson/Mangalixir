@@ -12,8 +12,8 @@ defmodule MangalixirWeb.Thumbnails do
 
   import Plug.Conn
 
+  alias Mangalixir.Library
   alias Mangalixir.Library.Thumbnail
-  alias MangalixirWeb.ArchivePages
   alias Plug.Router.Utils
 
   @doc """
@@ -50,7 +50,7 @@ defmodule MangalixirWeb.Thumbnails do
   defp thumbnail(false = _under_prefix?, _segments, conn), do: conn
 
   defp thumbnail(true = _under_prefix?, segments, conn) do
-    {relative_path, page} = ArchivePages.locate(segments)
+    {relative_path, page} = Library.locate(segments)
 
     relative_path
     |> Thumbnail.fetch(page)

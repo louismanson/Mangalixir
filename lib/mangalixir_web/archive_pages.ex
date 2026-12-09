@@ -51,37 +51,8 @@ defmodule MangalixirWeb.ArchivePages do
 
   defp archive_page(false = _under_prefix?, _segments), do: nil
 
-  defp archive_page(true = _under_prefix?, segments), do: segments |> locate() |> archive_file()
-
-  @doc """
-  The file that the path segments after the prefix name, relative to the
-  library, and the page in it when it is an archive, or else nil.
-
-  ## Examples
-
-      iex> locate(["Naruto", "Chapter%205.cbz", "001.jpg"])
-      {"Naruto/Chapter 5.cbz", "001.jpg"}
-
-      iex> locate(["Naruto", "cover.jpg"])
-      {"Naruto/cover.jpg", nil}
-
-  """
-  def locate(segments) do
-    segments = Enum.map(segments, &URI.decode/1)
-
-    segments
-    |> Enum.drop(-1)
-    |> Enum.find_index(&Archive.archive_file?/1)
-    |> split_page(segments)
-  end
-
-  defp split_page(nil, segments), do: {Path.join(segments), nil}
-
-  defp split_page(index, segments) do
-    {archive, page} = Enum.split(segments, index + 1)
-
-    {Path.join(archive), Enum.join(page, "/")}
-  end
+  defp archive_page(true = _under_prefix?, segments),
+    do: segments |> Library.locate() |> archive_file()
 
   defp archive_file({_file, nil = _page}), do: nil
   defp archive_file({archive, page}), do: archive |> Library.absolute_path() |> archive_file(page)

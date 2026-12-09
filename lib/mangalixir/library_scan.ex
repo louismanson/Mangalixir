@@ -259,6 +259,7 @@ defmodule Mangalixir.LibraryScan do
     {servable, unservable} = Enum.split_with(readable, &Library.servable_path?(&1.path))
     result = reconcile(servable, Enum.map(unreadable, & &1.path))
     Cache.prune()
+    Mangas.enqueue_thumbnails()
 
     scan
     |> Scan.changeset(%{

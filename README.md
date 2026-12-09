@@ -162,6 +162,9 @@ for and kept in `.thumbs/` in the library folder, as the rendered pages of
 the PDFs are in `.pages/`; the scan skips both. What they keep of a deleted
 manga goes with it, and each scan removes what is left of the mangas moved or
 deleted outside the app. Deleting either folder is safe: it is made again.
+With "Make thumbnails while importing and scanning" in Settings → Storage,
+they are made ahead instead, by a background job that runs after each scan
+and each save of new pages, one at a time, and makes only those missing.
 
 With Docker, the image sets `LIBRARY_PATH=/library` and the compose file mounts
 a folder from the host there. The settings then show the folder but can't

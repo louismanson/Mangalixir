@@ -357,6 +357,37 @@ defmodule Mangalixir.Library do
   end
 
   @doc """
+  The file that the segments of a URL of the library name, after its
+  `/uploads` prefix, relative to the library, and the page in it when it is
+  an archive, or else nil. The inverse of `page_urls/2`.
+
+  ## Examples
+
+      iex> locate(["Naruto", "Chapter%205.cbz", "001.jpg"])
+      {"Naruto/Chapter 5.cbz", "001.jpg"}
+
+      iex> locate(["Naruto", "cover.jpg"])
+      {"Naruto/cover.jpg", nil}
+
+  """
+  def locate(segments) do
+    segments = Enum.map(segments, &URI.decode/1)
+
+    segments
+    |> Enum.drop(-1)
+    |> Enum.find_index(&Archive.archive_file?/1)
+    |> split_page(segments)
+  end
+
+  defp split_page(nil, segments), do: {Path.join(segments), nil}
+
+  defp split_page(index, segments) do
+    {archive, page} = Enum.split(segments, index + 1)
+
+    {Path.join(archive), Enum.join(page, "/")}
+  end
+
+  @doc """
   The URL the library serves a folder or file at.
 
   ## Examples

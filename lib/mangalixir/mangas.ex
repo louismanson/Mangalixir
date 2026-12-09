@@ -9,8 +9,11 @@ defmodule Mangalixir.Mangas do
   import Ecto.Query, warn: false
 
   alias Ecto.Adapters.SQL
+  alias Mangalixir.AppSettings
+  alias Mangalixir.Jobs
   alias Mangalixir.Library
   alias Mangalixir.Library.Cache
+  alias Mangalixir.Library.Thumbnail
   alias Mangalixir.MangaFields
   alias Mangalixir.MangaFields.MangaField
   alias Mangalixir.Mangas.CoverUploads
@@ -18,6 +21,7 @@ defmodule Mangalixir.Mangas do
   alias Mangalixir.Mangas.OriginalSeries
   alias Mangalixir.Pagination
   alias Mangalixir.Repo
+  alias Mangalixir.Workers.ThumbnailsWorker
 
   @search_text_fields [:title, :alternative_title, :circle, :description, :type, :language]
   @search_array_fields [:artists, :tags, :series, :characters]
@@ -1077,7 +1081,7 @@ defmodule Mangalixir.Mangas do
     manga
     |> manga_changeset(attrs)
     |> Manga.source_changeset(source)
-    |> Repo.insert()
+    |> save_pages(&Repo.insert/1)
     |> tap(&sync_imported_manga_id(&1, manga))
   end
 
@@ -1130,8 +1134,18 @@ defmodule Mangalixir.Mangas do
   def update_manga(%Manga{} = manga, attrs) do
     manga
     |> manga_changeset(attrs)
-    |> Repo.update()
+    |> save_pages(&Repo.update/1)
   end
+
+  defp save_pages(changeset, save) do
+    changeset
+    |> save.()
+    |> tap(&enqueue_page_thumbnails(&1, changeset.changes))
+  end
+
+  defp enqueue_page_thumbnails({:ok, _manga}, %{files: _files}), do: enqueue_thumbnails()
+  defp enqueue_page_thumbnails({:ok, _manga}, %{cover: _cover}), do: enqueue_thumbnails()
+  defp enqueue_page_thumbnails(_saved, _changes), do: :ok
 
   defp manga_changeset(manga, attrs) do
     changeset = Manga.changeset(manga, attrs)
@@ -1181,8 +1195,56 @@ defmodule Mangalixir.Mangas do
   def update_manga_source(%Manga{} = manga, attrs) do
     manga
     |> Manga.source_changeset(attrs)
-    |> Repo.update()
+    |> save_pages(&Repo.update/1)
   end
+
+  @doc """
+  Enqueues making the thumbnails of the library that aren't kept yet, when
+  the settings make them while importing and scanning rather than the first
+  time each is shown. A save of new pages and every library scan call it; at
+  most one such job waits while another runs.
+
+  ## Examples
+
+      iex> enqueue_thumbnails()
+      {:ok, "f5f2a1c0-7d2e-4c1b-9a51-0d6a1b9e2c33"}
+
+      iex> enqueue_thumbnails()
+      :ok
+
+  """
+  def enqueue_thumbnails do
+    AppSettings.get_settings().pregenerate_thumbnails
+    |> enqueue_thumbnails_job()
+  end
+
+  defp enqueue_thumbnails_job(false = _pregenerate?), do: :ok
+
+  defp enqueue_thumbnails_job(true = _pregenerate?),
+    do: Jobs.enqueue(ThumbnailsWorker, [], unique_for: 86_400, unique_until: :serial)
+
+  @doc """
+  Makes the thumbnails of the library that aren't kept yet: the pages of
+  every manga, the covers of the ebooks and those of the original series.
+  `ThumbnailsWorker` runs it.
+
+  ## Examples
+
+      iex> make_thumbnails()
+      :ok
+
+  """
+  def make_thumbnails do
+    Manga
+    |> select([manga], %{format: manga.format, cover: manga.cover, files: manga.files})
+    |> Repo.all()
+    |> Enum.flat_map(&thumbnail_images/1)
+    |> Kernel.++(Repo.all(select(OriginalSeries, [series], series.cover)))
+    |> Thumbnail.ensure()
+  end
+
+  defp thumbnail_images(%{format: "ebook", cover: cover}), do: [cover]
+  defp thumbnail_images(%{files: files}), do: files
 
   @doc """
   What the library scan needs to know about every manga: its id, the folder

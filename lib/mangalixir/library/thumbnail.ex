@@ -47,14 +47,46 @@ defmodule Mangalixir.Library.Thumbnail do
 
   """
   def fetch(relative_path, page) do
+    with {:ok, file, make, stamp} <- source(Library.root(), relative_path, page),
+         {:ok, webp} <- Cache.fetch(file, make) do
+      {:ok, webp, stamp}
+    end
+  end
+
+  @doc """
+  Makes the thumbnails of the library images at `urls` that aren't kept yet.
+  Any other URL, or none, is left alone.
+
+  ## Examples
+
+      iex> ensure(["/uploads/Naruto/Chapter%205.cbz/001.jpg", "https://example.com/a.jpg", nil])
+      :ok
+
+  """
+  def ensure(urls) do
     root = Library.root()
 
+    Enum.each(urls, &ensure_url(root, &1))
+  end
+
+  defp ensure_url(root, url) when is_binary(url), do: ensure_path(root, URI.parse(url))
+  defp ensure_url(_root, nil), do: :ok
+
+  defp ensure_path(root, %URI{host: nil, path: "/uploads/" <> path}) do
+    {relative_path, page} = path |> String.split("/") |> Library.locate()
+
+    with {:ok, file, make, _stamp} <- source(root, relative_path, page) do
+      Cache.ensure(file, make)
+    end
+  end
+
+  defp ensure_path(_root, _other), do: :ok
+
+  defp source(root, relative_path, page) do
     with {:ok, relative_path} <- visible(relative_path),
          path = Path.join(root, relative_path),
-         {:ok, stamp} <- Cache.stamp(path),
-         {:ok, webp} <-
-           Cache.fetch(cache_file(root, relative_path, page, stamp), fn -> make(path, page) end) do
-      {:ok, webp, stamp}
+         {:ok, stamp} <- Cache.stamp(path) do
+      {:ok, cache_file(root, relative_path, page, stamp), fn -> make(path, page) end, stamp}
     end
   end
 

@@ -3,9 +3,11 @@ defmodule Mangalixir.Library.CacheTest do
 
   import Mangalixir.ArchiveFixtures
 
+  alias Mangalixir.AppSettings
   alias Mangalixir.Library.Archive
   alias Mangalixir.Library.Cache
   alias Mangalixir.Library.Thumbnail
+  alias Mangalixir.Mangas
   alias Vix.Vips.Image
   alias Vix.Vips.Operation
 
@@ -82,6 +84,44 @@ defmodule Mangalixir.Library.CacheTest do
     assert {:ok, _webp, _stamp} = Thumbnail.fetch("cover.jpg", nil)
     assert [file] = cached(library)
     assert Thumbnail.fetch(Path.relative_to(file, library), nil) == {:error, :not_found}
+  end
+
+  test "ensure makes the missing thumbnails only", %{library: library, jpeg: jpeg} do
+    write_cbz!(Path.join(library, "Book.cbz"), [{"01.jpg", jpeg}, {"02.jpg", jpeg}])
+    assert {:ok, _webp, _stamp} = Thumbnail.fetch("Book.cbz", "01.jpg")
+    [kept] = cached(library)
+    File.write!(kept, "kept")
+
+    assert Thumbnail.ensure([
+             "/uploads/Book.cbz/01.jpg",
+             "/uploads/Book.cbz/02.jpg",
+             "/uploads/missing.jpg",
+             "https://example.com/uploads/a.jpg",
+             nil
+           ]) == :ok
+
+    assert length(cached(library)) == 2
+    assert File.read!(kept) == "kept"
+  end
+
+  test "makes the thumbnails of new pages when the settings ask for it", %{
+    library: library,
+    jpeg: jpeg
+  } do
+    File.write!(Path.join(library, "01.jpg"), jpeg)
+    attrs = %{title: "Dawn Runner", type: "manga", files: ["/uploads/01.jpg"]}
+
+    assert {:ok, _manga} = Mangas.create_manga(attrs)
+    assert cached(library) == []
+
+    {:ok, _settings} = AppSettings.update_settings(%{pregenerate_thumbnails: true})
+
+    assert {:ok, manga} = Mangas.create_manga(attrs)
+    assert [_thumbnail] = cached(library)
+
+    File.write!(Path.join(library, "02.jpg"), jpeg)
+    assert {:ok, _manga} = Mangas.update_manga(manga, %{files: ["/uploads/02.jpg"]})
+    assert length(cached(library)) == 2
   end
 
   @tag :pdf

@@ -56,6 +56,26 @@ defmodule Mangalixir.Library.Cache do
     end
   end
 
+  @doc """
+  Makes the cache `file` with `make`, as `fetch/2` does, unless it is there
+  already, which it doesn't read.
+
+  ## Examples
+
+      iex> ensure("/library/.thumbs/Book.cbz/001.jpg@1048576-1765123456.webp", fn -> {:ok, "webp"} end)
+      :ok
+
+  """
+  def ensure(file, make) do
+    case File.exists?(file) do
+      true -> :ok
+      false -> make.() |> keep(file) |> made()
+    end
+  end
+
+  defp made({:ok, _binary}), do: :ok
+  defp made(error), do: error
+
   # sobelow_skip ["Traversal"]
   defp keep({:ok, binary} = made, file) do
     partial = "#{file}.#{System.unique_integer([:positive])}.part"
