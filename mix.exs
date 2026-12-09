@@ -74,6 +74,7 @@ defmodule Mangalixir.MixProject do
       {:tailwind, "~> 0.3", runtime: Mix.env() == :dev},
       {:telemetry_metrics, "~> 1.0"},
       {:telemetry_poller, "~> 1.0"},
+      {:vix, "~> 0.44"},
       {:mix_audit, "~> 2.1", only: [:dev, :test], runtime: false}
     ]
   end

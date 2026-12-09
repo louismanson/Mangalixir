@@ -77,7 +77,7 @@
               <span class="cover">
                 <img
                   :if={Map.get(field, :cover) not in [nil, ""]}
-                  src={field.cover}
+                  src={thumb(field.cover)}
                   alt={
                     gettext("Cover for %{name}",
                       name: manga_field_value_label(@field_kind, field.name)

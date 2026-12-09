@@ -51,26 +51,40 @@ defmodule MangalixirWeb.ArchivePages do
 
   defp archive_page(false = _under_prefix?, _segments), do: nil
 
-  defp archive_page(true = _under_prefix?, segments) do
+  defp archive_page(true = _under_prefix?, segments), do: segments |> locate() |> archive_file()
+
+  @doc """
+  The file that the path segments after the prefix name, relative to the
+  library, and the page in it when it is an archive, or else nil.
+
+  ## Examples
+
+      iex> locate(["Naruto", "Chapter%205.cbz", "001.jpg"])
+      {"Naruto/Chapter 5.cbz", "001.jpg"}
+
+      iex> locate(["Naruto", "cover.jpg"])
+      {"Naruto/cover.jpg", nil}
+
+  """
+  def locate(segments) do
+    segments = Enum.map(segments, &URI.decode/1)
+
     segments
     |> Enum.drop(-1)
     |> Enum.find_index(&Archive.archive_file?/1)
     |> split_page(segments)
   end
 
-  defp split_page(nil, _segments), do: nil
+  defp split_page(nil, segments), do: {Path.join(segments), nil}
 
   defp split_page(index, segments) do
-    {archive, page} =
-      segments
-      |> Enum.map(&URI.decode/1)
-      |> Enum.split(index + 1)
+    {archive, page} = Enum.split(segments, index + 1)
 
-    archive
-    |> Path.join()
-    |> Library.absolute_path()
-    |> archive_file(Enum.join(page, "/"))
+    {Path.join(archive), Enum.join(page, "/")}
   end
+
+  defp archive_file({_file, nil = _page}), do: nil
+  defp archive_file({archive, page}), do: archive |> Library.absolute_path() |> archive_file(page)
 
   # sobelow_skip ["Traversal"]
   defp archive_file({:ok, path}, page) do
@@ -111,7 +125,7 @@ defmodule MangalixirWeb.ArchivePages do
     conn
     |> put_resp_content_type(MIME.from_path(page), nil)
     |> put_resp_header("x-content-type-options", "nosniff")
-    |> put_resp_header("cache-control", "public")
+    |> put_resp_header("cache-control", "public, max-age=86400")
     |> put_resp_header("etag", etag)
     |> send_resp(200, binary)
   end

@@ -19,6 +19,7 @@ defmodule MangalixirWeb.PageController do
   import Phoenix.Component, only: [to_form: 1]
 
   @manga_gallery_page_size 40
+  @reader_preload_count 4
 
   plug :require_setting, :show_parodies when action in [:series, :series_mangas]
   plug :require_setting, :show_series when action in [:original_series, :original_series_show]
@@ -367,7 +368,8 @@ defmodule MangalixirWeb.PageController do
 
   @doc ~S"""
   The reader at a page, or at the spread that holds it, or at a section of an
-  ebook. A page out of range sends back to the manga.
+  ebook. A page out of range sends back to the manga. The reader downloads
+  the next pages while one is read, so turning the page is instant.
 
   ## Examples
 
@@ -453,7 +455,8 @@ defmodule MangalixirWeb.PageController do
       prev_chapter: prev_chapter,
       next_chapter: next_chapter,
       previous_page: previous_spread_page(page_numbers, page_count, page_mode),
-      next_page: page_numbers |> List.last() |> next_page(page_count)
+      next_page: page_numbers |> List.last() |> next_page(page_count),
+      preload_files: Enum.slice(manga.files, List.last(page_numbers), @reader_preload_count)
     )
   end
 

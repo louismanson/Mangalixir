@@ -104,7 +104,7 @@
             >
               <img
                 :if={manga_cover(manga)}
-                src={manga_cover(manga)}
+                src={thumb(manga_cover(manga))}
                 alt={gettext("Cover for %{title}", title: manga.title)}
                 loading="lazy"
               />

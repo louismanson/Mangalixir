@@ -13,12 +13,9 @@ defmodule MangalixirWeb.ArchivePagesTest do
     File.mkdir_p!(library_dir)
     default_library_path = Application.fetch_env!(:mangalixir, :library_path)
     Application.put_env(:mangalixir, :library_path, library_dir)
-    previous_cache = Application.get_env(:mangalixir, :page_cache_path)
-    Application.put_env(:mangalixir, :page_cache_path, Path.join(library_dir, ".cache"))
 
     on_exit(fn ->
       Application.put_env(:mangalixir, :library_path, default_library_path)
-      Application.put_env(:mangalixir, :page_cache_path, previous_cache)
       File.rm_rf!(library_dir)
     end)
 

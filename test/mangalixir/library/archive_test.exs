@@ -1,5 +1,5 @@
 defmodule Mangalixir.Library.ArchiveTest do
-  use ExUnit.Case, async: true
+  use Mangalixir.DataCase
 
   import Mangalixir.ArchiveFixtures
 
@@ -10,16 +10,15 @@ defmodule Mangalixir.Library.ArchiveTest do
       Path.join(System.tmp_dir!(), "mangalixir-archive-#{System.unique_integer([:positive])}")
 
     File.mkdir_p!(folder)
-    cache = Path.join(folder, "cache")
-    previous_cache = Application.get_env(:mangalixir, :page_cache_path)
-    Application.put_env(:mangalixir, :page_cache_path, cache)
+    default_library_path = Application.fetch_env!(:mangalixir, :library_path)
+    Application.put_env(:mangalixir, :library_path, folder)
 
     on_exit(fn ->
-      Application.put_env(:mangalixir, :page_cache_path, previous_cache)
+      Application.put_env(:mangalixir, :library_path, default_library_path)
       File.rm_rf!(folder)
     end)
 
-    %{folder: folder, cache: cache}
+    %{folder: folder}
   end
 
   describe "format/1" do
@@ -68,15 +67,12 @@ defmodule Mangalixir.Library.ArchiveTest do
   describe "a PDF" do
     @describetag :pdf
 
-    test "has one page per PDF page, rendered as a JPEG and cached", %{
-      folder: folder,
-      cache: cache
-    } do
+    test "has one page per PDF page, rendered as a JPEG and cached", %{folder: folder} do
       pdf = write_pdf!(Path.join(folder, "Book.pdf"), 3)
 
       assert Archive.pages(pdf) == {:ok, ["1.jpg", "2.jpg", "3.jpg"]}
       assert {:ok, <<0xFF, 0xD8, _rest::binary>> = jpeg} = Archive.read_page(pdf, "2.jpg")
-      assert [_one_cached_page] = Path.wildcard(Path.join(cache, "*/2.jpg"))
+      assert [_one_cached_page] = Path.wildcard(Path.join(folder, ".pages/Book.pdf/2@*.jpg"))
       assert Archive.read_page(pdf, "2.jpg") == {:ok, jpeg}
     end
 

@@ -25,7 +25,7 @@
           <div id="manga-cover" class="cover">
             <img
               :if={manga_cover(@manga)}
-              src={manga_cover(@manga)}
+              src={thumb(manga_cover(@manga))}
               alt={gettext("Cover for %{title}", title: @manga.title)}
             />
             <span
@@ -333,7 +333,7 @@
                     class="spread-page"
                   >
                     <img
-                      src={file}
+                      src={thumb(file)}
                       alt={
                         gettext("Page %{number} of %{title}", number: index, title: @manga.title)
                       }

@@ -38,6 +38,7 @@ defmodule Mangalixir.LibraryScan do
   alias Mangalixir.Jobs
   alias Mangalixir.Library
   alias Mangalixir.Library.Archive
+  alias Mangalixir.Library.Cache
   alias Mangalixir.LibraryScan.Scan
   alias Mangalixir.MangaImports
   alias Mangalixir.MangaImports.ComicInfo
@@ -257,6 +258,7 @@ defmodule Mangalixir.LibraryScan do
     {readable, unreadable} = Enum.split_with(folders, &Map.has_key?(&1, :page_files))
     {servable, unservable} = Enum.split_with(readable, &Library.servable_path?(&1.path))
     result = reconcile(servable, Enum.map(unreadable, & &1.path))
+    Cache.prune()
 
     scan
     |> Scan.changeset(%{

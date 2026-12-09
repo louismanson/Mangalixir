@@ -293,7 +293,7 @@ defmodule MangalixirWeb.PageControllerTest do
              "Used in 2 mangas"
 
     assert html
-           |> LazyHTML.query("#original-series-moon_saga img[src='/uploads/series/moon.jpg']")
+           |> LazyHTML.query("#original-series-moon_saga img[src='/thumbs/series/moon.jpg']")
            |> Enum.count() == 1
   end
 
@@ -568,6 +568,23 @@ defmodule MangalixirWeb.PageControllerTest do
 
     assert last_page_html |> LazyHTML.query_by_id("reader-previous-link") |> Enum.count() == 1
     assert last_page_html |> LazyHTML.query_by_id("reader-next-disabled") |> Enum.count() == 1
+  end
+
+  test "GET /mangas/:id/pages/:page preloads the next pages", %{conn: conn} do
+    files = Enum.map(1..6, &"/uploads/page-#{&1}.jpg")
+    manga = manga_fixture(%{files: files})
+
+    preload_pages = fn page ->
+      conn
+      |> get(~p"/mangas/#{manga}/pages/#{page}")
+      |> html_response(200)
+      |> LazyHTML.from_fragment()
+      |> LazyHTML.query_by_id("manga-reader")
+      |> LazyHTML.attribute("data-preload-pages")
+    end
+
+    assert preload_pages.(1) == [Enum.join(Enum.slice(files, 1, 4), " ")]
+    assert preload_pages.(6) == [""]
   end
 
   test "GET /mangas/:id/pages/:page redirects when the page is not available", %{conn: conn} do

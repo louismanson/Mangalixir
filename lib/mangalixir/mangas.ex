@@ -10,6 +10,7 @@ defmodule Mangalixir.Mangas do
 
   alias Ecto.Adapters.SQL
   alias Mangalixir.Library
+  alias Mangalixir.Library.Cache
   alias Mangalixir.MangaFields
   alias Mangalixir.MangaFields.MangaField
   alias Mangalixir.Mangas.CoverUploads
@@ -380,6 +381,7 @@ defmodule Mangalixir.Mangas do
 
   defp move_folder_to({from, to}, updated, form) do
     relocated = relocate_series_files(from, to, updated)
+    Cache.purge(from)
 
     from
     |> Library.move_entry(to)
@@ -1231,7 +1233,8 @@ defmodule Mangalixir.Mangas do
     with {:ok, manga} <- Repo.delete(manga) do
       manga
       |> Manga.source_path()
-      |> Library.remove_folder()
+      |> tap(&Library.remove_folder/1)
+      |> Cache.purge()
 
       {:ok, manga}
     end

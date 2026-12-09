@@ -9,7 +9,8 @@ defmodule Mangalixir.Library do
       mangas/<Title>/                  the pages of a standalone manga
       ebooks/<Title>.epub              a standalone ebook
 
-  Any other folder in it holds mangas the admin dropped there.
+  Any other folder in it holds mangas the admin dropped there. The hidden
+  `.thumbs/` and `.pages/` are caches, see `Mangalixir.Library.Cache`.
 
   The `LIBRARY_PATH` environment variable fixes the folder, as a docker-compose
   does for the volume it mounts. Without it, the folder is the upload path of
