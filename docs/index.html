@@ -28,6 +28,9 @@
     <linearGradient id="wire-grad" x1="0" y1="0" x2="1" y2="0">
       <stop offset="0" stop-color="#ff1e7a"/><stop offset="1" stop-color="#9d25f5"/>
     </linearGradient>
+    <!-- Pixelate filters for the hero glitch: sample a dot per block, then grow it into a square -->
+    <filter id="px-s" x="0" y="0"><feFlood x="3" y="3" width="1" height="1"/><feComposite width="6" height="6"/><feTile result="dots"/><feComposite in="SourceGraphic" in2="dots" operator="in"/><feMorphology operator="dilate" radius="3"/></filter>
+    <filter id="px-l" x="0" y="0"><feFlood x="6" y="6" width="1" height="1"/><feComposite width="12" height="12"/><feTile result="dots"/><feComposite in="SourceGraphic" in2="dots" operator="in"/><feMorphology operator="dilate" radius="6"/></filter>
   </defs>
 </svg>
 

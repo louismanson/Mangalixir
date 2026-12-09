@@ -133,22 +133,51 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .h1-line { display: block; white-space: nowrap; }
 
-/* Rotating word: a scanner beam wipes the old word out and the next one in. */
+/* Rotating word: a short RGB-split, pixelated glitch; the word changes mid-glitch. */
 .swap { position: relative; display: inline-block; text-align: left; }
 .swap-word {
   display: inline-block; padding: 0.08em 0.06em 0.2em 0; margin: -0.08em -0.06em -0.2em 0;
   color: var(--pink-2); background: var(--grad);
   -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
 }
-.swap-word.is-out { position: absolute; left: 0; top: 0; }
-.swap-beam {
-  position: absolute; left: -2px; top: -0.02em; bottom: -0.1em; width: 4px; border-radius: 4px; opacity: 0; pointer-events: none;
-  background: linear-gradient(#fff, #ff8ac2 60%, #9d25f5);
-  box-shadow: 0 0 10px #ff2e93, 0 0 28px rgba(255, 30, 122, 0.9), 0 0 60px rgba(157, 37, 245, 0.8);
+.swap::before, .swap::after { content: attr(data-text); position: absolute; left: 0; top: 0; white-space: nowrap; pointer-events: none; opacity: 0; }
+.swap::before { color: var(--pink-2); text-shadow: 0 0 0.12em rgba(255, 30, 122, 0.8); }
+.swap::after { color: var(--violet-2); text-shadow: 0 0 0.12em rgba(157, 37, 245, 0.8); }
+.swap.glitching::before { animation: glitch-a 560ms steps(1, end) both; }
+.swap.glitching::after { animation: glitch-b 560ms steps(1, end) both; }
+.swap.glitching .swap-word { animation: glitch-word 560ms steps(1, end) both; }
+@keyframes glitch-a {
+  0% { opacity: 1; transform: translateX(-0.06em); clip-path: inset(8% 0 62% 0); }
+  12% { transform: translateX(0.07em); clip-path: inset(55% 0 22% 0); }
+  24% { transform: translateX(-0.1em); clip-path: inset(28% 0 48% 0); }
+  36% { transform: translateX(0.04em); clip-path: inset(72% 0 4% 0); }
+  48% { transform: translateX(-0.12em); clip-path: inset(0 0 76% 0); filter: url(#px-l); }
+  60% { transform: translateX(0.06em); clip-path: inset(40% 0 32% 0); filter: none; }
+  72% { transform: translateX(-0.04em); clip-path: inset(82% 0 0 0); }
+  84% { transform: translateX(0.02em); clip-path: inset(18% 0 66% 0); }
+  100% { opacity: 0; }
 }
-.swap-beam::before {
-  content: ""; position: absolute; right: 100%; top: 0; bottom: 0; width: 1.1em;
-  background: linear-gradient(to left, rgba(255, 46, 147, 0.5), rgba(157, 37, 245, 0.16) 45%, transparent);
+@keyframes glitch-b {
+  0% { opacity: 1; transform: translateX(0.07em); clip-path: inset(60% 0 12% 0); }
+  12% { transform: translateX(-0.06em); clip-path: inset(14% 0 64% 0); }
+  24% { transform: translateX(0.11em); clip-path: inset(66% 0 8% 0); filter: url(#px-s); }
+  36% { transform: translateX(-0.08em); clip-path: inset(34% 0 40% 0); filter: none; }
+  48% { transform: translateX(0.12em); clip-path: inset(78% 0 0 0); }
+  60% { transform: translateX(-0.05em); clip-path: inset(6% 0 70% 0); }
+  72% { transform: translateX(0.04em); clip-path: inset(46% 0 30% 0); }
+  84% { transform: translateX(-0.02em); clip-path: inset(70% 0 14% 0); }
+  100% { opacity: 0; }
+}
+@keyframes glitch-word {
+  0% { opacity: 0.85; transform: translateX(0.03em) skewX(-10deg); filter: url(#px-s); }
+  12% { opacity: 1; transform: none; filter: none; }
+  24% { opacity: 0.8; transform: translateX(-0.05em); filter: url(#px-l); }
+  36% { opacity: 0.4; transform: skewX(14deg); filter: url(#px-s); }
+  48% { opacity: 1; transform: translateX(0.04em); filter: url(#px-l); }
+  60% { opacity: 1; transform: none; filter: url(#px-s); }
+  72% { opacity: 0.75; transform: translateX(-0.02em); filter: none; }
+  84% { opacity: 1; transform: none; filter: url(#px-s); }
+  100% { opacity: 1; transform: none; filter: none; }
 }
 .hero-sub { margin: 1.4rem auto 0; max-width: 44rem; text-wrap: balance; font-size: clamp(1.05rem, 1rem + 0.3vw, 1.2rem); color: var(--muted); }
 .hero-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; margin-top: 2rem; }
