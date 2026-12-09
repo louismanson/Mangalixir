@@ -467,7 +467,7 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
 .road-col h3 { display: flex; align-items: center; justify-content: space-between; gap: 1rem; font-family: var(--font-display); font-weight: 700; font-size: 1.35rem; letter-spacing: -0.02em; }
 .road-col h3 span { font-family: var(--font-mono); font-weight: 400; font-size: 0.75rem; letter-spacing: 0; color: var(--muted); }
 .road-meter { margin-top: 0.9rem; height: 0.35rem; border-radius: 999px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
-.road-meter i { display: block; height: 100%; width: 46.67%; border-radius: inherit; background: var(--grad); box-shadow: 0 0 10px rgba(255, 30, 122, 0.6); transform-origin: left; transition: transform 1100ms var(--ease) 250ms; }
+.road-meter i { display: block; height: 100%; width: 53.33%; border-radius: inherit; background: var(--grad); box-shadow: 0 0 10px rgba(255, 30, 122, 0.6); transform-origin: left; transition: transform 1100ms var(--ease) 250ms; }
 .js .road-col:not(.in) .road-meter i { transform: scaleX(0); }
 
 .pipe { position: relative; display: grid; gap: 1.05rem; margin-top: 1.3rem; }
