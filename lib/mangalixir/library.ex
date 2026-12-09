@@ -357,9 +357,8 @@ defmodule Mangalixir.Library do
   end
 
   @doc """
-  The file that the segments of a URL of the library name, after its
-  `/uploads` prefix, relative to the library, and the page in it when it is
-  an archive, or else nil. The inverse of `page_urls/2`.
+  The file that the segments of a library URL after `/uploads` name, and its
+  page when it is an archive. The inverse of `page_urls/2`.
 
   ## Examples
 

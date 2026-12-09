@@ -2,35 +2,21 @@ defmodule MangalixirWeb.ThumbnailsTest do
   use MangalixirWeb.ConnCase
 
   import Mangalixir.ArchiveFixtures
+  import Mangalixir.LibraryFixtures
 
   alias Vix.Vips.Image
-  alias Vix.Vips.Operation
 
-  setup do
-    library_dir =
-      System.tmp_dir!()
-      |> Path.join("mangalixir-thumbnails-#{System.unique_integer([:positive])}")
+  setup {Mangalixir.LibraryFixtures, :tmp_library}
 
-    File.mkdir_p!(library_dir)
-    default_library_path = Application.fetch_env!(:mangalixir, :library_path)
-    Application.put_env(:mangalixir, :library_path, library_dir)
+  setup %{library: library} do
+    jpeg = jpeg!(1200, 1800)
 
-    on_exit(fn ->
-      Application.put_env(:mangalixir, :library_path, default_library_path)
-      File.rm_rf!(library_dir)
-    end)
-
-    {:ok, black} = Operation.black(1200, 1800)
-    {:ok, jpeg} = Image.write_to_buffer(black, ".jpg")
-
-    write_cbz!(Path.join(library_dir, "Neon Tide/Chapter 1.cbz"), [
+    write_cbz!(Path.join(library, "Neon Tide/Chapter 1.cbz"), [
       {"01.jpg", jpeg},
       {"02.jpg", "not an image"}
     ])
 
-    File.write!(Path.join(library_dir, "Neon Tide/cover.jpg"), jpeg)
-
-    %{library: library_dir}
+    File.write!(Path.join(library, "Neon Tide/cover.jpg"), jpeg)
   end
 
   defp width(webp) do

@@ -1,8 +1,6 @@
 defmodule Mangalixir.Workers.ThumbnailsWorker do
   @moduledoc """
-  Exq job that makes the thumbnails of the library that aren't kept yet, see
-  `Mangalixir.Mangas.make_thumbnails/0`. Its queue runs one job at a time, so
-  making them leaves the server room for the readers.
+  Exq job that runs `Mangalixir.Mangas.make_thumbnails/0`, one at a time.
   """
 
   alias Mangalixir.Mangas
@@ -19,7 +17,7 @@ defmodule Mangalixir.Workers.ThumbnailsWorker do
   def queue, do: "thumbnails"
 
   @doc """
-  Makes the thumbnails of the library that aren't kept yet.
+  Makes the missing thumbnails.
 
   ## Examples
 

@@ -256,8 +256,7 @@ defmodule MangalixirWeb.PageHTML do
   def manga_cover(manga), do: Manga.cover(manga)
 
   @doc """
-  The thumbnail of a library image, for covers and galleries, see
-  `MangalixirWeb.Thumbnails`. Any other URL is kept.
+  The thumbnail URL of a library image. Any other URL is kept.
 
   ## Examples
 

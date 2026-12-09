@@ -1,16 +1,11 @@
 defmodule Mangalixir.Library.Cache do
   @moduledoc """
-  The caches the app keeps in the library folder, so they live in its volume
-  and move with it: the thumbnails in `.thumbs/`, see
-  `Mangalixir.Library.Thumbnail`, and the rendered PDF pages in `.pages/`,
-  see `Mangalixir.Library.Pdf`. The library scan skips them, as every hidden
-  entry.
+  The caches kept in the library folder: thumbnails in `.thumbs/` and
+  rendered PDF pages in `.pages/`. The scan skips them, as every hidden entry.
 
-  Each mirrors the library, with a folder per source file, and names what it
-  keeps `<name>@<stamp>.<extension>`, the stamp being the size and date of the
-  source when it was made. A source that changes gets new files; the old ones,
-  and those of the mangas that are gone, are removed by `purge/1` and
-  `prune/0`. Removing a cache folder is safe: it is made again.
+  Each mirrors the library, a folder per source file, with files named
+  `<name>@<stamp>.<extension>`, the stamp being the size and date of the
+  source. Deleting a cache folder is safe.
   """
 
   alias Mangalixir.Library
@@ -18,7 +13,7 @@ defmodule Mangalixir.Library.Cache do
   alias Mangalixir.Library.Thumbnail
 
   @doc """
-  The stamp of the source file at the absolute `path`: its size and date.
+  The size and date of the file at the absolute `path`.
 
   ## Examples
 
@@ -38,9 +33,8 @@ defmodule Mangalixir.Library.Cache do
   end
 
   @doc """
-  The contents of the cache `file`, made with `make` when it isn't there yet
-  and kept. It is written whole or not at all, so a file being made is never
-  read half done; one that can't be written is made again next time.
+  The contents of the cache `file`, made with `make` and kept when missing.
+  It is written whole or not at all.
 
   ## Examples
 
@@ -57,10 +51,13 @@ defmodule Mangalixir.Library.Cache do
   end
 
   @doc """
-  Makes the cache `file` with `make`, as `fetch/2` does, unless it is there
-  already, which it doesn't read.
+  Makes the cache `file` with `make` when missing, without reading it
+  otherwise.
 
   ## Examples
+
+      iex> ensure("/library/.thumbs/Book.cbz/001.jpg@1048576-1765123456.webp", fn -> {:ok, "webp"} end)
+      {:ok, "webp"}
 
       iex> ensure("/library/.thumbs/Book.cbz/001.jpg@1048576-1765123456.webp", fn -> {:ok, "webp"} end)
       :ok
@@ -69,12 +66,9 @@ defmodule Mangalixir.Library.Cache do
   def ensure(file, make) do
     case File.exists?(file) do
       true -> :ok
-      false -> make.() |> keep(file) |> made()
+      false -> keep(make.(), file)
     end
   end
-
-  defp made({:ok, _binary}), do: :ok
-  defp made(error), do: error
 
   # sobelow_skip ["Traversal"]
   defp keep({:ok, binary} = made, file) do
@@ -91,8 +85,7 @@ defmodule Mangalixir.Library.Cache do
   defp keep(error, _file), do: error
 
   @doc """
-  Removes what the caches keep of everything at `relative_path` in the
-  library: a manga that is deleted or moved.
+  Removes what the caches keep under `relative_path`.
 
   ## Examples
 
@@ -119,8 +112,7 @@ defmodule Mangalixir.Library.Cache do
   defp remove(:error, _caches), do: :ok
 
   @doc """
-  Removes what the caches keep of sources that are gone or changed: the
-  mangas deleted or renamed out of the app, which a library scan finds.
+  Removes what the caches keep of sources that are gone or changed.
 
   ## Examples
 

@@ -5,9 +5,8 @@ defmodule Mangalixir.AppSettings.AppSetting do
 
   `upload_path` is the library folder. Its default comes from the environment
   at runtime, see `Mangalixir.AppSettings.get_settings/0`.
-  `pregenerate_thumbnails` makes the thumbnails while importing and scanning,
-  see `Mangalixir.Mangas.enqueue_thumbnails/0`, rather than the first time
-  each is shown.
+  `pregenerate_thumbnails` makes the thumbnails on import and scan instead of
+  on first view.
   """
   use Ecto.Schema
 

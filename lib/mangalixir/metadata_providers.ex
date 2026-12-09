@@ -228,7 +228,8 @@ defmodule Mangalixir.MetadataProviders do
 
   @doc """
   Looks up the metadata of a manga or series and applies a sure match.
-  `FetchMetadataWorker` runs it.
+  An ebook AniList doesn't answer for stays an ebook. `FetchMetadataWorker`
+  runs it.
 
   ## Examples
 
@@ -284,7 +285,6 @@ defmodule Mangalixir.MetadataProviders do
   defp light_novel?(true = _anilist_enabled?, title), do: AniList.light_novel?(title)
   defp light_novel?(false = _anilist_enabled?, _title), do: {:ok, false}
 
-  # shortcut: an ebook AniList didn't answer for stays an ebook; the admin can set its type by hand.
   defp put_light_novel({:ok, true}, manga),
     do: Mangas.update_manga(manga, %{"type" => "light_novel"})
 

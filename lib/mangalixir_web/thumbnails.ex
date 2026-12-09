@@ -1,11 +1,8 @@
 defmodule MangalixirWeb.Thumbnails do
   @moduledoc """
-  Serves the thumbnails of the library images at the path they have under
-  `/uploads`, after the prefix of the thumbnails: the thumbnail of
-  `/uploads/Book.cbz/001.jpg` is `/thumbs/Book.cbz/001.jpg`. See
-  `Mangalixir.Library.Thumbnail`.
-
-  An image that can't be made smaller redirects to itself, so it still shows.
+  Serves the thumbnail of `/uploads/Book.cbz/001.jpg` at
+  `/thumbs/Book.cbz/001.jpg`, see `Mangalixir.Library.Thumbnail`. An image
+  that can't be shrunk redirects to the original.
   """
 
   @behaviour Plug
@@ -29,8 +26,8 @@ defmodule MangalixirWeb.Thumbnails do
   def init(opts), do: opts |> Keyword.fetch!(:at) |> Utils.split()
 
   @doc """
-  Serves the thumbnail of an image and halts, with the stamp of its source as
-  its ETag. Anything else goes on.
+  Serves the thumbnail and halts, with the stamp of its source as ETag.
+  Anything else goes on.
 
   ## Examples
 

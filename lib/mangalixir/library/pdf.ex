@@ -3,11 +3,8 @@ defmodule Mangalixir.Library.Pdf do
   Reads the pages of a PDF with the poppler tools: `pdfinfo` counts them and
   `pdftoppm` renders each one as a JPEG the first time it is asked for.
 
-  The rendered pages are kept in the library, in `.pages/`, which mirrors it
-  as `.thumbs/` does, see `Mangalixir.Library.Cache`: the pages of
-  `Naruto/Book.pdf` are under `.pages/Naruto/Book.pdf/`, named after their
-  number and the size and date of the PDF, so a PDF that changes gets new
-  pages. A page is rendered 1800 pixels on its long side.
+  A page is rendered 1800 pixels on its long side and kept in `.pages/`, see
+  `Mangalixir.Library.Cache`.
   """
 
   alias Mangalixir.Library
@@ -68,8 +65,7 @@ defmodule Mangalixir.Library.Pdf do
 
   @doc """
   The JPEG of a page of the PDF at the absolute `path`, by its name in
-  `pages/1`, rendered once, `pdftoppm` writing it to its output, and then read
-  from the cache.
+  `pages/1`, rendered once and then read from the cache.
 
   ## Examples
 
@@ -128,7 +124,7 @@ defmodule Mangalixir.Library.Pdf do
   defp rendered({_output, _status}), do: {:error, :not_found}
 
   @doc """
-  The folder that keeps the rendered pages, in the library folder `root`.
+  The rendered pages folder of the library at `root`.
 
   ## Examples
 

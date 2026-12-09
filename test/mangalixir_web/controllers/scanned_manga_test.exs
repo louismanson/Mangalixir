@@ -7,21 +7,10 @@ defmodule MangalixirWeb.ScannedMangaTest do
   alias Mangalixir.Mangas
   alias Mangalixir.Mangas.Manga
 
-  setup do
-    library_dir =
-      System.tmp_dir!()
-      |> Path.join("mangalixir-scanned-manga-#{System.unique_integer([:positive])}")
+  setup {Mangalixir.LibraryFixtures, :tmp_library}
 
-    File.mkdir_p!(library_dir)
-    default_library_path = Application.fetch_env!(:mangalixir, :library_path)
-    Application.put_env(:mangalixir, :library_path, library_dir)
-
-    on_exit(fn ->
-      Application.put_env(:mangalixir, :library_path, default_library_path)
-      File.rm_rf!(library_dir)
-    end)
-
-    folder = Path.join(library_dir, "Neon Tide")
+  setup %{library: library} do
+    folder = Path.join(library, "Neon Tide")
     File.mkdir_p!(folder)
     File.write!(Path.join(folder, "01.png"), "page")
 
@@ -31,12 +20,7 @@ defmodule MangalixirWeb.ScannedMangaTest do
         %{source_path: "Neon Tide", metadata_provider: "folder"}
       )
 
-    %{
-      folder: folder,
-      manga: manga,
-      library: library_dir,
-      admin_conn: log_in_user(build_conn(), admin_user_fixture())
-    }
+    %{folder: folder, manga: manga, admin_conn: log_in_user(build_conn(), admin_user_fixture())}
   end
 
   test "the edit form of a scanned manga points at its folder instead of an upload", %{

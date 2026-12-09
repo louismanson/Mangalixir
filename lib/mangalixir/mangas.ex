@@ -355,6 +355,9 @@ defmodule Mangalixir.Mangas do
   in several languages, the chapter already in the new language takes it,
   else the one in the old language of the series, else the oldest.
 
+  The folder of the series, new cover included, is renamed last, so one that
+  can't be renamed rolls the update back.
+
   ## Examples
 
       iex> update_original_series(original_series, %{author: "Kishimoto Masashi"})
@@ -375,7 +378,6 @@ defmodule Mangalixir.Mangas do
     end)
   end
 
-  # The paths change in the database first, so a folder that can't move rolls them back.
   defp move_series_folder(updated, previous, attrs) do
     {OriginalSeries.folder_path(previous), OriginalSeries.folder_path(updated)}
     |> move_folder_to(updated, {previous, attrs})
@@ -583,8 +585,6 @@ defmodule Mangalixir.Mangas do
     |> then(&Ecto.Changeset.put_change(changeset, :cover, &1))
   end
 
-  # An update stores the cover in the folder the series has now, which
-  # move_series_folder/3 then renames.
   defp cover_folder(%Ecto.Changeset{data: %OriginalSeries{id: nil}} = changeset) do
     changeset
     |> Ecto.Changeset.apply_changes()
@@ -1143,8 +1143,10 @@ defmodule Mangalixir.Mangas do
     |> tap(&enqueue_page_thumbnails(&1, changeset.changes))
   end
 
-  defp enqueue_page_thumbnails({:ok, _manga}, %{files: _files}), do: enqueue_thumbnails()
-  defp enqueue_page_thumbnails({:ok, _manga}, %{cover: _cover}), do: enqueue_thumbnails()
+  defp enqueue_page_thumbnails({:ok, _manga}, changes)
+       when is_map_key(changes, :files) or is_map_key(changes, :cover),
+       do: enqueue_thumbnails()
+
   defp enqueue_page_thumbnails(_saved, _changes), do: :ok
 
   defp manga_changeset(manga, attrs) do
@@ -1199,10 +1201,8 @@ defmodule Mangalixir.Mangas do
   end
 
   @doc """
-  Enqueues making the thumbnails of the library that aren't kept yet, when
-  the settings make them while importing and scanning rather than the first
-  time each is shown. A save of new pages and every library scan call it; at
-  most one such job waits while another runs.
+  Enqueues making the missing thumbnails when the settings ask for it. At
+  most one job waits while another runs.
 
   ## Examples
 
@@ -1224,9 +1224,8 @@ defmodule Mangalixir.Mangas do
     do: Jobs.enqueue(ThumbnailsWorker, [], unique_for: 86_400, unique_until: :serial)
 
   @doc """
-  Makes the thumbnails of the library that aren't kept yet: the pages of
-  every manga, the covers of the ebooks and those of the original series.
-  `ThumbnailsWorker` runs it.
+  Makes the missing thumbnails: the pages of every manga and the covers of
+  the ebooks and series.
 
   ## Examples
 

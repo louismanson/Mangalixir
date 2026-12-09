@@ -5,21 +5,7 @@ defmodule Mangalixir.Library.ArchiveTest do
 
   alias Mangalixir.Library.Archive
 
-  setup do
-    folder =
-      Path.join(System.tmp_dir!(), "mangalixir-archive-#{System.unique_integer([:positive])}")
-
-    File.mkdir_p!(folder)
-    default_library_path = Application.fetch_env!(:mangalixir, :library_path)
-    Application.put_env(:mangalixir, :library_path, folder)
-
-    on_exit(fn ->
-      Application.put_env(:mangalixir, :library_path, default_library_path)
-      File.rm_rf!(folder)
-    end)
-
-    %{folder: folder}
-  end
+  setup {Mangalixir.LibraryFixtures, :tmp_library}
 
   describe "format/1" do
     test "tells archives apart by their extension" do
@@ -32,9 +18,9 @@ defmodule Mangalixir.Library.ArchiveTest do
   end
 
   describe "a CBZ" do
-    test "has the images inside it as pages, in order", %{folder: folder} do
+    test "has the images inside it as pages, in order", %{library: library} do
       cbz =
-        write_cbz!(Path.join(folder, "Book.cbz"), [
+        write_cbz!(Path.join(library, "Book.cbz"), [
           {"02.png", "page 2"},
           {"01.png", "page 1"},
           {"ComicInfo.xml", "<ComicInfo/>"},
@@ -50,14 +36,14 @@ defmodule Mangalixir.Library.ArchiveTest do
       assert Archive.comic_info(cbz) == "<ComicInfo/>"
     end
 
-    test "has no ComicInfo when it holds none", %{folder: folder} do
-      cbz = write_cbz!(Path.join(folder, "Book.cbz"), [{"01.png", "page"}])
+    test "has no ComicInfo when it holds none", %{library: library} do
+      cbz = write_cbz!(Path.join(library, "Book.cbz"), [{"01.png", "page"}])
 
       assert Archive.comic_info(cbz) == nil
     end
 
-    test "can't be read when it is not a zip", %{folder: folder} do
-      cbz = Path.join(folder, "Broken.cbz")
+    test "can't be read when it is not a zip", %{library: library} do
+      cbz = Path.join(library, "Broken.cbz")
       File.write!(cbz, "not a zip")
 
       assert {:error, "not a readable zip file" <> _reason} = Archive.pages(cbz)
@@ -67,25 +53,25 @@ defmodule Mangalixir.Library.ArchiveTest do
   describe "a PDF" do
     @describetag :pdf
 
-    test "has one page per PDF page, rendered as a JPEG and cached", %{folder: folder} do
-      pdf = write_pdf!(Path.join(folder, "Book.pdf"), 3)
+    test "has one page per PDF page, rendered as a JPEG and cached", %{library: library} do
+      pdf = write_pdf!(Path.join(library, "Book.pdf"), 3)
 
       assert Archive.pages(pdf) == {:ok, ["1.jpg", "2.jpg", "3.jpg"]}
       assert {:ok, <<0xFF, 0xD8, _rest::binary>> = jpeg} = Archive.read_page(pdf, "2.jpg")
-      assert [_one_cached_page] = Path.wildcard(Path.join(folder, ".pages/Book.pdf/2@*.jpg"))
+      assert [_one_cached_page] = Path.wildcard(Path.join(library, ".pages/Book.pdf/2@*.jpg"))
       assert Archive.read_page(pdf, "2.jpg") == {:ok, jpeg}
     end
 
-    test "has no pages out of its range", %{folder: folder} do
-      pdf = write_pdf!(Path.join(folder, "Book.pdf"), 1)
+    test "has no pages out of its range", %{library: library} do
+      pdf = write_pdf!(Path.join(library, "Book.pdf"), 1)
 
       assert Archive.read_page(pdf, "2.jpg") == {:error, :not_found}
       assert Archive.read_page(pdf, "0.jpg") == {:error, :not_found}
       assert Archive.read_page(pdf, "cover.png") == {:error, :not_found}
     end
 
-    test "can't be read when it is not a PDF", %{folder: folder} do
-      pdf = Path.join(folder, "Broken.pdf")
+    test "can't be read when it is not a PDF", %{library: library} do
+      pdf = Path.join(library, "Broken.pdf")
       File.write!(pdf, "not a pdf")
 
       assert {:error, "not a readable PDF" <> _reason} = Archive.pages(pdf)

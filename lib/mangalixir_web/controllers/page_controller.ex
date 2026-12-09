@@ -368,8 +368,8 @@ defmodule MangalixirWeb.PageController do
 
   @doc ~S"""
   The reader at a page, or at the spread that holds it, or at a section of an
-  ebook. A page out of range sends back to the manga. The reader downloads
-  the next pages while one is read, so turning the page is instant.
+  ebook. A page out of range sends back to the manga. The next pages are
+  preloaded.
 
   ## Examples
 

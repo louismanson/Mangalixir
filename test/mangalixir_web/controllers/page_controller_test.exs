@@ -6,19 +6,9 @@ defmodule MangalixirWeb.PageControllerTest do
 
   import Mangalixir.AccountsFixtures
 
+  setup {Mangalixir.LibraryFixtures, :tmp_library}
+
   setup do
-    library_dir =
-      System.tmp_dir!()
-      |> Path.join("mangalixir-test-library-#{System.unique_integer([:positive])}")
-
-    default_library_path = Application.fetch_env!(:mangalixir, :library_path)
-    Application.put_env(:mangalixir, :library_path, library_dir)
-
-    on_exit(fn ->
-      Application.put_env(:mangalixir, :library_path, default_library_path)
-      File.rm_rf!(library_dir)
-    end)
-
     {:ok, admin_conn: log_in_user(Phoenix.ConnTest.build_conn(), admin_user_fixture())}
   end
 

@@ -9,22 +9,7 @@ defmodule Mangalixir.LibraryScanTest do
   alias Mangalixir.Mangas
   alias Mangalixir.Mangas.Manga
 
-  setup do
-    library_dir =
-      System.tmp_dir!()
-      |> Path.join("mangalixir-scan-library-#{System.unique_integer([:positive])}")
-
-    File.mkdir_p!(library_dir)
-    default_library_path = Application.fetch_env!(:mangalixir, :library_path)
-    Application.put_env(:mangalixir, :library_path, library_dir)
-
-    on_exit(fn ->
-      Application.put_env(:mangalixir, :library_path, default_library_path)
-      File.rm_rf!(library_dir)
-    end)
-
-    %{library: library_dir}
-  end
+  setup {Mangalixir.LibraryFixtures, :tmp_library}
 
   defp put_pages(library, folder, pages) do
     dir = Path.join(library, folder)
@@ -342,7 +327,6 @@ defmodule Mangalixir.LibraryScanTest do
     test "counts an import that crashes as failed and still completes", %{library: library} do
       put_pages(library, "Crash Test", ["01.png"])
       put_pages(library, "Neon Tide", ["01.png"])
-      # Rolled back with the test transaction.
       Repo.query!("ALTER TABLE mangas ADD CONSTRAINT crash_test CHECK (title <> 'Crash Test')")
 
       scan = scan!()
@@ -355,7 +339,6 @@ defmodule Mangalixir.LibraryScanTest do
     @tag :capture_log
     test "fails the scan when the scan itself crashes", %{library: library} do
       put_pages(library, "Neon Tide", ["01.png"])
-      # Rolled back with the test transaction.
       Repo.query!("ALTER TABLE library_scans ADD CONSTRAINT crash_test CHECK (found = 0)")
 
       scan = scan!()

@@ -4,9 +4,8 @@ defmodule MangalixirWeb.Endpoint do
 
   `/uploads` serves the library folder, wherever it is: the pages of the CBZ
   and PDF mangas come out of their archives, see `MangalixirWeb.ArchivePages`,
-  and every other file from disk. `/thumbs` serves their thumbnails, see
-  `MangalixirWeb.Thumbnails`. The session cookie is signed, not
-  encrypted.
+  and every other file from disk. `/thumbs` serves their thumbnails. The
+  session cookie is signed, not encrypted.
   """
 
   use Phoenix.Endpoint, otp_app: :mangalixir

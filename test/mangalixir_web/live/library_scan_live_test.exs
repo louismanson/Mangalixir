@@ -8,21 +8,10 @@ defmodule MangalixirWeb.LibraryScanLiveTest do
   alias Mangalixir.Mangas.Manga
   alias Mangalixir.Repo
 
+  setup {Mangalixir.LibraryFixtures, :tmp_library}
+
   setup do
-    library_dir =
-      System.tmp_dir!()
-      |> Path.join("mangalixir-scan-live-#{System.unique_integer([:positive])}")
-
-    File.mkdir_p!(library_dir)
-    default_library_path = Application.fetch_env!(:mangalixir, :library_path)
-    Application.put_env(:mangalixir, :library_path, library_dir)
-
-    on_exit(fn ->
-      Application.put_env(:mangalixir, :library_path, default_library_path)
-      File.rm_rf!(library_dir)
-    end)
-
-    %{library: library_dir, admin_conn: log_in_user(build_conn(), admin_user_fixture())}
+    %{admin_conn: log_in_user(build_conn(), admin_user_fixture())}
   end
 
   test "sends visitors who are not admins away", %{conn: conn} do

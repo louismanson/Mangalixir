@@ -1,18 +1,9 @@
 defmodule Mangalixir.Library.Thumbnail do
   @moduledoc """
-  Small WebP copies of the library images, for covers and galleries, so only
-  the reader downloads the full pages.
-
-  A thumbnail is made from an image of the library or a page of an archive the
-  first time it is asked for, and kept in the library itself, in `.thumbs/`,
-  so it takes room in the library volume, not in the container, and moves
-  with the library. `.thumbs/` mirrors the library, see
-  `Mangalixir.Library.Cache`: the thumbnails of `Naruto/Chapter 5.cbz` are
-  under `.thumbs/Naruto/Chapter 5.cbz/`, named after the page, URL-encoded so
-  the name is flat and free of `@`, and the stamp of their source.
-
-  A thumbnail is 480 pixels wide and at most 16383 tall, the most WebP takes,
-  so the long strips of a webtoon fit too.
+  WebP thumbnails of the library images for covers and galleries, 480 pixels
+  wide and at most 16383 tall, the most WebP allows. Each is made the first
+  time it is asked for and kept in `.thumbs/`, see `Mangalixir.Library.Cache`,
+  named after its page, URL-encoded so the name has no `/` or `@`.
   """
 
   alias Mangalixir.Library
@@ -27,12 +18,10 @@ defmodule Mangalixir.Library.Thumbnail do
   @quality 75
 
   @doc """
-  The WebP thumbnail of the image at `relative_path` in the library, or of the
-  page `page` of the archive there, with the stamp of its source.
-
-  `{:error, :not_found}` when there is no such image, hidden entries such as
-  the caches included, and `{:error, :unprocessable}` when it is there but
-  can't be made smaller.
+  The thumbnail of the image at `relative_path`, or of its page `page` when it
+  is an archive, with the stamp of its source. `{:error, :not_found}` when
+  there is no such image and `{:error, :unprocessable}` when it can't be
+  shrunk.
 
   ## Examples
 
@@ -54,8 +43,8 @@ defmodule Mangalixir.Library.Thumbnail do
   end
 
   @doc """
-  Makes the thumbnails of the library images at `urls` that aren't kept yet.
-  Any other URL, or none, is left alone.
+  Makes the missing thumbnails of the library images at `urls`, skipping any
+  other URL.
 
   ## Examples
 
@@ -121,7 +110,7 @@ defmodule Mangalixir.Library.Thumbnail do
   defp shrink({:error, _reason}), do: {:error, :not_found}
 
   @doc """
-  The folder that keeps the thumbnails, in the library folder `root`.
+  The thumbnails folder of the library at `root`.
 
   ## Examples
 

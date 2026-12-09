@@ -61,8 +61,7 @@ const initMangaReaderPageClick = () => {
 }
 
 /**
- * Downloads the next pages one at a time, once the current one has loaded, so
- * the browser cache has them when the reader turns the page.
+ * Preloads the next pages, one at a time, after the current one loads.
  */
 const initMangaReaderPreload = () => {
   const reader = document.getElementById("manga-reader")

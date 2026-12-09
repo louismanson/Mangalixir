@@ -2,33 +2,18 @@ defmodule Mangalixir.Library.CacheTest do
   use Mangalixir.DataCase
 
   import Mangalixir.ArchiveFixtures
+  import Mangalixir.LibraryFixtures
 
   alias Mangalixir.AppSettings
   alias Mangalixir.Library.Archive
   alias Mangalixir.Library.Cache
   alias Mangalixir.Library.Thumbnail
   alias Mangalixir.Mangas
-  alias Vix.Vips.Image
-  alias Vix.Vips.Operation
+
+  setup {Mangalixir.LibraryFixtures, :tmp_library}
 
   setup do
-    library_dir =
-      System.tmp_dir!()
-      |> Path.join("mangalixir-cache-#{System.unique_integer([:positive])}")
-
-    File.mkdir_p!(library_dir)
-    default_library_path = Application.fetch_env!(:mangalixir, :library_path)
-    Application.put_env(:mangalixir, :library_path, library_dir)
-
-    on_exit(fn ->
-      Application.put_env(:mangalixir, :library_path, default_library_path)
-      File.rm_rf!(library_dir)
-    end)
-
-    {:ok, black} = Operation.black(600, 900)
-    {:ok, jpeg} = Image.write_to_buffer(black, ".jpg")
-
-    %{library: library_dir, jpeg: jpeg}
+    %{jpeg: jpeg!(600, 900)}
   end
 
   defp cached(library, cache \\ ".thumbs"),
