@@ -256,6 +256,21 @@ defmodule MangalixirWeb.PageHTML do
   def manga_cover(manga), do: Manga.cover(manga)
 
   @doc """
+  The thumbnail URL of a library image. Any other URL is kept.
+
+  ## Examples
+
+      iex> thumb("/uploads/Naruto/Chapter%205.cbz/001.jpg")
+      "/thumbs/Naruto/Chapter%205.cbz/001.jpg"
+
+      iex> thumb(nil)
+      nil
+
+  """
+  def thumb("/uploads/" <> path), do: "/thumbs/" <> path
+  def thumb(url), do: url
+
+  @doc """
   How long a manga is: its pages, or its sections when it is an ebook.
 
   ## Examples

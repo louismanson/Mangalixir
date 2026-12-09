@@ -6,19 +6,9 @@ defmodule MangalixirWeb.PageControllerTest do
 
   import Mangalixir.AccountsFixtures
 
+  setup {Mangalixir.LibraryFixtures, :tmp_library}
+
   setup do
-    library_dir =
-      System.tmp_dir!()
-      |> Path.join("mangalixir-test-library-#{System.unique_integer([:positive])}")
-
-    default_library_path = Application.fetch_env!(:mangalixir, :library_path)
-    Application.put_env(:mangalixir, :library_path, library_dir)
-
-    on_exit(fn ->
-      Application.put_env(:mangalixir, :library_path, default_library_path)
-      File.rm_rf!(library_dir)
-    end)
-
     {:ok, admin_conn: log_in_user(Phoenix.ConnTest.build_conn(), admin_user_fixture())}
   end
 
@@ -293,7 +283,7 @@ defmodule MangalixirWeb.PageControllerTest do
              "Used in 2 mangas"
 
     assert html
-           |> LazyHTML.query("#original-series-moon_saga img[src='/uploads/series/moon.jpg']")
+           |> LazyHTML.query("#original-series-moon_saga img[src='/thumbs/series/moon.jpg']")
            |> Enum.count() == 1
   end
 
@@ -568,6 +558,23 @@ defmodule MangalixirWeb.PageControllerTest do
 
     assert last_page_html |> LazyHTML.query_by_id("reader-previous-link") |> Enum.count() == 1
     assert last_page_html |> LazyHTML.query_by_id("reader-next-disabled") |> Enum.count() == 1
+  end
+
+  test "GET /mangas/:id/pages/:page preloads the next pages", %{conn: conn} do
+    files = Enum.map(1..6, &"/uploads/page-#{&1}.jpg")
+    manga = manga_fixture(%{files: files})
+
+    preload_pages = fn page ->
+      conn
+      |> get(~p"/mangas/#{manga}/pages/#{page}")
+      |> html_response(200)
+      |> LazyHTML.from_fragment()
+      |> LazyHTML.query_by_id("manga-reader")
+      |> LazyHTML.attribute("data-preload-pages")
+    end
+
+    assert preload_pages.(1) == [Enum.join(Enum.slice(files, 1, 4), " ")]
+    assert preload_pages.(6) == [""]
   end
 
   test "GET /mangas/:id/pages/:page redirects when the page is not available", %{conn: conn} do

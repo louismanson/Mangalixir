@@ -205,6 +205,17 @@ defmodule MangalixirWeb.AppSettingsControllerTest do
       assert query_count(html, ~s(#app_setting_upload_path[value="#{library}"])) == 1
     end
 
+    test "saves whether thumbnails are made while importing and scanning", %{conn: conn} do
+      conn = put(conn, ~p"/admin/settings", %{app_setting: %{pregenerate_thumbnails: "true"}})
+
+      assert redirected_to(conn) == ~p"/admin/settings"
+      assert AppSettings.get_settings().pregenerate_thumbnails
+
+      html = conn |> get(~p"/admin/settings") |> html_response(200) |> LazyHTML.from_fragment()
+
+      assert query_count(html, "#app_setting_pregenerate_thumbnails[checked]") == 1
+    end
+
     test "saves the metadata lookup and its sites", %{conn: conn} do
       conn =
         put(conn, ~p"/admin/settings", %{

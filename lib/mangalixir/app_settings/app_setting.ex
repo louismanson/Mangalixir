@@ -5,6 +5,8 @@ defmodule Mangalixir.AppSettings.AppSetting do
 
   `upload_path` is the library folder. Its default comes from the environment
   at runtime, see `Mangalixir.AppSettings.get_settings/0`.
+  `pregenerate_thumbnails` makes the thumbnails on import and scan instead of
+  on first view.
   """
   use Ecto.Schema
 
@@ -19,7 +21,7 @@ defmodule Mangalixir.AppSettings.AppSetting do
   @reader_page_modes ~w(single double)
   @fields ~w(adult_mode adult_logo show_adult_alert adult_alert_fallback_url blacklisted_tags default_language
              default_theme public_library show_continue_reading show_series show_parodies mangas_per_page
-             reader_direction reader_page_mode upload_path library_scan_enabled
+             reader_direction reader_page_mode upload_path pregenerate_thumbnails library_scan_enabled
              library_scan_interval_minutes metadata_fetch_enabled metadata_providers)a
   @metadata_providers ~w(ehentai nhentai anilist mangadex bangumi)
 
@@ -44,6 +46,7 @@ defmodule Mangalixir.AppSettings.AppSetting do
     field :reader_page_mode, :string, default: "single"
 
     field :upload_path, :string
+    field :pregenerate_thumbnails, :boolean, default: false
 
     field :library_scan_enabled, :boolean, default: true
     field :library_scan_interval_minutes, :integer, default: 60

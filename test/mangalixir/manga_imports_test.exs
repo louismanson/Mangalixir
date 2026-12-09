@@ -10,20 +10,7 @@ defmodule Mangalixir.MangaImportsTest do
   alias Mangalixir.Mangas
   alias Mangalixir.Mangas.Manga
 
-  setup do
-    library_dir =
-      Path.join(System.tmp_dir!(), "mangalixir-imports-#{System.unique_integer([:positive])}")
-
-    default_library_path = Application.fetch_env!(:mangalixir, :library_path)
-    Application.put_env(:mangalixir, :library_path, library_dir)
-
-    on_exit(fn ->
-      Application.put_env(:mangalixir, :library_path, default_library_path)
-      File.rm_rf!(library_dir)
-    end)
-
-    %{library: library_dir}
-  end
+  setup {Mangalixir.LibraryFixtures, :tmp_library}
 
   defp image_upload(library, filename) do
     path = Path.join(library, "upload-#{System.unique_integer([:positive])}")

@@ -20,19 +20,10 @@ defmodule MangalixirWeb.EbookTest do
   </ol></nav></body></html>
   """
 
+  setup {Mangalixir.LibraryFixtures, :tmp_library}
+
   setup do
-    library_dir =
-      Path.join(System.tmp_dir!(), "mangalixir-ebook-#{System.unique_integer([:positive])}")
-
-    default_library_path = Application.fetch_env!(:mangalixir, :library_path)
-    Application.put_env(:mangalixir, :library_path, library_dir)
-
-    on_exit(fn ->
-      Application.put_env(:mangalixir, :library_path, default_library_path)
-      File.rm_rf!(library_dir)
-    end)
-
-    %{admin_conn: log_in_user(build_conn(), admin_user_fixture()), library: library_dir}
+    %{admin_conn: log_in_user(build_conn(), admin_user_fixture())}
   end
 
   defp novel_opts do
@@ -84,7 +75,7 @@ defmodule MangalixirWeb.EbookTest do
       refute one?(html, "#manga-pages-section")
 
       assert html |> LazyHTML.query("#manga-cover img") |> LazyHTML.attribute("src") == [
-               "/uploads/ebooks/Neon%20Tide.epub/OEBPS%2Fcover.jpg"
+               "/thumbs/ebooks/Neon%20Tide.epub/OEBPS%2Fcover.jpg"
              ]
 
       assert html |> LazyHTML.query("#manga-page-count") |> LazyHTML.text() =~ "3 sections"

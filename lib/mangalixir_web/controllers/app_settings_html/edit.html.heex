@@ -211,6 +211,15 @@
         <p id="library-folder-hint" class="-mt-4 text-sm text-fg-soft">
           {library_folder_hint(@library_locked)}
         </p>
+        <.setting_switch
+          field={@form[:pregenerate_thumbnails]}
+          label={gettext("Make thumbnails while importing and scanning")}
+          hint={
+            gettext(
+              "Covers and galleries load fast from the first visit, at the cost of the disk and time it takes to make them all. Off, each thumbnail is made the first time it is shown."
+            )
+          }
+        />
       </.settings_section>
 
       <.settings_section

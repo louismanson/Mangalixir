@@ -4,8 +4,8 @@ defmodule MangalixirWeb.Endpoint do
 
   `/uploads` serves the library folder, wherever it is: the pages of the CBZ
   and PDF mangas come out of their archives, see `MangalixirWeb.ArchivePages`,
-  and every other file from disk. The session cookie is signed, not
-  encrypted.
+  and every other file from disk. `/thumbs` serves their thumbnails. The
+  session cookie is signed, not encrypted.
   """
 
   use Phoenix.Endpoint, otp_app: :mangalixir
@@ -22,11 +22,13 @@ defmodule MangalixirWeb.Endpoint do
     longpoll: [connect_info: [session: @session_options]]
 
   plug MangalixirWeb.ArchivePages, at: "/uploads"
+  plug MangalixirWeb.Thumbnails, at: "/thumbs"
 
   plug Plug.Static,
     at: "/uploads",
     from: {Mangalixir.Library, :root, []},
-    gzip: false
+    gzip: false,
+    cache_control_for_etags: "public, max-age=86400"
 
   plug Plug.Static,
     at: "/",

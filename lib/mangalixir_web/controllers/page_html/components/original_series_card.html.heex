@@ -7,7 +7,7 @@
   <span class="cover">
     <img
       :if={original_series_cover(@original_series)}
-      src={original_series_cover(@original_series)}
+      src={thumb(original_series_cover(@original_series))}
       alt={gettext("Cover for %{title}", title: original_series_title(@original_series))}
       loading="lazy"
     />

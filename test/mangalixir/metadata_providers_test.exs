@@ -7,22 +7,7 @@ defmodule Mangalixir.MetadataProvidersTest do
   alias Mangalixir.Mangas.OriginalSeries
   alias Mangalixir.MetadataProviders
 
-  setup do
-    library_dir =
-      System.tmp_dir!()
-      |> Path.join("mangalixir-metadata-#{System.unique_integer([:positive])}")
-
-    File.mkdir_p!(library_dir)
-    default_library_path = Application.fetch_env!(:mangalixir, :library_path)
-    Application.put_env(:mangalixir, :library_path, library_dir)
-
-    on_exit(fn ->
-      Application.put_env(:mangalixir, :library_path, default_library_path)
-      File.rm_rf!(library_dir)
-    end)
-
-    %{library: library_dir}
-  end
+  setup {Mangalixir.LibraryFixtures, :tmp_library}
 
   defp folder_manga!(attrs \\ %{}) do
     {:ok, manga} =

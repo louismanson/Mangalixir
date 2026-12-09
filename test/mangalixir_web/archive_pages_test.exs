@@ -5,29 +5,15 @@ defmodule MangalixirWeb.ArchivePagesTest do
 
   alias Mangalixir.Library
 
-  setup do
-    library_dir =
-      System.tmp_dir!()
-      |> Path.join("mangalixir-archive-pages-#{System.unique_integer([:positive])}")
+  setup {Mangalixir.LibraryFixtures, :tmp_library}
 
-    File.mkdir_p!(library_dir)
-    default_library_path = Application.fetch_env!(:mangalixir, :library_path)
-    Application.put_env(:mangalixir, :library_path, library_dir)
-    previous_cache = Application.get_env(:mangalixir, :page_cache_path)
-    Application.put_env(:mangalixir, :page_cache_path, Path.join(library_dir, ".cache"))
-
-    on_exit(fn ->
-      Application.put_env(:mangalixir, :library_path, default_library_path)
-      Application.put_env(:mangalixir, :page_cache_path, previous_cache)
-      File.rm_rf!(library_dir)
-    end)
-
-    write_cbz!(Path.join(library_dir, "Neon Tide/Chapter 1.cbz"), [
+  setup %{library: library} do
+    write_cbz!(Path.join(library, "Neon Tide/Chapter 1.cbz"), [
       {"01.png", "page 1"},
       {"extra/página 2.jpg", "page 2"}
     ])
 
-    %{library: library_dir}
+    :ok
   end
 
   test "serves the pages of a CBZ", %{conn: conn} do

@@ -9,7 +9,8 @@ defmodule Mangalixir.Library do
       mangas/<Title>/                  the pages of a standalone manga
       ebooks/<Title>.epub              a standalone ebook
 
-  Any other folder in it holds mangas the admin dropped there.
+  Any other folder in it holds mangas the admin dropped there. The hidden
+  `.thumbs/` and `.pages/` are caches, see `Mangalixir.Library.Cache`.
 
   The `LIBRARY_PATH` environment variable fixes the folder, as a docker-compose
   does for the volume it mounts. Without it, the folder is the upload path of
@@ -353,6 +354,36 @@ defmodule Mangalixir.Library do
     base = public_path(relative_path)
 
     Enum.map(page_files, &(base <> "/" <> encode_segment(&1)))
+  end
+
+  @doc """
+  The file that the segments of a library URL after `/uploads` name, and its
+  page when it is an archive. The inverse of `page_urls/2`.
+
+  ## Examples
+
+      iex> locate(["Naruto", "Chapter%205.cbz", "001.jpg"])
+      {"Naruto/Chapter 5.cbz", "001.jpg"}
+
+      iex> locate(["Naruto", "cover.jpg"])
+      {"Naruto/cover.jpg", nil}
+
+  """
+  def locate(segments) do
+    segments = Enum.map(segments, &URI.decode/1)
+
+    segments
+    |> Enum.drop(-1)
+    |> Enum.find_index(&Archive.archive_file?/1)
+    |> split_page(segments)
+  end
+
+  defp split_page(nil, segments), do: {Path.join(segments), nil}
+
+  defp split_page(index, segments) do
+    {archive, page} = Enum.split(segments, index + 1)
+
+    {Path.join(archive), Enum.join(page, "/")}
   end
 
   @doc """

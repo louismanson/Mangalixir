@@ -15,10 +15,11 @@
     data-reading-title={chapter_label(@manga)}
     data-reading-name={elem(chapter_label_parts(@manga), 0)}
     data-reading-number={elem(chapter_label_parts(@manga), 1)}
-    data-reading-cover={manga_cover(@manga)}
+    data-reading-cover={thumb(manga_cover(@manga))}
     data-reading-page={@page_number}
     data-reading-count={@page_count}
     data-reading-url={~p"/mangas/#{@manga}/pages/#{@page_number}"}
+    data-preload-pages={Enum.join(@preload_files, " ")}
   >
     <header class="navbar">
       <nav

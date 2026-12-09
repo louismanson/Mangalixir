@@ -9,7 +9,11 @@ defmodule Mangalixir.Mangas do
   import Ecto.Query, warn: false
 
   alias Ecto.Adapters.SQL
+  alias Mangalixir.AppSettings
+  alias Mangalixir.Jobs
   alias Mangalixir.Library
+  alias Mangalixir.Library.Cache
+  alias Mangalixir.Library.Thumbnail
   alias Mangalixir.MangaFields
   alias Mangalixir.MangaFields.MangaField
   alias Mangalixir.Mangas.CoverUploads
@@ -17,6 +21,7 @@ defmodule Mangalixir.Mangas do
   alias Mangalixir.Mangas.OriginalSeries
   alias Mangalixir.Pagination
   alias Mangalixir.Repo
+  alias Mangalixir.Workers.ThumbnailsWorker
 
   @search_text_fields [:title, :alternative_title, :circle, :description, :type, :language]
   @search_array_fields [:artists, :tags, :series, :characters]
@@ -350,6 +355,9 @@ defmodule Mangalixir.Mangas do
   in several languages, the chapter already in the new language takes it,
   else the one in the old language of the series, else the oldest.
 
+  The folder of the series, new cover included, is renamed last, so one that
+  can't be renamed rolls the update back.
+
   ## Examples
 
       iex> update_original_series(original_series, %{author: "Kishimoto Masashi"})
@@ -370,7 +378,6 @@ defmodule Mangalixir.Mangas do
     end)
   end
 
-  # The paths change in the database first, so a folder that can't move rolls them back.
   defp move_series_folder(updated, previous, attrs) do
     {OriginalSeries.folder_path(previous), OriginalSeries.folder_path(updated)}
     |> move_folder_to(updated, {previous, attrs})
@@ -380,6 +387,7 @@ defmodule Mangalixir.Mangas do
 
   defp move_folder_to({from, to}, updated, form) do
     relocated = relocate_series_files(from, to, updated)
+    Cache.purge(from)
 
     from
     |> Library.move_entry(to)
@@ -577,8 +585,6 @@ defmodule Mangalixir.Mangas do
     |> then(&Ecto.Changeset.put_change(changeset, :cover, &1))
   end
 
-  # An update stores the cover in the folder the series has now, which
-  # move_series_folder/3 then renames.
   defp cover_folder(%Ecto.Changeset{data: %OriginalSeries{id: nil}} = changeset) do
     changeset
     |> Ecto.Changeset.apply_changes()
@@ -1075,7 +1081,7 @@ defmodule Mangalixir.Mangas do
     manga
     |> manga_changeset(attrs)
     |> Manga.source_changeset(source)
-    |> Repo.insert()
+    |> save_pages(&Repo.insert/1)
     |> tap(&sync_imported_manga_id(&1, manga))
   end
 
@@ -1128,8 +1134,20 @@ defmodule Mangalixir.Mangas do
   def update_manga(%Manga{} = manga, attrs) do
     manga
     |> manga_changeset(attrs)
-    |> Repo.update()
+    |> save_pages(&Repo.update/1)
   end
+
+  defp save_pages(changeset, save) do
+    changeset
+    |> save.()
+    |> tap(&enqueue_page_thumbnails(&1, changeset.changes))
+  end
+
+  defp enqueue_page_thumbnails({:ok, _manga}, changes)
+       when is_map_key(changes, :files) or is_map_key(changes, :cover),
+       do: enqueue_thumbnails()
+
+  defp enqueue_page_thumbnails(_saved, _changes), do: :ok
 
   defp manga_changeset(manga, attrs) do
     changeset = Manga.changeset(manga, attrs)
@@ -1179,8 +1197,53 @@ defmodule Mangalixir.Mangas do
   def update_manga_source(%Manga{} = manga, attrs) do
     manga
     |> Manga.source_changeset(attrs)
-    |> Repo.update()
+    |> save_pages(&Repo.update/1)
   end
+
+  @doc """
+  Enqueues making the missing thumbnails when the settings ask for it. At
+  most one job waits while another runs.
+
+  ## Examples
+
+      iex> enqueue_thumbnails()
+      {:ok, "f5f2a1c0-7d2e-4c1b-9a51-0d6a1b9e2c33"}
+
+      iex> enqueue_thumbnails()
+      :ok
+
+  """
+  def enqueue_thumbnails do
+    AppSettings.get_settings().pregenerate_thumbnails
+    |> enqueue_thumbnails_job()
+  end
+
+  defp enqueue_thumbnails_job(false = _pregenerate?), do: :ok
+
+  defp enqueue_thumbnails_job(true = _pregenerate?),
+    do: Jobs.enqueue(ThumbnailsWorker, [], unique_for: 86_400, unique_until: :serial)
+
+  @doc """
+  Makes the missing thumbnails: the pages of every manga and the covers of
+  the ebooks and series.
+
+  ## Examples
+
+      iex> make_thumbnails()
+      :ok
+
+  """
+  def make_thumbnails do
+    Manga
+    |> select([manga], %{format: manga.format, cover: manga.cover, files: manga.files})
+    |> Repo.all()
+    |> Enum.flat_map(&thumbnail_images/1)
+    |> Kernel.++(Repo.all(select(OriginalSeries, [series], series.cover)))
+    |> Thumbnail.ensure()
+  end
+
+  defp thumbnail_images(%{format: "ebook", cover: cover}), do: [cover]
+  defp thumbnail_images(%{files: files}), do: files
 
   @doc """
   What the library scan needs to know about every manga: its id, the folder
@@ -1231,7 +1294,8 @@ defmodule Mangalixir.Mangas do
     with {:ok, manga} <- Repo.delete(manga) do
       manga
       |> Manga.source_path()
-      |> Library.remove_folder()
+      |> tap(&Library.remove_folder/1)
+      |> Cache.purge()
 
       {:ok, manga}
     end

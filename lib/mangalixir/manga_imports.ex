@@ -7,7 +7,8 @@ defmodule Mangalixir.MangaImports do
   any other manga in `mangas/<Title>`, and an EPUB beside them as
   `<Title>.epub`, standalone ones in `ebooks/`. A title already taken there
   is numbered, as "Title (2)". The library scan recognizes them as already
-  imported.
+  imported, and checks the path of a folder again before importing it, since
+  it may list one before its upload is saved.
   """
 
   alias Mangalixir.Library
@@ -128,8 +129,6 @@ defmodule Mangalixir.MangaImports do
     |> OriginalSeries.folder_path()
   end
 
-  # shortcut: a scan may list the folder before save_source/4 saves its path;
-  # LibraryScan.import_folder/1 checks the path again before importing it.
   defp upload_path(manga, extension) do
     {folder, name} = upload_location(manga, extension)
 

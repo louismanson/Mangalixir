@@ -19,6 +19,7 @@ defmodule Mangalixir.Repo.Migrations.CreateAppSettings do
       add :reader_direction, :string, null: false
       add :reader_page_mode, :string, null: false
       add :upload_path, :string, null: false
+      add :pregenerate_thumbnails, :boolean, null: false, default: false
       add :library_scan_enabled, :boolean, null: false, default: true
       add :library_scan_interval_minutes, :integer, null: false, default: 60
       add :metadata_fetch_enabled, :boolean, null: false, default: true

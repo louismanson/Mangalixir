@@ -3,11 +3,12 @@ defmodule Mangalixir.Library.Pdf do
   Reads the pages of a PDF with the poppler tools: `pdfinfo` counts them and
   `pdftoppm` renders each one as a JPEG the first time it is asked for.
 
-  The rendered pages are kept in a cache folder, out of the library, by the
-  path, size and date of the PDF, so a PDF that changes gets new pages. Set
-  `:page_cache_path` to choose the folder; it defaults to one in the system
-  temp folder. A page is rendered 1800 pixels on its long side.
+  A page is rendered 1800 pixels on its long side and kept in `.pages/`, see
+  `Mangalixir.Library.Cache`.
   """
+
+  alias Mangalixir.Library
+  alias Mangalixir.Library.Cache
 
   @page_size 1800
   @jpeg_quality 85
@@ -82,33 +83,28 @@ defmodule Mangalixir.Library.Pdf do
     end
   end
 
-  # sobelow_skip ["Traversal"]
   defp cached_page(path, number) do
-    with {:ok, folder} <- cache_folder(path) do
-      folder
-      |> Path.join(page_name(number))
-      |> read_or_render(path, number)
+    with {:ok, stamp} <- Cache.stamp(path) do
+      path
+      |> cache_file(number, stamp)
+      |> Cache.fetch(fn -> render(path, number) end)
     end
   end
 
-  # sobelow_skip ["Traversal"]
-  defp read_or_render(cached, path, number) do
-    case File.read(cached) do
-      {:ok, binary} -> {:ok, binary}
-      {:error, _reason} -> render(path, number, cached)
-    end
+  defp cache_file(path, number, stamp) do
+    root = Library.root()
+
+    Path.join([cache_root(root), Path.relative_to(path, root), "#{number}@#{stamp}.jpg"])
   end
 
-  # sobelow_skip ["CI.System", "Traversal"]
-  defp render(path, number, cached) do
-    prefix = "#{cached}.#{System.unique_integer([:positive])}"
-
+  # sobelow_skip ["CI.System"]
+  defp render(path, number) do
     "pdftoppm"
-    |> System.cmd(render_args(path, number, prefix), stderr_to_stdout: true)
-    |> rendered(prefix <> ".jpg", cached)
+    |> System.cmd(render_args(path, number))
+    |> rendered()
   end
 
-  defp render_args(path, number, prefix) do
+  defp render_args(path, number) do
     [
       "-f",
       to_string(number),
@@ -120,50 +116,21 @@ defmodule Mangalixir.Library.Pdf do
       "-jpegopt",
       "quality=#{@jpeg_quality}",
       "-singlefile",
-      path,
-      prefix
+      path
     ]
   end
 
-  # sobelow_skip ["Traversal"]
-  defp rendered({_output, 0}, output_file, cached) do
-    with :ok <- File.rename(output_file, cached) do
-      File.read(cached)
-    end
-  end
-
-  # sobelow_skip ["Traversal"]
-  defp rendered({_output, _status}, output_file, _cached) do
-    File.rm(output_file)
-    {:error, :not_found}
-  end
-
-  # sobelow_skip ["Traversal"]
-  defp cache_folder(path) do
-    with {:ok, %File.Stat{size: size, mtime: mtime}} <- File.stat(path, time: :posix),
-         folder = Path.join(cache_root(), cache_key(path, size, mtime)),
-         :ok <- File.mkdir_p(folder) do
-      {:ok, folder}
-    end
-  end
-
-  defp cache_key(path, size, mtime) do
-    :sha256
-    |> :crypto.hash("#{path}\n#{size}\n#{mtime}")
-    |> Base.encode16(case: :lower)
-  end
+  defp rendered({jpeg, 0 = _status}), do: {:ok, jpeg}
+  defp rendered({_output, _status}), do: {:error, :not_found}
 
   @doc """
-  The folder that keeps the rendered pages.
+  The rendered pages folder of the library at `root`.
 
   ## Examples
 
-      iex> cache_root()
-      "/tmp/mangalixir-page-cache"
+      iex> cache_root("/library")
+      "/library/.pages"
 
   """
-  def cache_root do
-    Application.get_env(:mangalixir, :page_cache_path) ||
-      Path.join(System.tmp_dir!(), "mangalixir-page-cache")
-  end
+  def cache_root(root), do: Path.join(root, ".pages")
 end

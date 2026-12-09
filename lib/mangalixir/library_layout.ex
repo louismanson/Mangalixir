@@ -67,7 +67,6 @@ defmodule Mangalixir.LibraryLayout do
     |> save_location(manga.id)
   end
 
-  # A manga titled after its id is there already.
   defp move_to_location({same, same}, _folder, _name, _extension), do: {:ok, same}
 
   defp move_to_location({from, _preferred}, folder, name, extension) do

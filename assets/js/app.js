@@ -61,6 +61,25 @@ const initMangaReaderPageClick = () => {
 }
 
 /**
+ * Preloads the next pages, one at a time, after the current one loads.
+ */
+const initMangaReaderPreload = () => {
+  const reader = document.getElementById("manga-reader")
+  const urls = reader?.dataset.preloadPages?.split(" ").filter(Boolean) ?? []
+  if (urls.length === 0) return
+
+  const preload = ([url, ...rest]) => {
+    if (!url) return
+    const image = new Image()
+    image.onload = image.onerror = () => preload(rest)
+    image.src = url
+  }
+
+  if (document.readyState === "complete") preload(urls)
+  else window.addEventListener("load", () => preload(urls), {once: true})
+}
+
+/**
  * Official chapters are credited to the original series' author, so choosing a series
  * replaces the selected artists with its author (the server enforces the same rule).
  */
@@ -297,6 +316,7 @@ const initPage = () => {
   initSearchableMultiselects()
   initMangaReaderKeyboard()
   initMangaReaderPageClick()
+  initMangaReaderPreload()
   initOriginalSeriesArtists()
   initFolderUploadConfirm()
   initMangaFolderMetadata()

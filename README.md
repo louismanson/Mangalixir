@@ -156,6 +156,16 @@ before this layout, with folders named after ids, are moved to it when the
 container starts (`bin/mangalixir eval "Mangalixir.Release.migrate_library()"`,
 or `mix run -e "Mangalixir.LibraryLayout.migrate()"` in development).
 
+Covers and galleries show small WebP thumbnails, served at `/thumbs` with the
+path the image has under `/uploads`. Each is made the first time it is asked
+for and kept in `.thumbs/` in the library folder, as the rendered pages of
+the PDFs are in `.pages/`; the scan skips both. What they keep of a deleted
+manga goes with it, and each scan removes what is left of the mangas moved or
+deleted outside the app. Deleting either folder is safe: it is made again.
+With "Make thumbnails while importing and scanning" in Settings → Storage,
+they are made ahead instead, by a background job that runs after each scan
+and each save of new pages, one at a time, and makes only those missing.
+
 With Docker, the image sets `LIBRARY_PATH=/library` and the compose file mounts
 a folder from the host there. The settings then show the folder but can't
 change it.
@@ -177,8 +187,8 @@ The scan runs as background jobs on Exq, so the app needs Redis.
   CBZ or ZIP are the images inside it, and its `ComicInfo.xml` plays the part
   of `info.txt` (title, number, writer and artists, teams, genre and tags,
   characters, language and summary). The pages of a PDF are rendered as
-  images the first time they are read, with `pdftoppm`, and kept in a cache
-  folder (`:page_cache_path`, by default in the system temp folder). PDFs need
+  images the first time they are read, with `pdftoppm`, and kept in `.pages/`
+  in the library folder, cleaned up as `.thumbs/` is. PDFs need
   `poppler-utils`, which the Docker image includes; without it, the scan
   reports each PDF and leaves it alone.
 * An EPUB is a light novel, read as text: the reader shows one section of the

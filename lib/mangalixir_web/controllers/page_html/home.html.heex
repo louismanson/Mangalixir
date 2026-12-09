@@ -25,7 +25,7 @@
           <div class="cover w-32 shrink-0 sm:w-44">
             <img
               :if={original_series_cover(@current_original_series)}
-              src={original_series_cover(@current_original_series)}
+              src={thumb(original_series_cover(@current_original_series))}
               alt={
                 gettext("Cover for %{title}",
                   title: original_series_title(@current_original_series)

@@ -12,21 +12,7 @@ defmodule Mangalixir.LibraryLayoutTest do
   alias Mangalixir.Mangas.Manga
   alias Mangalixir.Mangas.OriginalSeries
 
-  setup do
-    library_dir =
-      Path.join(System.tmp_dir!(), "mangalixir-layout-#{System.unique_integer([:positive])}")
-
-    File.mkdir_p!(library_dir)
-    default_library_path = Application.fetch_env!(:mangalixir, :library_path)
-    Application.put_env(:mangalixir, :library_path, library_dir)
-
-    on_exit(fn ->
-      Application.put_env(:mangalixir, :library_path, default_library_path)
-      File.rm_rf!(library_dir)
-    end)
-
-    %{library: library_dir}
-  end
+  setup {Mangalixir.LibraryFixtures, :tmp_library}
 
   defp put_file(library, path, content \\ "image") do
     path = Path.join(library, path)
