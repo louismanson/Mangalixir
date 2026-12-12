@@ -261,3 +261,10 @@ scripts/publish.sh louismanson
 This pushes `louismanson/mangalixir:<version from mix.exs>` and `:latest`.
 `FORCE_SSL=true scripts/publish.sh` builds an image that redirects every request
 to HTTPS, which only suits an install behind a domain with HTTPS.
+
+## License
+
+Mangalixir is licensed under the [PolyForm Noncommercial License 1.0.0](LICENSE).
+You are free to use, modify and share it for any noncommercial purpose, and
+contributions are welcome. Commercial use requires the author's permission.
+The software comes as is, with no warranty and no liability.

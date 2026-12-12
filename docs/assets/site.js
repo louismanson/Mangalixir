@@ -259,18 +259,6 @@ const initNavSpy = () => {
   })
 }
 
-// ---------- Bento: pointer spotlight ----------
-
-const initSpotlight = () => {
-  $$("[data-spot]").forEach(cell => {
-    cell.addEventListener("pointermove", event => {
-      const rect = cell.getBoundingClientRect()
-      cell.style.setProperty("--mouse-x", `${event.clientX - rect.left}px`)
-      cell.style.setProperty("--mouse-y", `${event.clientY - rect.top}px`)
-    })
-  })
-}
-
 // ---------- Reader simulator ----------
 
 const PAGE_COUNT = 12
@@ -563,6 +551,18 @@ const initSwap = () => {
   const words = slot.dataset.swap.split(" ")
   const word = $(".swap-word", slot)
   let index = 0
+
+  // The slot is as wide as the longest word, so the headline and the logo beside it stay put while words change
+  const fitLongest = () => {
+    const current = word.textContent
+    const size = parseFloat(getComputedStyle(slot).fontSize)
+    slot.style.minWidth = ""
+    const widest = Math.max(...words.map(text => (word.textContent = text, word.getBoundingClientRect().width)))
+    word.textContent = current
+    slot.style.minWidth = `${widest / size}em`
+  }
+  fitLongest()
+  document.fonts && document.fonts.ready.then(fitLongest)
   let onScreen = true
   let held = false
 
@@ -575,7 +575,7 @@ const initSwap = () => {
     if (document.hidden || held || !onScreen) return
 
     index = (index + 1) % words.length
-    const next = `${words[index]}.`
+    const next = words[index]
     if (reducedMotion) return show(next)
 
     slot.dataset.text = word.textContent
@@ -599,27 +599,7 @@ initApp()
 initScroll()
 initReveal()
 initNavSpy()
-initSpotlight()
 initReader()
 initScan()
 initTerminal()
 
-// Roadmap: tell each shipped item where it sits on the rail, so its checkmark
-// flares exactly when the travelling light reaches it.
-const initRoadmap = () => {
-  const rail = $(".pipe-done")
-  if (!rail) return
-
-  const measure = () => {
-    const items = $$("li", rail)
-    const end = items[items.length - 1].offsetTop
-    rail.style.setProperty("--rail-end", `${end}px`)
-    items.forEach(item => item.style.setProperty("--p", (end > 0 ? item.offsetTop / end : 0).toFixed(3)))
-  }
-
-  measure()
-  window.addEventListener("resize", measure)
-  document.fonts && document.fonts.ready.then(measure)
-}
-
-initRoadmap()
