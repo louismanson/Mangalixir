@@ -2,7 +2,7 @@ const SELECTOR = "[data-manga-search-autocomplete]"
 
 const classes = {
   option:
-    "flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-left text-[0.9375rem] text-fg transition-colors hover:bg-surface-3 focus:bg-surface-3 focus:outline-none",
+    "flex w-full items-center justify-between gap-3 rounded-button px-3 py-2.5 text-left text-[0.9375rem] text-fg transition-colors hover:bg-surface-3 focus:bg-surface-3 focus:outline-none",
   value: "min-w-0 truncate font-medium",
   kind: "shrink-0 rounded-md bg-surface px-2 py-0.5 text-xs font-medium text-fg-soft",
   empty: "px-3 py-2.5 text-[0.9375rem] text-fg-soft",
