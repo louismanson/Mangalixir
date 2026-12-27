@@ -60,6 +60,36 @@ defmodule MangalixirWeb.PageController do
   end
 
   @doc ~S"""
+  Every ebook, light novel or not, newest first. The ones of a series are
+  listed too.
+
+  ## Examples
+
+      GET /ebooks?page=2
+
+  """
+  def ebooks(conn, _params) do
+    mangas_page =
+      conn
+      |> library_opts()
+      |> Keyword.merge(format: "ebook", include_parodies: conn.assigns.show_parodies)
+      |> Keyword.merge(page_opts(conn))
+      |> Mangas.paginate_mangas()
+
+    render(conn, :home,
+      mangas: mangas_page.entries,
+      pagination: mangas_page,
+      original_series_list: [],
+      current_original_series: nil,
+      view_mode: :ebooks,
+      selected_field_kind: "ebook",
+      selected_field_value: nil,
+      search_query: "",
+      manga_field_suggestions: []
+    )
+  end
+
+  @doc ~S"""
   Every tag, as an index.
 
   ## Examples

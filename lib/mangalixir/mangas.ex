@@ -68,7 +68,7 @@ defmodule Mangalixir.Mangas do
 
   @doc """
   One page of `list_mangas/1`, see `Mangalixir.Pagination` for the `:page`
-  and `:per_page` options.
+  and `:per_page` options. Pass `format: "ebook"` to keep only the ebooks.
 
   ## Examples
 
@@ -85,6 +85,7 @@ defmodule Mangalixir.Mangas do
   defp mangas_query(opts) do
     Manga
     |> filter_parodies(Keyword.get(opts, :include_parodies, true))
+    |> filter_format(opts[:format])
     |> exclude_tags(opts)
     |> preload(:original_series)
     |> order_by([manga], desc: manga.inserted_at, desc: manga.id)

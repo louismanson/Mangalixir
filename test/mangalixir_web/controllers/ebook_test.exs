@@ -162,6 +162,31 @@ defmodule MangalixirWeb.EbookTest do
     end
   end
 
+  describe "the ebooks page" do
+    test "lists every ebook, light novel or not, and no manga of pages", %{conn: conn} do
+      {:ok, series} = Mangas.create_original_series(%{name: "Neon"})
+      ebook = novel!()
+      light_novel = novel!(%{"title" => "Dusk", "type" => "light_novel"})
+
+      volume =
+        novel!(%{"original_series_id" => to_string(series.id), "chapter_number" => "1"})
+
+      {:ok, manga} = Mangas.create_manga(%{"title" => "Dawn"})
+
+      html = page(conn, ~p"/ebooks")
+
+      assert Enum.all?([ebook, light_novel, volume], &one?(html, "#manga-#{&1.id}"))
+      refute one?(html, "#manga-#{manga.id}")
+      assert one?(html, ~s(.navbar-link[href="/ebooks"][aria-current="page"]))
+    end
+
+    test "says when there are no ebooks", %{conn: conn} do
+      {:ok, _manga} = Mangas.create_manga(%{"title" => "Dawn"})
+
+      assert conn |> page(~p"/ebooks") |> one?("#empty-ebooks")
+    end
+  end
+
   describe "an original series" do
     setup do
       {:ok, series} = Mangas.create_original_series(%{name: "Neon Tide"})

@@ -235,6 +235,7 @@ defmodule MangalixirWeb.Layouts do
       {"library", gettext("Library"), ~p"/"},
       {"original_series", original_series_label(adult_mode), ~p"/original-series"},
       {"series", series_label(adult_mode), ~p"/series"},
+      {"ebook", gettext("Ebooks"), ~p"/ebooks"},
       {"artist", gettext("Artists"), ~p"/artists"},
       {"circle", gettext("Circles"), ~p"/circles"},
       {"tag", gettext("Tags"), ~p"/tags"}
