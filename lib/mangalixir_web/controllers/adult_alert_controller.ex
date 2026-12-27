@@ -1,8 +1,7 @@
 defmodule MangalixirWeb.AdultAlertController do
   @moduledoc """
-  Remembers that the visitor confirmed they are an adult, so the adult content
-  alert of `MangalixirWeb.Layouts.adult_alert/1` stops showing on this browser.
-  Visitors who don't confirm follow a link to the fallback address instead.
+  Remembers in the browser that the visitor confirmed they are an adult, so
+  `MangalixirWeb.Layouts.adult_alert/1` stops showing.
   """
   use MangalixirWeb, :controller
 
@@ -10,7 +9,7 @@ defmodule MangalixirWeb.AdultAlertController do
 
   @max_age 60 * 60 * 24 * 365
 
-  @doc ~S"""
+  @doc """
   Remembers the answer for a year and goes back to `return_to`, a path on
   this site only, so the form can't send visitors elsewhere.
 

@@ -2,13 +2,9 @@ defmodule Mangalixir.MangaImports do
   @moduledoc """
   Imports the mangas an admin uploads: their metadata and their pages.
 
-  An upload is kept in the library under its title: the pages of an official
-  chapter in the folder of its series, `series/<Series>/<Title>`, those of
-  any other manga in `mangas/<Title>`, and an EPUB beside them as
-  `<Title>.epub`, standalone ones in `ebooks/`. A title already taken there
-  is numbered, as "Title (2)". The library scan recognizes them as already
-  imported, and checks the path of a folder again before importing it, since
-  it may list one before its upload is saved.
+  An upload is kept under its title: the chapters of a series in
+  `series/<Series>/`, other mangas in `mangas/` and standalone EPUBs in
+  `ebooks/`. A title already taken there is numbered, as "Title (2)".
   """
 
   alias Mangalixir.Library
@@ -162,9 +158,8 @@ defmodule Mangalixir.MangaImports do
   end
 
   @doc """
-  Checks the app can read an uploaded EPUB. The error is one of
-  `Mangalixir.Library.Epub.open/1`. Without an upload there is nothing to
-  check.
+  Checks the app can read an uploaded EPUB, if there is one. The error is one of
+  `Mangalixir.Library.Epub.open/1`.
 
   ## Examples
 
@@ -243,11 +238,9 @@ defmodule Mangalixir.MangaImports do
   end
 
   @doc """
-  Imports every manga folder in `uploads`, and every EPUB as a manga of its
-  own.
-
-  When `original_series_id` is given, each one is imported as an official
-  chapter of that original series, numbered from its name or metadata.
+  Imports every manga folder and every EPUB in `uploads`. With
+  `original_series_id`, each one is a chapter of that original series, numbered
+  from its name or metadata.
 
   ## Examples
 

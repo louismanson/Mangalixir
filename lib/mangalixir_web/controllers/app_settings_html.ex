@@ -1,12 +1,8 @@
 defmodule MangalixirWeb.AppSettingsHTML do
   @moduledoc """
-  The settings page and its components. After a failed save the form shows
-  what was posted, and the blacklisted tags keep the ones that left the
-  catalog, so saving doesn't drop them.
-
-  The adult options are disabled without adult mode; a disabled fieldset
-  posts none of its fields, which keeps their saved values. The lists post an
-  empty value too, so removing every item saves.
+  The settings page and its components. After a failed save the form shows what
+  was posted. Without adult mode, its options are disabled and keep their saved
+  values.
   """
 
   use MangalixirWeb, :html
@@ -79,9 +75,8 @@ defmodule MangalixirWeb.AppSettingsHTML do
   end
 
   @doc """
-  One of the logos the adult logo switch picks between. It lights up while the
-  switch inside the enclosing `group/logo` matches it, so the choice shows
-  before saving.
+  One of the logos the adult logo switch picks between. It lights up as the
+  switch changes, before saving.
 
   ## Examples
 

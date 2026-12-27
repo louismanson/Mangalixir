@@ -1,9 +1,7 @@
 defmodule MangalixirWeb.LibraryScanLive do
   @moduledoc """
-  The admin page of the library scan: starts a scan, follows its progress
-  live and lists the recent scans with what they found. The mangas and
-  series without a metadata match are listed too, refreshed as each lookup
-  finishes.
+  The admin page of the library scan: starts a scan, follows it live and lists
+  the recent ones, and the mangas and series without a metadata match.
   """
   use MangalixirWeb, :live_view
 

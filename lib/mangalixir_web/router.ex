@@ -1,12 +1,9 @@
 defmodule MangalixirWeb.Router do
   @moduledoc """
-  The routes of the app.
-
-  The adult alert is answered before anything else, so it stays open. The
-  library pages are public unless the settings ask for an account. The admin
-  LiveViews and the Exq dashboard check the admin again when their socket
-  connects. The Content Security Policy lets in the thumbnails of the
-  metadata providers, shown when the admin identifies a manga or series.
+  The routes of the app. The library pages are public unless the settings ask for
+  an account. The admin LiveViews and the Exq dashboard check the admin again
+  when their socket connects. The Content Security Policy lets in the thumbnails
+  of the metadata providers.
   """
 
   use MangalixirWeb, :router

@@ -14,7 +14,7 @@ defmodule MangalixirWeb.UserSettingsController do
   plug :require_sudo_mode
   plug :assign_email_and_password_changesets
 
-  @doc ~S"""
+  @doc """
   The account settings page.
 
   ## Examples
@@ -26,7 +26,7 @@ defmodule MangalixirWeb.UserSettingsController do
     render(conn, :edit)
   end
 
-  @doc ~S"""
+  @doc """
   Sends the link that confirms a new email, or changes the password and
   logs in again.
 
@@ -75,7 +75,7 @@ defmodule MangalixirWeb.UserSettingsController do
     end
   end
 
-  @doc ~S"""
+  @doc """
   Changes the email with the link sent to the new address.
 
   ## Examples

@@ -1,8 +1,7 @@
 defmodule MangalixirWeb.PageHTML do
   @moduledoc """
-  The pages of `MangalixirWeb.PageController` and the helpers their
-  templates use. The continue reading section of the home page is filled in
-  by the browser from what the device has been reading.
+  The pages of `MangalixirWeb.PageController` and the helpers their templates
+  use.
   """
   use MangalixirWeb, :html
 
@@ -582,10 +581,9 @@ defmodule MangalixirWeb.PageHTML do
   }
 
   @doc """
-  The flag emoji of the country that best stands for a language, written in
-  English, Spanish, its own script or as an ISO code. Case, accents and
-  spaces don't count. Languages spoken across the Americas use an American
-  flag; the European variants keep their own.
+  The flag emoji of a language, written in English, Spanish, its own script or as
+  an ISO code. Languages spoken across the Americas use an American flag; the
+  European variants keep their own.
 
   ## Examples
 
@@ -698,12 +696,8 @@ defmodule MangalixirWeb.PageHTML do
 
   @doc """
   Groups gallery pages as the reader shows them, for the `"single"` or
-  `"double"` page mode.
-
-  In two-page spreads, page 1 faces the inside of the cover, so a blank takes
-  the other side of the first spread; every spread after it pairs an even page
-  with the following odd page. The template lays them out in the reading
-  direction.
+  `"double"` page mode. In spreads, page 1 goes with a blank and each even page
+  with the next one.
 
   ## Examples
 
@@ -1663,8 +1657,6 @@ defmodule MangalixirWeb.PageHTML do
 
   @doc """
   The fields of the original series form, shared by its new and edit pages.
-  The alternative names post an empty value too, so removing every name
-  saves.
 
   ## Examples
 
@@ -1724,9 +1716,7 @@ defmodule MangalixirWeb.PageHTML do
   end
 
   @doc """
-  The singular label of a parody, "Doujinshi" in adult mode. English uses
-  "doujinshi" for one and many; the gettext contexts let other languages
-  tell them apart.
+  The singular label of a parody, "Doujinshi" in adult mode.
 
   ## Examples
 

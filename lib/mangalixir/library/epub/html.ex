@@ -1,13 +1,11 @@
 defmodule Mangalixir.Library.Epub.Html do
   @moduledoc """
-  Turns the documents of an EPUB into HTML that is safe to show inside the
-  app. A book is an untrusted file, so only the elements and attributes of a
-  short list stay: no scripts, no styles, no forms, and no URL that the app
-  didn't build, except plain web links.
+  Turns the documents of an EPUB into safe HTML. A book is an untrusted file, so
+  only a short list of elements and attributes stays: no scripts, no styles, no
+  forms, and no URL that the app didn't build, except plain web links.
 
-  The documents are XHTML and the parser reads HTML, where `<title/>` opens a
-  title that swallows the rest of the document. So the empty elements are
-  spelled out as `<title></title>` first.
+  Empty elements such as `<title/>` are spelled out first, since the HTML parser
+  would take the rest of the document as their content.
   """
 
   @empty_tag ~r{<([A-Za-z][\w:.-]*+)((?:[^<>"']++|"[^"<]*+"|'[^'<]*+')*+)>}
@@ -175,13 +173,10 @@ defmodule Mangalixir.Library.Epub.Html do
   @doc """
   The body of a document as safe HTML.
 
-  `:image_url` gets the source of an image and returns the URL to show it
-  from, and `:link_url` gets the target of a link of the book and returns the
-  URL of the reader. Both return nil to leave the image or the link out; the
-  text of a link always stays.
-
-  The headings go down one level, since the page has its own title, and the
-  ids get a prefix so they can't clash with the ones of the app.
+  `:image_url` and `:link_url` turn the source of an image and the target of a
+  link into a URL of the app, or nil to leave them out; the text of a link always
+  stays. Headings go down one level and ids get a prefix, so they don't clash
+  with the ones of the page.
 
   ## Examples
 

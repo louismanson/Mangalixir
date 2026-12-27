@@ -1,9 +1,8 @@
 defmodule Mangalixir.MetadataProviders.AniList do
   @moduledoc """
-  Original series metadata from the AniList GraphQL API: titles, synopsis,
-  publishing status, the authors among the staff, and the cover. Every title
-  and synonym becomes an alternative name of the series. It also tells the
-  ebooks that are light novels apart, see `light_novel?/1`.
+  Original series metadata from the AniList GraphQL API. Every title and synonym
+  becomes an alternative name of the series. It also tells the ebooks that are
+  light novels apart, see `light_novel?/1`.
   """
   @behaviour Mangalixir.MetadataProviders.Provider
 

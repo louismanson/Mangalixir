@@ -91,10 +91,8 @@ defmodule Mangalixir.Accounts do
   end
 
   @doc """
-  Checks whether the user is in sudo mode.
-
-  The user is in sudo mode when the last authentication was done no further
-  than 20 minutes ago. The limit can be given as second argument in minutes.
+  True when the user logged in within the last 20 minutes. `minutes`, a negative
+  number, changes the limit.
 
   ## Examples
 

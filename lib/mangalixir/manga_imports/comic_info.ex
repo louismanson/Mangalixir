@@ -1,7 +1,6 @@
 defmodule Mangalixir.MangaImports.ComicInfo do
   @moduledoc """
-  Reads the `ComicInfo.xml` of a CBZ, the metadata file comic readers and
-  downloaders put in their archives, into the metadata that
+  Reads the `ComicInfo.xml` of a CBZ into the metadata that
   `Mangalixir.MangaImports.Metadata.apply/2` takes:
 
     * `Title` is the title and `Number` the chapter number;
@@ -11,9 +10,6 @@ defmodule Mangalixir.MangaImports.ComicInfo do
     * `Characters` are the characters;
     * `LanguageISO` is the language, by its name when the code is known;
     * `Summary` is the description.
-
-  ComicInfo is a flat list of elements, so a few regular expressions read it
-  without an XML parser.
   """
 
   alias Mangalixir.MangaImports.Languages

@@ -1,11 +1,8 @@
 defmodule MangalixirWeb.Layouts do
   @moduledoc """
   The layouts of the app and the pieces of its frame: navbar, account menu,
-  footer and flash messages.
-
-  Adult mode calls the original series "Series" and the series "Doujinshi",
-  and the series go away with the parodies. The Exq dashboard opens in its
-  own tab, since it has its own layout without the admin navigation.
+  footer and flash messages. Adult mode calls the original series "Series" and
+  the series "Doujinshi".
   """
   use MangalixirWeb, :html
 
@@ -16,10 +13,9 @@ defmodule MangalixirWeb.Layouts do
   @doc """
   The layout of every page.
 
-  `chrome` picks the frame around the page: `:site` renders the public top
-  navbar with search, `:admin` the admin sidebar, `:auth` centres the page
-  in a card for the account screens and `:none` leaves the page full-bleed,
-  as the reader needs.
+  `chrome` picks the frame around it: `:site` is the public navbar with search,
+  `:admin` the admin sidebar, `:auth` a centred card for the account screens and
+  `:none` nothing, for the reader.
 
   ## Examples
 
@@ -127,9 +123,7 @@ defmodule MangalixirWeb.Layouts do
   def nav_item(assigns)
 
   @doc """
-  Renders the Gravatar image for an email. A placeholder sits behind the image,
-  visible until it loads or if it fails. The image is twice the rendered
-  size, for high-density screens.
+  The Gravatar image for an email, over a placeholder that shows until it loads.
 
   ## Examples
 
@@ -195,9 +189,7 @@ defmodule MangalixirWeb.Layouts do
   def current_locale_name(assigns)
 
   @doc """
-  Renders the button that switches between light and dark mode. `theme.js`
-  handles the click, and the `dark` variant shows the icon and label for the
-  mode it switches to, so the server doesn't need to know the current theme.
+  The button that switches between light and dark mode, handled by `theme.js`.
 
   ## Examples
 
@@ -337,13 +329,9 @@ defmodule MangalixirWeb.Layouts do
   end
 
   @doc """
-  Asks the visitor to confirm they are an adult before they see the site,
-  while `MangalixirWeb.SettingsAssigns` sets `:adult_alert`.
-
-  The dialog is open in the markup, so it covers the page even before app.js
-  runs; app.js then reopens it as a modal, which makes the page behind inert.
-  Accepting posts to `MangalixirWeb.AdultAlertController`, declining follows
-  the fallback address.
+  Asks the visitor to confirm they are an adult before they see the site.
+  Accepting posts to `MangalixirWeb.AdultAlertController`, declining follows the
+  fallback address.
 
   ## Examples
 

@@ -1,15 +1,12 @@
 defmodule Mangalixir.Library.Epub do
   @moduledoc """
-  Reads an EPUB: a zip with a package document (OPF) that lists the documents
-  of the book in reading order, the spine.
+  Reads an EPUB: a zip whose package document (OPF) lists the documents of the
+  book in reading order, the spine.
 
-  An EPUB of text is an `"ebook"` and each document of its spine is a section
-  the reader shows. An EPUB with a fixed layout is a manga packed as an EPUB:
-  each document only holds the image of a page, so its layout is `"images"`
-  and its pages are those images.
+  An EPUB of text is an `"ebook"`, read by sections. One with a fixed layout is
+  a manga: its layout is `"images"` and its pages are the image of each document.
 
-  A book whose documents are encrypted can't be read. The fonts many books
-  scramble don't count, since the app never uses them.
+  A book with encrypted documents can't be read. Scrambled fonts don't count.
   """
 
   alias Mangalixir.Library.Epub.Html
@@ -291,9 +288,8 @@ defmodule Mangalixir.Library.Epub do
   end
 
   @doc """
-  The table of contents, from the navigation document of EPUB 3 or the NCX of
-  EPUB 2: the title of each entry, the number of its section, the id inside
-  it, if any, and its depth. Empty when the book has none.
+  The table of contents, empty when the book has none: the title of each entry,
+  the number of its section, the id inside it, if any, and its depth.
 
   ## Examples
 
@@ -546,9 +542,8 @@ defmodule Mangalixir.Library.Epub do
   defp collection_position(_meta, _metas), do: nil
 
   @doc """
-  The entry and the id a link of the document `base` points to, as
-  `{entry, id}`, with a nil id when it has none. Nil for a link out of the
-  book.
+  The `{entry, id}` a link of the document `base` points to, with a nil id when
+  it has none. Nil for a link out of the book.
 
   ## Examples
 

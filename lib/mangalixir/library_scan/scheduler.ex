@@ -1,10 +1,8 @@
 defmodule Mangalixir.LibraryScan.Scheduler do
   @moduledoc """
   Starts the periodic library scan. Every minute it gives up the scans that
-  stopped making progress, then checks the settings and starts a scan when
-  the last one is older than the interval the admin set.
-  Since the last scan lives in the database, a restart doesn't reset the
-  interval.
+  stopped making progress, and starts one when the last is older than the
+  interval of the settings.
   """
   use GenServer
 

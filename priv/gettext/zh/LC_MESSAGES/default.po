@@ -18,7 +18,7 @@ msgid "1 manga"
 msgid_plural "%{count} mangas"
 msgstr[0] "%{count} 部漫画"
 
-#: lib/mangalixir_web/controllers/page_html.ex:288
+#: lib/mangalixir_web/controllers/page_html.ex:287
 #, elixir-autogen, elixir-format
 msgid "1 page"
 msgid_plural "%{count} pages"
@@ -38,8 +38,8 @@ msgstr "操作"
 msgid "Admin"
 msgstr "管理"
 
-#: lib/mangalixir_web/components/layouts.ex:320
-#: lib/mangalixir_web/components/layouts.ex:332
+#: lib/mangalixir_web/components/layouts.ex:312
+#: lib/mangalixir_web/components/layouts.ex:324
 #, elixir-autogen, elixir-format
 msgid "Attempting to reconnect"
 msgstr "正在尝试重新连接"
@@ -58,23 +58,23 @@ msgstr "%{title}的封面"
 msgid "Go to admin"
 msgstr "前往管理后台"
 
-#: lib/mangalixir_web/components/layouts.ex:235
+#: lib/mangalixir_web/components/layouts.ex:227
 #: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:148
 #: lib/mangalixir_web/controllers/page_html/home.html.heex:147
-#: lib/mangalixir_web/live/library_scan_live.ex:263
+#: lib/mangalixir_web/live/library_scan_live.ex:261
 #, elixir-autogen, elixir-format
 msgid "Library"
 msgstr "书库"
 
-#: lib/mangalixir_web/controllers/app_settings_html.ex:69
+#: lib/mangalixir_web/controllers/app_settings_html.ex:65
 #: lib/mangalixir_web/controllers/page_html/admin.html.heex:26
 #, elixir-autogen, elixir-format
 msgid "Mangas"
 msgstr "漫画"
 
-#: lib/mangalixir_web/controllers/page_html.ex:647
-#: lib/mangalixir_web/controllers/page_html.ex:665
-#: lib/mangalixir_web/controllers/page_html.ex:675
+#: lib/mangalixir_web/controllers/page_html.ex:645
+#: lib/mangalixir_web/controllers/page_html.ex:663
+#: lib/mangalixir_web/controllers/page_html.ex:673
 #: lib/mangalixir_web/controllers/page_html/show_manga.html.heex:178
 #: lib/mangalixir_web/controllers/page_html/show_manga.html.heex:192
 #: lib/mangalixir_web/controllers/page_html/show_manga.html.heex:202
@@ -84,7 +84,7 @@ msgstr "漫画"
 msgid "N/A"
 msgstr "无"
 
-#: lib/mangalixir_web/controllers/page_controller.ex:513
+#: lib/mangalixir_web/controllers/page_controller.ex:512
 #: lib/mangalixir_web/controllers/page_html/admin.html.heex:15
 #: lib/mangalixir_web/controllers/page_html/admin.html.heex:70
 #, elixir-autogen, elixir-format
@@ -107,7 +107,7 @@ msgstr "页面"
 msgid "Recent mangas"
 msgstr "最近的漫画"
 
-#: lib/mangalixir_web/components/layouts.ex:327
+#: lib/mangalixir_web/components/layouts.ex:319
 #, elixir-autogen, elixir-format
 msgid "Something went wrong!"
 msgstr "出错了！"
@@ -118,7 +118,7 @@ msgstr "出错了！"
 msgid "Unknown author"
 msgstr "未知作者"
 
-#: lib/mangalixir_web/components/layouts.ex:315
+#: lib/mangalixir_web/components/layouts.ex:307
 #, elixir-autogen, elixir-format
 msgid "We can't find the internet"
 msgstr "无法连接到网络"
@@ -138,38 +138,38 @@ msgstr "第 %{first}–%{last} 项，共 %{total} 项"
 msgid "+%{count} more"
 msgstr "另外 %{count} 项"
 
-#: lib/mangalixir_web/controllers/page_html.ex:1522
+#: lib/mangalixir_web/controllers/page_html.ex:1516
 #, elixir-autogen, elixir-format
 msgid "1 artist"
 msgid_plural "%{count} artists"
 msgstr[0] "%{count} 位画师"
 
-#: lib/mangalixir_web/controllers/page_html.ex:303
-#: lib/mangalixir_web/controllers/page_html.ex:310
+#: lib/mangalixir_web/controllers/page_html.ex:302
+#: lib/mangalixir_web/controllers/page_html.ex:309
 #, elixir-autogen, elixir-format
 msgid "1 chapter"
 msgid_plural "%{count} chapters"
 msgstr[0] "%{count} 话"
 
-#: lib/mangalixir_web/controllers/page_html.ex:1532
+#: lib/mangalixir_web/controllers/page_html.ex:1526
 #, elixir-autogen, elixir-format
 msgid "1 character"
 msgid_plural "%{count} characters"
 msgstr[0] "%{count} 个角色"
 
-#: lib/mangalixir_web/controllers/page_html.ex:1525
+#: lib/mangalixir_web/controllers/page_html.ex:1519
 #, elixir-autogen, elixir-format
 msgid "1 circle"
 msgid_plural "%{count} circles"
 msgstr[0] "%{count} 个社团"
 
-#: lib/mangalixir_web/controllers/page_html.ex:1529
+#: lib/mangalixir_web/controllers/page_html.ex:1523
 #, elixir-autogen, elixir-format
 msgid "1 language"
 msgid_plural "%{count} languages"
 msgstr[0] "%{count} 种语言"
 
-#: lib/mangalixir_web/controllers/page_controller.ex:660
+#: lib/mangalixir_web/controllers/page_controller.ex:659
 #, elixir-autogen, elixir-format
 msgid "1 manga imported successfully."
 msgid_plural "%{count} mangas imported successfully."
@@ -181,38 +181,38 @@ msgid "1 original chapter"
 msgid_plural "%{count} original chapters"
 msgstr[0] "%{count} 个原作章节"
 
-#: lib/mangalixir_web/controllers/page_html.ex:1537
+#: lib/mangalixir_web/controllers/page_html.ex:1531
 #, elixir-autogen, elixir-format
 msgid "1 original series"
 msgid_plural "%{count} original series"
 msgstr[0] "%{count} 个原作系列"
 
-#: lib/mangalixir_web/controllers/page_html.ex:1768
+#: lib/mangalixir_web/controllers/page_html.ex:1758
 #, elixir-autogen, elixir-format
 msgid "1 parody"
 msgid_plural "%{count} parodies"
 msgstr[0] "%{count} 部二创"
 
-#: lib/mangalixir_web/controllers/page_html.ex:1534
+#: lib/mangalixir_web/controllers/page_html.ex:1528
 #: lib/mangalixir_web/controllers/page_html/home.html.heex:153
 #, elixir-autogen, elixir-format
 msgid "1 series"
 msgid_plural "%{count} series"
 msgstr[0] "%{count} 个系列"
 
-#: lib/mangalixir_web/controllers/page_html.ex:1524
+#: lib/mangalixir_web/controllers/page_html.ex:1518
 #, elixir-autogen, elixir-format
 msgid "1 tag"
 msgid_plural "%{count} tags"
 msgstr[0] "%{count} 个标签"
 
-#: lib/mangalixir_web/controllers/page_html.ex:1526
+#: lib/mangalixir_web/controllers/page_html.ex:1520
 #, elixir-autogen, elixir-format
 msgid "1 type"
 msgid_plural "%{count} types"
 msgstr[0] "%{count} 种类型"
 
-#: lib/mangalixir_web/controllers/page_html.ex:1540
+#: lib/mangalixir_web/controllers/page_html.ex:1534
 #, elixir-autogen, elixir-format
 msgid "1 value"
 msgid_plural "%{count} values"
@@ -284,13 +284,13 @@ msgstr "已向 %{email} 发送邮件，请打开邮件确认你的账户。"
 msgid "An optional"
 msgstr "可选的"
 
-#: lib/mangalixir_web/controllers/page_controller.ex:997
+#: lib/mangalixir_web/controllers/page_controller.ex:995
 #, elixir-autogen, elixir-format
 msgid "Artist"
 msgstr "画师"
 
-#: lib/mangalixir_web/components/layouts.ex:239
-#: lib/mangalixir_web/controllers/page_html.ex:1397
+#: lib/mangalixir_web/components/layouts.ex:231
+#: lib/mangalixir_web/controllers/page_html.ex:1391
 #: lib/mangalixir_web/controllers/page_html/new_manga.html.heex:184
 #: lib/mangalixir_web/controllers/page_html/show_manga.html.heex:176
 #: lib/mangalixir_web/live/metadata_identify_live.ex:183
@@ -316,7 +316,7 @@ msgstr "作者"
 msgid "Back to top"
 msgstr "返回顶部"
 
-#: lib/mangalixir_web/components/layouts.ex:276
+#: lib/mangalixir_web/components/layouts.ex:268
 #: lib/mangalixir_web/controllers/page_html/admin.html.heex:79
 #, elixir-autogen, elixir-format
 msgid "Bulk import"
@@ -346,12 +346,12 @@ msgstr "更改邮箱"
 msgid "Changing..."
 msgstr "正在更改..."
 
-#: lib/mangalixir_web/controllers/page_html.ex:1098
+#: lib/mangalixir_web/controllers/page_html.ex:1092
 #, elixir-autogen, elixir-format
 msgid "Chapter"
 msgstr "章节"
 
-#: lib/mangalixir_web/controllers/page_html.ex:1104
+#: lib/mangalixir_web/controllers/page_html.ex:1098
 #, elixir-autogen, elixir-format
 msgid "Chapter %{num}"
 msgstr "第 %{num} 话"
@@ -366,13 +366,13 @@ msgstr "话数"
 msgid "Chapters uploaded for this series will appear here."
 msgstr "为该系列上传的章节会显示在这里。"
 
-#: lib/mangalixir_web/controllers/page_controller.ex:1002
+#: lib/mangalixir_web/controllers/page_controller.ex:1000
 #, elixir-autogen, elixir-format
 msgid "Character"
 msgstr "角色"
 
-#: lib/mangalixir_web/components/layouts.ex:266
-#: lib/mangalixir_web/controllers/page_html.ex:1402
+#: lib/mangalixir_web/components/layouts.ex:258
+#: lib/mangalixir_web/controllers/page_html.ex:1396
 #: lib/mangalixir_web/controllers/page_html/new_manga.html.heex:204
 #: lib/mangalixir_web/controllers/page_html/show_manga.html.heex:239
 #: lib/mangalixir_web/live/metadata_identify_live.ex:185
@@ -385,15 +385,15 @@ msgstr "角色"
 msgid "Choose whether this device should keep your session after you continue."
 msgstr "选择继续后是否在此设备上保持登录。"
 
-#: lib/mangalixir_web/controllers/page_controller.ex:999
+#: lib/mangalixir_web/controllers/page_controller.ex:997
 #: lib/mangalixir_web/controllers/page_html/new_manga.html.heex:175
 #: lib/mangalixir_web/controllers/page_html/show_manga.html.heex:190
 #, elixir-autogen, elixir-format
 msgid "Circle"
 msgstr "社团"
 
-#: lib/mangalixir_web/components/layouts.ex:240
-#: lib/mangalixir_web/controllers/page_html.ex:1399
+#: lib/mangalixir_web/components/layouts.ex:232
+#: lib/mangalixir_web/controllers/page_html.ex:1393
 #, elixir-autogen, elixir-format
 msgid "Circles"
 msgstr "社团"
@@ -467,7 +467,7 @@ msgstr "%{name}的封面"
 msgid "Cover image"
 msgstr "封面图片"
 
-#: lib/mangalixir_web/controllers/page_html.ex:1504
+#: lib/mangalixir_web/controllers/page_html.ex:1498
 #, elixir-autogen, elixir-format
 msgid "Create %{kind}"
 msgstr "创建%{kind}"
@@ -477,47 +477,47 @@ msgstr "创建%{kind}"
 msgid "Create an account"
 msgstr "创建账户"
 
-#: lib/mangalixir_web/controllers/page_html.ex:1496
+#: lib/mangalixir_web/controllers/page_html.ex:1490
 #, elixir-autogen, elixir-format
 msgid "Create artists"
 msgstr "创建画师"
 
-#: lib/mangalixir_web/controllers/page_html.ex:1501
+#: lib/mangalixir_web/controllers/page_html.ex:1495
 #, elixir-autogen, elixir-format
 msgid "Create characters"
 msgstr "创建角色"
 
-#: lib/mangalixir_web/controllers/page_html.ex:1498
+#: lib/mangalixir_web/controllers/page_html.ex:1492
 #, elixir-autogen, elixir-format
 msgid "Create circles"
 msgstr "创建社团"
 
-#: lib/mangalixir_web/controllers/page_html.ex:1500
+#: lib/mangalixir_web/controllers/page_html.ex:1494
 #, elixir-autogen, elixir-format
 msgid "Create languages"
 msgstr "创建语言"
 
-#: lib/mangalixir_web/controllers/page_html.ex:1827
+#: lib/mangalixir_web/controllers/page_html.ex:1817
 #, elixir-autogen, elixir-format
 msgid "Create one to group its official chapters and the parodies that reference it."
 msgstr "创建一个原作系列，用来归类其官方章节和引用它的二创。"
 
-#: lib/mangalixir_web/controllers/page_html.ex:1503
+#: lib/mangalixir_web/controllers/page_html.ex:1497
 #, elixir-autogen, elixir-format
 msgid "Create original series"
 msgstr "创建原作系列"
 
-#: lib/mangalixir_web/controllers/page_html.ex:1502
+#: lib/mangalixir_web/controllers/page_html.ex:1496
 #, elixir-autogen, elixir-format
 msgid "Create series"
 msgstr "创建系列"
 
-#: lib/mangalixir_web/controllers/page_html.ex:1497
+#: lib/mangalixir_web/controllers/page_html.ex:1491
 #, elixir-autogen, elixir-format
 msgid "Create tags"
 msgstr "创建标签"
 
-#: lib/mangalixir_web/controllers/page_html.ex:1499
+#: lib/mangalixir_web/controllers/page_html.ex:1493
 #, elixir-autogen, elixir-format
 msgid "Create types"
 msgstr "创建类型"
@@ -532,7 +532,7 @@ msgstr "正在创建账户..."
 msgid "Current cover"
 msgstr "当前封面"
 
-#: lib/mangalixir_web/components/layouts.ex:274
+#: lib/mangalixir_web/components/layouts.ex:266
 #: lib/mangalixir_web/controllers/page_html/admin.html.heex:20
 #, elixir-autogen, elixir-format
 msgid "Dashboard"
@@ -587,7 +587,7 @@ msgstr "编辑"
 msgid "Edit %{title}"
 msgstr "编辑%{title}"
 
-#: lib/mangalixir_web/controllers/page_controller.ex:847
+#: lib/mangalixir_web/controllers/page_controller.ex:846
 #, elixir-autogen, elixir-format
 msgid "Edit manga"
 msgstr "编辑漫画"
@@ -615,23 +615,23 @@ msgstr "邮箱更改链接无效或已过期。"
 msgid "Email changed successfully."
 msgstr "邮箱已更改。"
 
-#: lib/mangalixir_web/controllers/page_html.ex:1312
+#: lib/mangalixir_web/controllers/page_html.ex:1306
 #: lib/mangalixir_web/controllers/page_html/manga_fields.html.heex:76
 #, elixir-autogen, elixir-format
 msgid "Female"
 msgstr "女性"
 
-#: lib/mangalixir_web/controllers/page_controller.ex:981
+#: lib/mangalixir_web/controllers/page_controller.ex:979
 #, elixir-autogen, elixir-format
 msgid "Female: %{name}"
 msgstr "女性：%{name}"
 
-#: lib/mangalixir_web/controllers/page_controller.ex:557
+#: lib/mangalixir_web/controllers/page_controller.ex:556
 #, elixir-autogen, elixir-format
 msgid "Field created successfully."
 msgstr "字段已创建。"
 
-#: lib/mangalixir_web/controllers/page_controller.ex:584
+#: lib/mangalixir_web/controllers/page_controller.ex:583
 #, elixir-autogen, elixir-format
 msgid "Field deleted successfully."
 msgstr "字段已删除。"
@@ -646,7 +646,7 @@ msgstr "筛选"
 msgid "Filter %{kind}"
 msgstr "筛选%{kind}"
 
-#: lib/mangalixir_web/controllers/page_html.ex:963
+#: lib/mangalixir_web/controllers/page_html.ex:957
 #: lib/mangalixir_web/controllers/page_html/new_manga.html.heex:272
 #, elixir-autogen, elixir-format
 msgid "Finished"
@@ -657,7 +657,7 @@ msgstr "已完结"
 msgid "Gender"
 msgstr "性别"
 
-#: lib/mangalixir_web/controllers/page_html.ex:1314
+#: lib/mangalixir_web/controllers/page_html.ex:1308
 #, elixir-autogen, elixir-format
 msgid "General"
 msgstr "通用"
@@ -744,7 +744,7 @@ msgstr "在此设备上保持登录"
 
 #: lib/mangalixir_web/components/layouts/site_footer.html.heex:15
 #: lib/mangalixir_web/components/layouts/user_menu.html.heex:19
-#: lib/mangalixir_web/controllers/page_controller.ex:1001
+#: lib/mangalixir_web/controllers/page_controller.ex:999
 #: lib/mangalixir_web/controllers/page_html/admin.html.heex:90
 #: lib/mangalixir_web/controllers/page_html/components/original_series_form_fields.html.heex:61
 #: lib/mangalixir_web/controllers/page_html/new_manga.html.heex:165
@@ -753,8 +753,8 @@ msgstr "在此设备上保持登录"
 msgid "Language"
 msgstr "语言"
 
-#: lib/mangalixir_web/components/layouts.ex:267
-#: lib/mangalixir_web/controllers/page_html.ex:1401
+#: lib/mangalixir_web/components/layouts.ex:259
+#: lib/mangalixir_web/controllers/page_html.ex:1395
 #, elixir-autogen, elixir-format
 msgid "Languages"
 msgstr "语言"
@@ -764,7 +764,7 @@ msgstr "语言"
 msgid "Leave empty to keep the current cover."
 msgstr "留空则保留当前封面。"
 
-#: lib/mangalixir_web/controllers/page_controller.ex:517
+#: lib/mangalixir_web/controllers/page_controller.ex:516
 #, elixir-autogen, elixir-format
 msgid "Load manga"
 msgstr "加载漫画"
@@ -838,13 +838,13 @@ msgstr "登录链接无效或已过期。"
 msgid "Main"
 msgstr "主要"
 
-#: lib/mangalixir_web/controllers/page_html.ex:1313
+#: lib/mangalixir_web/controllers/page_html.ex:1307
 #: lib/mangalixir_web/controllers/page_html/manga_fields.html.heex:77
 #, elixir-autogen, elixir-format
 msgid "Male"
 msgstr "男性"
 
-#: lib/mangalixir_web/controllers/page_controller.ex:985
+#: lib/mangalixir_web/controllers/page_controller.ex:983
 #, elixir-autogen, elixir-format
 msgid "Male: %{name}"
 msgstr "男性：%{name}"
@@ -859,7 +859,7 @@ msgstr "管理元数据"
 msgid "Manga"
 msgstr "漫画"
 
-#: lib/mangalixir_web/controllers/page_controller.ex:917
+#: lib/mangalixir_web/controllers/page_controller.ex:915
 #, elixir-autogen, elixir-format
 msgid "Manga deleted successfully."
 msgstr "漫画已删除。"
@@ -877,7 +877,7 @@ msgstr "漫画图片文件夹"
 msgid "Manga info"
 msgstr "漫画信息"
 
-#: lib/mangalixir_web/controllers/page_controller.ex:601
+#: lib/mangalixir_web/controllers/page_controller.ex:600
 #, elixir-autogen, elixir-format
 msgid "Manga loaded successfully."
 msgstr "漫画已加载。"
@@ -887,7 +887,7 @@ msgstr "漫画已加载。"
 msgid "Manga page sections"
 msgstr "漫画页面分区"
 
-#: lib/mangalixir_web/controllers/page_controller.ex:874
+#: lib/mangalixir_web/controllers/page_controller.ex:872
 #, elixir-autogen, elixir-format
 msgid "Manga updated successfully."
 msgstr "漫画已更新。"
@@ -897,7 +897,7 @@ msgstr "漫画已更新。"
 msgid "Mangalixir home"
 msgstr "Mangalixir 首页"
 
-#: lib/mangalixir_web/components/layouts.ex:280
+#: lib/mangalixir_web/components/layouts.ex:272
 #: lib/mangalixir_web/controllers/page_html/manga_fields.html.heex:15
 #, elixir-autogen, elixir-format
 msgid "Metadata"
@@ -951,7 +951,7 @@ msgstr "下一话"
 msgid "Next page"
 msgstr "下一页"
 
-#: lib/mangalixir_web/controllers/page_html.ex:1463
+#: lib/mangalixir_web/controllers/page_html.ex:1457
 #, elixir-autogen, elixir-format
 msgid "No %{kind} values have been created yet"
 msgstr "尚未创建任何%{kind}"
@@ -961,22 +961,22 @@ msgstr "尚未创建任何%{kind}"
 msgid "No %{list} yet"
 msgstr "暂无%{list}"
 
-#: lib/mangalixir_web/controllers/page_html.ex:1451
+#: lib/mangalixir_web/controllers/page_html.ex:1445
 #, elixir-autogen, elixir-format
 msgid "No artists have been created yet"
 msgstr "尚未创建任何画师"
 
-#: lib/mangalixir_web/controllers/page_html.ex:1456
+#: lib/mangalixir_web/controllers/page_html.ex:1450
 #, elixir-autogen, elixir-format
 msgid "No characters have been created yet"
 msgstr "尚未创建任何角色"
 
-#: lib/mangalixir_web/controllers/page_html.ex:1453
+#: lib/mangalixir_web/controllers/page_html.ex:1447
 #, elixir-autogen, elixir-format
 msgid "No circles have been created yet"
 msgstr "尚未创建任何社团"
 
-#: lib/mangalixir_web/controllers/page_html.ex:1455
+#: lib/mangalixir_web/controllers/page_html.ex:1449
 #, elixir-autogen, elixir-format
 msgid "No languages have been created yet"
 msgstr "尚未创建任何语言"
@@ -1008,7 +1008,7 @@ msgstr "没有选项"
 msgid "No original chapters uploaded yet"
 msgstr "尚未上传任何原作章节"
 
-#: lib/mangalixir_web/controllers/page_html.ex:1460
+#: lib/mangalixir_web/controllers/page_html.ex:1454
 #, elixir-autogen, elixir-format
 msgid "No original series have been created yet"
 msgstr "尚未创建任何原作系列"
@@ -1018,7 +1018,7 @@ msgstr "尚未创建任何原作系列"
 msgid "No pages yet"
 msgstr "暂无页面"
 
-#: lib/mangalixir_web/controllers/page_html.ex:1780
+#: lib/mangalixir_web/controllers/page_html.ex:1770
 #, elixir-autogen, elixir-format
 msgid "No parodies for this series yet"
 msgstr "该系列暂无二创"
@@ -1029,17 +1029,17 @@ msgstr "该系列暂无二创"
 msgid "No results"
 msgstr "没有结果"
 
-#: lib/mangalixir_web/controllers/page_html.ex:1457
+#: lib/mangalixir_web/controllers/page_html.ex:1451
 #, elixir-autogen, elixir-format
 msgid "No series have been created yet"
 msgstr "尚未创建任何系列"
 
-#: lib/mangalixir_web/controllers/page_html.ex:1452
+#: lib/mangalixir_web/controllers/page_html.ex:1446
 #, elixir-autogen, elixir-format
 msgid "No tags have been created yet"
 msgstr "尚未创建任何标签"
 
-#: lib/mangalixir_web/controllers/page_html.ex:1454
+#: lib/mangalixir_web/controllers/page_html.ex:1448
 #, elixir-autogen, elixir-format
 msgid "No types have been created yet"
 msgstr "尚未创建任何类型"
@@ -1074,7 +1074,7 @@ msgstr "官方章节"
 msgid "One folder per manga, named like"
 msgstr "每部漫画一个文件夹，命名方式如"
 
-#: lib/mangalixir_web/controllers/page_html.ex:964
+#: lib/mangalixir_web/controllers/page_html.ex:958
 #, elixir-autogen, elixir-format
 msgid "Ongoing"
 msgstr "连载中"
@@ -1099,21 +1099,21 @@ msgstr "选项"
 msgid "Original Chapter"
 msgstr "原作章节"
 
-#: lib/mangalixir_web/controllers/page_html.ex:348
+#: lib/mangalixir_web/controllers/page_html.ex:347
 #, elixir-autogen, elixir-format
 msgid "Original chapters"
 msgstr "原作章节"
 
-#: lib/mangalixir_web/components/layouts.ex:259
-#: lib/mangalixir_web/controllers/app_settings_html.ex:70
-#: lib/mangalixir_web/controllers/page_html.ex:1404
+#: lib/mangalixir_web/components/layouts.ex:251
+#: lib/mangalixir_web/controllers/app_settings_html.ex:66
+#: lib/mangalixir_web/controllers/page_html.ex:1398
 #: lib/mangalixir_web/controllers/page_html/new_manga.html.heex:224
 #: lib/mangalixir_web/controllers/page_html/show_manga.html.heex:225
 #, elixir-autogen, elixir-format
 msgid "Original series"
 msgstr "原作系列"
 
-#: lib/mangalixir_web/controllers/page_controller.ex:730
+#: lib/mangalixir_web/controllers/page_controller.ex:729
 #, elixir-autogen, elixir-format
 msgid "Original series created successfully."
 msgstr "原作系列已创建。"
@@ -1128,7 +1128,7 @@ msgstr "服务器上的原作系列："
 msgid "Original series this manga parodies without being part of the original work."
 msgstr "此漫画所二创的原作系列（本身不属于原作）。"
 
-#: lib/mangalixir_web/controllers/page_controller.ex:774
+#: lib/mangalixir_web/controllers/page_controller.ex:773
 #, elixir-autogen, elixir-format
 msgid "Original series updated successfully."
 msgstr "原作系列已更新。"
@@ -1145,12 +1145,12 @@ msgstr "第 %{number} 页"
 msgid "Page %{number} of %{title}"
 msgstr "%{title} 第 %{number} 页"
 
-#: lib/mangalixir_web/controllers/page_html.ex:771
+#: lib/mangalixir_web/controllers/page_html.ex:765
 #, elixir-autogen, elixir-format
 msgid "Page %{page} of %{count}"
 msgstr "第 %{page} 页，共 %{count} 页"
 
-#: lib/mangalixir_web/controllers/page_html.ex:774
+#: lib/mangalixir_web/controllers/page_html.ex:768
 #, elixir-autogen, elixir-format
 msgid "Pages %{first}–%{last} of %{count}"
 msgstr "第 %{first}–%{last} 页，共 %{count} 页"
@@ -1171,17 +1171,17 @@ msgstr "其中的页面按文件名排序：01.png、02.png…"
 msgid "Parent folder with mangas"
 msgstr "包含漫画的父文件夹"
 
-#: lib/mangalixir_web/controllers/page_html.ex:1753
+#: lib/mangalixir_web/controllers/page_html.ex:1743
 #, elixir-autogen, elixir-format
 msgid "Parodies"
 msgstr "二创"
 
-#: lib/mangalixir_web/controllers/page_html.ex:1846
+#: lib/mangalixir_web/controllers/page_html.ex:1836
 #, elixir-autogen, elixir-format
 msgid "Parodies are linked by this name, exactly as it appears in the Series field of info.txt."
 msgstr "二创通过此名称关联，须与 info.txt 中 Series 字段的内容完全一致。"
 
-#: lib/mangalixir_web/controllers/page_html.ex:1741
+#: lib/mangalixir_web/controllers/page_html.ex:1731
 #, elixir-autogen, elixir-format
 msgid "Parody"
 msgstr "二创"
@@ -1197,19 +1197,19 @@ msgstr "密码"
 msgid "Password updated successfully."
 msgstr "密码已更新。"
 
-#: lib/mangalixir_web/controllers/page_controller.ex:562
+#: lib/mangalixir_web/controllers/page_controller.ex:561
 #, elixir-autogen, elixir-format
 msgid "Please review the field details."
 msgstr "请检查字段信息。"
 
-#: lib/mangalixir_web/controllers/page_controller.ex:606
-#: lib/mangalixir_web/controllers/page_controller.ex:879
+#: lib/mangalixir_web/controllers/page_controller.ex:605
+#: lib/mangalixir_web/controllers/page_controller.ex:877
 #, elixir-autogen, elixir-format
 msgid "Please review the manga details."
 msgstr "请检查漫画信息。"
 
-#: lib/mangalixir_web/controllers/page_controller.ex:735
-#: lib/mangalixir_web/controllers/page_controller.ex:779
+#: lib/mangalixir_web/controllers/page_controller.ex:734
+#: lib/mangalixir_web/controllers/page_controller.ex:778
 #, elixir-autogen, elixir-format
 msgid "Please review the original series details."
 msgstr "请检查原作系列信息。"
@@ -1275,7 +1275,7 @@ msgstr "“%{query}”的搜索结果"
 msgid "Save Password"
 msgstr "保存密码"
 
-#: lib/mangalixir_web/controllers/page_controller.ex:851
+#: lib/mangalixir_web/controllers/page_controller.ex:850
 #: lib/mangalixir_web/controllers/page_html/edit_original_series.html.heex:80
 #, elixir-autogen, elixir-format
 msgid "Save changes"
@@ -1340,11 +1340,11 @@ msgstr "选择语言"
 msgid "Select a type"
 msgstr "选择类型"
 
-#: lib/mangalixir_web/components/layouts.ex:258
-#: lib/mangalixir_web/components/layouts.ex:262
+#: lib/mangalixir_web/components/layouts.ex:250
+#: lib/mangalixir_web/components/layouts.ex:254
 #: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:163
-#: lib/mangalixir_web/controllers/page_html.ex:1403
-#: lib/mangalixir_web/controllers/page_html.ex:1408
+#: lib/mangalixir_web/controllers/page_html.ex:1397
+#: lib/mangalixir_web/controllers/page_html.ex:1402
 #: lib/mangalixir_web/controllers/page_html/admin.html.heex:53
 #: lib/mangalixir_web/controllers/page_html/components/original_series_card.html.heex:15
 #: lib/mangalixir_web/controllers/page_html/home.html.heex:176
@@ -1359,22 +1359,22 @@ msgstr "系列"
 msgid "Series view"
 msgstr "系列视图"
 
-#: lib/mangalixir_web/controllers/page_html.ex:740
+#: lib/mangalixir_web/controllers/page_html.ex:734
 #, elixir-autogen, elixir-format
 msgid "Shown as spreads, right to left · up to %{count} per section"
 msgstr "跨页显示，从右到左 · 每个分区最多 %{count} 页"
 
-#: lib/mangalixir_web/controllers/page_html.ex:743
+#: lib/mangalixir_web/controllers/page_html.ex:737
 #, elixir-autogen, elixir-format
 msgid "Shown as spreads, left to right · up to %{count} per section"
 msgstr "跨页显示，从左到右 · 每个分区最多 %{count} 页"
 
-#: lib/mangalixir_web/controllers/page_html.ex:747
+#: lib/mangalixir_web/controllers/page_html.ex:741
 #, elixir-autogen, elixir-format
 msgid "Shown one page at a time, right to left · up to %{count} per section"
 msgstr "单页显示，从右到左 · 每个分区最多 %{count} 页"
 
-#: lib/mangalixir_web/controllers/page_html.ex:753
+#: lib/mangalixir_web/controllers/page_html.ex:747
 #, elixir-autogen, elixir-format
 msgid "Shown one page at a time, left to right · up to %{count} per section"
 msgstr "单页显示，从左到右 · 每个分区最多 %{count} 页"
@@ -1385,13 +1385,13 @@ msgstr "单页显示，从左到右 · 每个分区最多 %{count} 页"
 msgid "Status"
 msgstr "状态"
 
-#: lib/mangalixir_web/controllers/page_controller.ex:998
+#: lib/mangalixir_web/controllers/page_controller.ex:996
 #, elixir-autogen, elixir-format
 msgid "Tag"
 msgstr "标签"
 
-#: lib/mangalixir_web/components/layouts.ex:241
-#: lib/mangalixir_web/controllers/page_html.ex:1398
+#: lib/mangalixir_web/components/layouts.ex:233
+#: lib/mangalixir_web/controllers/page_html.ex:1392
 #: lib/mangalixir_web/controllers/page_html/admin.html.heex:44
 #: lib/mangalixir_web/controllers/page_html/new_manga.html.heex:194
 #: lib/mangalixir_web/controllers/page_html/show_manga.html.heex:253
@@ -1400,7 +1400,7 @@ msgstr "标签"
 msgid "Tags"
 msgstr "标签"
 
-#: lib/mangalixir_web/controllers/page_controller.ex:418
+#: lib/mangalixir_web/controllers/page_controller.ex:417
 #, elixir-autogen, elixir-format
 msgid "That page is not available."
 msgstr "该页面不可用。"
@@ -1443,15 +1443,15 @@ msgstr "标题"
 msgid "Try another spelling, or add it with the form."
 msgstr "换个写法试试，或使用表单添加。"
 
-#: lib/mangalixir_web/controllers/page_controller.ex:1000
+#: lib/mangalixir_web/controllers/page_controller.ex:998
 #: lib/mangalixir_web/controllers/page_html/admin.html.heex:89
 #: lib/mangalixir_web/controllers/page_html/new_manga.html.heex:157
 #, elixir-autogen, elixir-format
 msgid "Type"
 msgstr "类型"
 
-#: lib/mangalixir_web/components/layouts.ex:268
-#: lib/mangalixir_web/controllers/page_html.ex:1400
+#: lib/mangalixir_web/components/layouts.ex:260
+#: lib/mangalixir_web/controllers/page_html.ex:1394
 #, elixir-autogen, elixir-format
 msgid "Types"
 msgstr "类型"
@@ -1461,7 +1461,7 @@ msgstr "类型"
 msgid "Update email instructions"
 msgstr "更新邮箱说明"
 
-#: lib/mangalixir_web/components/layouts.ex:275
+#: lib/mangalixir_web/components/layouts.ex:267
 #, elixir-autogen, elixir-format
 msgid "Upload"
 msgstr "上传"
@@ -1495,7 +1495,7 @@ msgstr "查看"
 msgid "View all (%{count})"
 msgstr "查看全部（%{count}）"
 
-#: lib/mangalixir_web/controllers/page_html.ex:395
+#: lib/mangalixir_web/controllers/page_html.ex:394
 #, elixir-autogen, elixir-format
 msgid "View original chapters (%{count})"
 msgstr "查看原作章节（%{count}）"
@@ -1552,17 +1552,17 @@ msgstr "执行账户敏感操作前需要重新验证身份。"
 msgid "Your library is empty"
 msgstr "你的书库是空的"
 
-#: lib/mangalixir_web/controllers/page_html.ex:1424
+#: lib/mangalixir_web/controllers/page_html.ex:1418
 #, elixir-autogen, elixir-format
 msgid "artist"
 msgstr "画师"
 
-#: lib/mangalixir_web/controllers/page_html.ex:1429
+#: lib/mangalixir_web/controllers/page_html.ex:1423
 #, elixir-autogen, elixir-format
 msgid "character"
 msgstr "角色"
 
-#: lib/mangalixir_web/controllers/page_html.ex:1426
+#: lib/mangalixir_web/controllers/page_html.ex:1420
 #, elixir-autogen, elixir-format
 msgid "circle"
 msgstr "社团"
@@ -1577,7 +1577,7 @@ msgstr "例如 1、2、10.5"
 msgid "e.g. Kanojo Okarishimasu"
 msgstr "例如 Kanojo Okarishimasu"
 
-#: lib/mangalixir_web/controllers/page_html.ex:1428
+#: lib/mangalixir_web/controllers/page_html.ex:1422
 #, elixir-autogen, elixir-format
 msgid "language"
 msgstr "语言"
@@ -1594,23 +1594,23 @@ msgstr "选项"
 msgid "or with your password"
 msgstr "或使用密码"
 
-#: lib/mangalixir_web/controllers/page_html.ex:1431
+#: lib/mangalixir_web/controllers/page_html.ex:1425
 #, elixir-autogen, elixir-format
 msgid "original series"
 msgstr "原作系列"
 
-#: lib/mangalixir_web/controllers/page_html.ex:1430
-#: lib/mangalixir_web/controllers/page_html.ex:1435
+#: lib/mangalixir_web/controllers/page_html.ex:1424
+#: lib/mangalixir_web/controllers/page_html.ex:1429
 #, elixir-autogen, elixir-format
 msgid "series"
 msgstr "系列"
 
-#: lib/mangalixir_web/controllers/page_html.ex:1425
+#: lib/mangalixir_web/controllers/page_html.ex:1419
 #, elixir-autogen, elixir-format
 msgid "tag"
 msgstr "标签"
 
-#: lib/mangalixir_web/controllers/page_html.ex:1427
+#: lib/mangalixir_web/controllers/page_html.ex:1421
 #, elixir-autogen, elixir-format
 msgid "type"
 msgstr "类型"
@@ -1661,7 +1661,7 @@ msgstr "屏蔽的标签"
 msgid "Content"
 msgstr "内容"
 
-#: lib/mangalixir_web/controllers/app_settings_html.ex:128
+#: lib/mangalixir_web/controllers/app_settings_html.ex:123
 #, elixir-autogen, elixir-format
 msgid "Dark"
 msgstr "深色"
@@ -1676,7 +1676,7 @@ msgstr "默认语言"
 msgid "Default theme"
 msgstr "默认主题"
 
-#: lib/mangalixir_web/controllers/app_settings_html.ex:126
+#: lib/mangalixir_web/controllers/app_settings_html.ex:121
 #, elixir-autogen, elixir-format
 msgid "Follow the device"
 msgstr "跟随设备"
@@ -1686,7 +1686,7 @@ msgstr "跟随设备"
 msgid "Language and appearance"
 msgstr "语言和外观"
 
-#: lib/mangalixir_web/controllers/app_settings_html.ex:127
+#: lib/mangalixir_web/controllers/app_settings_html.ex:122
 #, elixir-autogen, elixir-format
 msgid "Light"
 msgstr "浅色"
@@ -1706,7 +1706,7 @@ msgstr "将标志替换为成人版。"
 msgid "Save settings"
 msgstr "保存设置"
 
-#: lib/mangalixir_web/components/layouts.ex:283
+#: lib/mangalixir_web/components/layouts.ex:275
 #: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:14
 #, elixir-autogen, elixir-format
 msgid "Settings"
@@ -1772,7 +1772,7 @@ msgstr "默认阅读方向"
 msgid "How pages are shown when a manga opens."
 msgstr "打开漫画时页面的显示方式。"
 
-#: lib/mangalixir_web/controllers/app_settings_html.ex:135
+#: lib/mangalixir_web/controllers/app_settings_html.ex:130
 #, elixir-autogen, elixir-format
 msgid "Left to right"
 msgstr "从左到右"
@@ -1782,7 +1782,7 @@ msgstr "从左到右"
 msgid "Mangas per page"
 msgstr "每页漫画数"
 
-#: lib/mangalixir_web/controllers/app_settings_html.ex:141
+#: lib/mangalixir_web/controllers/app_settings_html.ex:136
 #, elixir-autogen, elixir-format
 msgid "One page"
 msgstr "单页"
@@ -1792,12 +1792,12 @@ msgstr "单页"
 msgid "Public library"
 msgstr "公开书库"
 
-#: lib/mangalixir_web/controllers/app_settings_html.ex:134
+#: lib/mangalixir_web/controllers/app_settings_html.ex:129
 #, elixir-autogen, elixir-format
 msgid "Right to left"
 msgstr "从右到左"
 
-#: lib/mangalixir_web/controllers/app_settings_html.ex:142
+#: lib/mangalixir_web/controllers/app_settings_html.ex:137
 #, elixir-autogen, elixir-format
 msgid "Two pages"
 msgstr "双页"
@@ -1807,58 +1807,58 @@ msgstr "双页"
 msgid "Who can browse the library and what it shows."
 msgstr "谁可以浏览书库，以及书库显示哪些内容。"
 
-#: lib/mangalixir_web/controllers/page_html.ex:1543
-#: lib/mangalixir_web/controllers/page_html.ex:1767
+#: lib/mangalixir_web/controllers/page_html.ex:1537
+#: lib/mangalixir_web/controllers/page_html.ex:1757
 #, elixir-autogen, elixir-format
 msgid "1 doujinshi"
 msgid_plural "%{count} doujinshi"
 msgstr[0] "%{count} 部同人志"
 
-#: lib/mangalixir_web/controllers/page_html.ex:1824
+#: lib/mangalixir_web/controllers/page_html.ex:1814
 #, elixir-autogen, elixir-format
 msgid "Create one to group its official chapters and the doujinshi that reference it."
 msgstr "创建一个原作系列，用来归类其官方章节和引用它的同人志。"
 
-#: lib/mangalixir_web/controllers/page_html.ex:1840
+#: lib/mangalixir_web/controllers/page_html.ex:1830
 #, elixir-autogen, elixir-format
 msgid "Doujinshi are linked by this name, exactly as it appears in the Series field of info.txt."
 msgstr "同人志通过此名称关联，须与 info.txt 中 Series 字段的内容完全一致。"
 
-#: lib/mangalixir_web/controllers/page_html.ex:1779
+#: lib/mangalixir_web/controllers/page_html.ex:1769
 #, elixir-autogen, elixir-format
 msgid "No doujinshi for this series yet"
 msgstr "该系列暂无同人志"
 
-#: lib/mangalixir_web/controllers/page_html.ex:1465
+#: lib/mangalixir_web/controllers/page_html.ex:1459
 #, elixir-autogen, elixir-format
 msgid "No doujinshi have been created yet"
 msgstr "尚未创建任何同人志"
 
-#: lib/mangalixir_web/controllers/page_html.ex:1434
+#: lib/mangalixir_web/controllers/page_html.ex:1428
 #, elixir-autogen, elixir-format
 msgid "doujinshi"
 msgstr "同人志"
 
-#: lib/mangalixir_web/components/layouts.ex:261
-#: lib/mangalixir_web/controllers/page_html.ex:1407
-#: lib/mangalixir_web/controllers/page_html.ex:1752
+#: lib/mangalixir_web/components/layouts.ex:253
+#: lib/mangalixir_web/controllers/page_html.ex:1401
+#: lib/mangalixir_web/controllers/page_html.ex:1742
 #, elixir-autogen, elixir-format
 msgctxt "plural"
 msgid "Doujinshi"
 msgstr "同人志"
 
-#: lib/mangalixir_web/controllers/page_html.ex:1740
+#: lib/mangalixir_web/controllers/page_html.ex:1730
 #, elixir-autogen, elixir-format
 msgctxt "singular"
 msgid "Doujinshi"
 msgstr "同人志"
 
-#: lib/mangalixir_web/controllers/app_settings_html.ex:101
+#: lib/mangalixir_web/controllers/app_settings_html.ex:96
 #, elixir-autogen, elixir-format
 msgid "Shows the doujinshi in the navbar, in each original series and in each manga."
 msgstr "在导航栏、每个原作系列和每部漫画中显示同人志。"
 
-#: lib/mangalixir_web/controllers/app_settings_html.ex:104
+#: lib/mangalixir_web/controllers/app_settings_html.ex:99
 #, elixir-autogen, elixir-format
 msgid "Shows the parodies in the navbar, in each original series and in each manga."
 msgstr "在导航栏、每个原作系列和每部漫画中显示二创。"
@@ -1924,7 +1924,7 @@ msgstr "标准标志"
 msgid "Add “{option}”"
 msgstr "添加“{option}”"
 
-#: lib/mangalixir_web/controllers/app_settings_html.ex:114
+#: lib/mangalixir_web/controllers/app_settings_html.ex:109
 #, elixir-autogen, elixir-format
 msgid "The absolute path of a folder on the server. Saving another folder moves the library there."
 msgstr "服务器上某个文件夹的绝对路径。保存其他文件夹会将书库移动到那里。"
@@ -1939,22 +1939,22 @@ msgstr "上传路径"
 msgid "Where the app keeps uploaded files."
 msgstr "应用保存上传文件的位置。"
 
-#: lib/mangalixir_web/live/library_scan_live.ex:297
+#: lib/mangalixir_web/live/library_scan_live.ex:295
 #, elixir-autogen, elixir-format
 msgid "%{count} s"
 msgstr "%{count} 秒"
 
-#: lib/mangalixir_web/live/library_scan_live.ex:301
+#: lib/mangalixir_web/live/library_scan_live.ex:299
 #, elixir-autogen, elixir-format
 msgid "%{minutes} min %{seconds} s"
 msgstr "%{minutes} 分 %{seconds} 秒"
 
-#: lib/mangalixir_web/live/library_scan_live.ex:91
+#: lib/mangalixir_web/live/library_scan_live.ex:89
 #, elixir-autogen, elixir-format
 msgid "A scan is already running."
 msgstr "已有扫描正在运行。"
 
-#: lib/mangalixir_web/live/library_scan_live.ex:160
+#: lib/mangalixir_web/live/library_scan_live.ex:158
 #, elixir-autogen, elixir-format
 msgid "Aborted"
 msgstr "已中止"
@@ -1974,7 +1974,7 @@ msgstr "自动扫描已关闭"
 msgid "Change"
 msgstr "更改"
 
-#: lib/mangalixir_web/live/library_scan_live.ex:159
+#: lib/mangalixir_web/live/library_scan_live.ex:157
 #, elixir-autogen, elixir-format
 msgid "Completed"
 msgstr "已完成"
@@ -1984,13 +1984,13 @@ msgstr "已完成"
 msgid "Every %{minutes} min"
 msgstr "每 %{minutes} 分钟"
 
-#: lib/mangalixir_web/live/library_scan_live.ex:161
-#: lib/mangalixir_web/live/library_scan_live.ex:207
+#: lib/mangalixir_web/live/library_scan_live.ex:159
+#: lib/mangalixir_web/live/library_scan_live.ex:205
 #, elixir-autogen, elixir-format
 msgid "Failed"
 msgstr "失败"
 
-#: lib/mangalixir_web/live/library_scan_live.ex:202
+#: lib/mangalixir_web/live/library_scan_live.ex:200
 #, elixir-autogen, elixir-format
 msgid "Folders"
 msgstr "文件夹"
@@ -2005,9 +2005,9 @@ msgstr "导入进度"
 msgid "Library folder"
 msgstr "书库文件夹"
 
-#: lib/mangalixir_web/components/layouts.ex:278
+#: lib/mangalixir_web/components/layouts.ex:270
 #: lib/mangalixir_web/controllers/app_settings_html/edit.html.heex:227
-#: lib/mangalixir_web/live/library_scan_live.ex:29
+#: lib/mangalixir_web/live/library_scan_live.ex:27
 #: lib/mangalixir_web/live/library_scan_live.html.heex:16
 #, elixir-autogen, elixir-format
 msgid "Library scan"
@@ -2023,12 +2023,12 @@ msgstr "自动查找新增、变更、移动和删除的文件夹。"
 msgid "Minutes between scans"
 msgstr "扫描间隔（分钟）"
 
-#: lib/mangalixir_web/live/library_scan_live.ex:205
+#: lib/mangalixir_web/live/library_scan_live.ex:203
 #, elixir-autogen, elixir-format
 msgid "Moved"
 msgstr "已移动"
 
-#: lib/mangalixir_web/live/library_scan_live.ex:203
+#: lib/mangalixir_web/live/library_scan_live.ex:201
 #, elixir-autogen, elixir-format
 msgid "New"
 msgstr "新增"
@@ -2048,12 +2048,12 @@ msgstr "打开书库扫描"
 msgid "Recent scans"
 msgstr "最近的扫描"
 
-#: lib/mangalixir_web/live/library_scan_live.ex:206
+#: lib/mangalixir_web/live/library_scan_live.ex:204
 #, elixir-autogen, elixir-format
 msgid "Removed"
 msgstr "已移除"
 
-#: lib/mangalixir_web/live/library_scan_live.ex:158
+#: lib/mangalixir_web/live/library_scan_live.ex:156
 #, elixir-autogen, elixir-format
 msgid "Running"
 msgstr "运行中"
@@ -2068,17 +2068,17 @@ msgstr "立即扫描"
 msgid "Scan the library automatically"
 msgstr "自动扫描书库"
 
-#: lib/mangalixir_web/live/library_scan_live.ex:87
+#: lib/mangalixir_web/live/library_scan_live.ex:85
 #, elixir-autogen, elixir-format
 msgid "Scanning the library."
 msgstr "正在扫描书库。"
 
-#: lib/mangalixir_web/live/library_scan_live.ex:96
+#: lib/mangalixir_web/live/library_scan_live.ex:94
 #, elixir-autogen, elixir-format
 msgid "The scan could not start. Is Redis running?"
 msgstr "扫描无法启动。Redis 是否正在运行？"
 
-#: lib/mangalixir_web/live/library_scan_live.ex:204
+#: lib/mangalixir_web/live/library_scan_live.ex:202
 #, elixir-autogen, elixir-format
 msgid "Updated"
 msgstr "已更新"
@@ -2143,7 +2143,7 @@ msgstr "在线查找元数据"
 msgid "Look up pending metadata"
 msgstr "查找待处理的元数据"
 
-#: lib/mangalixir_web/live/library_scan_live.ex:69
+#: lib/mangalixir_web/live/library_scan_live.ex:67
 #, elixir-autogen, elixir-format
 msgid "Looking up the metadata of 1 item."
 msgid_plural "Looking up the metadata of %{count} items."
@@ -2159,13 +2159,13 @@ msgstr "已应用来自 %{provider} 的元数据。"
 msgid "Metadata sites"
 msgstr "元数据网站"
 
-#: lib/mangalixir_web/live/library_scan_live.ex:249
+#: lib/mangalixir_web/live/library_scan_live.ex:247
 #: lib/mangalixir_web/live/metadata_identify_live.ex:246
 #, elixir-autogen, elixir-format
 msgid "No sure match"
 msgstr "没有确定的匹配"
 
-#: lib/mangalixir_web/live/library_scan_live.ex:63
+#: lib/mangalixir_web/live/library_scan_live.ex:61
 #, elixir-autogen, elixir-format
 msgid "Nothing is waiting for a metadata lookup."
 msgstr "没有等待查找元数据的内容。"
@@ -2185,7 +2185,7 @@ msgstr "正在搜索..."
 msgid "Site"
 msgstr "网站"
 
-#: lib/mangalixir_web/live/library_scan_live.ex:248
+#: lib/mangalixir_web/live/library_scan_live.ex:246
 #, elixir-autogen, elixir-format
 msgid "Site unavailable"
 msgstr "网站不可用"
@@ -2251,12 +2251,12 @@ msgstr "未设置"
 msgid "Delete this series? Its chapters stay in the library as standalone mangas."
 msgstr "要删除此系列吗？其章节将作为独立漫画保留在书库中。"
 
-#: lib/mangalixir_web/controllers/page_controller.ex:807
+#: lib/mangalixir_web/controllers/page_controller.ex:806
 #, elixir-autogen, elixir-format
 msgid "Original series deleted. Its chapters stay as standalone mangas."
 msgstr "原作系列已删除。其章节将作为独立漫画保留。"
 
-#: lib/mangalixir_web/components/layouts.ex:279
+#: lib/mangalixir_web/components/layouts.ex:271
 #, elixir-autogen, elixir-format
 msgid "Background jobs"
 msgstr "后台任务"
@@ -2293,22 +2293,22 @@ msgstr "又名"
 msgid "(opens in a new tab)"
 msgstr "（在新标签页中打开）"
 
-#: lib/mangalixir_web/controllers/page_html.ex:1885
+#: lib/mangalixir_web/controllers/page_html.ex:1875
 #, elixir-autogen, elixir-format
 msgid "Delete “%{title}”?"
 msgstr "删除“%{title}”？"
 
-#: lib/mangalixir_web/controllers/page_html.ex:1896
+#: lib/mangalixir_web/controllers/page_html.ex:1886
 #, elixir-autogen, elixir-format
 msgid "The pages uploaded for it are deleted from the server too."
 msgstr "上传的页面也会从服务器上删除。"
 
-#: lib/mangalixir_web/controllers/page_html.ex:1887
+#: lib/mangalixir_web/controllers/page_html.ex:1877
 #, elixir-autogen, elixir-format
 msgid "This can't be undone."
 msgstr "此操作无法撤销。"
 
-#: lib/mangalixir_web/controllers/page_html.ex:1479
+#: lib/mangalixir_web/controllers/page_html.ex:1473
 #, elixir-autogen, elixir-format
 msgid "Add %{kind} values in the admin catalog to list them here."
 msgstr "在管理目录中添加%{kind}值后会显示在这里。"
@@ -2328,12 +2328,12 @@ msgstr "用下方网站补全没有 info.txt 的已扫描文件夹所缺的信�
 msgid "Folders dropped in the library become mangas, read from where they are."
 msgstr "放入书库的文件夹会成为漫画，并从原位置读取。"
 
-#: lib/mangalixir_web/controllers/page_html.ex:1900
+#: lib/mangalixir_web/controllers/page_html.ex:1890
 #, elixir-autogen, elixir-format
 msgid "Its archive %{path} is deleted from disk too. To keep it, move it out of the library and scan instead."
 msgstr "压缩包 %{path} 也会从磁盘上删除。如需保留，请改为将其移出书库后再扫描。"
 
-#: lib/mangalixir_web/controllers/page_html.ex:1907
+#: lib/mangalixir_web/controllers/page_html.ex:1897
 #, elixir-autogen, elixir-format
 msgid "Its folder %{path} is deleted from disk with all its pages. To keep it, move it out of the library and scan instead."
 msgstr "文件夹 %{path} 会连同所有页面一起从磁盘上删除。如需保留，请改为将其移出书库后再扫描。"
@@ -2348,12 +2348,12 @@ msgstr "在管理后台上传的漫画会显示在这里。"
 msgid "Mangas with any of these tags are hidden. Press Enter to add a tag that isn't in the catalog."
 msgstr "带有其中任一标签的漫画会被隐藏。按 Enter 可添加目录中没有的标签。"
 
-#: lib/mangalixir_web/controllers/page_html.ex:1862
+#: lib/mangalixir_web/controllers/page_html.ex:1852
 #, elixir-autogen, elixir-format
 msgid "Other names of the work, such as its Japanese title. Doujinshi that use them belong here too."
 msgstr "作品的其他名称，例如日文标题。使用这些名称的同人志也属于此系列。"
 
-#: lib/mangalixir_web/controllers/page_html.ex:1868
+#: lib/mangalixir_web/controllers/page_html.ex:1858
 #, elixir-autogen, elixir-format
 msgid "Other names of the work, such as its Japanese title. Parodies that use them belong here too."
 msgstr "作品的其他名称，例如日文标题。使用这些名称的二创也属于此系列。"
@@ -2378,7 +2378,7 @@ msgstr "搜索元数据网站并选择正确的结果。只会填写空字段。
 msgid "Select a folder only to replace the current pages."
 msgstr "仅在要替换当前页面时选择文件夹。"
 
-#: lib/mangalixir_web/controllers/app_settings_html.ex:108
+#: lib/mangalixir_web/controllers/app_settings_html.ex:103
 #, elixir-autogen, elixir-format
 msgid "Set by the LIBRARY_PATH variable. Change it and restart the app to use another folder."
 msgstr "由 LIBRARY_PATH 变量指定。要使用其他文件夹，请修改该变量并重启应用。"
@@ -2398,12 +2398,12 @@ msgstr "页面从 %{folder} 读取。在那里修改后，下次扫描就会更�
 msgid "The scan adds the folders you drop in the library and keeps it in step with your changes."
 msgstr "扫描会添加你放入书库的文件夹，并让书库与你的改动保持同步。"
 
-#: lib/mangalixir_web/controllers/page_html.ex:1804
+#: lib/mangalixir_web/controllers/page_html.ex:1794
 #, elixir-autogen, elixir-format
 msgid "The works official chapters belong to. Mangas that name one in their Series field are linked as doujinshi."
 msgstr "官方章节所属的作品。在系列字段中提到它的漫画会作为同人志关联。"
 
-#: lib/mangalixir_web/controllers/page_html.ex:1810
+#: lib/mangalixir_web/controllers/page_html.ex:1800
 #, elixir-autogen, elixir-format
 msgid "The works official chapters belong to. Mangas that name one in their Series field are linked as parodies."
 msgstr "官方章节所属的作品。在系列字段中提到它的漫画会作为二创关联。"
@@ -2413,7 +2413,7 @@ msgstr "官方章节所属的作品。在系列字段中提到它的漫画会作
 msgid "Try another title, artist or tag."
 msgstr "试试其他标题、作者或标签。"
 
-#: lib/mangalixir_web/controllers/page_controller.ex:848
+#: lib/mangalixir_web/controllers/page_controller.ex:847
 #, elixir-autogen, elixir-format
 msgid "Update the metadata or replace the pages."
 msgstr "更新元数据或替换页面。"
@@ -2428,7 +2428,7 @@ msgstr "上传漫画后会显示在这里。"
 msgid "Use at least six characters."
 msgstr "至少使用六个字符。"
 
-#: lib/mangalixir_web/controllers/page_html.ex:1791
+#: lib/mangalixir_web/controllers/page_html.ex:1781
 #, elixir-autogen, elixir-format
 msgid "You can read its chapters instead."
 msgstr "你可以改为阅读其章节。"
@@ -2438,26 +2438,26 @@ msgstr "你可以改为阅读其章节。"
 msgid "Your email and password."
 msgstr "你的邮箱和密码。"
 
-#: lib/mangalixir_web/controllers/page_html.ex:231
+#: lib/mangalixir_web/controllers/page_html.ex:230
 #, elixir-autogen, elixir-format
 msgid "%{title} · %{number} of %{count}"
 msgstr "%{title} · %{number} / %{count}"
 
-#: lib/mangalixir_web/controllers/page_controller.ex:673
+#: lib/mangalixir_web/controllers/page_controller.ex:672
 #, elixir-autogen, elixir-format
 msgid "1 manga imported successfully. %{skipped_count} skipped."
 msgid_plural "%{count} mangas imported successfully. %{skipped_count} skipped."
 msgstr[0] "已成功导入 %{count} 部漫画，跳过 %{skipped_count} 项。"
 
-#: lib/mangalixir_web/controllers/page_html.ex:306
-#: lib/mangalixir_web/controllers/page_html.ex:311
+#: lib/mangalixir_web/controllers/page_html.ex:305
+#: lib/mangalixir_web/controllers/page_html.ex:310
 #: lib/mangalixir_web/controllers/page_html/home.html.heex:60
 #, elixir-autogen, elixir-format
 msgid "1 novel"
 msgid_plural "%{count} novels"
 msgstr[0] "%{count} 部小说"
 
-#: lib/mangalixir_web/controllers/page_html.ex:286
+#: lib/mangalixir_web/controllers/page_html.ex:285
 #, elixir-autogen, elixir-format
 msgid "1 section"
 msgid_plural "%{count} sections"
@@ -2490,7 +2490,7 @@ msgstr "EPUB 文件，每个都是一本带有书籍元数据的电子书。"
 msgid "EPUBs uploaded for this series will appear here."
 msgstr "为该系列上传的 EPUB 会显示在这里。"
 
-#: lib/mangalixir_web/controllers/page_controller.ex:514
+#: lib/mangalixir_web/controllers/page_controller.ex:513
 #, elixir-autogen, elixir-format
 msgid "Fill in the metadata and choose a folder of pages or an EPUB."
 msgstr "填写元数据，并选择页面文件夹或 EPUB。"
@@ -2516,13 +2516,13 @@ msgstr "下一卷"
 msgid "No novels uploaded yet"
 msgstr "尚未上传任何小说"
 
-#: lib/mangalixir_web/controllers/page_html.ex:694
-#: lib/mangalixir_web/controllers/page_html.ex:1097
+#: lib/mangalixir_web/controllers/page_html.ex:692
+#: lib/mangalixir_web/controllers/page_html.ex:1091
 #, elixir-autogen, elixir-format
 msgid "Novel"
 msgstr "小说"
 
-#: lib/mangalixir_web/controllers/page_html.ex:349
+#: lib/mangalixir_web/controllers/page_html.ex:348
 #, elixir-autogen, elixir-format
 msgid "Novels"
 msgstr "小说"
@@ -2542,14 +2542,14 @@ msgstr "上一卷"
 msgid "Progress"
 msgstr "进度"
 
-#: lib/mangalixir_web/controllers/page_html.ex:211
+#: lib/mangalixir_web/controllers/page_html.ex:210
 #: lib/mangalixir_web/controllers/page_html/show_manga_section.html.heex:160
 #: lib/mangalixir_web/controllers/page_html/show_manga_section.html.heex:162
 #, elixir-autogen, elixir-format
 msgid "Section %{number}"
 msgstr "第 %{number} 节"
 
-#: lib/mangalixir_web/controllers/page_html.ex:228
+#: lib/mangalixir_web/controllers/page_html.ex:227
 #, elixir-autogen, elixir-format
 msgid "Section %{number} of %{count}"
 msgstr "第 %{number} 节，共 %{count} 节"
@@ -2559,8 +2559,8 @@ msgstr "第 %{number} 节，共 %{count} 节"
 msgid "Sections"
 msgstr "章节"
 
-#: lib/mangalixir_web/controllers/page_controller.ex:651
-#: lib/mangalixir_web/controllers/page_controller.ex:687
+#: lib/mangalixir_web/controllers/page_controller.ex:650
+#: lib/mangalixir_web/controllers/page_controller.ex:686
 #, elixir-autogen, elixir-format
 msgid "Select a folder that contains manga folders or EPUB files."
 msgstr "请选择包含漫画文件夹或 EPUB 文件的文件夹。"
@@ -2581,17 +2581,17 @@ msgstr "缩小文字"
 msgid "Text size"
 msgstr "文字大小"
 
-#: lib/mangalixir_web/controllers/page_controller.ex:633
+#: lib/mangalixir_web/controllers/page_controller.ex:632
 #, elixir-autogen, elixir-format
 msgid "That EPUB has no text to read."
 msgstr "该 EPUB 没有可阅读的文字。"
 
-#: lib/mangalixir_web/controllers/page_controller.ex:631
+#: lib/mangalixir_web/controllers/page_controller.ex:630
 #, elixir-autogen, elixir-format
 msgid "That EPUB is protected with DRM, so it can't be read here."
 msgstr "该 EPUB 受 DRM 保护，无法在此阅读。"
 
-#: lib/mangalixir_web/controllers/page_controller.ex:634
+#: lib/mangalixir_web/controllers/page_controller.ex:633
 #, elixir-autogen, elixir-format
 msgid "That file is not a readable EPUB."
 msgstr "该文件不是可读取的 EPUB。"
@@ -2606,12 +2606,12 @@ msgstr "标题、作者、语言和封面取自书籍。无法阅读带有 DRM �
 msgid "This book can't be read right now"
 msgstr "目前无法阅读这本书"
 
-#: lib/mangalixir_web/controllers/page_html.ex:392
+#: lib/mangalixir_web/controllers/page_html.ex:391
 #, elixir-autogen, elixir-format
 msgid "View novels (%{count})"
 msgstr "查看小说（%{count}）"
 
-#: lib/mangalixir_web/controllers/page_html.ex:1101
+#: lib/mangalixir_web/controllers/page_html.ex:1095
 #, elixir-autogen, elixir-format
 msgid "Volume %{num}"
 msgstr "第 %{num} 卷"
@@ -2637,7 +2637,7 @@ msgstr[0] "%{count} 本电子书"
 msgid "EPUBs uploaded from the admin appear here."
 msgstr "在管理后台上传的 EPUB 会显示在这里。"
 
-#: lib/mangalixir_web/components/layouts.ex:238
+#: lib/mangalixir_web/components/layouts.ex:230
 #: lib/mangalixir_web/controllers/page_html/home.html.heex:136
 #, elixir-autogen, elixir-format
 msgid "Ebooks"

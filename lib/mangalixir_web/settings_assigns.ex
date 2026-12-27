@@ -1,33 +1,23 @@
 defmodule MangalixirWeb.SettingsAssigns do
   @moduledoc """
-  Reads the app settings that change the page chrome into assigns, once per
-  browser request:
+  Reads the app settings the pages use into assigns, once per browser request:
 
-    * `:adult_mode` is true while adult mode is on, so the templates can use
-      the adult wording, such as doujinshi for parodies.
-    * `:brand` picks the artwork: `:cheeky`, from
-      `priv/static/images/brand/cheeky`, when adult mode and the adult logo are
-      both on, `:standard` otherwise.
-    * `:show_parodies` is false when the parodies are turned off, which hides
-      them from the navbar, the original series and the mangas.
-    * `:show_series` is false when the original series are turned off, which
-      hides them from the navbar, the library and the manga pages, and lists
-      their chapters as plain mangas.
-    * `:show_continue_reading` is false when the continue reading section and
-      button are turned off.
+    * `:adult_mode` uses the adult wording, such as doujinshi for parodies.
+    * `:brand` is the artwork: `:cheeky` with adult mode and the adult logo on,
+      else `:standard`.
+    * `:show_parodies` and `:show_series` are false when the parodies or the
+      original series are hidden. Without series, their chapters are listed as
+      plain mangas.
+    * `:show_continue_reading` is false when continue reading is hidden.
     * `:public_library` is false when the library needs an account, see
       `MangalixirWeb.UserAuth.require_library_access/2`.
     * `:mangas_per_page` is how many mangas a library page lists.
-    * `:reader_direction` is the reading direction of the reader, `"rtl"` or
-      `"ltr"`, and `:reader_page_mode` whether it shows one page at a time,
-      `"single"`, or two-page spreads, `"double"`.
-    * `:blacklisted_tags` are the tags whose mangas stay out of the library,
-      the searches and the manga pages.
-    * `:adult_alert` is true while the root layout must ask the visitor to
-      confirm they are an adult: adult mode and the adult content alert are on,
-      and the visitor hasn't accepted yet, see `MangalixirWeb.AdultAlertController`.
-      `:adult_alert_fallback_url` is where the alert sends those who don't, and
-      `:adult_alert_return_to` the page to come back to after accepting.
+    * `:reader_direction` is `"rtl"` or `"ltr"`, and `:reader_page_mode` is
+      `"single"` or `"double"`.
+    * `:blacklisted_tags` are the tags whose mangas stay out of the library.
+    * `:adult_alert` is true until the visitor confirms they are an adult, see
+      `MangalixirWeb.AdultAlertController`. `:adult_alert_fallback_url` is where
+      it sends those who don't, and `:adult_alert_return_to` those who do.
   """
   @behaviour Plug
 

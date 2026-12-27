@@ -1,9 +1,8 @@
 defmodule Mangalixir.Library.Thumbnail do
   @moduledoc """
-  WebP thumbnails of the library images for covers and galleries, 480 pixels
-  wide and at most 16383 tall, the most WebP allows. Each is made the first
-  time it is asked for and kept in `.thumbs/`, see `Mangalixir.Library.Cache`,
-  named after its page, URL-encoded so the name has no `/` or `@`.
+  WebP thumbnails of the library images, 480 pixels wide and at most 16383 tall,
+  the most WebP allows. Each is made the first time it is asked for and kept in
+  `.thumbs/`, see `Mangalixir.Library.Cache`.
   """
 
   alias Mangalixir.Library

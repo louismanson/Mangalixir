@@ -4,7 +4,7 @@ defmodule MangalixirWeb.ErrorHTML do
   """
   use MangalixirWeb, :html
 
-  @doc ~S"""
+  @doc """
   The status message of the error template.
 
   ## Examples

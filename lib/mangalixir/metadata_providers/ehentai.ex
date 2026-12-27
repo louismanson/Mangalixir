@@ -1,15 +1,11 @@
 defmodule Mangalixir.MetadataProviders.EHentai do
   @moduledoc """
-  Gallery metadata from E-Hentai: the search page gives the galleries and
-  the `gdata` API their titles, category and namespaced tags.
+  Gallery metadata from E-Hentai. The tags keep their namespace, such as
+  `female:glasses`, but the artist, group, parody, character and language ones
+  fill their own fields.
 
-  The tags keep the namespaces the app already uses, such as `female:glasses`;
-  `artist:`, `group:`, `parody:`, `character:` and `language:` fill the
-  fields of the same meaning.
-
-  It searches with the artist first, which is more precise, and again with
-  the title alone when that finds nothing, since sites name artists in their
-  own ways.
+  It searches with the artist first, and with the title alone when that finds
+  nothing.
   """
   @behaviour Mangalixir.MetadataProviders.Provider
 

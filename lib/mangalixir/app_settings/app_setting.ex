@@ -1,12 +1,11 @@
 defmodule Mangalixir.AppSettings.AppSetting do
   @moduledoc """
-  The global settings of the app. The table holds a single row, so the primary
-  key is fixed, and the defaults below apply until the first save.
+  The global settings of the app, in a single row. The defaults apply until the
+  first save.
 
-  `upload_path` is the library folder. Its default comes from the environment
-  at runtime, see `Mangalixir.AppSettings.get_settings/0`.
-  `pregenerate_thumbnails` makes the thumbnails on import and scan instead of
-  on first view.
+  `upload_path` is the library folder, whose default is in
+  `Mangalixir.AppSettings.get_settings/0`. `pregenerate_thumbnails` makes the
+  thumbnails on import and scan instead of on first view.
   """
   use Ecto.Schema
 
@@ -113,9 +112,8 @@ defmodule Mangalixir.AppSettings.AppSetting do
   def metadata_providers, do: @metadata_providers
 
   @doc """
-  The changeset of the settings form. A blank field is an error rather than
-  a silent return to its default, and "google.com" is read as
-  "https://google.com".
+  The changeset of the settings form. A blank field is an error, and
+  "google.com" is read as "https://google.com".
 
   ## Examples
 

@@ -1,11 +1,10 @@
 defmodule Mangalixir.Library.Cache do
   @moduledoc """
-  The caches kept in the library folder: thumbnails in `.thumbs/` and
-  rendered PDF pages in `.pages/`. The scan skips them, as every hidden entry.
+  The caches of the library folder, which the scan skips: thumbnails in
+  `.thumbs/` and rendered PDF pages in `.pages/`. Deleting them is safe.
 
-  Each mirrors the library, a folder per source file, with files named
-  `<name>@<stamp>.<extension>`, the stamp being the size and date of the
-  source. Deleting a cache folder is safe.
+  Each mirrors the library, with files named `<name>@<stamp>.<extension>`, the
+  stamp being the size and date of the source.
   """
 
   alias Mangalixir.Library

@@ -28,10 +28,8 @@ defmodule Mangalixir.Accounts.UserToken do
   end
 
   @doc """
-  Builds a session token. It lives in the signed session, so it is not hashed.
-
-  Session tokens are stored so that a single session can be expired, which
-  the session cookie alone doesn't allow.
+  Builds a session token. It is stored so a single session can be expired, and
+  not hashed because it lives in the signed session.
 
   ## Examples
 
@@ -46,12 +44,8 @@ defmodule Mangalixir.Accounts.UserToken do
   end
 
   @doc """
-  Checks if the token is valid and returns its underlying lookup query.
-
-  The query returns the user found by the token, if any, along with the token's creation time.
-
-  The token is valid if it matches the value in the database and it has
-  not expired (after @session_validity_in_days).
+  The query of the user of a session token, with when the token was created. An
+  unknown or expired token finds nothing.
 
   ## Examples
 
@@ -100,13 +94,8 @@ defmodule Mangalixir.Accounts.UserToken do
   end
 
   @doc """
-  Checks if the token is valid and returns its underlying lookup query.
-
-  If found, the query returns a tuple of the form `{user, token}`.
-
-  The given token is valid if it matches its hashed counterpart in the
-  database. This function also checks whether the token has expired. The context
-  of a magic link token is always "login".
+  The query of the user and the token of a magic link, as `{user, token}`. An
+  unknown or expired token finds nothing.
 
   ## Examples
 
@@ -137,13 +126,8 @@ defmodule Mangalixir.Accounts.UserToken do
   end
 
   @doc """
-  Checks if the token is valid and returns its underlying lookup query.
-
-  The query returns the user_token found by the token, if any.
-
-  The given token is valid if it matches its hashed counterpart in the
-  database and if it has not expired (after @change_email_validity_in_days).
-  The context must always start with "change:".
+  The query of a change-email token, whose context starts with `"change:"`. An
+  unknown or expired token finds nothing.
 
   ## Examples
 

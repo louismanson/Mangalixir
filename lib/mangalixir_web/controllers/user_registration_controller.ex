@@ -10,7 +10,7 @@ defmodule MangalixirWeb.UserRegistrationController do
 
   import Phoenix.Component, only: [to_form: 2]
 
-  @doc ~S"""
+  @doc """
   The registration page.
 
   ## Examples
@@ -23,7 +23,7 @@ defmodule MangalixirWeb.UserRegistrationController do
     render(conn, :new, form: to_form(changeset, as: :user))
   end
 
-  @doc ~S"""
+  @doc """
   Registers a user and sends the link that confirms the account.
 
   ## Examples

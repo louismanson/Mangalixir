@@ -24,7 +24,7 @@ defmodule MangalixirWeb.PageController do
   plug :require_setting, :show_parodies when action in [:series, :series_mangas]
   plug :require_setting, :show_series when action in [:original_series, :original_series_show]
 
-  @doc ~S"""
+  @doc """
   The library: the standalone mangas and the original series, newest first,
   narrowed by the search `q`.
 
@@ -48,7 +48,7 @@ defmodule MangalixirWeb.PageController do
     )
   end
 
-  @doc ~S"""
+  @doc """
   The suggestions of the search box, as JSON.
 
   ## Examples
@@ -62,7 +62,7 @@ defmodule MangalixirWeb.PageController do
     |> then(&json(conn, &1))
   end
 
-  @doc ~S"""
+  @doc """
   Every ebook, light novel or not, newest first.
 
   ## Examples
@@ -78,7 +78,7 @@ defmodule MangalixirWeb.PageController do
     |> then(&render_library(conn, &1, selected_field_kind: "ebook"))
   end
 
-  @doc ~S"""
+  @doc """
   Every tag, as an index.
 
   ## Examples
@@ -90,7 +90,7 @@ defmodule MangalixirWeb.PageController do
     render_manga_field_values(conn, "tag")
   end
 
-  @doc ~S"""
+  @doc """
   The mangas with a tag.
 
   ## Examples
@@ -102,7 +102,7 @@ defmodule MangalixirWeb.PageController do
     render_mangas_by_field(conn, "tag", tag_name)
   end
 
-  @doc ~S"""
+  @doc """
   Every artist, as an index.
 
   ## Examples
@@ -112,7 +112,7 @@ defmodule MangalixirWeb.PageController do
   """
   def artists(conn, _params), do: render_manga_field_values(conn, "artist")
 
-  @doc ~S"""
+  @doc """
   The mangas of an artist.
 
   ## Examples
@@ -123,7 +123,7 @@ defmodule MangalixirWeb.PageController do
   def artist(conn, %{"artist_name" => artist_name}),
     do: render_mangas_by_field(conn, "artist", artist_name)
 
-  @doc ~S"""
+  @doc """
   Every circle, as an index.
 
   ## Examples
@@ -133,7 +133,7 @@ defmodule MangalixirWeb.PageController do
   """
   def circles(conn, _params), do: render_manga_field_values(conn, "circle")
 
-  @doc ~S"""
+  @doc """
   The mangas of a circle.
 
   ## Examples
@@ -144,7 +144,7 @@ defmodule MangalixirWeb.PageController do
   def circle(conn, %{"circle_name" => circle_name}),
     do: render_mangas_by_field(conn, "circle", circle_name)
 
-  @doc ~S"""
+  @doc """
   Every type, as an index.
 
   ## Examples
@@ -154,7 +154,7 @@ defmodule MangalixirWeb.PageController do
   """
   def types(conn, _params), do: render_manga_field_values(conn, "type")
 
-  @doc ~S"""
+  @doc """
   The mangas of a type.
 
   ## Examples
@@ -164,7 +164,7 @@ defmodule MangalixirWeb.PageController do
   """
   def type(conn, %{"type_name" => type_name}), do: render_mangas_by_field(conn, "type", type_name)
 
-  @doc ~S"""
+  @doc """
   Every language, as an index.
 
   ## Examples
@@ -174,7 +174,7 @@ defmodule MangalixirWeb.PageController do
   """
   def languages(conn, _params), do: render_manga_field_values(conn, "language")
 
-  @doc ~S"""
+  @doc """
   The mangas in a language.
 
   ## Examples
@@ -185,7 +185,7 @@ defmodule MangalixirWeb.PageController do
   def language(conn, %{"language_name" => language_name}),
     do: render_mangas_by_field(conn, "language", language_name)
 
-  @doc ~S"""
+  @doc """
   Every character, as an index.
 
   ## Examples
@@ -195,7 +195,7 @@ defmodule MangalixirWeb.PageController do
   """
   def characters(conn, _params), do: render_manga_field_values(conn, "character")
 
-  @doc ~S"""
+  @doc """
   The mangas with a character.
 
   ## Examples
@@ -206,7 +206,7 @@ defmodule MangalixirWeb.PageController do
   def character(conn, %{"character_name" => character_name}),
     do: render_mangas_by_field(conn, "character", character_name)
 
-  @doc ~S"""
+  @doc """
   Every series name parodies use, with how many use it. Not found while
   the parodies are turned off.
 
@@ -225,7 +225,7 @@ defmodule MangalixirWeb.PageController do
     render(conn, :manga_field_values, field_kind: "series", fields: fields)
   end
 
-  @doc ~S"""
+  @doc """
   The parodies of a series. A series with an original series of the same
   name sends to its parodies there.
 
@@ -251,7 +251,7 @@ defmodule MangalixirWeb.PageController do
   defp render_series_mangas(nil, conn, series_name),
     do: render_mangas_by_field(conn, "series", series_name)
 
-  @doc ~S"""
+  @doc """
   Every original series, with its chapter count. Not found while the
   original series are turned off.
 
@@ -272,7 +272,7 @@ defmodule MangalixirWeb.PageController do
     render(conn, :manga_field_values, field_kind: "original_series", fields: fields)
   end
 
-  @doc ~S"""
+  @doc """
   The chapters of an original series, its novels with `view=novels`, or its
   parodies with `view=parodies`. A series that only has novels starts there.
 
@@ -319,7 +319,7 @@ defmodule MangalixirWeb.PageController do
   defp original_series_page(original_series, :parodies, opts),
     do: Mangas.paginate_parodies_for_original_series(original_series, opts)
 
-  @doc ~S"""
+  @doc """
   The details of a manga and one section of its page gallery, or the table of
   contents of an ebook.
 
@@ -380,10 +380,9 @@ defmodule MangalixirWeb.PageController do
 
   defp contents_or_sections(toc, _epub), do: toc
 
-  @doc ~S"""
+  @doc """
   The reader at a page, or at the spread that holds it, or at a section of an
-  ebook. A page out of range sends back to the manga. The next pages are
-  preloaded.
+  ebook. A page out of range sends back to the manga.
 
   ## Examples
 
@@ -474,7 +473,7 @@ defmodule MangalixirWeb.PageController do
     )
   end
 
-  @doc ~S"""
+  @doc """
   The admin dashboard: every manga and the library totals.
 
   ## Examples
@@ -495,7 +494,7 @@ defmodule MangalixirWeb.PageController do
     )
   end
 
-  @doc ~S"""
+  @doc """
   The form to upload a manga.
 
   ## Examples
@@ -518,7 +517,7 @@ defmodule MangalixirWeb.PageController do
     )
   end
 
-  @doc ~S"""
+  @doc """
   The form to import many manga folders at once.
 
   ## Examples
@@ -530,7 +529,7 @@ defmodule MangalixirWeb.PageController do
     render_import_mangas(conn)
   end
 
-  @doc ~S"""
+  @doc """
   The catalog admin: one page of a kind of values, with a search.
 
   ## Examples
@@ -542,7 +541,7 @@ defmodule MangalixirWeb.PageController do
     render_manga_fields(conn, MangaFields.change_manga_field(%MangaField{}), params)
   end
 
-  @doc ~S"""
+  @doc """
   Adds a value to the catalog.
 
   ## Examples
@@ -564,7 +563,7 @@ defmodule MangalixirWeb.PageController do
     end
   end
 
-  @doc ~S"""
+  @doc """
   Deletes a value of the catalog and goes back to the page it was on.
 
   ## Examples
@@ -585,7 +584,7 @@ defmodule MangalixirWeb.PageController do
     |> redirect(to: ~p"/admin/manga-fields?#{return_query}")
   end
 
-  @doc ~S"""
+  @doc """
   Creates a manga from the form and its uploaded pages, or from the uploaded
   EPUB, which wins over the pages.
 
@@ -633,7 +632,7 @@ defmodule MangalixirWeb.PageController do
   defp ebook_error(:no_sections), do: gettext("That EPUB has no text to read.")
   defp ebook_error(:not_epub), do: gettext("That file is not a readable EPUB.")
 
-  @doc ~S"""
+  @doc """
   Imports every uploaded folder and EPUB as a manga, or as a chapter of the
   chosen original series.
 
@@ -689,7 +688,7 @@ defmodule MangalixirWeb.PageController do
     |> render_import_mangas()
   end
 
-  @doc ~S"""
+  @doc """
   The original series admin.
 
   ## Examples
@@ -703,7 +702,7 @@ defmodule MangalixirWeb.PageController do
     )
   end
 
-  @doc ~S"""
+  @doc """
   The form to create an original series.
 
   ## Examples
@@ -715,7 +714,7 @@ defmodule MangalixirWeb.PageController do
     render_new_original_series(conn, Mangas.change_original_series(%OriginalSeries{}))
   end
 
-  @doc ~S"""
+  @doc """
   Creates an original series.
 
   ## Examples
@@ -737,7 +736,7 @@ defmodule MangalixirWeb.PageController do
     end
   end
 
-  @doc ~S"""
+  @doc """
   The form to edit an original series.
 
   ## Examples
@@ -756,7 +755,7 @@ defmodule MangalixirWeb.PageController do
     )
   end
 
-  @doc ~S"""
+  @doc """
   Updates an original series and its chapters, see
   `Mangalixir.Mangas.update_original_series/2`.
 
@@ -787,7 +786,7 @@ defmodule MangalixirWeb.PageController do
     end
   end
 
-  @doc ~S"""
+  @doc """
   Deletes an original series and keeps its chapters as standalone mangas.
 
   ## Examples
@@ -826,7 +825,7 @@ defmodule MangalixirWeb.PageController do
     render(conn, :import_mangas, original_series: Mangas.list_original_series())
   end
 
-  @doc ~S"""
+  @doc """
   The form to edit a manga.
 
   ## Examples
@@ -852,10 +851,9 @@ defmodule MangalixirWeb.PageController do
     )
   end
 
-  @doc ~S"""
-  Updates a manga and replaces its pages with the uploaded ones, or with the
-  uploaded EPUB. The pages of a scanned manga stay in the library, so an
-  upload can't replace them.
+  @doc """
+  Updates a manga and replaces its pages or its EPUB with the uploaded ones. The
+  pages of a scanned manga can't be replaced.
 
   ## Examples
 
@@ -901,7 +899,7 @@ defmodule MangalixirWeb.PageController do
   defp uploads_for(true = _scanned?, _uploads), do: %{}
   defp uploads_for(false = _scanned?, uploads), do: uploads
 
-  @doc ~S"""
+  @doc """
   Deletes a manga and the folder of its pages.
 
   ## Examples

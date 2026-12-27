@@ -1,13 +1,8 @@
 defmodule Mangalixir.MetadataProviders.Apply do
   @moduledoc """
-  Applies a provider result to a manga or an original series. It only fills
-  the blank fields: what came from the folder name, an `info.txt` or the admin
-  always stays.
-
-  The status of a series the library scan created is the exception: its
-  `ongoing` is only the default, so the provider's status replaces it. The
-  alternative names of a series add up: the provider's join the ones it has,
-  each also without its punctuation.
+  Applies a provider result to a manga or an original series. It only fills the
+  blank fields, except for the `ongoing` status of a series the scan created,
+  which is only a default. The alternative names join the ones the series has.
   """
 
   alias Mangalixir.MangaImports.Metadata

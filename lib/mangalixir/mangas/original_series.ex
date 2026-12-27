@@ -1,12 +1,8 @@
 defmodule Mangalixir.Mangas.OriginalSeries do
   @moduledoc """
-  A base original work (e.g. Naruto) whose official chapters are uploaded as
-  mangas. Mangas that parody it list its `name`, or one of its
-  `alternative_names`, in `Manga.series`.
-
-  `alternative_names` are other names the work goes by, such as
-  "kanojo_okarishimasu" for "rent-a-girlfriend". `language` is the language
-  of the official chapters, and changing it changes theirs.
+  An original work, such as Naruto, whose official chapters are uploaded as
+  mangas. Its parodies list its `name`, or one of its `alternative_names`, in
+  `Manga.series`. Changing its `language` changes the one of its chapters.
   """
   use Ecto.Schema
 
