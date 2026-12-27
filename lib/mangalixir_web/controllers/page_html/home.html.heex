@@ -9,10 +9,7 @@
   active={@selected_field_kind || "library"}
 >
   <:search>
-    <.manga_search
-      query={@search_query}
-      suggestions={@manga_field_suggestions}
-    />
+    <.manga_search query={@search_query} />
   </:search>
 
   <main id="manga-home" class="page pt-2 sm:pt-4">

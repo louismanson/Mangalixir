@@ -55,10 +55,20 @@ defmodule MangalixirWeb.PageController do
       view_mode: :default,
       selected_field_kind: nil,
       selected_field_value: nil,
-      search_query: search_query,
-      manga_field_suggestions: manga_field_suggestions(conn.assigns.blacklisted_tags)
+      search_query: search_query
     )
   end
+
+  @doc ~S"""
+  The catalog values the search box of every page suggests, as JSON.
+
+  ## Examples
+
+      GET /search-suggestions
+
+  """
+  def search_suggestions(conn, _params),
+    do: json(conn, manga_field_suggestions(conn.assigns.blacklisted_tags))
 
   @doc ~S"""
   Every ebook, light novel or not, newest first. The ones of a series are
@@ -85,8 +95,7 @@ defmodule MangalixirWeb.PageController do
       view_mode: :ebooks,
       selected_field_kind: "ebook",
       selected_field_value: nil,
-      search_query: "",
-      manga_field_suggestions: []
+      search_query: ""
     )
   end
 
@@ -312,8 +321,7 @@ defmodule MangalixirWeb.PageController do
       view_mode: view_mode,
       selected_field_kind: "original_series",
       selected_field_value: name,
-      search_query: "",
-      manga_field_suggestions: []
+      search_query: ""
     )
   end
 
@@ -1086,8 +1094,7 @@ defmodule MangalixirWeb.PageController do
       view_mode: :default,
       selected_field_kind: kind,
       selected_field_value: value,
-      search_query: "",
-      manga_field_suggestions: []
+      search_query: ""
     )
   end
 

@@ -87,11 +87,10 @@ defmodule MangalixirWeb.BlacklistedTagsTest do
   end
 
   test "leaves the blacklisted tags out of the search suggestions", %{conn: conn} do
-    suggestions =
-      conn |> get(~p"/") |> Map.fetch!(:assigns) |> Map.fetch!(:manga_field_suggestions)
+    suggestions = conn |> get(~p"/search-suggestions") |> json_response(200)
 
-    assert Enum.any?(suggestions, &(&1.value == "action"))
-    refute Enum.any?(suggestions, &(&1.value == "gore"))
+    assert Enum.any?(suggestions, &(&1["value"] == "action"))
+    refute Enum.any?(suggestions, &(&1["value"] == "gore"))
   end
 
   test "leaves blacklisted mangas out of the field pages", %{

@@ -10,11 +10,11 @@ const classes = {
 
 const normalize = value => value.trim().toLowerCase()
 
-const parseSuggestions = root => {
+const fetchSuggestions = async url => {
   try {
-    const suggestions = JSON.parse(root.dataset.mangaSearchSuggestions || "[]")
+    const response = await fetch(url)
 
-    return Array.isArray(suggestions) ? suggestions : []
+    return response.ok ? await response.json() : []
   } catch (_error) {
     return []
   }
@@ -126,16 +126,26 @@ const initAutocomplete = root => {
 
   const input = root.querySelector("[data-manga-search-input]")
   const dropdown = root.querySelector("[data-manga-search-options]")
-  const suggestions = parseSuggestions(root)
+  let suggestions = []
+  let requested = false
 
-  if (!input || !dropdown || suggestions.length === 0) return
+  if (!input || !dropdown) return
 
   root.dataset.mangaSearchAutocompleteReady = "true"
   input.setAttribute("role", "combobox")
   input.setAttribute("aria-haspopup", "listbox")
   input.setAttribute("aria-expanded", "false")
 
+  const load = async () => {
+    requested = true
+    suggestions = await fetchSuggestions(root.dataset.suggestionsUrl)
+    if (document.activeElement === input) open()
+  }
+
   const open = () => {
+    if (!requested) return load()
+    if (suggestions.length === 0) return
+
     renderDropdown(input, dropdown, suggestions)
     showDropdown(dropdown, input)
   }

@@ -13,14 +13,15 @@ defmodule MangalixirWeb.MangaComponents do
 
   @doc """
   The library search box, which suggests catalog values as the user types.
+  `manga_search_autocomplete.js` fetches them on the first focus and manages
+  the list, so LiveViews leave the box alone.
 
   ## Examples
 
-      <.manga_search query={@search_query} suggestions={@manga_field_suggestions} />
+      <.manga_search query={@search_query} />
 
   """
   attr :query, :string, default: ""
-  attr :suggestions, :list, default: []
 
   def manga_search(assigns)
 end

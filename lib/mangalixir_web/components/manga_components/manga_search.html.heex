@@ -1,9 +1,10 @@
 <div
   id="manga-search-panel"
   data-manga-search-autocomplete
-  data-manga-search-suggestions={Jason.encode!(@suggestions)}
+  data-suggestions-url={~p"/search-suggestions"}
   data-empty-label={gettext("No matching fields")}
   class="relative"
+  phx-update="ignore"
 >
   <.form for={%{}} id="manga-search-form" action={~p"/"} method="get" role="search">
     <.icon
