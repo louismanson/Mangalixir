@@ -26,7 +26,8 @@ defmodule MangalixirWeb.PageController do
 
   @doc ~S"""
   The library: the standalone mangas and the original series, newest first,
-  narrowed by the search `q`.
+  narrowed by the search `q`. Searching the value of a field, such as a type
+  or a tag, lists the chapters that have it too.
 
   ## Examples
 
