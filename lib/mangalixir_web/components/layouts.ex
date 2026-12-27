@@ -27,6 +27,7 @@ defmodule MangalixirWeb.Layouts do
         adult_mode={@adult_mode}
         show_parodies={@show_parodies}
         show_series={@show_series}
+        show_ebooks={@show_ebooks}
         active="library"
       >
         <h1>Content</h1>
@@ -61,6 +62,10 @@ defmodule MangalixirWeb.Layouts do
     doc:
       "whether the navbar links the original series, assigned by `MangalixirWeb.SettingsAssigns`"
 
+  attr :show_ebooks, :boolean,
+    required: true,
+    doc: "whether the navbar links the ebooks, assigned by `MangalixirWeb.SettingsAssigns`"
+
   attr :chrome, :atom, default: :site, values: [:site, :admin, :auth, :none]
   attr :active, :string, default: nil, doc: "the navigation entry to mark as current"
   attr :search_query, :string, default: "", doc: "the search shown in the top bar"
@@ -85,6 +90,7 @@ defmodule MangalixirWeb.Layouts do
         adult_mode={@adult_mode}
         show_parodies={@show_parodies}
         show_series={@show_series}
+        show_ebooks={@show_ebooks}
         active="library"
       />
 
@@ -95,6 +101,7 @@ defmodule MangalixirWeb.Layouts do
   attr :adult_mode, :boolean, required: true
   attr :show_parodies, :boolean, required: true
   attr :show_series, :boolean, required: true
+  attr :show_ebooks, :boolean, required: true
   attr :active, :string, default: nil
   attr :search_query, :string, default: ""
   attr :actions, :list, default: []
@@ -222,7 +229,7 @@ defmodule MangalixirWeb.Layouts do
     |> then(&"https://www.gravatar.com/avatar/#{&1}?s=#{pixels}&d=mp")
   end
 
-  defp browse_items(adult_mode, show_parodies, show_series) do
+  defp browse_items(adult_mode, show_parodies, show_series, show_ebooks) do
     [
       {"library", gettext("Library"), ~p"/"},
       {"original_series", original_series_label(adult_mode), ~p"/original-series"},
@@ -232,20 +239,13 @@ defmodule MangalixirWeb.Layouts do
       {"circle", gettext("Circles"), ~p"/circles"},
       {"tag", gettext("Tags"), ~p"/tags"}
     ]
-    |> Enum.reject(&hidden_browse_item?(&1, show_parodies, show_series))
+    |> Enum.reject(&hidden_browse_item?(&1, show_parodies, show_series, show_ebooks))
   end
 
-  defp hidden_browse_item?({"series", _label, _path}, false = _show_parodies, _show_series),
-    do: true
-
-  defp hidden_browse_item?(
-         {"original_series", _label, _path},
-         _show_parodies,
-         false = _show_series
-       ),
-       do: true
-
-  defp hidden_browse_item?(_item, _show_parodies, _show_series), do: false
+  defp hidden_browse_item?({"series", _, _}, false = _show_parodies, _, _), do: true
+  defp hidden_browse_item?({"original_series", _, _}, _, false = _show_series, _), do: true
+  defp hidden_browse_item?({"ebook", _, _}, _, _, false = _show_ebooks), do: true
+  defp hidden_browse_item?(_item, _, _, _), do: false
 
   defp original_series_label(true), do: gettext("Series")
   defp original_series_label(false), do: gettext("Original series")

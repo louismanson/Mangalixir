@@ -30,6 +30,7 @@ defmodule MangalixirWeb.LiveLayoutAssigns do
     |> assign(:brand, SettingsAssigns.brand(settings))
     |> assign(:show_parodies, settings.show_parodies)
     |> assign(:show_series, settings.show_series)
+    |> assign(:show_ebooks, SettingsAssigns.show_ebooks?(settings))
     |> then(&{:cont, &1})
   end
 end

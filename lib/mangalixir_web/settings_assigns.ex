@@ -8,6 +8,7 @@ defmodule MangalixirWeb.SettingsAssigns do
     * `:show_parodies` and `:show_series` are false when the parodies or the
       original series are hidden. Without series, their chapters are listed as
       plain mangas.
+    * `:show_ebooks` is false when the library has no ebooks to list.
     * `:show_continue_reading` is false when continue reading is hidden.
     * `:public_library` is false when the library needs an account, see
       `MangalixirWeb.UserAuth.require_library_access/2`.
@@ -24,6 +25,7 @@ defmodule MangalixirWeb.SettingsAssigns do
   import Plug.Conn
 
   alias Mangalixir.AppSettings
+  alias Mangalixir.Mangas
 
   @accepted_cookie "mangalixir_adult_alert"
 
@@ -69,6 +71,7 @@ defmodule MangalixirWeb.SettingsAssigns do
     |> assign(:brand, brand(settings))
     |> assign(:show_parodies, settings.show_parodies)
     |> assign(:show_series, settings.show_series)
+    |> assign(:show_ebooks, show_ebooks?(settings))
     |> assign(:show_continue_reading, settings.show_continue_reading)
     |> assign(:public_library, settings.public_library)
     |> assign(:mangas_per_page, settings.mangas_per_page)
@@ -94,6 +97,18 @@ defmodule MangalixirWeb.SettingsAssigns do
   """
   def brand(%{adult_mode: true, adult_logo: true}), do: :cheeky
   def brand(_settings), do: :standard
+
+  @doc """
+  Whether the ebooks page has something to list with the settings.
+
+  ## Examples
+
+      iex> show_ebooks?(%AppSetting{show_parodies: true, blacklisted_tags: []})
+      true
+
+  """
+  def show_ebooks?(%{show_parodies: show_parodies, blacklisted_tags: tags}),
+    do: Mangas.any_ebooks?(include_parodies: show_parodies, exclude_tags: tags)
 
   defp adult_alert?(%{adult_mode: true, show_adult_alert: true}, %{@accepted_cookie => "accepted"}),
        do: false
