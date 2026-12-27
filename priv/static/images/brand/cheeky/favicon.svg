@@ -1,14 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="29 28 454 454">
 <defs>
   <linearGradient id="mlx-cheeky-fav32" x1="200" y1="472" x2="300" y2="38" gradientUnits="userSpaceOnUse">
     <stop offset="0" stop-color="#8A2BE2"/>
     <stop offset=".55" stop-color="#FF2A85"/>
   </linearGradient>
 </defs>
-<rect width="32" height="32" rx="7" fill="#1A1025"/>
-<g transform="translate(16 16.5) scale(0.059) translate(-256 -255)">
-  <path fill="url(#mlx-cheeky-fav32)" fill-rule="evenodd" d="M290 38C276 96 106 196 106 322C106 405 173 472 256 472C339 472 406 405 406 322C406 228 318 168 296 112C288 92 286 64 290 38Z M248 447.7A126 126 0 0 1 133.2 294C135.2 256 162 224 192 224C224 224 246 248 248 296Z M264 447.7A126 126 0 0 0 378.8 294C376.8 256 350 224 320 224C288 224 266 248 264 296Z"/>
+<path fill="url(#mlx-cheeky-fav32)" fill-rule="evenodd" d="M290 38C276 96 106 196 106 322C106 405 173 472 256 472C339 472 406 405 406 322C406 228 318 168 296 112C288 92 286 64 290 38Z M248 447.7A126 126 0 0 1 133.2 294C135.2 256 162 224 192 224C224 224 246 248 248 296Z M264 447.7A126 126 0 0 0 378.8 294C376.8 256 350 224 320 224C288 224 266 248 264 296Z"/>
 <path fill="none" stroke="url(#mlx-cheeky-fav32)" stroke-width="18" stroke-linecap="round" d="M156.7 360A46 46 0 0 0 211.6 397 M355.3 360A46 46 0 0 1 300.4 397"/>
 <path fill="url(#mlx-cheeky-fav32)" d="M180 352A22 22 0 1 0 224 352A22 22 0 1 0 180 352Z M288 352A22 22 0 1 0 332 352A22 22 0 1 0 288 352Z"/>
-</g>
 </svg>
