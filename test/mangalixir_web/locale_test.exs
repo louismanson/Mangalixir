@@ -41,7 +41,7 @@ defmodule MangalixirWeb.LocaleTest do
 
       assert page_lang(conn) == ["es"]
 
-      assert conn |> select("#global-search-input") |> LazyHTML.attribute("placeholder") ==
+      assert conn |> select("#manga-search-input") |> LazyHTML.attribute("placeholder") ==
                ["Buscar títulos, artistas, etiquetas…"]
     end
 

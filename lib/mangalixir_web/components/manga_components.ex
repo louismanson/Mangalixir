@@ -16,11 +16,10 @@ defmodule MangalixirWeb.MangaComponents do
 
   ## Examples
 
-      <.manga_search query={@search_query} suggestions={@manga_field_suggestions} />
+      <.manga_search query={@search_query} />
 
   """
   attr :query, :string, default: ""
-  attr :suggestions, :list, default: []
 
   def manga_search(assigns)
 end

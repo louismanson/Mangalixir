@@ -48,11 +48,7 @@
 
     <div class="flex min-w-0 flex-1 items-center justify-end gap-2 lg:ml-auto lg:min-w-min">
       <div class="w-full max-w-sm lg:min-w-40">
-        <%= if @search != [] do %>
-          {render_slot(@search)}
-        <% else %>
-          <.global_search />
-        <% end %>
+        <.manga_search query={@search_query} />
       </div>
       {render_slot(@actions)}
       <a

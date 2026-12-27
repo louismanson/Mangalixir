@@ -649,6 +649,39 @@ defmodule Mangalixir.MangasTest do
       assert results == [standalone]
     end
 
+    test "search_mangas with standalone_only: true keeps the chapters with a searched field value" do
+      {:ok, series} = Mangas.create_original_series(%{name: "Bleach"})
+
+      novel =
+        manga_fixture(%{
+          title: "Bleach Novel",
+          type: "light_novel",
+          tags: ["swords"],
+          original_series_id: series.id,
+          chapter_number: Decimal.new("1")
+        })
+
+      _chapter =
+        manga_fixture(%{
+          title: "Bleach Chapter",
+          type: "manga",
+          original_series_id: series.id,
+          chapter_number: Decimal.new("2")
+        })
+
+      search = fn query ->
+        query |> Mangas.search_mangas(standalone_only: true) |> Enum.map(& &1.id)
+      end
+
+      assert search.("light_novel ") == [novel.id]
+      assert search.("Light_Novel") == [novel.id]
+      assert search.("swords") == [novel.id]
+      assert search.("bleach light_novel") == [novel.id]
+      assert search.("naruto light_novel") == []
+      assert search.("light") == []
+      assert search.("") == []
+    end
+
     test "search_mangas with include_parodies: false excludes parodies" do
       standalone = manga_fixture(%{title: "Bleach Oneshot", series: []})
       _parody = manga_fixture(%{title: "Bleach Doujin", series: ["bleach"]})

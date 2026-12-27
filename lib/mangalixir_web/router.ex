@@ -45,6 +45,8 @@ defmodule MangalixirWeb.Router do
     pipe_through [:browser, :require_library_access]
 
     get "/", PageController, :home
+    get "/search-suggestions", PageController, :search_suggestions
+    get "/ebooks", PageController, :ebooks
     get "/artists", PageController, :artists
     get "/artists/:artist_name", PageController, :artist
     get "/circles", PageController, :circles

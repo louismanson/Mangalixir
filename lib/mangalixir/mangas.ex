@@ -68,7 +68,7 @@ defmodule Mangalixir.Mangas do
 
   @doc """
   One page of `list_mangas/1`, see `Mangalixir.Pagination` for the `:page`
-  and `:per_page` options.
+  and `:per_page` options. Pass `format: "ebook"` to keep only the ebooks.
 
   ## Examples
 
@@ -85,6 +85,7 @@ defmodule Mangalixir.Mangas do
   defp mangas_query(opts) do
     Manga
     |> filter_parodies(Keyword.get(opts, :include_parodies, true))
+    |> filter_format(opts[:format])
     |> exclude_tags(opts)
     |> preload(:original_series)
     |> order_by([manga], desc: manga.inserted_at, desc: manga.id)
@@ -874,7 +875,7 @@ defmodule Mangalixir.Mangas do
   The mangas that match every word of `query`, newest first. A word with a
   colon, such as `female:glasses`, must be an exact value. Takes the options
   of `list_mangas/1`, and `standalone_only: true` to leave out the official
-  chapters.
+  chapters without a field equal to a word, such as `light_novel`.
 
   ## Examples
 
@@ -914,12 +915,14 @@ defmodule Mangalixir.Mangas do
   def paginate_search_mangas(_query, opts), do: paginate_search_mangas("", opts)
 
   defp search_mangas_query(query, opts) do
+    search_terms = search_terms(query)
+
     opts
     |> Keyword.get(:standalone_only, false)
-    |> search_base_query()
+    |> search_base_query(search_terms)
     |> filter_parodies(Keyword.get(opts, :include_parodies, true))
     |> exclude_tags(opts)
-    |> filter_by_search_terms(search_terms(query))
+    |> filter_by_search_terms(search_terms)
     |> preload(:original_series)
     |> order_by([manga], desc: manga.inserted_at)
   end
@@ -1314,11 +1317,24 @@ defmodule Mangalixir.Mangas do
     Manga.changeset(manga, attrs)
   end
 
-  defp search_base_query(true = _standalone_only?) do
-    from(manga in Manga, where: is_nil(manga.original_series_id))
+  defp search_base_query(true = _standalone_only?, search_terms) do
+    standalone = dynamic([manga], is_nil(manga.original_series_id))
+
+    search_terms
+    |> Enum.map(&MangaField.normalize_name/1)
+    |> Enum.reduce(standalone, &field_value_filter/2)
+    |> then(&where(Manga, ^&1))
   end
 
-  defp search_base_query(false = _standalone_only?), do: Manga
+  defp search_base_query(false = _standalone_only?, _search_terms), do: Manga
+
+  defp field_value_filter(value, filter) do
+    dynamic(
+      [manga],
+      ^filter or ^exact_array_search_filter(value) or manga.circle == ^value or
+        manga.type == ^value or manga.language == ^value
+    )
+  end
 
   defp filter_parodies(query, true = _include_parodies?), do: query
 

@@ -72,31 +72,36 @@ defmodule MangalixirWeb.PageControllerTest do
     assert html |> LazyHTML.query_by_id("empty-manga-list") |> Enum.count() == 0
   end
 
-  test "GET / exposes manga field suggestions for search autocomplete", %{conn: conn} do
+  test "every page with a navbar has the search box with autocomplete", %{
+    conn: conn,
+    admin_conn: admin_conn
+  } do
+    manga = manga_fixture()
+
+    pages =
+      Enum.map([~p"/", ~p"/ebooks", ~p"/tags", ~p"/mangas/#{manga}"], &get(conn, &1)) ++
+        Enum.map([~p"/admin", ~p"/admin/library", ~p"/users/settings"], &get(admin_conn, &1))
+
+    for page <- pages do
+      html = page |> html_response(200) |> LazyHTML.from_fragment()
+
+      assert html
+             |> LazyHTML.query(
+               "[data-manga-search-autocomplete][data-suggestions-url='/search-suggestions'] [data-manga-search-input]"
+             )
+             |> Enum.count() == 1
+
+      assert html
+             |> LazyHTML.query("#manga-search-options[data-manga-search-options]")
+             |> Enum.count() == 1
+    end
+  end
+
+  test "GET /search-suggestions lists the manga fields for the autocomplete", %{conn: conn} do
     manga_field_fixture(%{kind: "tag", name: "female:big_glasses"})
     manga_field_fixture(%{kind: "artist", name: "Mina Cloud"})
 
-    conn = get(conn, ~p"/")
-    html = html_response(conn, 200) |> LazyHTML.from_fragment()
-
-    assert html
-           |> LazyHTML.query("#manga-search-panel[data-manga-search-autocomplete]")
-           |> Enum.count() == 1
-
-    assert html
-           |> LazyHTML.query("#manga-search-input[data-manga-search-input]")
-           |> Enum.count() == 1
-
-    assert html
-           |> LazyHTML.query("#manga-search-options[data-manga-search-options]")
-           |> Enum.count() == 1
-
-    suggestions =
-      html
-      |> LazyHTML.query_by_id("manga-search-panel")
-      |> LazyHTML.attribute("data-manga-search-suggestions")
-      |> List.first()
-      |> Jason.decode!()
+    suggestions = conn |> get(~p"/search-suggestions") |> json_response(200)
 
     assert %{"value" => "female:big_glasses", "label" => "Female: Big Glasses", "kind" => "Tag"} in suggestions
     assert %{"value" => "mina_cloud", "label" => "Mina Cloud", "kind" => "Artist"} in suggestions

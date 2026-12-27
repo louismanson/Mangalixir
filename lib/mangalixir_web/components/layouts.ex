@@ -67,10 +67,10 @@ defmodule MangalixirWeb.Layouts do
 
   attr :chrome, :atom, default: :site, values: [:site, :admin, :auth, :none]
   attr :active, :string, default: nil, doc: "the navigation entry to mark as current"
+  attr :search_query, :string, default: "", doc: "the search shown in the top bar"
 
   slot :inner_block, required: true
   slot :actions, doc: "extra controls at the right end of the top bar"
-  slot :search, doc: "replaces the default search field in the top bar"
 
   def app(%{chrome: :none} = assigns), do: bare_layout(assigns)
   def app(%{chrome: :auth} = assigns), do: auth_layout(assigns)
@@ -100,7 +100,7 @@ defmodule MangalixirWeb.Layouts do
   attr :show_parodies, :boolean, required: true
   attr :show_series, :boolean, required: true
   attr :active, :string, default: nil
-  attr :search, :list, default: []
+  attr :search_query, :string, default: ""
   attr :actions, :list, default: []
   attr :admin_current, :boolean, default: false
   slot :menu, doc: "a navigation menu toggle placed before the logo"
@@ -235,6 +235,7 @@ defmodule MangalixirWeb.Layouts do
       {"library", gettext("Library"), ~p"/"},
       {"original_series", original_series_label(adult_mode), ~p"/original-series"},
       {"series", series_label(adult_mode), ~p"/series"},
+      {"ebook", gettext("Ebooks"), ~p"/ebooks"},
       {"artist", gettext("Artists"), ~p"/artists"},
       {"circle", gettext("Circles"), ~p"/circles"},
       {"tag", gettext("Tags"), ~p"/tags"}
