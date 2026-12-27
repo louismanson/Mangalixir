@@ -1,11 +1,8 @@
 defmodule MangalixirWeb.LiveLayoutAssigns do
   @moduledoc """
-  LiveView `on_mount` hook with the assigns `MangalixirWeb.Layouts.app/1`
-  needs, which the `MangalixirWeb.Locale` and `MangalixirWeb.SettingsAssigns`
-  plugs give the controllers: the language, the brand artwork, adult mode and
-  whether the parodies and the series show.
-
-  Its `live_session` takes the language from `MangalixirWeb.Locale.live_session/1`.
+  LiveView `on_mount` hook with the assigns `MangalixirWeb.Layouts.app/1` needs,
+  which the `MangalixirWeb.Locale` and `MangalixirWeb.SettingsAssigns` plugs give
+  the controllers.
   """
 
   import Phoenix.Component, only: [assign: 3]

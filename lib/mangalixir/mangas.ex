@@ -347,17 +347,14 @@ defmodule Mangalixir.Mangas do
   end
 
   @doc """
-  Updates a series and brings its chapters in step: they are credited to the
-  new author, take the new language, and the ones still titled after the
-  series, such as "Naruto 5", take the new title. Without an author or a
-  language, the chapters keep theirs.
+  Updates a series and its chapters: they take the new author and language, and
+  the ones titled after the series, such as "Naruto 5", the new title.
 
-  A series keeps one chapter per number, language and format. When a number is there
-  in several languages, the chapter already in the new language takes it,
-  else the one in the old language of the series, else the oldest.
+  A series keeps one chapter per number, language and format. When a number is
+  there in several languages, the new one goes to the chapter already in it, else
+  to the one in the old language, else to the oldest.
 
-  The folder of the series, new cover included, is renamed last, so one that
-  can't be renamed rolls the update back.
+  A folder that can't be renamed rolls the update back.
 
   ## Examples
 

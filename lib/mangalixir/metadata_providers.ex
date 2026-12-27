@@ -1,21 +1,15 @@
 defmodule Mangalixir.MetadataProviders do
   @moduledoc """
-  Looks up the metadata of mangas and original series on external sites, as
-  a media server does for its library:
+  Looks up the metadata of mangas and original series on external sites:
 
     * mangas (doujinshi) on E-Hentai, then nhentai;
-    * original series on AniList, then MangaDex, then Bangumi.
+    * original series on AniList, then MangaDex, then Bangumi;
+    * ebooks on AniList, only to know whether they are light novels.
 
-  The library scan asks for it in the background when a folder brings no
-  `info.txt` or creates a series. A sure match is applied on its own and only
-  fills the blank fields; otherwise the item waits for the admin to identify
-  it, see `MangalixirWeb.MetadataIdentifyLive`.
-
-  Each search ends in a `metadata_status`: `matched`, `unmatched`, or
-  `unavailable` when no provider answered, which the app may retry later.
-
-  An ebook only asks AniList whether it is a light novel, by the name of its
-  series or else its own title, and becomes one when it is.
+  A sure match fills the blank fields on its own; any other waits for the admin
+  to identify it, see `MangalixirWeb.MetadataIdentifyLive`. The search ends in a
+  `metadata_status`: `matched`, `unmatched`, or `unavailable` when no provider
+  answered.
   """
 
   import Ecto.Query, warn: false
@@ -227,9 +221,8 @@ defmodule Mangalixir.MetadataProviders do
   end
 
   @doc """
-  Looks up the metadata of a manga or series and applies a sure match.
-  An ebook AniList doesn't answer for stays an ebook. `FetchMetadataWorker`
-  runs it.
+  Looks up the metadata of a manga or series and applies a sure match. An ebook
+  AniList doesn't answer for stays an ebook.
 
   ## Examples
 

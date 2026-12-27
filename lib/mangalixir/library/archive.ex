@@ -1,14 +1,11 @@
 defmodule Mangalixir.Library.Archive do
   @moduledoc """
-  A manga kept in one file instead of a folder of images: a CBZ or ZIP, whose
-  pages are the images inside it, a PDF, whose pages the app renders as images
-  with `Mangalixir.Library.Pdf`, or an EPUB, read with
-  `Mangalixir.Library.Epub`.
+  A manga kept in one file: a CBZ or ZIP of images, a PDF, see
+  `Mangalixir.Library.Pdf`, or an EPUB, see `Mangalixir.Library.Epub`.
 
-  The pages of an archive are named like files, so the library serves them
-  at the URL of the archive followed by the page: `Book.cbz/001.jpg`, or
-  `Book.pdf/1.jpg` for the first page of a PDF. The pages of an EPUB of text
-  are its documents, which are never served: the reader shows them.
+  Its pages are served at the URL of the archive followed by the page, as
+  `Book.cbz/001.jpg` or `Book.pdf/1.jpg`. The documents of an EPUB of text are
+  never served: the reader shows them.
   """
 
   alias Mangalixir.Library.Epub

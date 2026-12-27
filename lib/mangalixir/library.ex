@@ -1,20 +1,18 @@
 defmodule Mangalixir.Library do
   @moduledoc """
-  The folder that holds the manga library. It is served at `/uploads`, so the
-  paths saved in the database don't depend on where it is. The app keeps what
-  it is given in three sections, each entry named after its title:
+  The folder of the manga library, served at `/uploads`. The app keeps the
+  uploads in three sections, each entry named after its title:
 
       series/<Series>/cover.jpg        the cover of an original series
       series/<Series>/<Chapter>/       its chapters and novels
       mangas/<Title>/                  the pages of a standalone manga
       ebooks/<Title>.epub              a standalone ebook
 
-  Any other folder in it holds mangas the admin dropped there. The hidden
-  `.thumbs/` and `.pages/` are caches, see `Mangalixir.Library.Cache`.
+  Any other folder holds mangas the admin dropped there. The hidden ones are
+  caches, see `Mangalixir.Library.Cache`.
 
-  The `LIBRARY_PATH` environment variable fixes the folder, as a docker-compose
-  does for the volume it mounts. Without it, the folder is the upload path of
-  the settings.
+  The `LIBRARY_PATH` environment variable fixes the folder. Without it, the
+  settings do.
   """
   alias Mangalixir.AppSettings
   alias Mangalixir.Library.Archive
@@ -424,13 +422,9 @@ defmodule Mangalixir.Library do
   end
 
   @doc """
-  A fingerprint of the pages of a folder or archive, made of the name and size
-  of each one. A folder that was moved or renamed keeps it, so the library scan can
-  tell it apart from a new manga. It is nil for a folder without pages.
-
-  The pages of an archive have no size of their own, so its fingerprint is
-  their names and the size of the archive. `page_files` saves listing the
-  folder again when the caller has them.
+  A fingerprint of the pages of a folder or archive, nil without pages. It stays
+  the same after a move or rename, so the library scan can tell it from a new
+  manga. `page_files` saves listing the pages again.
 
   ## Examples
 

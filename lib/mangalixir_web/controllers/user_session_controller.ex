@@ -8,7 +8,7 @@ defmodule MangalixirWeb.UserSessionController do
   alias Mangalixir.Accounts
   alias MangalixirWeb.UserAuth
 
-  @doc ~S"""
+  @doc """
   The log in page.
 
   ## Examples
@@ -23,7 +23,7 @@ defmodule MangalixirWeb.UserSessionController do
     render(conn, :new, form: form)
   end
 
-  @doc ~S"""
+  @doc """
   Logs in with a magic link token, or with email and password. With an
   email alone, it sends a magic link, and says the same whether the email is
   registered or not, so the form doesn't reveal accounts.
@@ -85,7 +85,7 @@ defmodule MangalixirWeb.UserSessionController do
     |> redirect(to: ~p"/users/log-in")
   end
 
-  @doc ~S"""
+  @doc """
   The page that confirms a magic link before logging in with it.
 
   ## Examples
@@ -108,7 +108,7 @@ defmodule MangalixirWeb.UserSessionController do
     end
   end
 
-  @doc ~S"""
+  @doc """
   Logs out.
 
   ## Examples

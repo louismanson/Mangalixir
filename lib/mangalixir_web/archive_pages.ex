@@ -1,12 +1,8 @@
 defmodule MangalixirWeb.ArchivePages do
   @moduledoc """
-  Serves the pages of the CBZ, ZIP and PDF mangas of the library, at the URL
-  of the archive followed by the page: `/uploads/Book.cbz/001.jpg`.
-
-  It goes before the `Plug.Static` of the library, which serves every other
-  file under the same prefix and would refuse the page names it can't take
-  as file names. The page is what follows the first segment named like an
-  archive. Pages are served with `nosniff`, since they are always images.
+  Serves the pages of the CBZ, ZIP and PDF mangas at the URL of the archive
+  followed by the page: `/uploads/Book.cbz/001.jpg`. It goes before the
+  `Plug.Static` of the library, which serves every other file.
   """
 
   @behaviour Plug

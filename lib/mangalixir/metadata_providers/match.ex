@@ -1,13 +1,9 @@
 defmodule Mangalixir.MetadataProviders.Match do
   @moduledoc """
-  Decides whether a provider result is surely the manga or series the app
-  looked for, so its metadata can be applied without asking the admin.
-
-  A candidate is a sure match when its title, or one of its alternative
-  titles, is almost the same as the one looked for, its artists don't
-  contradict the known ones, and no other work in the results comes close.
-  Several uploads of the same work, such as translations, don't count as
-  close: they share the title.
+  Decides whether a provider result is surely the manga or series the app looked
+  for, so it can be applied without asking the admin: one of its titles is almost
+  the same, its artists don't contradict the known ones and no other work comes
+  close. Several uploads of the same work don't count as close.
   """
 
   @sure_score 0.92

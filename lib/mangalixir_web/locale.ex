@@ -1,13 +1,8 @@
 defmodule MangalixirWeb.Locale do
   @moduledoc """
-  Picks the language of each browser request.
-
-  `?locale=<code>` selects a language and remembers it in a cookie, so the next
-  pages keep it without the parameter. Without a valid parameter the cookie
-  decides, and without a valid cookie the default locale applies.
-
-  The cookie lives apart from the session because logging in or out clears the
-  session, and the language should survive both.
+  Picks the language of each request: `?locale=<code>`, else the one remembered
+  in a cookie, else the default. The cookie lives apart from the session, which
+  is cleared when logging in or out.
   """
   @behaviour Plug
 

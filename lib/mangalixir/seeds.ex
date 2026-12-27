@@ -77,8 +77,7 @@ defmodule Mangalixir.Seeds do
 
   @doc """
   Seeds a database that has no users yet, as the Docker image does on every
-  start. Once the app is installed its data is left alone: a restart doesn't
-  put back the admin password or the catalog values an admin deleted.
+  start. Any other is left alone, so a restart undoes no change of the admin.
 
   ## Examples
 

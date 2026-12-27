@@ -1,34 +1,24 @@
 defmodule Mangalixir.LibraryScan do
   @moduledoc """
-  Finds the manga folders the admin dropped in the library and keeps the
-  database in step with them, like a media server does:
+  Keeps the database in step with the manga folders the admin drops in the
+  library:
 
-    * a new folder becomes a manga, with the metadata of its name and of its
-      `info.txt`, and its pages served from where they are;
+    * a new folder becomes a manga;
     * a folder whose pages changed gets its new pages;
-    * a folder that was moved or renamed keeps its manga, found by the
-      fingerprint of its pages;
+    * a folder that was moved or renamed keeps its manga;
     * the manga of a folder that is gone is deleted.
 
-  A folder is a manga when it holds pages directly, and so is a CBZ, ZIP, PDF
-  or EPUB file (see `Mangalixir.Library.Archive`). The `ComicInfo.xml` of a
-  CBZ and the package of an EPUB play the part of `info.txt`. A folder whose subfolders or archives hold pages is
-  an original series instead, created when missing: each one is one of its
-  chapters, numbered after its name (`Chapter 5`, `Chapter 5.cbz`), and an
-  image next to them (`cover.jpg`) is the series cover. The EPUBs of text are
-  its novels, numbered apart from its chapters. Each folder of `series/` is
-  an original series, the one it is the folder of (see
-  `OriginalSeries.folder_path/1`), even before it holds chapters.
+  A folder with pages is a manga, and so is a CBZ, ZIP, PDF or EPUB file, see
+  `Mangalixir.Library.Archive`. A folder whose subfolders or archives hold pages
+  is an original series, as each folder of `series/`: they are its chapters,
+  numbered after their names, its EPUBs of text are its novels, and an image next
+  to them is its cover. The metadata comes from the names and from `info.txt`,
+  the `ComicInfo.xml` of a CBZ or the package of an EPUB.
 
-  The scan runs on Exq: `LibraryScanWorker` reconciles the library and
-  enqueues one `ImportFolderWorker` per new folder. The progress is broadcast
-  on the `"library_scan"` PubSub topic as `{:library_scan, %Scan{}}`.
-
-  A folder whose import crashes counts as failed, with the error, instead of
-  being retried, so the scan always finishes; the next scan tries the folder
-  again. A running scan with no progress for an hour is taken as lost, for
-  example after a restart that dropped its jobs, and `expire_stale_scans/0`
-  marks it failed so new scans can start.
+  The scan runs on Exq: `LibraryScanWorker` reconciles the library and enqueues
+  one `ImportFolderWorker` per new folder. The progress is broadcast on the
+  `"library_scan"` PubSub topic as `{:library_scan, %Scan{}}`. A folder whose
+  import crashes counts as failed until the next scan tries it again.
   """
 
   import Ecto.Query, warn: false
@@ -108,9 +98,8 @@ defmodule Mangalixir.LibraryScan do
   end
 
   @doc """
-  Marks failed the running scans with no progress for an hour, which no job
-  will finish anymore, so they stop blocking new scans. Returns how many it
-  marked. The scheduler runs it every minute.
+  Marks failed the running scans with no progress for an hour, so they stop
+  blocking new ones. Returns how many it marked.
 
   ## Examples
 

@@ -3,7 +3,7 @@ defmodule MangalixirWeb.ErrorJSON do
   The errors of JSON requests.
   """
 
-  @doc ~S"""
+  @doc """
   The status message of the error template, as JSON.
 
   ## Examples

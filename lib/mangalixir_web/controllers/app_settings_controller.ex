@@ -11,7 +11,7 @@ defmodule MangalixirWeb.AppSettingsController do
   alias Mangalixir.Library
   alias Mangalixir.MangaFields
 
-  @doc ~S"""
+  @doc """
   The settings form.
 
   ## Examples
@@ -25,7 +25,7 @@ defmodule MangalixirWeb.AppSettingsController do
     |> then(&render_edit(conn, &1))
   end
 
-  @doc ~S"""
+  @doc """
   Saves the settings, see `Mangalixir.AppSettings.update_settings/1`.
 
   ## Examples

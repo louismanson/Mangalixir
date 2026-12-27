@@ -1,8 +1,7 @@
 defmodule Mangalixir.MetadataProviders.Bangumi do
   @moduledoc """
-  Original series metadata from the Bangumi API, strong on Japanese works.
-  It searches the books and reads the author from the infobox of a subject.
-  Bangumi has no publishing status, so it leaves the status as it is.
+  Original series metadata from the Bangumi API, strong on Japanese works. It has
+  no publishing status, so it leaves the status as it is.
   """
   @behaviour Mangalixir.MetadataProviders.Provider
 

@@ -1,13 +1,11 @@
 defmodule Mangalixir.Mangas.Manga do
   @moduledoc """
-  A manga: an official chapter of an original series, a parody of the
-  original series named in `series`, or a work of its own.
+  A manga: an official chapter of an original series, a parody of the one named
+  in `series`, or a work of its own.
 
-  The app sets `source_path`, where the pages live relative to the library
-  root, and `content_signature`, a fingerprint of them, so `changeset/2`
-  never casts them. It also sets `format`: the `files` of `"images"` are the
-  pages, and the ones of an `"ebook"`, such as a light novel, are the sections
-  of its text, with the `cover` apart.
+  The `files` of the `"images"` format are its pages, and the ones of an
+  `"ebook"` the sections of its text. `source_path`, relative to the library
+  root, and `content_signature`, a fingerprint of the pages, are set by the app.
   """
 
   use Ecto.Schema

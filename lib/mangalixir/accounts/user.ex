@@ -71,10 +71,8 @@ defmodule Mangalixir.Accounts.User do
   end
 
   @doc """
-  A user changeset for changing the password.
-
-  It is important to validate the length of the password, as long passwords may
-  be very expensive to hash for certain algorithms.
+  The changeset for changing the password. Its length is limited, since long
+  passwords are expensive to hash.
 
   ## Options
 
@@ -137,10 +135,8 @@ defmodule Mangalixir.Accounts.User do
   end
 
   @doc """
-  Verifies the password.
-
-  If there is no user or the user doesn't have a password, we call
-  `Bcrypt.no_user_verify/0` to avoid timing attacks.
+  Verifies the password. Without a user or a password it still takes the time of
+  a hash, to avoid timing attacks.
 
   ## Examples
 
