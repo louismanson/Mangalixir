@@ -126,10 +126,11 @@ const initAutocomplete = root => {
 
   const input = root.querySelector("[data-manga-search-input]")
   const dropdown = root.querySelector("[data-manga-search-options]")
-  let suggestions = []
-  let requested = false
 
   if (!input || !dropdown) return
+
+  let suggestions = []
+  let requested = false
 
   root.dataset.mangaSearchAutocompleteReady = "true"
   input.setAttribute("role", "combobox")

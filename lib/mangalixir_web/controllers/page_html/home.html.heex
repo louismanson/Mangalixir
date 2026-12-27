@@ -7,11 +7,8 @@
   show_parodies={@show_parodies}
   show_series={@show_series}
   active={@selected_field_kind || "library"}
+  search_query={@search_query}
 >
-  <:search>
-    <.manga_search query={@search_query} />
-  </:search>
-
   <main id="manga-home" class="page pt-2 sm:pt-4">
     <%= cond do %>
       <% @current_original_series -> %>
@@ -134,7 +131,7 @@
             )}
           </a>
         </header>
-      <% @view_mode == :ebooks -> %>
+      <% @selected_field_kind == "ebook" -> %>
         <header>
           <h1 class="text-3xl font-semibold tracking-tight sm:text-4xl">{gettext("Ebooks")}</h1>
           <p id="manga-count" class="mt-1 text-fg-soft">
@@ -228,7 +225,7 @@
           >
             {gettext("Chapters uploaded for this series will appear here.")}
           </.empty_state>
-        <% @mangas == [] and @view_mode == :ebooks -> %>
+        <% @mangas == [] and @selected_field_kind == "ebook" -> %>
           <.empty_state id="empty-ebooks" title={gettext("No ebooks uploaded yet")}>
             {gettext("EPUBs uploaded from the admin appear here.")}
           </.empty_state>

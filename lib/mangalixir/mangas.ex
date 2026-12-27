@@ -875,8 +875,7 @@ defmodule Mangalixir.Mangas do
   The mangas that match every word of `query`, newest first. A word with a
   colon, such as `female:glasses`, must be an exact value. Takes the options
   of `list_mangas/1`, and `standalone_only: true` to leave out the official
-  chapters, unless a word is the exact value of one of their fields, such as
-  `light_novel`.
+  chapters without a field equal to a word, such as `light_novel`.
 
   ## Examples
 
@@ -916,12 +915,14 @@ defmodule Mangalixir.Mangas do
   def paginate_search_mangas(_query, opts), do: paginate_search_mangas("", opts)
 
   defp search_mangas_query(query, opts) do
+    search_terms = search_terms(query)
+
     opts
     |> Keyword.get(:standalone_only, false)
-    |> search_base_query(search_terms(query))
+    |> search_base_query(search_terms)
     |> filter_parodies(Keyword.get(opts, :include_parodies, true))
     |> exclude_tags(opts)
-    |> filter_by_search_terms(search_terms(query))
+    |> filter_by_search_terms(search_terms)
     |> preload(:original_series)
     |> order_by([manga], desc: manga.inserted_at)
   end
@@ -1321,13 +1322,13 @@ defmodule Mangalixir.Mangas do
 
     search_terms
     |> Enum.map(&MangaField.normalize_name/1)
-    |> Enum.reduce(standalone, &field_value_filter(&2, &1))
+    |> Enum.reduce(standalone, &field_value_filter/2)
     |> then(&where(Manga, ^&1))
   end
 
   defp search_base_query(false = _standalone_only?, _search_terms), do: Manga
 
-  defp field_value_filter(filter, value) do
+  defp field_value_filter(value, filter) do
     dynamic(
       [manga],
       ^filter or ^exact_array_search_filter(value) or manga.circle == ^value or

@@ -26,8 +26,7 @@ defmodule MangalixirWeb.PageController do
 
   @doc ~S"""
   The library: the standalone mangas and the original series, newest first,
-  narrowed by the search `q`. Searching the value of a field, such as a type
-  or a tag, lists the chapters that have it too.
+  narrowed by the search `q`.
 
   ## Examples
 
@@ -39,40 +38,32 @@ defmodule MangalixirWeb.PageController do
 
     mangas_page =
       conn
-      |> library_opts()
-      |> Keyword.merge(
-        standalone_only: conn.assigns.show_series,
-        include_parodies: conn.assigns.show_parodies
-      )
-      |> Keyword.merge(page_opts(conn))
+      |> listing_opts()
+      |> Keyword.put(:standalone_only, conn.assigns.show_series)
       |> then(&Mangas.paginate_search_mangas(search_query, &1))
 
-    render(conn, :home,
-      mangas: mangas_page.entries,
-      pagination: mangas_page,
+    render_library(conn, mangas_page,
       original_series_list: home_original_series(conn, search_query, mangas_page),
-      current_original_series: nil,
-      view_mode: :default,
-      selected_field_kind: nil,
-      selected_field_value: nil,
       search_query: search_query
     )
   end
 
   @doc ~S"""
-  The catalog values the search box of every page suggests, as JSON.
+  The suggestions of the search box, as JSON.
 
   ## Examples
 
       GET /search-suggestions
 
   """
-  def search_suggestions(conn, _params),
-    do: json(conn, manga_field_suggestions(conn.assigns.blacklisted_tags))
+  def search_suggestions(conn, _params) do
+    conn.assigns.blacklisted_tags
+    |> manga_field_suggestions()
+    |> then(&json(conn, &1))
+  end
 
   @doc ~S"""
-  Every ebook, light novel or not, newest first. The ones of a series are
-  listed too.
+  Every ebook, light novel or not, newest first.
 
   ## Examples
 
@@ -80,23 +71,11 @@ defmodule MangalixirWeb.PageController do
 
   """
   def ebooks(conn, _params) do
-    mangas_page =
-      conn
-      |> library_opts()
-      |> Keyword.merge(format: "ebook", include_parodies: conn.assigns.show_parodies)
-      |> Keyword.merge(page_opts(conn))
-      |> Mangas.paginate_mangas()
-
-    render(conn, :home,
-      mangas: mangas_page.entries,
-      pagination: mangas_page,
-      original_series_list: [],
-      current_original_series: nil,
-      view_mode: :ebooks,
-      selected_field_kind: "ebook",
-      selected_field_value: nil,
-      search_query: ""
-    )
+    conn
+    |> listing_opts()
+    |> Keyword.put(:format, "ebook")
+    |> Mangas.paginate_mangas()
+    |> then(&render_library(conn, &1, selected_field_kind: "ebook"))
   end
 
   @doc ~S"""
@@ -313,15 +292,11 @@ defmodule MangalixirWeb.PageController do
     mangas_page =
       original_series_page(original_series, view_mode, library_opts(conn) ++ page_opts(conn))
 
-    render(conn, :home,
-      mangas: mangas_page.entries,
-      pagination: mangas_page,
-      original_series_list: [],
+    render_library(conn, mangas_page,
       current_original_series: original_series,
       view_mode: view_mode,
       selected_field_kind: "original_series",
-      selected_field_value: name,
-      search_query: ""
+      selected_field_value: name
     )
   end
 
@@ -1079,23 +1054,32 @@ defmodule MangalixirWeb.PageController do
   end
 
   defp render_mangas_by_field(conn, kind, value) do
-    mangas_page =
-      conn
-      |> library_opts()
-      |> Keyword.put(:include_parodies, conn.assigns.show_parodies)
-      |> Keyword.merge(page_opts(conn))
-      |> then(&Mangas.paginate_mangas_by_field(kind, value, &1))
+    conn
+    |> listing_opts()
+    |> then(&Mangas.paginate_mangas_by_field(kind, value, &1))
+    |> then(&render_library(conn, &1, selected_field_kind: kind, selected_field_value: value))
+  end
 
-    render(conn, :home,
+  defp render_library(conn, mangas_page, assigns) do
+    [
       mangas: mangas_page.entries,
       pagination: mangas_page,
       original_series_list: [],
       current_original_series: nil,
       view_mode: :default,
-      selected_field_kind: kind,
-      selected_field_value: value,
+      selected_field_kind: nil,
+      selected_field_value: nil,
       search_query: ""
-    )
+    ]
+    |> Keyword.merge(assigns)
+    |> then(&render(conn, :home, &1))
+  end
+
+  defp listing_opts(conn) do
+    conn
+    |> library_opts()
+    |> Keyword.put(:include_parodies, conn.assigns.show_parodies)
+    |> Keyword.merge(page_opts(conn))
   end
 
   defp library_opts(conn), do: [exclude_tags: conn.assigns.blacklisted_tags]

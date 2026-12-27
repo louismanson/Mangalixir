@@ -669,7 +669,9 @@ defmodule Mangalixir.MangasTest do
           chapter_number: Decimal.new("2")
         })
 
-      search = &(&1 |> Mangas.search_mangas(standalone_only: true) |> Enum.map(fn m -> m.id end))
+      search = fn query ->
+        query |> Mangas.search_mangas(standalone_only: true) |> Enum.map(& &1.id)
+      end
 
       assert search.("light_novel ") == [novel.id]
       assert search.("Light_Novel") == [novel.id]
