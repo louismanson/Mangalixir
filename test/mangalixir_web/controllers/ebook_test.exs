@@ -4,6 +4,7 @@ defmodule MangalixirWeb.EbookTest do
   import Mangalixir.AccountsFixtures
   import Mangalixir.ArchiveFixtures
 
+  alias Mangalixir.AppSettings
   alias Mangalixir.MangaImports
   alias Mangalixir.Mangas
 
@@ -184,6 +185,25 @@ defmodule MangalixirWeb.EbookTest do
       {:ok, _manga} = Mangas.create_manga(%{"title" => "Dawn"})
 
       assert conn |> page(~p"/ebooks") |> one?("#empty-ebooks")
+    end
+
+    test "is linked in the navbar only when it lists an ebook", %{
+      conn: conn,
+      admin_conn: admin_conn
+    } do
+      link = ~s(.navbar-link[href="/ebooks"])
+
+      refute conn |> page(~p"/") |> one?(link)
+      refute admin_conn |> page(~p"/admin/library") |> one?(link)
+
+      novel!(%{"tags" => ["gore"]})
+
+      assert conn |> page(~p"/") |> one?(link)
+      assert admin_conn |> page(~p"/admin/library") |> one?(link)
+
+      {:ok, _app_setting} = AppSettings.update_settings(%{blacklisted_tags: ["gore"]})
+
+      refute conn |> page(~p"/") |> one?(link)
     end
   end
 

@@ -82,6 +82,22 @@ defmodule Mangalixir.Mangas do
     |> Pagination.paginate(opts)
   end
 
+  @doc """
+  Whether there is any ebook. Takes the options of `list_mangas/1`.
+
+  ## Examples
+
+      iex> any_ebooks?(exclude_tags: ["gore"])
+      true
+
+  """
+  def any_ebooks?(opts \\ []) when is_list(opts) do
+    opts
+    |> Keyword.put(:format, "ebook")
+    |> mangas_query()
+    |> Repo.exists?()
+  end
+
   defp mangas_query(opts) do
     Manga
     |> filter_parodies(Keyword.get(opts, :include_parodies, true))
