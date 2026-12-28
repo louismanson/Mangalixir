@@ -15,7 +15,7 @@ defmodule Mangalixir.LibraryScan do
   to them is its cover. The metadata comes from the names and from `info.txt`,
   the `ComicInfo.xml` of a CBZ or the package of an EPUB.
 
-  The scan runs on Exq: `LibraryScanWorker` reconciles the library and enqueues
+  The scan runs in background jobs: `LibraryScanWorker` reconciles the library and enqueues
   one `ImportFolderWorker` per new folder. The progress is broadcast on the
   `"library_scan"` PubSub topic as `{:library_scan, %Scan{}}`. A folder whose
   import crashes counts as failed until the next scan tries it again.
@@ -25,6 +25,7 @@ defmodule Mangalixir.LibraryScan do
 
   require Logger
 
+  alias Mangalixir.Dialect
   alias Mangalixir.Jobs
   alias Mangalixir.Library
   alias Mangalixir.Library.Archive
@@ -115,15 +116,14 @@ defmodule Mangalixir.LibraryScan do
       Scan
       |> where([scan], scan.status == "running" and scan.updated_at < ^stale_before)
       |> select([scan], scan)
-      |> update([scan],
+      |> Repo.update_all(
         set: [
           status: "failed",
-          finished_at: ^now(),
-          updated_at: ^now(),
-          errors: fragment("? || ?", scan.errors, type(^issues, {:array, :map}))
+          finished_at: now(),
+          updated_at: now(),
+          errors: Dialect.append(:errors, issues)
         ]
       )
-      |> Repo.update_all([])
 
     Enum.each(scans, &broadcast/1)
     count
@@ -235,7 +235,7 @@ defmodule Mangalixir.LibraryScan do
   end
 
   defp check_folders(scan, []) do
-    case Repo.exists?(from(manga in Manga, where: fragment("cardinality(?) > 0", manga.files))) do
+    case Repo.exists?(from(manga in Manga, where: manga.files != ^[])) do
       true -> abort(scan, "the library folder is empty; nothing was removed")
       false -> reconcile_folders(scan, [])
     end
@@ -433,8 +433,8 @@ defmodule Mangalixir.LibraryScan do
     {known, new} = Enum.split_with(folders, &MapSet.member?(known_paths, &1.path))
     {orphans, new} = Enum.split_with(new, &Regex.match?(@upload_source, &1.path))
 
-    missing =
-      Enum.reject(sources, &(MapSet.member?(folder_paths, &1.source_path) or &1.files == []))
+    gone_paths = Mangas.list_source_paths() |> MapSet.new() |> MapSet.difference(folder_paths)
+    missing = Enum.filter(sources, &MapSet.member?(gone_paths, &1.source_path))
 
     new = read_contents(new, missing)
     changed = changed_folders(known, Map.new(sources, &{&1.source_path, &1}))
@@ -862,22 +862,10 @@ defmodule Mangalixir.LibraryScan do
 
   defp append_issues(_scan_id, _field, []), do: :ok
 
-  defp append_issues(scan_id, :errors, issues) do
+  defp append_issues(scan_id, field, issues) do
     scan_id
     |> scan_query()
-    |> update([scan],
-      set: [errors: fragment("? || ?", scan.errors, type(^issues, {:array, :map}))]
-    )
-    |> Repo.update_all([])
-  end
-
-  defp append_issues(scan_id, :warnings, issues) do
-    scan_id
-    |> scan_query()
-    |> update([scan],
-      set: [warnings: fragment("? || ?", scan.warnings, type(^issues, {:array, :map}))]
-    )
-    |> Repo.update_all([])
+    |> Repo.update_all(set: [{field, Dialect.append(field, issues)}])
   end
 
   defp scan_query(scan_id), do: where(Scan, [scan], scan.id == ^scan_id)

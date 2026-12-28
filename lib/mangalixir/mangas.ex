@@ -8,8 +8,8 @@ defmodule Mangalixir.Mangas do
 
   import Ecto.Query, warn: false
 
-  alias Ecto.Adapters.SQL
   alias Mangalixir.AppSettings
+  alias Mangalixir.Dialect
   alias Mangalixir.Jobs
   alias Mangalixir.Library
   alias Mangalixir.Library.Cache
@@ -33,26 +33,6 @@ defmodule Mangalixir.Mangas do
   }
   @search_text_fields [:title, :alternative_title, :circle, :description, :type, :language]
   @search_array_fields [:artists, :tags, :series, :characters]
-
-  defmacrop series_key(name) do
-    quote do
-      fragment(
-        "NULLIF(regexp_replace(?, ?, '', 'g'), '')",
-        unquote(name),
-        ^MangaField.match_key_pattern()
-      )
-    end
-  end
-
-  defmacrop series_keys(names) do
-    quote do
-      fragment(
-        "ARRAY(SELECT NULLIF(regexp_replace(name, ?, '', 'g'), '') FROM unnest(?) AS name)",
-        ^MangaField.match_key_pattern(),
-        unquote(names)
-      )
-    end
-  end
 
   @doc """
   Lists every manga, newest first. Pass `include_parodies: false` to leave the
@@ -127,7 +107,7 @@ defmodule Mangalixir.Mangas do
   def count_manga_pages do
     Manga
     |> where([manga], manga.format == "images")
-    |> select([manga], coalesce(sum(fragment("cardinality(?)", manga.files)), 0))
+    |> Dialect.sum_lengths(:files)
     |> Repo.one()
   end
 
@@ -142,7 +122,7 @@ defmodule Mangalixir.Mangas do
   """
   def count_manga_tags do
     Manga
-    |> select([manga], %{tag: fragment("unnest(?)", manga.tags)})
+    |> Dialect.list_values(:tags)
     |> distinct(true)
     |> subquery()
     |> Repo.aggregate(:count)
@@ -243,18 +223,12 @@ defmodule Mangalixir.Mangas do
 
   defp original_series_by_key(key, normalized) do
     OriginalSeries
-    |> where(
-      [original_series],
-      series_key(original_series.name) == ^key or
-        fragment("? = ANY(?)", ^key, series_keys(original_series.alternative_names))
+    |> where(^Dialect.original_series_named([key]))
+    |> Repo.all()
+    |> Enum.min_by(
+      &{&1.name != normalized, MangaField.match_key(&1.name) != key, &1.id},
+      fn -> nil end
     )
-    |> order_by([original_series],
-      desc: original_series.name == ^normalized,
-      desc: series_key(original_series.name) == ^key,
-      asc: original_series.id
-    )
-    |> limit(1)
-    |> Repo.one()
   end
 
   @doc """
@@ -289,14 +263,8 @@ defmodule Mangalixir.Mangas do
 
   """
   def list_original_series_by_names(names) when is_list(names) do
-    keys = match_keys(names)
-
     OriginalSeries
-    |> where(
-      [original_series],
-      fragment("? = ANY(?::text[])", series_key(original_series.name), ^keys) or
-        fragment("? && ?::text[]", series_keys(original_series.alternative_names), ^keys)
-    )
+    |> where(^Dialect.original_series_named(match_keys(names)))
     |> order_by([original_series], asc: original_series.name)
     |> Repo.all()
   end
@@ -423,7 +391,15 @@ defmodule Mangalixir.Mangas do
     ]
 
     Manga
-    |> where([manga], fragment("starts_with(?, ?)", manga.source_path, ^(from <> "/")))
+    |> where(
+      [manga],
+      fragment(
+        "substr(?, 1, length(?)) = ?",
+        manga.source_path,
+        type(^(from <> "/"), :string),
+        type(^(from <> "/"), :string)
+      )
+    )
     |> select([manga], map(manga, [:id, :source_path, :files, :cover]))
     |> Repo.all()
     |> Enum.each(&rebase_manga(&1, rebase))
@@ -729,9 +705,8 @@ defmodule Mangalixir.Mangas do
   end
 
   defp series_mangas_query(names, opts) do
-    names
-    |> match_keys()
-    |> then(&where(Manga, [manga], fragment("? && ?::text[]", series_keys(manga.series), ^&1)))
+    Manga
+    |> where(^Dialect.parody_of(match_keys(names)))
     |> exclude_tags(opts)
     |> order_by([manga], desc: manga.inserted_at)
     |> preload(:original_series)
@@ -748,25 +723,35 @@ defmodule Mangalixir.Mangas do
 
   """
   def list_series_names_with_counts(opts \\ []) do
-    from(manga in Manga, select: %{name: fragment("unnest(?)", manga.series)})
+    original_series_by_key = original_series_by_key()
+
+    Manga
     |> exclude_tags(opts)
+    |> Dialect.list_values(:series)
     |> subquery()
-    |> then(
-      &from(series in &1,
-        left_join: original_series in OriginalSeries,
-        on:
-          series_key(original_series.name) == series_key(series.name) or
-            fragment(
-              "? = ANY(?)",
-              series_key(series.name),
-              series_keys(original_series.alternative_names)
-            ),
-        group_by: [series.name, original_series.id],
-        order_by: [asc: series.name],
-        select: %{name: series.name, manga_count: count(), original_series: original_series}
-      )
-    )
+    |> group_by([series], series.name)
+    |> order_by([series], asc: series.name)
+    |> select([series], %{name: series.name, manga_count: count()})
     |> Repo.all()
+    |> Enum.flat_map(&with_original_series(&1, original_series_by_key))
+  end
+
+  defp original_series_by_key do
+    OriginalSeries
+    |> Repo.all()
+    |> Enum.flat_map(fn original_series ->
+      original_series
+      |> OriginalSeries.series_names()
+      |> match_keys()
+      |> Enum.map(&{&1, original_series})
+    end)
+    |> Enum.group_by(&elem(&1, 0), &elem(&1, 1))
+  end
+
+  defp with_original_series(series, original_series_by_key) do
+    original_series_by_key
+    |> Map.get(MangaField.match_key(series.name), [nil])
+    |> Enum.map(&Map.put(series, :original_series, &1))
   end
 
   defp chapters_query do
@@ -798,18 +783,7 @@ defmodule Mangalixir.Mangas do
             )
           ),
         parody_count:
-          subquery(
-            from(manga in visible_mangas,
-              where:
-                fragment(
-                  "? && array_prepend(?, ?)",
-                  series_keys(manga.series),
-                  series_key(parent_as(:original_series).name),
-                  series_keys(parent_as(:original_series).alternative_names)
-                ),
-              select: count()
-            )
-          ),
+          subquery(from(manga in Dialect.parodies_of_parent(visible_mangas), select: count())),
         latest_chapter_at:
           subquery(
             from(manga in visible_mangas,
@@ -1146,24 +1120,9 @@ defmodule Mangalixir.Mangas do
   defp imported_manga(false = _id_taken?, id), do: %Manga{id: id}
 
   defp sync_imported_manga_id({:ok, %Manga{id: id}}, %Manga{id: id}),
-    do: sync_manga_id_sequence(id)
+    do: Dialect.sync_manga_ids(id)
 
   defp sync_imported_manga_id(_result, _manga), do: :ok
-
-  defp sync_manga_id_sequence(id) do
-    SQL.query!(
-      Repo,
-      """
-      SELECT setval(
-        pg_get_serial_sequence('mangas', 'id'),
-        GREATEST((SELECT COALESCE(MAX(id), 1) FROM mangas), $1)
-      )
-      """,
-      [id]
-    )
-
-    :ok
-  end
 
   @doc """
   Updates a manga.
@@ -1267,7 +1226,7 @@ defmodule Mangalixir.Mangas do
   defp enqueue_thumbnails_job(false = _pregenerate?), do: :ok
 
   defp enqueue_thumbnails_job(true = _pregenerate?),
-    do: Jobs.enqueue(ThumbnailsWorker, [], unique_for: 86_400, unique_until: :serial)
+    do: Jobs.enqueue(ThumbnailsWorker, [], unique: true)
 
   @doc """
   Makes the missing thumbnails: the pages of every manga and the covers of
@@ -1304,7 +1263,7 @@ defmodule Mangalixir.Mangas do
 
   @doc """
   What the library scan needs to know about every manga: its id, the folder
-  of its pages, their fingerprint, their format and the URL of the first.
+  of its pages, their fingerprint and their format.
 
   ## Examples
 
@@ -1314,7 +1273,6 @@ defmodule Mangalixir.Mangas do
           id: 12,
           source_path: "Naruto/Chapter 5",
           content_signature: "9f2c1e…",
-          files: ["/uploads/Naruto/Chapter%205/001.jpg"],
           format: "images",
           original_series_id: 3,
           language: "english"
@@ -1324,17 +1282,16 @@ defmodule Mangalixir.Mangas do
   """
   def list_manga_sources do
     Manga
+    |> where([manga], not is_nil(manga.source_path) or manga.files != ^[])
     |> select([manga], %{
       id: manga.id,
-      source_path: manga.source_path,
+      source_path: coalesce(manga.source_path, fragment("'mangas/' || ?", manga.id)),
       content_signature: manga.content_signature,
-      files: fragment("?[1:1]", manga.files),
       format: manga.format,
       original_series_id: manga.original_series_id,
       language: manga.language
     })
     |> Repo.all()
-    |> Enum.map(&Map.put(&1, :source_path, Manga.source_path(struct(Manga, &1))))
   end
 
   @doc """
@@ -1348,11 +1305,8 @@ defmodule Mangalixir.Mangas do
   """
   def list_source_paths do
     Manga
-    |> where(
-      [manga],
-      not is_nil(manga.source_path) and fragment("cardinality(?) > 0", manga.files)
-    )
-    |> select([manga], manga.source_path)
+    |> where([manga], manga.files != ^[])
+    |> select([manga], coalesce(manga.source_path, fragment("'mangas/' || ?", manga.id)))
     |> Repo.all()
   end
 
@@ -1412,7 +1366,7 @@ defmodule Mangalixir.Mangas do
   defp filter_parodies(query, true = _include_parodies?), do: query
 
   defp filter_parodies(query, false = _include_parodies?),
-    do: where(query, [manga], fragment("cardinality(?) = 0", manga.series))
+    do: where(query, [manga], manga.series == ^[])
 
   defp exclude_tags(query, opts) do
     opts
@@ -1422,13 +1376,8 @@ defmodule Mangalixir.Mangas do
 
   defp filter_tags([], query), do: query
 
-  defp filter_tags(tags, query) when is_list(tags) do
-    where(
-      query,
-      [manga],
-      not fragment("? && ?", manga.tags, type(^tags, {:array, :string}))
-    )
-  end
+  defp filter_tags(tags, query) when is_list(tags),
+    do: where(query, ^dynamic(not (^Dialect.overlaps(:tags, tags))))
 
   defp filter_by_search_terms(query, []), do: query
   defp filter_by_search_terms(query, search_terms), do: where(query, ^search_filter(search_terms))
@@ -1437,18 +1386,15 @@ defmodule Mangalixir.Mangas do
 
   defp original_series_search_query(term) do
     like = "%#{escape_like(term)}%"
-    key = MangaField.match_key(term)
+    named = Dialect.original_series_named(match_keys([term]))
+    alternative = Dialect.any_contains_text(:alternative_names, like)
 
-    where(
-      OriginalSeries,
-      [original_series],
-      ilike(original_series.name, ^like) or
-        ilike(original_series.display_title, ^like) or
-        ilike(original_series.author, ^like) or
-        fragment("array_to_string(?, ' ') ILIKE ?", original_series.alternative_names, ^like) or
-        series_key(original_series.name) == ^key or
-        fragment("? = ANY(?)", ^key, series_keys(original_series.alternative_names))
+    [:name, :display_title, :author]
+    |> Enum.reduce(
+      dynamic(^named or ^alternative),
+      &dynamic(^&2 or ^Dialect.contains_text(&1, like))
     )
+    |> then(&where(OriginalSeries, ^&1))
   end
 
   defp match_keys(names) do
@@ -1503,19 +1449,19 @@ defmodule Mangalixir.Mangas do
   end
 
   defp search_text_field(filter, field_name, like_query) do
-    dynamic([manga], ^filter or ilike(field(manga, ^field_name), ^like_query))
+    dynamic(^filter or ^Dialect.contains_text(field_name, like_query))
   end
 
   defp exact_array_field(filter, field_name, search_term) do
-    dynamic([manga], ^filter or fragment("? = ANY(?)", ^search_term, field(manga, ^field_name)))
+    dynamic([manga], ^filter or ^search_term in field(manga, ^field_name))
   end
 
   defp search_array_field(filter, field_name, search_term, like_query) do
     dynamic(
       [manga],
       ^filter or
-        fragment("? = ANY(?)", ^search_term, field(manga, ^field_name)) or
-        fragment("array_to_string(?, ' ') ILIKE ?", field(manga, ^field_name), ^like_query)
+        ^search_term in field(manga, ^field_name) or
+        ^Dialect.any_contains_text(field_name, like_query)
     )
   end
 end

@@ -1,6 +1,6 @@
 import Config
 
-config :mangalixir, Mangalixir.Repo,
+config :mangalixir, Mangalixir.PostgresRepo,
   username: "postgres",
   password: "postgres",
   hostname: "localhost",

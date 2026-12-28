@@ -2,7 +2,7 @@ import Config
 
 config :bcrypt_elixir, :log_rounds, 1
 
-config :mangalixir, Mangalixir.Repo,
+config :mangalixir, Mangalixir.PostgresRepo,
   username: "postgres",
   password: "postgres",
   hostname: "localhost",

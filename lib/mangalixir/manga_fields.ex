@@ -6,6 +6,7 @@ defmodule Mangalixir.MangaFields do
 
   import Ecto.Query, warn: false
 
+  alias Mangalixir.Dialect
   alias Mangalixir.MangaFields.MangaField
   alias Mangalixir.Pagination
   alias Mangalixir.Repo
@@ -105,7 +106,7 @@ defmodule Mangalixir.MangaFields do
 
   defp filter_by_search(query, search) do
     pattern = "%" <> String.replace(search, ~r/[\\%_]/, "\\\\\\0") <> "%"
-    where(query, [field], ilike(field.name, ^pattern))
+    where(query, ^Dialect.contains_text(:name, pattern))
   end
 
   @doc """

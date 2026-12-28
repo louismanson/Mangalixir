@@ -15,10 +15,14 @@ config :mangalixir, :scopes,
 
 config :mangalixir,
   namespace: Mangalixir,
-  ecto_repos: [Mangalixir.Repo],
+  ecto_repos: [Mangalixir.PostgresRepo],
   generators: [timestamp_type: :utc_datetime],
   upload_max_bytes: 2_000_000_000,
   library_path: "/library"
+
+config :mangalixir, Mangalixir.PostgresRepo,
+  priv: "priv/repo",
+  telemetry_prefix: [:mangalixir, :repo]
 
 config :gettext, :default_locale, "en"
 

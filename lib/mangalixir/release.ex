@@ -66,7 +66,7 @@ defmodule Mangalixir.Release do
 
   ## Examples
 
-      $ bin/mangalixir eval "Mangalixir.Release.rollback(Mangalixir.Repo, 20261020110508)"
+      $ bin/mangalixir eval "Mangalixir.Release.rollback(Mangalixir.PostgresRepo, 20261020110508)"
 
   """
   def rollback(repo, version) do

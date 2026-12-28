@@ -7,6 +7,7 @@ defmodule MangalixirWeb.Layouts do
   use MangalixirWeb, :html
 
   alias Mangalixir.Accounts.Scope
+  alias Mangalixir.Jobs
 
   embed_templates "layouts/*"
 
@@ -267,14 +268,21 @@ defmodule MangalixirWeb.Layouts do
       {"upload", gettext("Upload"), "hero-arrow-up-tray", ~p"/admin/mangas/new"},
       {"import", gettext("Bulk import"), "hero-arrow-up-on-square-stack",
        ~p"/admin/mangas/import"},
-      {"library_scan", gettext("Library scan"), "hero-folder-open", ~p"/admin/library"},
-      {"jobs", gettext("Background jobs"), "hero-queue-list", ~p"/admin/jobs"},
-      {"fields", gettext("Metadata"), "hero-tag", ~p"/admin/manga-fields"},
-      {"original_series", original_series_label(adult_mode), "hero-book-open",
-       ~p"/admin/original-series"},
-      {"settings", gettext("Settings"), "hero-cog-6-tooth", ~p"/admin/settings"}
-    ]
+      {"library_scan", gettext("Library scan"), "hero-folder-open", ~p"/admin/library"}
+    ] ++
+      jobs_items(Jobs.dashboard?()) ++
+      [
+        {"fields", gettext("Metadata"), "hero-tag", ~p"/admin/manga-fields"},
+        {"original_series", original_series_label(adult_mode), "hero-book-open",
+         ~p"/admin/original-series"},
+        {"settings", gettext("Settings"), "hero-cog-6-tooth", ~p"/admin/settings"}
+      ]
   end
+
+  defp jobs_items(true = _dashboard?),
+    do: [{"jobs", gettext("Background jobs"), "hero-queue-list", ~p"/admin/jobs"}]
+
+  defp jobs_items(false = _dashboard?), do: []
 
   defp opens_in_new_tab?("jobs"), do: true
   defp opens_in_new_tab?(_key), do: false

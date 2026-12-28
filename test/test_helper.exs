@@ -6,4 +6,7 @@ exclude =
 
 ExUnit.start(exclude: exclude)
 Exq.Mock.start_link(mode: :inline)
-Ecto.Adapters.SQL.Sandbox.mode(Mangalixir.Repo, :manual)
+
+:mangalixir
+|> Application.fetch_env!(:ecto_repos)
+|> Enum.each(&Ecto.Adapters.SQL.Sandbox.mode(&1, :manual))
