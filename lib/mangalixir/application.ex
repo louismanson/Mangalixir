@@ -5,6 +5,8 @@ defmodule Mangalixir.Application do
 
   @impl true
   def start(_type, _args) do
+    Vix.Vips.cache_set_max(0)
+
     children = [
       MangalixirWeb.Telemetry,
       Mangalixir.Repo,

@@ -911,6 +911,25 @@ defmodule Mangalixir.MangasTest do
     end
   end
 
+  describe "list_field_values/2" do
+    test "lists the values once per manga, without the empty ones" do
+      manga_fixture(artists: ["Ana Ray", "Mina Fox"], circle: "Moon Press")
+      manga_fixture(artists: ["Ana Ray"], circle: nil)
+
+      assert Enum.sort(Mangas.list_field_values("artist")) == ["Ana Ray", "Ana Ray", "Mina Fox"]
+      assert Mangas.list_field_values("circle") == ["Moon Press"]
+    end
+
+    test "leaves out the parodies and the excluded tags" do
+      manga_fixture(type: "manga", tags: ["action"])
+      manga_fixture(type: "doujinshi", series: ["naruto"])
+      manga_fixture(type: "artbook", tags: ["gore"])
+
+      assert Mangas.list_field_values("type", include_parodies: false, exclude_tags: ["gore"]) ==
+               ["manga"]
+    end
+  end
+
   describe "original series alternative names" do
     setup do
       {:ok, series} =

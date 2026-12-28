@@ -23,6 +23,14 @@ defmodule Mangalixir.Mangas do
   alias Mangalixir.Repo
   alias Mangalixir.Workers.ThumbnailsWorker
 
+  @field_names %{
+    "artist" => :artists,
+    "tag" => :tags,
+    "circle" => :circle,
+    "type" => :type,
+    "language" => :language,
+    "character" => :characters
+  }
   @search_text_fields [:title, :alternative_title, :circle, :description, :type, :language]
   @search_array_fields [:artists, :tags, :series, :characters]
 
@@ -762,7 +770,7 @@ defmodule Mangalixir.Mangas do
   end
 
   defp chapters_query do
-    from(manga in Manga, order_by: [asc: manga.chapter_number, asc: manga.inserted_at])
+    from(manga in Manga, order_by: [asc_nulls_last: manga.chapter_number, asc: manga.inserted_at])
   end
 
   defp with_original_series_counts(query, opts) do
@@ -1013,6 +1021,28 @@ defmodule Mangalixir.Mangas do
     |> Pagination.paginate(opts)
   end
 
+  @doc """
+  Every value the mangas have in the `kind` field, repeated once per manga
+  that uses it. Takes the options of `list_mangas_by_field/3`.
+
+  ## Examples
+
+      iex> list_field_values("artist")
+      ["oda_eiichiro", "oda_eiichiro", "ana_ray"]
+
+  """
+  def list_field_values(kind, opts \\ []) do
+    field_name = Map.fetch!(@field_names, kind)
+
+    Manga
+    |> filter_parodies(Keyword.get(opts, :include_parodies, true))
+    |> exclude_tags(opts)
+    |> select([manga], field(manga, ^field_name))
+    |> Repo.all()
+    |> Enum.flat_map(&List.wrap/1)
+    |> Enum.reject(&(&1 == ""))
+  end
+
   defp mangas_by_field_query("artist", value, opts), do: array_field_query(:artists, value, opts)
   defp mangas_by_field_query("tag", value, opts), do: array_field_query(:tags, value, opts)
   defp mangas_by_field_query("circle", value, opts), do: text_field_query(:circle, value, opts)
@@ -1251,19 +1281,30 @@ defmodule Mangalixir.Mangas do
   """
   def make_thumbnails do
     Manga
-    |> select([manga], %{format: manga.format, cover: manga.cover, files: manga.files})
+    |> select([manga], manga.id)
     |> Repo.all()
-    |> Enum.flat_map(&thumbnail_images/1)
-    |> Kernel.++(Repo.all(select(OriginalSeries, [series], series.cover)))
+    |> Enum.each(&make_manga_thumbnails/1)
+
+    OriginalSeries
+    |> select([series], series.cover)
+    |> Repo.all()
     |> Thumbnail.ensure()
   end
 
+  defp make_manga_thumbnails(id) do
+    Manga
+    |> Repo.get(id)
+    |> thumbnail_images()
+    |> Thumbnail.ensure()
+  end
+
+  defp thumbnail_images(nil), do: []
   defp thumbnail_images(%{format: "ebook", cover: cover}), do: [cover]
   defp thumbnail_images(%{files: files}), do: files
 
   @doc """
   What the library scan needs to know about every manga: its id, the folder
-  of its pages, their fingerprint, format and URLs.
+  of its pages, their fingerprint, their format and the URL of the first.
 
   ## Examples
 
@@ -1287,13 +1328,32 @@ defmodule Mangalixir.Mangas do
       id: manga.id,
       source_path: manga.source_path,
       content_signature: manga.content_signature,
-      files: manga.files,
+      files: fragment("?[1:1]", manga.files),
       format: manga.format,
       original_series_id: manga.original_series_id,
       language: manga.language
     })
     |> Repo.all()
     |> Enum.map(&Map.put(&1, :source_path, Manga.source_path(struct(Manga, &1))))
+  end
+
+  @doc """
+  The library paths of the mangas that have pages.
+
+  ## Examples
+
+      iex> list_source_paths()
+      ["Naruto/Chapter 5", "Moon Drift.cbz"]
+
+  """
+  def list_source_paths do
+    Manga
+    |> where(
+      [manga],
+      not is_nil(manga.source_path) and fragment("cardinality(?) > 0", manga.files)
+    )
+    |> select([manga], manga.source_path)
+    |> Repo.all()
   end
 
   @doc """

@@ -229,7 +229,7 @@ defmodule Mangalixir.LibraryScan do
 
   defp scan_library(scan, root) do
     case File.dir?(root) do
-      true -> scan |> touch() |> check_folders(discover())
+      true -> scan |> touch() |> check_folders(discover(unchanged_archives()))
       false -> abort(scan, "the library folder #{root} is missing")
     end
   end
@@ -243,10 +243,31 @@ defmodule Mangalixir.LibraryScan do
 
   defp check_folders(scan, folders), do: reconcile_folders(scan, folders)
 
+  defp unchanged_archives do
+    Scan
+    |> where([scan], scan.status == "completed")
+    |> order_by([scan], desc: scan.started_at, desc: scan.id)
+    |> limit(1)
+    |> Repo.one()
+    |> unchanged_since()
+  end
+
+  defp unchanged_since(nil), do: fn _path -> false end
+
+  defp unchanged_since(%Scan{started_at: started_at, errors: errors}) do
+    known_paths =
+      Mangas.list_source_paths()
+      |> MapSet.new()
+      |> MapSet.difference(MapSet.new(errors, & &1["path"]))
+
+    &(MapSet.member?(known_paths, &1) and Library.unchanged_since?(&1, started_at))
+  end
+
   defp reconcile_folders(scan, folders) do
-    {readable, unreadable} = Enum.split_with(folders, &Map.has_key?(&1, :page_files))
+    {readable, kept} = Enum.split_with(folders, &Map.has_key?(&1, :page_files))
+    unreadable = Enum.filter(kept, &Map.has_key?(&1, :error))
     {servable, unservable} = Enum.split_with(readable, &Library.servable_path?(&1.path))
-    result = reconcile(servable, Enum.map(unreadable, & &1.path))
+    result = reconcile(servable, Enum.map(kept, & &1.path))
     Cache.prune()
     Mangas.enqueue_thumbnails()
 
@@ -301,7 +322,8 @@ defmodule Mangalixir.LibraryScan do
   The mangas of the library: every folder with pages, out of the sections
   and the series folders, and every archive, with its path relative to the
   library root and its pages. An archive the app can't read comes with an
-  `:error` instead of its pages.
+  `:error` instead of its pages, and one whose path `unchanged?` returns true
+  for comes with neither, as it is not opened.
 
   ## Examples
 
@@ -312,33 +334,35 @@ defmodule Mangalixir.LibraryScan do
       ]
 
   """
-  def discover do
+  def discover(unchanged? \\ fn _path -> false end) do
     root = Library.root()
 
     root
     |> child_folders("")
-    |> Enum.flat_map(&discover_folder(root, &1, 1))
-    |> Kernel.++(archive_mangas(root, ""))
+    |> Enum.flat_map(&discover_folder(root, &1, 1, unchanged?))
+    |> Kernel.++(archive_mangas(root, "", unchanged?))
     |> Enum.sort_by(& &1.path)
   end
 
-  defp discover_folder(_root, _path, depth) when depth > @max_depth, do: []
+  defp discover_folder(_root, _path, depth, _unchanged?) when depth > @max_depth, do: []
 
-  defp discover_folder(root, path, depth) do
+  defp discover_folder(root, path, depth, unchanged?) do
     root
     |> child_folders(path)
-    |> Enum.flat_map(&discover_folder(root, &1, depth + 1))
-    |> Kernel.++(archive_mangas(root, path))
+    |> Enum.flat_map(&discover_folder(root, &1, depth + 1, unchanged?))
+    |> Kernel.++(archive_mangas(root, path, unchanged?))
     |> then(&(own_manga_folder(&1, path) ++ &1))
   end
 
-  defp archive_mangas(root, path) do
+  defp archive_mangas(root, path, unchanged?) do
     root
     |> child_archives(path)
-    |> Enum.flat_map(&archive_manga/1)
+    |> Enum.flat_map(&archive_manga(unchanged?.(&1), &1))
   end
 
-  defp archive_manga(path) do
+  defp archive_manga(true = _unchanged?, path), do: [%{path: path}]
+
+  defp archive_manga(false = _unchanged?, path) do
     case Library.pages(path) do
       {:ok, []} -> []
       {:ok, page_files} -> [%{path: path, page_files: page_files}]
@@ -389,11 +413,11 @@ defmodule Mangalixir.LibraryScan do
   defp relative_join(path, name), do: Path.join(path, name)
 
   @doc """
-  Brings the mangas in step with `folders`, as returned by `discover/0`:
+  Brings the mangas in step with `folders`, as returned by `discover/1`:
   follows moved folders, refreshes changed pages and deletes the mangas whose
   folder is gone. The mangas at `kept_paths`, such as the archives that
-  couldn't be read this time, are left as they are. Returns the paths of the
-  new folders, still to import.
+  didn't change or couldn't be read, are left as they are. Returns the paths of
+  the new folders, still to import.
 
   ## Examples
 
@@ -412,10 +436,13 @@ defmodule Mangalixir.LibraryScan do
     missing =
       Enum.reject(sources, &(MapSet.member?(folder_paths, &1.source_path) or &1.files == []))
 
+    new = read_contents(new, missing)
+    changed = changed_folders(known, Map.new(sources, &{&1.source_path, &1}))
+
     Repo.transaction(fn ->
       {moved, new, missing} = follow_moved_folders(new, missing)
       removed = remove_missing(missing)
-      updated = refresh_known_folders(known, Map.new(sources, &{&1.source_path, &1}))
+      updated = refresh_changed_folders(changed)
 
       %{
         new: Enum.map(new, & &1.path),
@@ -428,20 +455,24 @@ defmodule Mangalixir.LibraryScan do
     |> then(fn {:ok, result} -> result end)
   end
 
+  defp read_contents(new, [] = _missing), do: new
+
+  defp read_contents(new, _missing),
+    do: Enum.map(new, &Map.put(&1, :content, Library.content(&1.path, &1.page_files)))
+
   defp follow_moved_folders(new, []), do: {0, new, []}
 
   defp follow_moved_folders(new, missing) do
     new
-    |> Enum.map(&Map.put(&1, :signature, Library.content_signature(&1.path, &1.page_files)))
     |> Enum.reduce({0, [], missing}, &follow_moved_folder/2)
     |> then(fn {moved, new, missing} -> {moved, Enum.reverse(new), missing} end)
   end
 
-  defp follow_moved_folder(%{signature: nil} = folder, {moved, new, missing}),
+  defp follow_moved_folder(%{content: %{content_signature: nil}} = folder, {moved, new, missing}),
     do: {moved, [folder | new], missing}
 
   defp follow_moved_folder(folder, {moved, new, missing}) do
-    case Enum.find(missing, &(&1.content_signature == folder.signature)) do
+    case Enum.find(missing, &(&1.content_signature == folder.content.content_signature)) do
       nil ->
         {moved, [folder | new], missing}
 
@@ -451,9 +482,7 @@ defmodule Mangalixir.LibraryScan do
     end
   end
 
-  defp move_manga(source, folder) do
-    content = Library.content(folder.path, folder.page_files)
-
+  defp move_manga(source, %{content: content} = folder) do
     Manga
     |> where([manga], manga.id == ^source.id)
     |> Repo.update_all(
@@ -517,37 +546,30 @@ defmodule Mangalixir.LibraryScan do
     |> then(fn {count, _rows} -> count end)
   end
 
-  defp refresh_known_folders(known, sources_by_path) do
+  defp changed_folders(known, sources_by_path) do
     known
-    |> Enum.map(&refresh_known_folder(&1, Map.fetch!(sources_by_path, &1.path)))
-    |> Enum.count(&(&1 == :updated))
+    |> Enum.map(&{Map.fetch!(sources_by_path, &1.path), &1})
+    |> Enum.reject(fn {source, folder} ->
+      Library.content_signature(folder.path, folder.page_files) == source.content_signature
+    end)
+    |> Enum.map(fn {source, folder} ->
+      {source.id, folder.path, Library.content(folder.path, folder.page_files)}
+    end)
   end
 
-  defp refresh_known_folder(folder, source) do
-    files = Library.page_urls(folder.path, folder.page_files)
-    signature = Library.content_signature(folder.path, folder.page_files)
+  defp refresh_changed_folders(changed), do: Enum.count(changed, &refresh_changed_folder/1)
 
-    refresh_pages(
-      {files == source.files, signature == source.content_signature},
-      source.id,
-      folder
-    )
-  end
+  defp refresh_changed_folder({id, path, content}) do
+    query = where(Manga, [manga], manga.id == ^id)
+    previous_files = query |> select([manga], manga.files) |> Repo.one()
 
-  defp refresh_pages({true, true}, _id, _folder), do: :unchanged
-
-  defp refresh_pages({same_files?, _same_signature?}, id, folder) do
-    folder.path
-    |> Library.content(folder.page_files)
-    |> Map.merge(%{source_path: folder.path, updated_at: now()})
+    content
+    |> Map.merge(%{source_path: path, updated_at: now()})
     |> Enum.to_list()
-    |> then(&Repo.update_all(where(Manga, [manga], manga.id == ^id), set: &1))
+    |> then(&Repo.update_all(query, set: &1))
 
-    pages_result(same_files?)
+    previous_files != content.files
   end
-
-  defp pages_result(true = _same_files?), do: :unchanged
-  defp pages_result(false = _same_files?), do: :updated
 
   @doc """
   Imports one new folder as a manga and records it in the scan. Run by

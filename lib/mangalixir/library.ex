@@ -469,6 +469,32 @@ defmodule Mangalixir.Library do
   end
 
   @doc """
+  True when the file at `relative_path` was last written, moved or replaced
+  before `datetime`.
+
+  ## Examples
+
+      iex> unchanged_since?("Naruto/Chapter 5.cbz", ~U[2026-12-01 10:00:00Z])
+      true
+
+  """
+  def unchanged_since?(relative_path, datetime) do
+    relative_path
+    |> absolute_path()
+    |> changed_before?(DateTime.to_unix(datetime))
+  end
+
+  # sobelow_skip ["Traversal"]
+  defp changed_before?({:ok, path}, seconds) do
+    case File.stat(path, time: :posix) do
+      {:ok, %File.Stat{mtime: mtime, ctime: ctime}} -> max(mtime, ctime) < seconds
+      {:error, _reason} -> false
+    end
+  end
+
+  defp changed_before?(:error, _seconds), do: false
+
+  @doc """
   Deletes a folder or archive of the library, given relative to the library
   root. A manga without pages has none to delete.
 

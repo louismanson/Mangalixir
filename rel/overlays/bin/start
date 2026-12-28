@@ -14,7 +14,5 @@ if [ -z "${SECRET_KEY_BASE:-}" ]; then
   export SECRET_KEY_BASE
 fi
 
-./mangalixir eval Mangalixir.Release.migrate
-./mangalixir eval Mangalixir.Release.migrate_library
-./mangalixir eval Mangalixir.Release.seed
+./mangalixir eval "Mangalixir.Release.migrate(); Mangalixir.Release.migrate_library(); Mangalixir.Release.seed()"
 PHX_SERVER=true exec ./mangalixir start
