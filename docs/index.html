@@ -22,19 +22,17 @@
     href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Noto+Sans+JP:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap"
     rel="stylesheet">
   <link rel="stylesheet" href="assets/site.css">
-  <script>document.documentElement.classList.add("js")</script>
+  <link rel="stylesheet" href="assets/film.css">
+  <script>document.documentElement.classList.add("js", ...(matchMedia("(prefers-reduced-motion: reduce)").matches ? [] : ["motion"]))</script>
 </head>
 
 <body>
   <a class="skip" href="#content">Skip to content</a>
 
-  <!-- Shared gradient for the architecture wires -->
   <svg width="0" height="0" aria-hidden="true" style="position:absolute">
     <defs>
-      <linearGradient id="wire-grad" x1="0" y1="0" x2="1" y2="0">
-        <stop offset="0" stop-color="#ff1e7a" />
-        <stop offset="1" stop-color="#9d25f5" />
-      </linearGradient>
+      <!-- Phoenix Framework mark, from priv/static/images/logo.svg -->
+      <symbol id="phoenix-bird" viewBox="0 0 71 48"><path fill="currentColor" d="m26.371 33.477-.552-.1c-3.92-.729-6.397-3.1-7.57-6.829-.733-2.324.597-4.035 3.035-4.148 1.995-.092 3.362 1.055 4.57 2.39 1.557 1.72 2.984 3.558 4.514 5.305 2.202 2.515 4.797 4.134 8.347 3.634 3.183-.448 5.958-1.725 8.371-3.828.363-.316.761-.592 1.144-.886l-.241-.284c-2.027.63-4.093.841-6.205.735-3.195-.16-6.24-.828-8.964-2.582-2.486-1.601-4.319-3.746-5.19-6.611-.704-2.315.736-3.934 3.135-3.6.948.133 1.746.56 2.463 1.165.583.493 1.143 1.015 1.738 1.493 2.8 2.25 6.712 2.375 10.265-.068-5.842-.026-9.817-3.24-13.308-7.313-1.366-1.594-2.7-3.216-4.095-4.785-2.698-3.036-5.692-5.71-9.79-6.623C12.8-.623 7.745.14 2.893 2.361 1.926 2.804.997 3.319 0 4.149c.494 0 .763.006 1.032 0 2.446-.064 4.28 1.023 5.602 3.024.962 1.457 1.415 3.104 1.761 4.798.513 2.515.247 5.078.544 7.605.761 6.494 4.08 11.026 10.26 13.346 2.267.852 4.591 1.135 7.172.555ZM10.751 3.852c-.976.246-1.756-.148-2.56-.962 1.377-.343 2.592-.476 3.897-.528-.107.848-.607 1.306-1.336 1.49Zm32.002 37.924c-.085-.626-.62-.901-1.04-1.228-1.857-1.446-4.03-1.958-6.333-2-1.375-.026-2.735-.128-4.031-.61-.595-.22-1.26-.505-1.244-1.272.015-.78.693-1 1.31-1.184.505-.15 1.026-.247 1.6-.382-1.46-.936-2.886-1.065-4.787-.3-2.993 1.202-5.943 1.06-8.926-.017-1.684-.608-3.179-1.563-4.735-2.408l-.077.057c1.29 2.115 3.034 3.817 5.004 5.271 3.793 2.8 7.936 4.471 12.784 3.73A66.714 66.714 0 0 1 37 40.877c1.98-.16 3.866.398 5.753.899Zm-9.14-30.345c-.105-.076-.206-.266-.42-.069 1.745 2.36 3.985 4.098 6.683 5.193 4.354 1.767 8.773 2.07 13.293.51 3.51-1.21 6.033-.028 7.343 3.38.19-3.955-2.137-6.837-5.843-7.401-2.084-.318-4.01.373-5.962.94-5.434 1.575-10.485.798-15.094-2.553Zm27.085 15.425c.708.059 1.416.123 2.124.185-1.6-1.405-3.55-1.517-5.523-1.404-3.003.17-5.167 1.903-7.14 3.972-1.739 1.824-3.31 3.87-5.903 4.604.043.078.054.117.066.117.35.005.699.021 1.047.005 3.768-.17 7.317-.965 10.14-3.7.89-.86 1.685-1.817 2.544-2.71.716-.746 1.584-1.159 2.645-1.07Zm-8.753-4.67c-2.812.246-5.254 1.409-7.548 2.943-1.766 1.18-3.654 1.738-5.776 1.37-.374-.066-.75-.114-1.124-.17l-.013.156c.135.07.265.151.405.207.354.14.702.308 1.07.395 4.083.971 7.992.474 11.516-1.803 2.221-1.435 4.521-1.707 7.013-1.336.252.038.503.083.756.107.234.022.479.255.795.003-2.179-1.574-4.526-2.096-7.094-1.872Zm-10.049-9.544c1.475.051 2.943-.142 4.486-1.059-.452.04-.643.04-.827.076-2.126.424-4.033-.04-5.733-1.383-.623-.493-1.257-.974-1.889-1.457-2.503-1.914-5.374-2.555-8.514-2.5.05.154.054.26.108.315 3.417 3.455 7.371 5.836 12.369 6.008Zm24.727 17.731c-2.114-2.097-4.952-2.367-7.578-.537 1.738.078 3.043.632 4.101 1.728a13 13 0 0 0 1.182 1.106c1.6 1.29 4.311 1.352 5.896.155-1.861-.726-1.861-.726-3.601-2.452Zm-21.058 16.06c-1.858-3.46-4.981-4.24-8.59-4.008a9.667 9.667 0 0 1 2.977 1.39c.84.586 1.547 1.311 2.243 2.055 1.38 1.473 3.534 2.376 4.962 2.07-.656-.412-1.238-.848-1.592-1.507Zl-.006.006-.036-.004.021.018.012.053Za.127.127 0 0 0 .015.043c.005.008.038 0 .058-.002Zl-.008.01.005.026.024.014Z" /></symbol>
       <!-- Pixelate filters for the hero glitch: sample a dot per block, then grow it into a square -->
       <filter id="px-s" x="0" y="0">
         <feFlood x="3" y="3" width="1" height="1" />
@@ -59,8 +57,8 @@
         <img src="assets/logo-on-dark.svg" width="632" height="132" alt="Mangalixir">
       </a>
       <nav class="nav-links" aria-label="Sections">
-        <a href="#architecture">Architecture</a>
-        <a href="#features">Features</a>
+        <a href="#top">Tour</a>
+        <a href="#library">Library</a>
         <a href="#deploy">Deploy</a>
         <a href="#roadmap">Roadmap</a>
       </nav>
@@ -76,15 +74,28 @@
 
   <main id="content">
 
-    <!-- ============ HERO ============ -->
-    <section class="hero" id="top">
-      <div class="hero-bg" aria-hidden="true"><span class="glow glow-pink"></span><span class="glow glow-violet"></span>
-      </div>
-      <div class="wrap">
-        <span class="vjp vjp-hero" lang="ja" aria-hidden="true">自己ホスト型</span>
-        <p class="jp-tag">Built with Elixir and Phoenix LiveView</p>
-        <div class="hero-title">
-          <img class="hero-mark" src="assets/logo-mark.svg" width="141" height="200" alt="" aria-hidden="true">
+    <!-- ============ TOUR: one app window, taken apart by the scroll ============ -->
+    <section class="film" id="top" data-film>
+      <div class="film-stage" data-stage>
+        <div class="film-sky" aria-hidden="true"><span class="film-grid"></span><span class="glow glow-pink"></span><span class="glow glow-violet"></span></div>
+        <div class="film-paper" aria-hidden="true"></div>
+
+        <div class="film-3d" data-film-3d aria-hidden="true" inert>
+          <div class="pos pos-dial"><div class="dial" data-dial></div></div>
+          <div class="pos pos-rig"><div class="fit"><div class="lean"><div class="rig" data-rig></div></div></div></div>
+          <div class="pos pos-rig"><div class="fit"><div class="dev dev-tablet" data-tablet></div></div></div>
+          <div class="pos pos-rig"><div class="fit"><div class="dev dev-phone" data-phone></div></div></div>
+          <div class="film-veil"></div>
+          <div class="pos pos-book"><div class="book" data-book></div></div>
+          <svg class="callouts" data-callouts></svg>
+          <div class="callout-labels" data-labels></div>
+        </div>
+
+        <div class="cap cap-hero" data-cap>
+          <span class="cap-mark" data-mark aria-hidden="true">
+            <img src="assets/logo-mark.svg" width="141" height="200" alt="">
+            <img class="under" src="assets/logo-mark-cheeky.svg" width="141" height="200" alt="">
+          </span>
           <h1>
             <span class="sr-only">Your mangas, manhwas, manhuas, doujinshi, comics, ebooks and galleries. Your
               server.</span>
@@ -93,23 +104,82 @@
                   class="swap-word">mangas</span></span></span>
             <span class="h1-line" aria-hidden="true">Your server</span>
           </h1>
-        </div>
-        <p class="hero-sub">Run it on your NAS or host your own manga site. Folders, CBZ, ZIP, PDF, EPUB.</p>
-        <div class="hero-actions">
-          <a class="btn btn-primary" href="#deploy">
-            Deploy on NAS
-            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-              <path d="M8 2.5v10M3.5 8.5 8 13l4.5-4.5" />
-            </svg>
-          </a>
-          <a class="btn btn-ghost" href="https://github.com/louismanson/Mangalixir" rel="noopener">View on GitHub</a>
+          <span class="vjp" lang="ja" aria-hidden="true">自己ホスト型</span>
+          <div>
+            <p>Run it on your NAS or host your own manga site. Folders, CBZ, ZIP, PDF, EPUB.</p>
+            <div class="hero-actions">
+              <a class="btn btn-primary" href="#deploy">Deploy on NAS</a>
+              <a class="btn btn-secondary" href="#library">Try the library</a>
+            </div>
+          </div>
         </div>
 
-        <div class="stage">
-          <span class="vjp vjp-stage" lang="ja" aria-hidden="true">ライブラリ</span>
-          <!-- To use a real screenshot instead: replace the whole .app element with
-             <img src="assets/screenshot.webp" width="1600" height="1000" alt="Mangalixir library" style="border-radius:1.1rem"> -->
-          <div class="frame" data-frame>
+        <div class="cap cap-right" data-cap>
+          <span class="vjp" lang="ja" aria-hidden="true">分解</span>
+          <div>
+            <h2>Built and designed with love by humans</h2>
+            <p>Coded in Elixir with Phoenix Framework and LiveView. All the power of the Erlang VM.</p>
+          </div>
+        </div>
+
+        <div class="cap" data-cap>
+          <span class="vjp" lang="ja" aria-hidden="true">自動スキャン</span>
+          <div>
+            <h2>Folders in, library out</h2>
+            <p>Automatic content updates in background jobs.</p>
+          </div>
+        </div>
+
+        <div class="cap cap-right" data-cap>
+          <span class="vjp" lang="ja" aria-hidden="true">検索</span>
+          <div>
+            <h2>Search or filter by anything</h2>
+            <p>Add as much metadata as you want and search by it.</p>
+          </div>
+        </div>
+
+        <div class="cap" data-cap>
+          <span class="vjp" lang="ja" aria-hidden="true">リーダー</span>
+          <div>
+            <h2>Customize your reader</h2>
+            <p>Reads right to left or left to right, one page or two.</p>
+          </div>
+        </div>
+
+        <div class="cap cap-right" data-cap>
+          <span class="vjp" lang="ja" aria-hidden="true">仮想マシン</span>
+          <div>
+            <h2>A crash stays small</h2>
+            <p>Isolated lightweight processes. A supervisor restarts any that crash.</p>
+          </div>
+        </div>
+
+        <div class="cap" data-cap>
+          <span class="vjp" lang="ja" aria-hidden="true">高速エンジン</span>
+          <div>
+            <h2>Every screen you own</h2>
+            <p>Any browser, on your home network or your own domain.</p>
+          </div>
+        </div>
+
+        <div class="hud" data-hud>
+          <output class="hud-name" data-hud-name>Library</output>
+          <input class="hud-ruler" type="range" min="0" max="1000" value="0" aria-label="Tour position" data-ruler>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ LIBRARY: the same window, now interactive ============ -->
+    <section class="section" id="library">
+      <div class="wrap">
+        <div class="sec-head" data-rise>
+          <span class="vjp" lang="ja" aria-hidden="true">ライブラリ</span>
+          <div>
+            <h2>Your turn to browse</h2>
+            <p>Open the tabs, search a tag. Sample covers and titles.</p>
+          </div>
+        </div>
+          <div class="live-app" data-rise>
             <div class="app" data-app>
               <div class="app-bar">
                 <span class="app-logo"><img src="assets/logo-on-dark.svg" width="632" height="132"
@@ -157,102 +227,10 @@
               </div>
             </div>
           </div>
-          <p class="jp-tag stage-note">Library preview with sample covers and titles</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============ ARCHITECTURE ============ -->
-    <section class="section" id="architecture">
-      <div class="wrap">
-        <div class="sec-head" data-rise>
-          <span class="vjp" lang="ja" aria-hidden="true">高速エンジン</span>
-          <div>
-            <h2>From your disk to every screen</h2>
-          </div>
-        </div>
-
-        <div class="flow" data-flow>
-          <article class="node glass">
-            <h3>Your NAS or server</h3>
-            <p>Docker, amd64 or arm64</p>
-            <ul>
-              <li>./mangas</li>
-              <li>postgres:17</li>
-              <li>redis:7</li>
-            </ul>
-          </article>
-
-          <svg class="wire" viewBox="0 0 120 100" preserveAspectRatio="none" aria-hidden="true">
-            <path id="w1a" d="M0 30 C 50 30, 70 50, 120 50" />
-            <path id="w1b" d="M0 70 C 50 70, 70 50, 120 50" />
-            <path class="trace" d="M0 30 C 50 30, 70 50, 120 50" />
-            <path class="trace" d="M0 70 C 50 70, 70 50, 120 50" />
-            <circle r="3">
-              <animateMotion dur="2.2s" repeatCount="indefinite">
-                <mpath href="#w1a" />
-              </animateMotion>
-            </circle>
-            <circle r="3" class="v">
-              <animateMotion dur="2.2s" begin="-1.1s" repeatCount="indefinite">
-                <mpath href="#w1b" />
-              </animateMotion>
-            </circle>
-            <circle r="2.2">
-              <animateMotion dur="2.2s" begin="-0.5s" repeatCount="indefinite">
-                <mpath href="#w1b" />
-              </animateMotion>
-            </circle>
-          </svg>
-
-          <article class="node node-core glass">
-            <img src="assets/icon-512.png" width="512" height="512" alt="Mangalixir icon">
-            <h3>Elixir BEAM engine</h3>
-            <p>Phoenix on Bandit, port 4000</p>
-            <ul>
-              <li>Exq jobs</li>
-              <li>PubSub</li>
-              <li>LiveView</li>
-            </ul>
-          </article>
-
-          <svg class="wire" viewBox="0 0 120 100" preserveAspectRatio="none" aria-hidden="true">
-            <path id="w2a" d="M0 50 C 50 50, 70 30, 120 30" />
-            <path id="w2b" d="M0 50 C 50 50, 70 70, 120 70" />
-            <path class="trace" d="M0 50 C 50 50, 70 30, 120 30" />
-            <path class="trace" d="M0 50 C 50 50, 70 70, 120 70" />
-            <circle r="3" class="v">
-              <animateMotion dur="2.2s" begin="-0.3s" repeatCount="indefinite">
-                <mpath href="#w2a" />
-              </animateMotion>
-            </circle>
-            <circle r="3">
-              <animateMotion dur="2.2s" begin="-1.4s" repeatCount="indefinite">
-                <mpath href="#w2b" />
-              </animateMotion>
-            </circle>
-            <circle r="2.2" class="v">
-              <animateMotion dur="2.2s" begin="-0.9s" repeatCount="indefinite">
-                <mpath href="#w2a" />
-              </animateMotion>
-            </circle>
-          </svg>
-
-          <article class="node glass">
-            <h3>Any browser</h3>
-            <p>Home network or your own domain</p>
-            <ul>
-              <li>Web</li>
-              <li>Tablet</li>
-              <li>Mobile</li>
-            </ul>
-          </article>
-        </div>
-
         <dl class="facts">
           <div class="fact" data-rise>
             <dt><b>One compiled release</b></dt>
-            <dd><span>No Node or JVM runtime</span></dd>
+            <dd><span>All the power of the Erlang VM</span></dd>
           </div>
           <div class="fact" data-rise style="--d:80ms">
             <dt><b>LiveView scan progress</b></dt>
@@ -267,123 +245,6 @@
             <dd><span>Reads ComicInfo.xml from comics</span></dd>
           </div>
         </dl>
-      </div>
-    </section>
-
-    <!-- ============ FEATURES ============ -->
-    <section class="section" id="features">
-      <div class="wrap">
-        <div class="sec-head" data-rise>
-          <span class="vjp" lang="ja" aria-hidden="true">機能</span>
-          <div>
-            <h2>Read, scan and keep running</h2>
-          </div>
-        </div>
-
-        <div class="bento">
-
-          <article class="cell glass cell-reader" id="reader" data-rise>
-            <span class="vjp vjp-cell" lang="ja" aria-hidden="true">リーダー</span>
-            <h3>A reader that follows your direction</h3>
-            <p>Right to left or left to right, one page or two.</p>
-            <div class="rd-top">
-              <div class="seg" role="group" aria-label="Reading mode">
-                <button type="button" data-mode="single" aria-pressed="true">One page</button>
-                <button type="button" data-mode="spread" aria-pressed="false">Two pages</button>
-              </div>
-              <div class="seg" role="group" aria-label="Reading direction">
-                <button type="button" data-dir="rtl" aria-pressed="true">Right to left</button>
-                <button type="button" data-dir="ltr" aria-pressed="false">Left to right</button>
-              </div>
-            </div>
-            <div class="rd" data-rd data-mode="single" data-dir="rtl">
-              <div class="rd-stage" data-rd-stage tabindex="0" aria-label="Sample pages"></div>
-              <div class="rd-bar">
-                <button type="button" class="rd-btn" data-rd-next aria-label="Next page" aria-keyshortcuts="ArrowLeft">
-                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                    <path d="M13 8H3m4-4L3 8l4 4" />
-                  </svg>
-                </button>
-                <div class="rd-rule" data-rd-rule aria-label="Pages"></div>
-                <button type="button" class="rd-btn" data-rd-prev aria-label="Previous page"
-                  aria-keyshortcuts="ArrowRight">
-                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                    <path d="M3 8h10M9 4l4 4-4 4" />
-                  </svg>
-                </button>
-                <span class="rd-count" data-rd-count>Page 1 of 12</span>
-              </div>
-            </div>
-          </article>
-
-          <article class="cell glass" data-rise data-live style="--d:90ms">
-            <span class="vjp vjp-cell" lang="ja" aria-hidden="true">仮想マシン</span>
-            <h3>Built on the Erlang VM</h3>
-            <p>Isolated lightweight processes. A supervisor restarts any that crash.</p>
-            <div class="viz">
-              <div class="sup" aria-hidden="true">
-                <span class="sup-root">Supervisor<b>one_for_one</b></span>
-                <ul class="sup-kids">
-                  <li style="--i:0">Repo</li>
-                  <li style="--i:1">PubSub</li>
-                  <li style="--i:2">Exq</li>
-                  <li style="--i:3">Scheduler</li>
-                  <li style="--i:4">Endpoint</li>
-                </ul>
-              </div>
-            </div>
-          </article>
-
-          <article class="cell glass" data-rise data-live style="--d:180ms">
-            <span class="vjp vjp-cell" lang="ja" aria-hidden="true">並行処理</span>
-            <h3>Scans never block reading</h3>
-            <p>Exq runs scans and metadata lookups as background jobs on Redis.</p>
-            <div class="viz">
-              <div class="lanes" aria-hidden="true">
-                <div class="lane">page requests<span class="lane-track"><i style="--i:0"></i><i style="--i:1"></i><i
-                      style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i></span></div>
-                <p class="lanes-group">Exq queues</p>
-                <div class="lane">library ×2<span class="lane-track"><u style="--i:0"></u><u style="--i:1"></u></span>
-                </div>
-                <div class="lane">metadata ×1<span class="lane-track"><u class="solo" style="--i:2"></u></span></div>
-              </div>
-            </div>
-          </article>
-
-          <article class="cell glass cell-scan" data-rise data-scan>
-            <span class="vjp vjp-cell" lang="ja" aria-hidden="true">自動スキャン</span>
-            <h3>Drop folders in, the scan files them</h3>
-            <p>New, changed and moved folders are picked up in place.</p>
-            <div class="viz">
-              <div class="scan">
-                <ul class="scan-log" data-scan-log aria-hidden="true"></ul>
-                <div class="scan-side">
-                  <span class="scan-state" data-scan-state data-state="run">Scanning /library</span>
-                  <div class="scan-bar"><i data-scan-bar></i></div>
-                  <dl class="scan-counts">
-                    <div>
-                      <dt>Found</dt>
-                      <dd data-scan-n="found">0</dd>
-                    </div>
-                    <div>
-                      <dt>New</dt>
-                      <dd data-scan-n="new">0</dd>
-                    </div>
-                    <div>
-                      <dt>Updated</dt>
-                      <dd data-scan-n="updated">0</dd>
-                    </div>
-                    <div>
-                      <dt>Moved</dt>
-                      <dd data-scan-n="moved">0</dd>
-                    </div>
-                  </dl>
-                </div>
-              </div>
-            </div>
-          </article>
-
-        </div>
       </div>
     </section>
 
@@ -405,16 +266,16 @@
         <div class="deploy">
           <div data-rise>
             <ol class="steps">
-              <li class="glass">
+              <li class="panel">
                 <p>Copy <code>docker-compose.yml</code> to your server.</p>
               </li>
-              <li class="glass">
+              <li class="panel">
                 <p>Set the admin login, <code>PUID</code> and <code>PGID</code>.</p>
               </li>
-              <li class="glass">
+              <li class="panel">
                 <p>Run <code>docker compose up -d</code>.</p>
               </li>
-              <li class="glass">
+              <li class="panel">
                 <p>Open <code>http://&lt;server-ip&gt;:4000</code>.</p>
               </li>
             </ol>
@@ -543,14 +404,14 @@ docker run -d --name mangalixir \
         <div class="sec-head" data-rise>
           <span class="vjp" lang="ja" aria-hidden="true">開発計画</span>
           <div>
-            <h2>Shipped, and what comes next</h2>
+            <h2>Shippit, and what comes next</h2>
           </div>
         </div>
 
         <div class="road">
-          <div class="road-col glass" data-rise>
+          <div class="road-col panel" data-rise>
             <h3><b class="road-title"><img class="shipit" src="assets/shipit.png" width="75" height="75" alt=""
-                  loading="lazy">Shipped</b> <span>8 of 15</span></h3>
+                  loading="lazy">Shippit</b> <span>8 of 15</span></h3>
             <div class="road-meter" role="img" aria-label="8 of 15 roadmap items shipped"><i></i></div>
             <ol class="pipe pipe-done">
               <li><b>Manga and comics library</b><span>Browse and read in the browser</span></li>
@@ -565,7 +426,7 @@ docker run -d --name mangalixir \
             </ol>
           </div>
 
-          <div class="road-col glass" data-rise style="--d:100ms">
+          <div class="road-col panel" data-rise style="--d:100ms">
             <h3>Up next <span>7 planned</span></h3>
             <ol class="pipe pipe-next">
               <li><b>Lite edition</b><span>SQLite and Oban, no Postgres or Redis</span></li>
@@ -597,7 +458,9 @@ docker run -d --name mangalixir \
     </div>
   </footer>
 
+  <script src="assets/anime.umd.min.js" defer></script>
   <script src="assets/site.js" defer></script>
+  <script src="assets/film.js" defer></script>
 </body>
 
 </html>

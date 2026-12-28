@@ -542,6 +542,76 @@ const copyText = async text => {
   if (!copied) throw new Error("copy failed")
 }
 
+// Halfway through "doujinshi" the logo breaks up like a damaged video feed: bands of it jump
+// sideways, the colour channels part, and the other logo shows in the bands before it takes over.
+// Each frame is [milliseconds, logo, torn bands, channel split].
+const TEARS = [
+  [60, 0, 4, 0], [70, 0, 9, 1], [60, 1, 9, 1], [50, 1, 5, 0], [140, 1, 0, 0],
+  [60, 1, 7, 1], [130, 1, 0, 0], [60, 1, 7, 0], [50, 0, 9, 1], [40, 0, 4, 0],
+]
+
+const initMark = mark => {
+  const logos = $$("img", mark)
+  const screen = mark.appendChild(document.createElement("canvas"))
+  const between = (from, to) => Math.round(from + Math.random() * (to - from))
+
+  const layer = (width, height, draw) => {
+    const canvas = Object.assign(document.createElement("canvas"), {width, height})
+    draw(canvas.getContext("2d"))
+    return canvas
+  }
+
+  const drawFrame = ([_ms, logo, bands, split]) => {
+    const size = Math.round(mark.clientHeight * window.devicePixelRatio)
+    const width = Math.round(size * 1.5)
+    const pictures = logos.map(img => layer(width, size, ctx => ctx.drawImage(img, size / 4, 0, size, size)))
+
+    const torn = layer(width, size, ctx => {
+      ctx.drawImage(pictures[logo], 0, 0)
+      if (!bands) return
+      for (let band = 0; band < bands; band++) {
+        const [y, height] = [between(0, size * 0.95), between(size * 0.02, size * 0.15)]
+        const source = pictures[Math.random() < 0.4 ? 1 - logo : logo]
+        ctx.clearRect(0, y, width, height)
+        ctx.drawImage(source, 0, y, width, height, between(-size * 0.2, size * 0.2), y, width, height)
+      }
+      // a loose block that lands in the wrong place, and the thin line of a lost scan
+      const [blockWidth, blockHeight] = [between(size * 0.15, size * 0.35), between(size * 0.03, size * 0.08)]
+      ctx.drawImage(pictures[logo], width / 2, between(size * 0.3, size * 0.8), blockWidth, blockHeight,
+        between(0, width - blockWidth), between(size * 0.1, size * 0.9), blockWidth, blockHeight)
+      ctx.fillStyle = "rgb(255 255 255 / 0.5)"
+      ctx.fillRect(0, between(0, size), width, window.devicePixelRatio)
+    })
+
+    Object.assign(screen, {width, height: size})
+    const ctx = screen.getContext("2d")
+    if (!split) return ctx.drawImage(torn, 0, 0)
+
+    ctx.globalCompositeOperation = "lighter"
+    const drift = between(size * 0.03, size * 0.07)
+    const channels = ["red", "lime", "blue"]
+    channels.forEach((channel, index) => ctx.drawImage(layer(width, size, one => {
+      one.drawImage(torn, 0, 0)
+      one.globalCompositeOperation = "multiply"
+      one.fillStyle = channel
+      one.fillRect(0, 0, width, size)
+      one.globalCompositeOperation = "destination-in"
+      one.drawImage(torn, 0, 0)
+    }), (index - 1) * drift, 0))
+  }
+
+  const play = ([frame, ...rest]) => {
+    if (!frame) return mark.classList.remove("tearing")
+    drawFrame(frame)
+    setTimeout(play, frame[0], rest)
+  }
+
+  return () => {
+    mark.classList.add("tearing")
+    play(TEARS)
+  }
+}
+
 // Hero headline: one word of the list at a time. A short glitch hides the
 // change: the word swaps halfway through it.
 const initSwap = () => {
@@ -571,6 +641,8 @@ const initSwap = () => {
     slot.dataset.text = text
   }
 
+  const tearMark = initMark($("[data-mark]"))
+
   const advance = () => {
     if (document.hidden || held || !onScreen) return
 
@@ -584,6 +656,7 @@ const initSwap = () => {
       const from = slot.getBoundingClientRect().width
       show(next)
       slot.animate([{width: `${from}px`}, {width: `${slot.getBoundingClientRect().width}px`}], {duration: 180, easing: "steps(3, end)"})
+      if (next === "doujinshi") setTimeout(tearMark, 1000)
     }, 250)
     setTimeout(() => slot.classList.remove("glitching"), 560)
   }
