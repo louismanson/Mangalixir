@@ -1,0 +1,300 @@
+/* Scroll tour for the anime.js proposal. Loads after site.css and reuses its tokens.
+   Without the .motion class (reduced motion, no JS) the tour is a plain list of captions. */
+
+/* Tailwind orange-500, sky-500 and red-600 */
+/* --u is 1rem on a laptop and grows with the stage, so captions keep their size next to the model */
+:root { --u: max(1rem, min(1.1vw, 1.78vh)); }
+.film { position: relative; --phoenix: oklch(70.5% 0.213 47.604); --postgres: oklch(68.5% 0.169 237.323); --redis: oklch(57.7% 0.245 27.325); }
+.film-stage { position: relative; }
+.film-3d, .film-paper, .hud { display: none; }
+.film-sky { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.film .glow { transform: none; }
+/* the grid from the original hero; the timeline drops it once the paper covers it */
+.film-grid {
+  position: absolute; inset: 0 0 auto; height: min(100%, 100vh);
+  background: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px) center top;
+  background-size: calc(3.5 * var(--u)) calc(3.5 * var(--u));
+  -webkit-mask-image: radial-gradient(ellipse 75% 80% at 50% 30%, black 20%, transparent 85%);
+  mask-image: radial-gradient(ellipse 75% 80% at 50% 30%, black 20%, transparent 85%);
+}
+
+/* ---------- Nav: edge to edge, on the same margins as the tour ---------- */
+
+.nav-in { max-width: none; }
+.nav-logo img { height: calc(1.2rem + 1.05 * var(--u)); }
+.nav-links { gap: 0.5rem; }
+.nav-links a, .nav-repo { font-size: calc(0.55rem + 0.4 * var(--u)); }
+.nav-links a { position: relative; }
+.nav-links a:hover, .nav-links a[aria-current="true"] { background: none; }
+.nav-links a[aria-current="true"]::after { content: ""; position: absolute; inset: auto 0.75rem -0.5rem; height: 2px; background: var(--accent); }
+
+/* Small, nearly square corners on every control */
+.btn, .nav-repo, .nav-links a, .skip, .sec-head .vjp, .copy, .term-tabs button, .steps li::before,
+.app-tabs button, .app-menu button, .app-link, .app-chip, .app-admin { border-radius: 0.25rem; }
+.term, .panel, .fact, .maps div { border-radius: 0.375rem; }
+
+.cap { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 1.25rem; align-items: start; max-width: var(--max); margin-inline: auto; padding: 2.5rem var(--gutter); }
+.cap .vjp {
+  padding: 0.6em 0.4em; border-radius: 0.25rem; font-size: clamp(0.9375rem, 0.85rem + 0.4vw, 1.25 * var(--u));
+  border: 1.5px solid color-mix(in srgb, var(--pink) 75%, white); background: color-mix(in srgb, var(--pink) 6%, transparent);
+  color: color-mix(in srgb, var(--pink) 20%, white);
+  text-shadow: 0 0 4px var(--pink), 0 0 14px var(--pink);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--pink) 40%, transparent), 0 0 28px -4px color-mix(in srgb, var(--violet-2) 45%, transparent), inset 0 0 10px color-mix(in srgb, var(--pink) 22%, transparent);
+  animation: neon 5s ease-in-out infinite;
+}
+/* the logo drop stands beside the headline and scales with it; the sign hangs below the drop */
+.cap-hero { --title: clamp(2.25rem, 11vw, 6rem); column-gap: calc(0.2 * var(--title)); }
+.cap-mark { position: relative; align-self: center; font-size: var(--title); }
+.cap-mark img { display: block; width: auto; height: 1.8em; }
+/* the second logo is only a source for the glitch, which site.js draws on a canvas over the first */
+.cap-mark .under { display: none; }
+.cap-mark canvas { position: absolute; left: -25%; top: 0; width: 150%; height: 100%; opacity: 0; pointer-events: none; }
+.cap-mark.tearing canvas { opacity: 1; }
+.cap-mark.tearing img { opacity: 0; }
+.cap-hero .vjp { justify-self: center; margin-top: 1.25rem; }
+.cap h1 { font-weight: 600; font-size: var(--title); line-height: 1; letter-spacing: -0.035em; }
+.cap h2 { font-weight: 600; font-size: clamp(1.875rem, 1.2rem + 2vw, 2.875 * var(--u)); line-height: 1.05; letter-spacing: -0.03em; text-wrap: balance; }
+/* room for descenders inside the clipped words */
+.cap h2 [style*="overflow"] { padding-bottom: 0.2em; margin-bottom: -0.2em; }
+.cap p { text-wrap: pretty; margin-top: 0.875rem; max-width: calc(26 * var(--u)); color: var(--fg-2); font-size: max(clamp(1rem, 0.95rem + 0.2vw, 1.125rem), var(--u)); }
+.cap .hero-actions { justify-content: flex-start; }
+
+.live-app { margin-top: clamp(2.5rem, 5vw, 4rem); }
+
+/* ---------- The pinned stage ---------- */
+
+.motion .nav { position: fixed; inset-inline: 0; }
+.motion .film { height: 1150vh; }
+.motion .film-stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; isolation: isolate; }
+.motion .film-3d, .motion .film-paper { display: block; position: absolute; inset: 0; }
+.motion .film-3d { pointer-events: none; }
+.motion .film-paper { background: var(--paper); clip-path: inset(100% 0 0 0); }
+.motion .film-veil { position: absolute; inset: 0; background: var(--bg); opacity: 0; }
+
+/* Every 3D object hangs from a zero-size point; --fit scales its fixed design size to the screen */
+.pos { position: absolute; left: 63%; top: 54%; width: 0; height: 0; perspective: 1900px; }
+.pos-book { left: 64%; top: 52%; }
+.pos-dial { left: 64%; }
+.fit, .lean, .rig, .rig .layer, .rig .app-body, .rig .app-grid, .rig .app-card { transform-style: preserve-3d; }
+.fit { transform: scale(var(--fit, 0.7)); }
+.lean { width: 0; height: 0; }
+.rig, .dev { position: absolute; width: var(--w); height: var(--h); left: calc(var(--w) / -2); top: calc(var(--h) / -2); color: var(--fg); }
+.rig .layer { position: absolute; inset: 0; }
+
+.motion .cap { position: absolute; left: var(--gutter); bottom: clamp(2rem, 7vh, 4.5rem); width: min(27vw, 25 * var(--u)); margin: 0; padding: 0; z-index: 3; opacity: 0; pointer-events: none; }
+.motion .cap-hero { --title: min(6.6vw, 12vh); width: max-content; bottom: auto; top: 15%; opacity: 1; pointer-events: auto; }
+@media (min-width: 54.01rem) {
+  /* every other caption sits on the right, above the scrubber */
+  .motion .cap-right { left: auto; right: var(--gutter); bottom: 8.5rem; }
+  .callout-labels p { margin-right: 27vw; }
+  /* wide screens pull the edges in and grow the buttons, so the words stay near the model */
+  .nav, .motion .film { --gutter: max(2.5rem, 5vw - 2rem); }
+  .cap .btn { min-height: calc(3 * var(--u)); padding-inline: calc(1.5 * var(--u)); font-size: var(--u); }
+}
+.motion .film.plan .cap { color: var(--ink); }
+.motion .film.plan .cap p { color: var(--ink); }
+
+/* ---------- Window layers ---------- */
+
+.slab, .plate { border-radius: 1rem; border: 1.5px solid var(--line-2); background: var(--bg-2); }
+.plate { box-shadow: 0 0 0 1px var(--line); }
+.slab { overflow: hidden; border-color: color-mix(in srgb, var(--tone) 70%, transparent); background-color: color-mix(in srgb, var(--tone) 14%, var(--bg)); }
+.slab-web { --tone: var(--phoenix); }
+.slab-jobs { --tone: var(--violet-2); }
+.slab-db { --tone: var(--postgres); }
+.slab-disk { --tone: var(--ok); }
+/* Only the left and bottom edges of a sheet show under the one above, so the drawing sits there */
+.slab-web, .slab-jobs, .slab-db, .slab-disk, .elixir, .queues, .queue, .belt, .crew, .rise { transform-style: preserve-3d; }
+.slab-web, .slab-db { display: flex; align-items: flex-end; gap: 2.25rem; padding: 2rem; overflow: visible; }
+.rise { position: relative; flex: none; transform-origin: 50% 50% 0; }
+/* the slices are many layers, so they only paint while the window is open */
+.film:not(.open) .rise { visibility: hidden; }
+.rise > * { position: absolute; inset: 0; width: 100%; height: 100%; transform: translateZ(var(--z)); }
+.bird { width: 14rem; aspect-ratio: 71 / 48; color: color-mix(in srgb, var(--phoenix) 45%, var(--ink)); }
+.bird svg:last-child { color: var(--phoenix); }
+.phx b { display: block; font-size: 5.25rem; font-weight: 600; line-height: 0.95; letter-spacing: -0.04em; }
+.phx span { display: flex; align-items: center; gap: 1.75rem; margin-top: 1.25rem; }
+.phx i { position: relative; padding: 0.375rem 1rem; border: 3px solid var(--phoenix); border-radius: 0.5rem; font-size: 1.5rem; font-weight: 600; font-style: normal; }
+.phx i + i::before { content: ""; position: absolute; right: 100%; top: 50%; width: 1.75rem; border-top: 3px solid var(--phoenix); }
+.elixir { display: flex; align-items: flex-end; gap: 1.75rem; margin-left: auto; }
+.drop { width: 10.5rem; aspect-ratio: 3 / 4; color: color-mix(in srgb, var(--violet-2) 45%, var(--ink)); }
+.drop svg:last-child { color: var(--violet-2); }
+.elixir p { font-size: 2.25rem; font-weight: 600; line-height: 1; white-space: nowrap; }
+.elixir b { display: block; margin-top: 0.25rem; font-size: 6rem; font-weight: 600; letter-spacing: -0.03em; }
+.cylinder { width: 15rem; aspect-ratio: 1; }
+.cylinder i { border-radius: 50%; background: color-mix(in srgb, var(--postgres) 55%, var(--ink)); }
+.cylinder .lid { background: var(--postgres); box-shadow: inset 0 0 0 4px color-mix(in srgb, var(--postgres) 55%, var(--ink)); }
+.tables { display: flex; gap: 2.5rem; }
+.tables div { position: relative; width: 16.5rem; border: 3px solid var(--postgres); border-radius: 0.5rem; background: var(--bg-2); font-size: 1.75rem; font-weight: 500; line-height: 1.2; }
+.tables b { display: block; padding: 0.375rem 0.75rem; background: var(--postgres); color: var(--ink); font-weight: 600; }
+.tables span { display: block; padding: 0.3125rem 0.75rem; border-top: 2px solid var(--line-2); }
+/* mangas.original_series_id points at original_series.id */
+.tables div:first-child::after { content: ""; position: absolute; left: 100%; bottom: 1.25rem; width: 2.5rem; border-top: 4px solid var(--postgres); }
+.plate u { position: absolute; border: 3px dashed var(--ink); border-radius: 0.5rem; opacity: 0; transition: opacity 350ms ease; }
+.plan .plate u { opacity: 0.45; }
+.slab-jobs { display: flex; align-items: flex-end; gap: 3.5rem; padding: 1.75rem 2rem; overflow: visible; }
+.queues { flex: 1; min-width: 0; display: grid; gap: 1.75rem; }
+.redis { width: 11rem; height: 11rem; font-size: 3rem; font-weight: 600; letter-spacing: -0.02em; }
+.redis i { display: grid; place-items: center; border-radius: 1.25rem; font-style: normal; color: white; background: color-mix(in srgb, var(--redis) 50%, var(--ink)); }
+.redis .lid { background: var(--redis); }
+.queue { --box: 6.25rem; display: flex; align-items: center; gap: 1rem; height: 4.5rem; font-size: 1.625rem; font-weight: 600; }
+.queue > b { flex: none; width: 9.5rem; font-size: 1.875rem; font-weight: 600; }
+.belt { flex: 1; display: flex; align-items: center; justify-content: space-between; height: 100%; border-block: 3px solid var(--violet-2); background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--violet-2) 35%, transparent) 0 3px, transparent 3px 28px); }
+.crew { flex: none; display: flex; gap: 1rem; height: 100%; }
+.job { width: var(--box); height: 3.5rem; }
+.worker { width: calc(var(--box) + 0.75rem); height: 100%; }
+.queue i { display: grid; place-items: center; border-radius: 0.375rem; font-style: normal; background: color-mix(in srgb, var(--violet-2) 50%, var(--ink)); }
+.queue i:last-child { background: var(--violet-2); color: white; }
+.worker i { background: color-mix(in srgb, var(--ink) 80%, white); }
+.worker i:last-child { background: var(--ink); }
+.slab-disk { display: flex; align-items: flex-end; gap: 1.75rem; padding: 1.75rem 2rem; overflow: visible; }
+.slab-disk i { display: grid; place-items: center; font-style: normal; background: color-mix(in srgb, var(--ok) 45%, var(--ink)); }
+/* a hard drive: case, platter and arm */
+.hdd { width: 17rem; height: 13rem; margin-right: 1rem; }
+.slab-disk .hdd i { border-radius: 1rem; background: color-mix(in srgb, var(--ink) 80%, white); }
+.slab-disk .hdd i:last-child { background: var(--ink); }
+.hdd i:last-child::before { content: ""; grid-area: 1 / 1; justify-self: start; margin-left: 1rem; height: 11rem; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, var(--ink) 0 9%, var(--ok) 9.5% 20%, var(--fg-2) 20.5% 44%, var(--muted) 44.5% 46%, var(--fg-2) 46.5%); }
+.hdd i:last-child::after { content: ""; grid-area: 1 / 1; justify-self: end; align-self: end; width: 8rem; height: 1.125rem; margin: 0 1.25rem 1.5rem 0; border-radius: 1rem 0.25rem 0.25rem 1rem; background: var(--ok); transform: rotate(32deg); transform-origin: 100% 50%; }
+.folder { width: 13rem; height: 10rem; }
+.folder i { clip-path: polygon(0 0, 38% 0, 46% 16%, 100% 16%, 100% 100%, 0 100%); }
+.slab-disk .folder i:last-child { background: linear-gradient(color-mix(in srgb, var(--ok) 70%, var(--ink)) 26%, var(--ok) 26%); }
+.file { flex: none; width: 7.5rem; height: 10rem; font-size: 2.25rem; font-weight: 600; letter-spacing: -0.02em; }
+.file i { clip-path: polygon(0 0, 72% 0, 100% 22%, 100% 100%, 0 100%); }
+.slab-disk .file i:last-child { background: white; color: var(--ink); box-shadow: inset 0 -1rem var(--ok); }
+.anchor { position: absolute; right: 0; bottom: 0; width: 1px; height: 1px; }
+
+.film .app-bar { flex-wrap: nowrap; border-radius: 1rem 1rem 0 0; height: 3.5rem; border: 1px solid var(--line-2); }
+.film .app-tabs { order: 0; width: auto; overflow: hidden; }
+.film .app-tabs button, .film .app-search { min-height: 2.25rem; }
+.film .app-right { flex: 1 1 auto; }
+.film .app-search { flex: 0 1 17rem; }
+.film .app-search b { flex: 1; min-width: 0; font-size: 0.875rem; font-weight: 400; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.film .app-search.typing { border-color: var(--accent); }
+.film .app-search.typing b { color: var(--fg); }
+.film .app-body { position: absolute; inset: 3.5rem 0 0; height: auto; overflow: visible; padding: 1.25rem; }
+.film .app-grid { grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); }
+.film .app-grid { position: relative; }
+.film .app-row { margin-top: 1.25rem; min-height: 2.25rem; }
+.film .app-card { position: relative; animation: none; }
+.film .app-card.extra { opacity: 0; }
+.film .app-head { position: relative; height: 3.75rem; }
+.film .app-head > div { position: absolute; inset: 0; }
+.film .app-head > .hits { opacity: 0; }
+
+.film .scan { position: absolute; right: 1.25rem; bottom: -9rem; width: 29rem; grid-template-columns: minmax(0, 1fr); padding: 1rem; border-radius: 0.75rem; border: 1px solid var(--line-2); background: var(--pill); opacity: 0; }
+.film:not(.narrow) .scan { top: 7.25rem; bottom: auto; }
+.film .scan-log { height: 6.75rem; }
+.film .scan-log li, .film .scan-bar i { animation: none; transition: none; }
+.film .scan-counts { margin: 0; }
+.film .scan-counts dd { font-size: 1.125rem; }
+.film .scan-counts div { padding: 0.25rem 0.625rem; }
+
+/* Name (manga storyboard): the same layers inked on paper */
+.rig :is(.slab, .plate, .app-bar, .cv, .app-tabs button, .app-search, .app-avatar, .bdg, .bdg-num, p, b) { transition: background-color 350ms ease, color 350ms ease, border-color 350ms ease; }
+.plan .rig { --tone: var(--ink); --fg: var(--ink); --muted: var(--ink); --line: var(--ink); --line-2: var(--ink); --pill: var(--paper); --pill-2: var(--paper); --bar: var(--paper); --bg-2: var(--paper); }
+.plan .rig .slab { --tone: var(--ink); background-color: var(--paper); border-color: var(--ink); }
+.plan .rig :is(.slab, .plate, .app-bar) { border-width: 3px; }
+/* the neon sign turns into a red ink stamp */
+.plan .cap .vjp { background: var(--pink); border-color: var(--pink); color: var(--paper); text-shadow: none; box-shadow: none; }
+.plan .rig .cv { background-color: var(--paper); color: var(--ink); --cv-mark: transparent; box-shadow: inset 0 0 0 1.5px var(--ink); }
+.plan .rig .cv::after { border: 1.5px solid var(--ink); }
+.plan .rig :is(.bdg, .bdg-num) { background: var(--paper); color: var(--ink); box-shadow: 0 0 0 1.5px var(--ink); }
+.plan .rig .app-logo img { filter: brightness(0); }
+.plan .rig :is(.app-search, .app-avatar) { box-shadow: 0 0 0 1.5px var(--ink); }
+
+.callouts { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
+.callouts path { fill: none; stroke: var(--ink); stroke-width: 1.5; }
+.callout-labels p { position: absolute; right: var(--gutter); width: calc(11.5 * var(--u)); color: var(--ink); font-size: calc(0.875 * var(--u)); font-weight: 500; line-height: 1.2; opacity: 0; }
+
+/* ---------- Reader ---------- */
+
+.book { --page: min(62vh, 38vw); position: absolute; display: flex; width: calc(var(--page) * 10 / 7); height: var(--page); left: calc(var(--page) * -5 / 7); top: calc(var(--page) / -2 - 1rem); transform-style: preserve-3d; opacity: 0; }
+.book .pg { position: absolute; inset: 0; border-radius: 2px; }
+.book .still { position: absolute; top: 0; width: 50%; height: 100%; }
+.book .still:nth-child(1) { right: 0; }
+.leaf { position: absolute; left: 0; top: 0; width: 50%; height: 100%; transform-origin: 100% 50%; transform-style: preserve-3d; }
+.leaf .pg { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.leaf .pg:last-child { transform: rotateY(180deg); }
+.book .bar { position: absolute; inset: calc(100% + 1.25rem) 0 auto; display: flex; align-items: center; gap: 1rem; }
+.book .bar span { flex: 1; display: flex; direction: rtl; gap: 3px; }
+.book .bar i { flex: 1; height: 4px; border-radius: 2px; background: var(--pill-2); }
+.book .bar i.read { background: var(--muted); }
+.book .bar i.now { background: var(--accent); transform: scaleY(2); }
+
+/* ---------- Supervisor dial ---------- */
+
+.dial { --d: min(72vh, 52vw); position: absolute; width: var(--d); height: var(--d); left: calc(var(--d) / -2); top: calc(var(--d) / -2); }
+.dial svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.dial circle, .dial path { fill: none; }
+.dial .ticks { stroke: var(--muted); stroke-width: 12; stroke-dasharray: 1.5 9.13; opacity: 0.55; transform-origin: 300px 300px; }
+.dial .arc { stroke: var(--pink); stroke-width: 7; filter: drop-shadow(0 0 7px var(--pink)); }
+.dial .arc:nth-of-type(even) { stroke: var(--violet-2); filter: drop-shadow(0 0 7px var(--violet-2)); }
+.dial .core { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 1rem; font-size: 0.9375rem; text-align: center; }
+.dial .core img { width: calc(var(--d) * 0.26); border-radius: 22%; }
+.dial .core b { font-weight: 500; font-variant-numeric: tabular-nums; }
+.dial .proc { position: absolute; left: var(--x); top: var(--y); translate: -50% -50%; padding: 0.5rem 0.875rem; border-radius: 0.5rem; background: var(--pill); border: 1px solid var(--line-2); font-size: 0.9375rem; font-weight: 500; }
+
+/* ---------- Extra devices ---------- */
+
+.dev { border-radius: 1.75rem; border: 10px solid var(--term); outline: 1.5px solid var(--line-2); background: var(--bg-2); overflow: hidden; }
+.dev .app-bar { border-radius: 0; }
+.dev-phone { border-radius: 2.5rem; }
+.dev-phone .app-search { display: none; }
+
+/* ---------- Scrubber ---------- */
+
+.motion .hud { display: grid; gap: 0.5rem; position: absolute; right: var(--gutter); bottom: 1.5rem; z-index: 4; width: 15rem; padding: 0.625rem 0.875rem 0.5rem; border-radius: 0.25rem; background: var(--term); border: 1px solid var(--line-2); }
+.hud-name { font-size: 0.8125rem; font-weight: 500; }
+.hud-ruler { appearance: none; -webkit-appearance: none; width: 100%; height: 1.75rem; margin: 0; cursor: ew-resize; touch-action: none;
+  background: repeating-linear-gradient(90deg, var(--muted) 0 1px, transparent 1px 7px) left center / 100% 0.625rem no-repeat; }
+.hud-ruler::-webkit-slider-thumb { -webkit-appearance: none; width: 3px; height: 1.5rem; border-radius: 2px; background: var(--accent); }
+.hud-ruler::-moz-range-thumb { width: 3px; height: 1.5rem; border: 0; border-radius: 2px; background: var(--accent); }
+
+/* ---------- Phone: object above, words below ---------- */
+
+@media (max-width: 54rem) {
+  .pos, .pos-book, .pos-dial { left: 50%; top: 42%; }
+  .motion .cap { width: auto; right: var(--gutter); bottom: 6.5rem; column-gap: 0.875rem; }
+  .motion .cap-hero { --title: min(11vw, 12vh); width: auto; top: auto; bottom: 6.5rem; column-gap: calc(0.2 * var(--title)); }
+  .cap-hero .vjp { display: none; }
+  /* keeps the longest title on one line, clear of the model */
+  .cap h2 { font-size: min(7.1vw, 1.2rem + 2vw); }
+  .cap-hero > div { grid-column: 1 / -1; }
+  .bird { width: 14rem; }
+  .phx b { font-size: 4.5rem; }
+  .phx i { padding: 0.25rem 0.5rem; font-size: 1.375rem; }
+  .phx span, .slab-web, .slab-db { gap: 1.25rem; }
+  .elixir { position: absolute; right: 2rem; bottom: 16.5rem; gap: 1rem; }
+  .drop { width: 7rem; }
+  .elixir p { font-size: 1.5rem; }
+  .elixir b { font-size: 4.25rem; }
+  .slab-jobs { gap: 1.5rem; }
+  .slab-disk { gap: 0.75rem; }
+  .redis { width: 6rem; height: 6rem; font-size: 1.625rem; }
+  .queue { --box: 4rem; gap: 0.625rem; font-size: 1.0625rem; }
+  .queue > b { width: 5.75rem; font-size: 1.125rem; }
+  .hdd { width: 11rem; height: 8.5rem; margin-right: 0; }
+  .hdd i:last-child::before { height: 7rem; margin-left: 0.75rem; }
+  .hdd i:last-child::after { width: 5rem; height: 0.75rem; margin: 0 0.75rem 1rem 0; }
+  .folder { width: 8rem; height: 6.5rem; }
+  .file { width: 4.5rem; height: 6.5rem; font-size: 1.375rem; }
+  .crew { gap: 0.5rem; }
+  .phx i + i::before { width: 1.25rem; }
+  .cylinder { width: 11rem; }
+  .tables { gap: 1.25rem; }
+  .tables div { width: 13rem; font-size: 1.25rem; }
+  .tables div:first-child::after { width: 1.25rem; }
+  .motion .cap .btn { padding: 0 1rem; font-size: 0.9375rem; }
+  .motion .cap .vjp { font-size: 0.8125rem; padding: 0.5rem 0.375rem; }
+  .motion .hud { left: var(--gutter); width: auto; bottom: 1rem; }
+  .book { --page: min(44vh, 62vw); }
+  .dial { --d: min(44vh, 80vw); }
+  .dial .proc { padding: 0.25rem 0.5rem; font-size: 0.8125rem; }
+  .callout-labels p { width: 6.5rem; font-size: 0.75rem; }
+}
+
+/* the links wrap to their own scrolling row here, which would clip a line below it */
+@media (max-width: 50rem) {
+  .nav-links { gap: 0; }
+  .nav-links a[aria-current="true"]::after { inset: auto 0.5rem 0; }
+}
