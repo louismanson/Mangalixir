@@ -34,6 +34,10 @@ hitofak-*.tar
 # Ignore uploads directory
 /priv/static/uploads
 
+# The library and the databases of the lite edition in development.
+/priv/lite_uploads
+/*.db*
+
 # In case you use Node.js/npm, you want to ignore these.
 npm-debug.log
 /assets/node_modules/

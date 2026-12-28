@@ -785,11 +785,17 @@ defmodule Mangalixir.Mangas do
         parody_count:
           subquery(from(manga in Dialect.parodies_of_parent(visible_mangas), select: count())),
         latest_chapter_at:
-          subquery(
-            from(manga in visible_mangas,
-              where: manga.original_series_id == parent_as(:original_series).id,
-              select: max(manga.inserted_at)
-            )
+          type(
+            fragment(
+              "?",
+              subquery(
+                from(manga in visible_mangas,
+                  where: manga.original_series_id == parent_as(:original_series).id,
+                  select: max(manga.inserted_at)
+                )
+              )
+            ),
+            :naive_datetime
           )
       }
     )
@@ -1164,9 +1170,12 @@ defmodule Mangalixir.Mangas do
   end
 
   defp manga_original_series(nil), do: nil
-  defp manga_original_series(id), do: Repo.get(OriginalSeries, id)
+  defp manga_original_series(id), do: Repo.get(OriginalSeries, id) || :missing
 
   defp apply_original_series(changeset, nil), do: Manga.reject_own_series(changeset, nil)
+
+  defp apply_original_series(changeset, :missing),
+    do: Ecto.Changeset.add_error(changeset, :original_series_id, "does not exist")
 
   defp apply_original_series(changeset, %OriginalSeries{name: name} = original_series) do
     changeset

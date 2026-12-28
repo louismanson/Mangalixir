@@ -3,7 +3,8 @@
 Mangalixir is a self-hosted manga library and reader. You upload folders of
 pages from the browser, it files them by artist, tag, series and language, and
 you read them from any device on your network. It is a Phoenix app backed by
-Postgres, and it ships as a Docker image that runs on a NAS.
+Postgres, and it ships as a Docker image that runs on a NAS. A
+[lite edition](#lite-edition) runs in a single container, with SQLite.
 
 The defaults suit a home server: one admin, plain HTTP on the local network,
 and files stored in a normal folder you can back up or browse from another
@@ -74,10 +75,36 @@ To update:
 docker compose pull && docker compose up -d
 ```
 
+### Lite edition
+
+For a NAS with little memory, use
+[`docker-compose.lite.yml`](docker-compose.lite.yml) instead. It is the same
+image with `MANGALIXIR_EDITION: lite`: one container, without Postgres or
+Redis, which keeps its database and its background jobs in a SQLite file.
+
+```bash
+docker compose -f docker-compose.lite.yml up -d
+```
+
+* The two editions don't share data. Pick one before you import your library.
+* It has no Admin → Background jobs page. Admin → Library scan still shows the
+  scans.
+* The search ignores the case of plain letters only: `pokémon` doesn't find
+  `POKÉMON`.
+* The first import of a big library takes longer, as SQLite saves one change
+  at a time.
+* `data/` holds the database, `mangalixir.db`. Keep it on a disk of the NAS,
+  not on a network share, and stop the container before you copy it as a
+  backup.
+* To let the disks sleep, set Settings → Library scan to a longer interval,
+  such as 24 hours.
+
 ### Options
 
 | Variable          | Default | What it does |
 | ----------------- | ------- | ------------ |
+| `MANGALIXIR_EDITION` | `normal` | `lite` runs without Postgres and Redis, see [Lite edition](#lite-edition). |
+| `DATABASE_PATH`   | `mangalixir.db` in `data/` | The SQLite file of the lite edition. |
 | `PORT`            | `4000`  | The port inside the container. To change the port on the server, change the left side of `ports` instead. |
 | `PHX_HOST`        | unset   | The domain, when the app is behind a reverse proxy with HTTPS (`mangas.example.com`). Without it, the app answers on any address of the server. |
 | `PHX_SCHEME`      | `https` with `PHX_HOST`, else `http` | The scheme of the links the app builds. |
@@ -180,7 +207,7 @@ In development the folder starts at `priv/static/uploads`.
 Manga folders dropped in the library folder are added without an upload, and
 their pages are read from where they are. Admin → Library scan starts a scan,
 and Settings → Library scan runs one every hour (or the interval you pick).
-The scan runs as background jobs on Exq, so the app needs Redis.
+The scan runs as background jobs.
 
 * A folder with images is a manga, read like an import: folder name and `info.txt`.
 * A CBZ, ZIP or PDF file is a manga too, named like a folder. The pages of a
@@ -238,6 +265,11 @@ mix setup
 mix phx.server
 ```
 
+To work on the lite edition, set `MANGALIXIR_EDITION=lite` in those commands,
+such as `MANGALIXIR_EDITION=lite mix phx.server`. It needs neither Postgres nor
+Redis, and keeps its own database (`mangalixir_lite_dev.db`) and library
+(`priv/lite_uploads`).
+
 The app is at [`localhost:4000`](http://localhost:4000). Emails sent in
 development show up at `/dev/mailbox`.
 
@@ -245,6 +277,7 @@ Before opening a pull request, run:
 
 ```bash
 mix precommit
+MANGALIXIR_EDITION=lite mix precommit
 ```
 
 It compiles with warnings as errors, formats, runs Credo and Sobelow, and runs

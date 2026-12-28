@@ -9,6 +9,11 @@ config :mangalixir, Mangalixir.PostgresRepo,
   show_sensitive_data_on_connection_error: true,
   pool_size: 10
 
+config :mangalixir, Mangalixir.LiteRepo,
+  database: Path.expand("../mangalixir_lite_dev.db", __DIR__),
+  stacktrace: true,
+  show_sensitive_data_on_connection_error: true
+
 config :mangalixir, library_path: Path.expand("../priv/static/uploads", __DIR__)
 
 config :mangalixir, MangalixirWeb.Endpoint,

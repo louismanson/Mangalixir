@@ -36,6 +36,8 @@ erl_crash.dump
 
 # The local library; the container mounts its own at /library.
 /priv/static/uploads/
+/priv/lite_uploads/
+*.db*
 /mangas/
 /data/
 

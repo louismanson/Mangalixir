@@ -693,14 +693,6 @@ defmodule MangalixirWeb.PageControllerTest do
 
     assert html |> LazyHTML.query(~s(.sidebar a[href="/admin/manga-fields"])) |> Enum.count() == 1
 
-    assert html
-           |> LazyHTML.query(~s(.sidebar a[href="/admin/jobs"][target="_blank"][rel="noopener"]))
-           |> Enum.count() == 1
-
-    assert html
-           |> LazyHTML.query(~s(#admin-menu-panel a[href="/admin/jobs"][target="_blank"]))
-           |> Enum.count() == 1
-
     assert html |> LazyHTML.query("a[href='/admin/manga-fields'][target]") |> Enum.count() == 0
     assert html |> LazyHTML.query_by_id("admin-empty-manga-list") |> Enum.count() == 1
     assert html |> LazyHTML.query_by_id("admin-manga-list") |> Enum.count() == 0

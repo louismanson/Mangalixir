@@ -22,5 +22,6 @@ defmodule Mangalixir.RepoTest do
     offered = Repo.__info__(:functions)
 
     assert offered -- Mangalixir.PostgresRepo.__info__(:functions) == []
+    assert offered -- Mangalixir.LiteRepo.__info__(:functions) == []
   end
 end

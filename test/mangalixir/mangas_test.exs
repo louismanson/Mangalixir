@@ -422,6 +422,13 @@ defmodule Mangalixir.MangasTest do
       assert %Ecto.Changeset{} = Mangas.change_manga(manga)
     end
 
+    test "a manga can't take a series that is gone" do
+      manga = manga_fixture()
+
+      assert {:error, changeset} = Mangas.update_manga(manga, %{original_series_id: 999_999})
+      assert %{original_series_id: ["does not exist"]} = errors_on(changeset)
+    end
+
     test "create_manga/1 with chapter_number persists numeric chapter" do
       {:ok, series} = Mangas.create_original_series(%{name: "Bocchi the Rock"})
 
@@ -432,7 +439,7 @@ defmodule Mangalixir.MangasTest do
           chapter_number: Decimal.new("1.0")
         })
 
-      assert manga.chapter_number == Decimal.new("1.0")
+      assert Decimal.equal?(manga.chapter_number, "1.0")
       assert manga.original_series_id == series.id
     end
 

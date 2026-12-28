@@ -10,6 +10,13 @@ config :mangalixir, Mangalixir.PostgresRepo,
   pool: Ecto.Adapters.SQL.Sandbox,
   pool_size: System.schedulers_online() * 2
 
+config :mangalixir, Mangalixir.LiteRepo,
+  database:
+    Path.expand("../mangalixir_lite_test#{System.get_env("MIX_TEST_PARTITION")}.db", __DIR__),
+  pool: Ecto.Adapters.SQL.Sandbox
+
+config :mangalixir, Oban, testing: :inline
+
 config :mangalixir, MangalixirWeb.Endpoint,
   http: [ip: {127, 0, 0, 1}, port: 4002],
   secret_key_base: "9AtqFPS3OVG756UKSlCiHTZnYrPMRkOPoImKKwz0iShsmQ7Stg9K0UJJqqTsSCMq",
