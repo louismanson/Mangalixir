@@ -15,10 +15,11 @@ defmodule Mangalixir.LibraryScan do
   to them is its cover. The metadata comes from the names and from `info.txt`,
   the `ComicInfo.xml` of a CBZ or the package of an EPUB.
 
-  The scan runs in background jobs: `LibraryScanWorker` reconciles the library and enqueues
-  one `ImportFolderWorker` per new folder. The progress is broadcast on the
-  `"library_scan"` PubSub topic as `{:library_scan, %Scan{}}`. A folder whose
-  import crashes counts as failed until the next scan tries it again.
+  The scan runs in background jobs: `LibraryScanWorker` reconciles the library
+  and enqueues one `ImportFolderWorker` per new folder. The progress is
+  broadcast on the `"library_scan"` PubSub topic as `{:library_scan, %Scan{}}`.
+  A folder whose import crashes counts as failed until the next scan tries it
+  again.
   """
 
   import Ecto.Query, warn: false
@@ -322,8 +323,8 @@ defmodule Mangalixir.LibraryScan do
   The mangas of the library: every folder with pages, out of the sections
   and the series folders, and every archive, with its path relative to the
   library root and its pages. An archive the app can't read comes with an
-  `:error` instead of its pages, and one whose path `unchanged?` returns true
-  for comes with neither, as it is not opened.
+  `:error` instead of its pages. The ones `unchanged?` accepts are not opened
+  and come with their path only.
 
   ## Examples
 

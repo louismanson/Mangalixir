@@ -104,10 +104,8 @@ defmodule Mangalixir.MangaFields do
 
   defp filter_by_search(query, ""), do: query
 
-  defp filter_by_search(query, search) do
-    pattern = "%" <> String.replace(search, ~r/[\\%_]/, "\\\\\\0") <> "%"
-    where(query, ^Dialect.contains_text(:name, pattern))
-  end
+  defp filter_by_search(query, search),
+    do: where(query, ^Dialect.contains_text(:name, search))
 
   @doc """
   Gets a value of the catalog. Raises `Ecto.NoResultsError` when it is missing.

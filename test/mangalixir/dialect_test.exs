@@ -26,16 +26,16 @@ defmodule Mangalixir.DialectTest do
       manga!(%{title: "Neon Tide", artists: ["Ana Ray"]})
       manga!(%{title: "Moon Drift", artists: ["Mina Fox"]})
 
-      assert titles(Dialect.contains_text(:title, "%neon%")) == ["Neon Tide"]
-      assert titles(Dialect.any_contains_text(:artists, "%ana%")) == ["Neon Tide"]
+      assert titles(Dialect.contains_text(:title, "neon")) == ["Neon Tide"]
+      assert titles(Dialect.any_contains_text(:artists, "ana")) == ["Neon Tide"]
     end
 
-    test "take the escaped wildcards as they are" do
+    test "take the wildcards as they are" do
       manga!(%{title: "100% Love", tags: ["a_b"]})
       manga!(%{title: "100 Loves", tags: ["axb"]})
 
-      assert titles(Dialect.contains_text(:title, "%100\\%%")) == ["100% Love"]
-      assert titles(Dialect.any_contains_text(:tags, "%a\\_b%")) == ["100% Love"]
+      assert titles(Dialect.contains_text(:title, "100%")) == ["100% Love"]
+      assert titles(Dialect.any_contains_text(:tags, "a_b")) == ["100% Love"]
     end
   end
 

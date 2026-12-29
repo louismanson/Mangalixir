@@ -49,6 +49,7 @@ npm-debug.log
 
 # The landing page in /docs is published with GitHub Pages; the brand studio stays local.
 /docs/brand/
+/docs/old
 
 # docker-compose.yml data when run from the repo
 /mangas/

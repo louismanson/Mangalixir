@@ -20,26 +20,28 @@ defmodule Mangalixir.Dialect do
   @callback sync_manga_ids(pos_integer()) :: :ok
 
   @doc """
-  Matches the rows whose text field is like `pattern`, in any case.
+  Matches the rows whose text field contains `text`, in any case.
 
   ## Examples
 
-      iex> contains_text(:title, "%naruto%")
+      iex> contains_text(:title, "naruto")
       %Ecto.Query.DynamicExpr{}
 
   """
-  def contains_text(field_name, pattern), do: adapter().contains_text(field_name, pattern)
+  def contains_text(field_name, text),
+    do: adapter().contains_text(field_name, like_pattern(text))
 
   @doc """
-  Matches the rows with a value like `pattern` in a list field, in any case.
+  Matches the rows whose list field contains `text`, in any case.
 
   ## Examples
 
-      iex> any_contains_text(:tags, "%glasses%")
+      iex> any_contains_text(:tags, "glasses")
       %Ecto.Query.DynamicExpr{}
 
   """
-  def any_contains_text(field_name, pattern), do: adapter().any_contains_text(field_name, pattern)
+  def any_contains_text(field_name, text),
+    do: adapter().any_contains_text(field_name, like_pattern(text))
 
   @doc """
   Matches the rows whose list field has any of `values`.
@@ -130,6 +132,8 @@ defmodule Mangalixir.Dialect do
 
   """
   def sync_manga_ids(id), do: adapter().sync_manga_ids(id)
+
+  defp like_pattern(text), do: "%" <> String.replace(text, ~r/[\\%_]/, "\\\\\\0") <> "%"
 
   defp adapter do
     Application.get_env(:mangalixir, :repo, %{})

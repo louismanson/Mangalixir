@@ -32,28 +32,22 @@ defmodule Mangalixir.LiteRepo.Migrations.CreateOriginalSeries do
     create index(:original_series_keys, [:key])
     create index(:original_series_keys, [:original_series_id])
 
+    create_keys_trigger("insert", "INSERT")
+    create_keys_trigger("update", "UPDATE OF name, alternative_names")
+  end
+
+  defp create_keys_trigger(name, event) do
     key = Dialect.Lite.match_key_sql("value")
 
     execute(
       """
-      CREATE TRIGGER original_series_keys_insert AFTER INSERT ON original_series BEGIN
+      CREATE TRIGGER original_series_keys_#{name} AFTER #{event} ON original_series BEGIN
         DELETE FROM original_series_keys WHERE original_series_id = new.id;
         INSERT INTO original_series_keys (original_series_id, key)
         SELECT DISTINCT new.id, key FROM (SELECT #{key} AS key FROM (SELECT new.name AS value UNION ALL SELECT value FROM json_each(new.alternative_names))) WHERE key <> '';
       END
       """,
-      "DROP TRIGGER original_series_keys_insert"
-    )
-
-    execute(
-      """
-      CREATE TRIGGER original_series_keys_update AFTER UPDATE OF name, alternative_names ON original_series BEGIN
-        DELETE FROM original_series_keys WHERE original_series_id = new.id;
-        INSERT INTO original_series_keys (original_series_id, key)
-        SELECT DISTINCT new.id, key FROM (SELECT #{key} AS key FROM (SELECT new.name AS value UNION ALL SELECT value FROM json_each(new.alternative_names))) WHERE key <> '';
-      END
-      """,
-      "DROP TRIGGER original_series_keys_update"
+      "DROP TRIGGER original_series_keys_#{name}"
     )
   end
 end

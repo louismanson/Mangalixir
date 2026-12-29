@@ -1,7 +1,7 @@
 defmodule Mangalixir.Jobs.Oban do
   @moduledoc """
-  The jobs of `Mangalixir.Jobs` on Oban, which keeps them in the database. This
-  one Oban worker runs every worker of the app.
+  The jobs of `Mangalixir.Jobs` on Oban, which keeps them in the database. It
+  runs every worker of the app.
   """
 
   use Oban.Worker, max_attempts: 4
@@ -29,8 +29,8 @@ defmodule Mangalixir.Jobs.Oban do
   def child_spec(_opts), do: %{id: Oban, type: :supervisor, start: {__MODULE__, :start_link, []}}
 
   @doc """
-  Starts Oban, after putting back in the queue the jobs a restart cut short.
-  The ones without attempts left are discarded.
+  Starts Oban. The jobs a restart cut short run again, or are discarded when
+  they have no attempts left.
 
   ## Examples
 

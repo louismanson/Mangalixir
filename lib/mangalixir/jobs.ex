@@ -1,7 +1,7 @@
 defmodule Mangalixir.Jobs do
   @moduledoc """
-  Enqueues background jobs. Each worker names its queue with a `queue/0`
-  function, and its job arguments must survive a trip through JSON.
+  Enqueues background jobs. Each worker names its queue in `queue/0`, and its
+  arguments must be valid JSON.
 
   The jobs run on the adapter of the settings, or on `Mangalixir.Jobs.Exq`
   without any:

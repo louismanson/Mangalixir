@@ -385,8 +385,10 @@ defmodule Mangalixir.Mangas do
   end
 
   defp relocate_series_files(from, to, updated) do
+    prefix = from <> "/"
+
     rebase = [
-      {from <> "/", to <> "/"},
+      {prefix, to <> "/"},
       {Library.public_path(from) <> "/", Library.public_path(to) <> "/"}
     ]
 
@@ -396,8 +398,8 @@ defmodule Mangalixir.Mangas do
       fragment(
         "substr(?, 1, length(?)) = ?",
         manga.source_path,
-        type(^(from <> "/"), :string),
-        type(^(from <> "/"), :string)
+        type(^prefix, :string),
+        type(^prefix, :string)
       )
     )
     |> select([manga], map(manga, [:id, :source_path, :files, :cover]))
@@ -723,7 +725,7 @@ defmodule Mangalixir.Mangas do
 
   """
   def list_series_names_with_counts(opts \\ []) do
-    original_series_by_key = original_series_by_key()
+    original_series = original_series_by_match_key()
 
     Manga
     |> exclude_tags(opts)
@@ -733,10 +735,10 @@ defmodule Mangalixir.Mangas do
     |> order_by([series], asc: series.name)
     |> select([series], %{name: series.name, manga_count: count()})
     |> Repo.all()
-    |> Enum.flat_map(&with_original_series(&1, original_series_by_key))
+    |> Enum.flat_map(&with_original_series(&1, original_series))
   end
 
-  defp original_series_by_key do
+  defp original_series_by_match_key do
     OriginalSeries
     |> Repo.all()
     |> Enum.flat_map(fn original_series ->
@@ -748,8 +750,8 @@ defmodule Mangalixir.Mangas do
     |> Enum.group_by(&elem(&1, 0), &elem(&1, 1))
   end
 
-  defp with_original_series(series, original_series_by_key) do
-    original_series_by_key
+  defp with_original_series(series, original_series_by_match_key) do
+    original_series_by_match_key
     |> Map.get(MangaField.match_key(series.name), [nil])
     |> Enum.map(&Map.put(series, :original_series, &1))
   end
@@ -1023,17 +1025,6 @@ defmodule Mangalixir.Mangas do
     |> Enum.reject(&(&1 == ""))
   end
 
-  defp mangas_by_field_query("artist", value, opts), do: array_field_query(:artists, value, opts)
-  defp mangas_by_field_query("tag", value, opts), do: array_field_query(:tags, value, opts)
-  defp mangas_by_field_query("circle", value, opts), do: text_field_query(:circle, value, opts)
-  defp mangas_by_field_query("type", value, opts), do: text_field_query(:type, value, opts)
-
-  defp mangas_by_field_query("language", value, opts),
-    do: text_field_query(:language, value, opts)
-
-  defp mangas_by_field_query("character", value, opts),
-    do: array_field_query(:characters, value, opts)
-
   defp mangas_by_field_query("series", value, opts),
     do: series_mangas_query([value], Keyword.take(opts, [:exclude_tags]))
 
@@ -1043,28 +1034,26 @@ defmodule Mangalixir.Mangas do
     |> original_series_chapters_query(Keyword.take(opts, [:exclude_tags]))
   end
 
+  defp mangas_by_field_query(kind, value, opts) do
+    @field_names
+    |> Map.fetch!(kind)
+    |> field_filter(value)
+    |> then(&where(Manga, ^&1))
+    |> filter_parodies(Keyword.get(opts, :include_parodies, true))
+    |> exclude_tags(opts)
+    |> preload(:original_series)
+    |> order_by([manga], desc: manga.inserted_at)
+  end
+
+  defp field_filter(field_name, value) when field_name in @search_array_fields,
+    do: dynamic([manga], ^value in field(manga, ^field_name))
+
+  defp field_filter(field_name, value), do: dynamic([manga], field(manga, ^field_name) == ^value)
+
   defp original_series_chapters_query(%OriginalSeries{id: id}, opts),
     do: chapters_for_series_query(id, opts)
 
   defp original_series_chapters_query(nil, _opts), do: from(manga in Manga, where: false)
-
-  defp array_field_query(field_name, value, opts) do
-    Manga
-    |> filter_parodies(Keyword.get(opts, :include_parodies, true))
-    |> exclude_tags(opts)
-    |> preload(:original_series)
-    |> where([manga], ^value in field(manga, ^field_name))
-    |> order_by([manga], desc: manga.inserted_at)
-  end
-
-  defp text_field_query(field_name, value, opts) do
-    Manga
-    |> filter_parodies(Keyword.get(opts, :include_parodies, true))
-    |> exclude_tags(opts)
-    |> preload(:original_series)
-    |> where([manga], field(manga, ^field_name) == ^value)
-    |> order_by([manga], desc: manga.inserted_at)
-  end
 
   @doc """
   Gets a manga by id. With `exclude_tags: tags`, a manga that has any of `tags`
@@ -1292,15 +1281,7 @@ defmodule Mangalixir.Mangas do
   def list_manga_sources do
     Manga
     |> where([manga], not is_nil(manga.source_path) or manga.files != ^[])
-    |> select([manga], %{
-      id: manga.id,
-      source_path: coalesce(manga.source_path, fragment("'mangas/' || ?", manga.id)),
-      content_signature: manga.content_signature,
-      format: manga.format,
-      original_series_id: manga.original_series_id,
-      language: manga.language
-    })
-    |> Repo.all()
+    |> manga_sources()
   end
 
   @doc """
@@ -1315,7 +1296,20 @@ defmodule Mangalixir.Mangas do
   def list_source_paths do
     Manga
     |> where([manga], manga.files != ^[])
-    |> select([manga], coalesce(manga.source_path, fragment("'mangas/' || ?", manga.id)))
+    |> manga_sources()
+    |> Enum.map(& &1.source_path)
+  end
+
+  defp manga_sources(query) do
+    query
+    |> select([manga], %{
+      id: manga.id,
+      source_path: coalesce(manga.source_path, fragment("'mangas/' || ?", manga.id)),
+      content_signature: manga.content_signature,
+      format: manga.format,
+      original_series_id: manga.original_series_id,
+      language: manga.language
+    })
     |> Repo.all()
   end
 
@@ -1394,15 +1388,11 @@ defmodule Mangalixir.Mangas do
   defp original_series_search_query(""), do: OriginalSeries
 
   defp original_series_search_query(term) do
-    like = "%#{escape_like(term)}%"
-    named = Dialect.original_series_named(match_keys([term]))
-    alternative = Dialect.any_contains_text(:alternative_names, like)
-
-    [:name, :display_title, :author]
-    |> Enum.reduce(
-      dynamic(^named or ^alternative),
-      &dynamic(^&2 or ^Dialect.contains_text(&1, like))
-    )
+    [term]
+    |> match_keys()
+    |> Dialect.original_series_named()
+    |> or_contains_text([:name, :display_title, :author], term)
+    |> or_any_contains_text([:alternative_names], term)
     |> then(&where(OriginalSeries, ^&1))
   end
 
@@ -1418,10 +1408,6 @@ defmodule Mangalixir.Mangas do
     |> String.trim()
     |> String.replace(~r/\s+/, " ")
     |> String.split(" ", trim: true)
-  end
-
-  defp escape_like(query) do
-    String.replace(query, ~r/([%_\\])/, "\\\\\\1")
   end
 
   defp search_filter(search_terms) do
@@ -1440,37 +1426,23 @@ defmodule Mangalixir.Mangas do
   defp term_filter(false = _field_value?, search_term), do: fuzzy_search_filter(search_term)
 
   defp exact_array_search_filter(search_term) do
-    Enum.reduce(@search_array_fields, dynamic(false), &exact_array_field(&2, &1, search_term))
+    Enum.reduce(
+      @search_array_fields,
+      dynamic(false),
+      &dynamic(^&2 or ^field_filter(&1, search_term))
+    )
   end
 
   defp fuzzy_search_filter(search_term) do
-    like_query = "%#{escape_like(search_term)}%"
-
-    @search_text_fields
-    |> Enum.reduce(dynamic(false), &search_text_field(&2, &1, like_query))
-    |> then(fn filter ->
-      Enum.reduce(
-        @search_array_fields,
-        filter,
-        &search_array_field(&2, &1, search_term, like_query)
-      )
-    end)
+    search_term
+    |> exact_array_search_filter()
+    |> or_contains_text(@search_text_fields, search_term)
+    |> or_any_contains_text(@search_array_fields, search_term)
   end
 
-  defp search_text_field(filter, field_name, like_query) do
-    dynamic(^filter or ^Dialect.contains_text(field_name, like_query))
-  end
+  defp or_contains_text(filter, field_names, text),
+    do: Enum.reduce(field_names, filter, &dynamic(^&2 or ^Dialect.contains_text(&1, text)))
 
-  defp exact_array_field(filter, field_name, search_term) do
-    dynamic([manga], ^filter or ^search_term in field(manga, ^field_name))
-  end
-
-  defp search_array_field(filter, field_name, search_term, like_query) do
-    dynamic(
-      [manga],
-      ^filter or
-        ^search_term in field(manga, ^field_name) or
-        ^Dialect.any_contains_text(field_name, like_query)
-    )
-  end
+  defp or_any_contains_text(filter, field_names, text),
+    do: Enum.reduce(field_names, filter, &dynamic(^&2 or ^Dialect.any_contains_text(&1, text)))
 end

@@ -54,28 +54,22 @@ defmodule Mangalixir.LiteRepo.Migrations.CreateMangas do
     create index(:manga_series_keys, [:key])
     create index(:manga_series_keys, [:manga_id])
 
+    create_keys_trigger("insert", "INSERT")
+    create_keys_trigger("update", "UPDATE OF series")
+  end
+
+  defp create_keys_trigger(name, event) do
     key = Dialect.Lite.match_key_sql("value")
 
     execute(
       """
-      CREATE TRIGGER manga_series_keys_insert AFTER INSERT ON mangas BEGIN
+      CREATE TRIGGER manga_series_keys_#{name} AFTER #{event} ON mangas BEGIN
         DELETE FROM manga_series_keys WHERE manga_id = new.id;
         INSERT INTO manga_series_keys (manga_id, key)
         SELECT DISTINCT new.id, key FROM (SELECT #{key} AS key FROM json_each(new.series)) WHERE key <> '';
       END
       """,
-      "DROP TRIGGER manga_series_keys_insert"
-    )
-
-    execute(
-      """
-      CREATE TRIGGER manga_series_keys_update AFTER UPDATE OF series ON mangas BEGIN
-        DELETE FROM manga_series_keys WHERE manga_id = new.id;
-        INSERT INTO manga_series_keys (manga_id, key)
-        SELECT DISTINCT new.id, key FROM (SELECT #{key} AS key FROM json_each(new.series)) WHERE key <> '';
-      END
-      """,
-      "DROP TRIGGER manga_series_keys_update"
+      "DROP TRIGGER manga_series_keys_#{name}"
     )
   end
 end
