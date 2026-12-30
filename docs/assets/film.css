@@ -1,10 +1,11 @@
 /* Scroll tour for the anime.js proposal. Loads after site.css and reuses its tokens.
    Without the .motion class (reduced motion, no JS) the tour is a plain list of captions. */
 
-/* Tailwind orange-500, sky-500 and red-600 */
 /* --u is 1rem on a laptop and grows with the stage, so captions keep their size next to the model */
 :root { --u: max(1rem, min(1.1vw, 1.78vh)); }
-.film { position: relative; --phoenix: oklch(70.5% 0.213 47.604); --postgres: oklch(68.5% 0.169 237.323); --redis: oklch(57.7% 0.245 27.325); }
+/* Tailwind orange-500, sky-500, red-600 and blue-600 */
+.film, .editions { --phoenix: oklch(70.5% 0.213 47.604); --postgres: oklch(68.5% 0.169 237.323); --redis: oklch(57.7% 0.245 27.325); --sqlite: oklch(54.6% 0.245 262.881); }
+.film { position: relative; }
 .film-stage { position: relative; }
 .film-3d, .film-paper, .hud { display: none; }
 .film-sky { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
@@ -64,7 +65,7 @@
 /* ---------- The pinned stage ---------- */
 
 .motion .nav { position: fixed; inset-inline: 0; }
-.motion .film { height: 1150vh; }
+.motion .film { height: 1276vh; }
 .motion .film-stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; isolation: isolate; }
 .motion .film-3d, .motion .film-paper { display: block; position: absolute; inset: 0; }
 .motion .film-3d { pointer-events: none; }
@@ -103,8 +104,10 @@
 .slab-jobs { --tone: var(--violet-2); }
 .slab-db { --tone: var(--postgres); }
 .slab-disk { --tone: var(--ok); }
+/* the queues inside take the color of the SQLite file they live in */
+.slab-lite { --tone: var(--sqlite); --violet-2: var(--sqlite); }
 /* Only the left and bottom edges of a sheet show under the one above, so the drawing sits there */
-.slab-web, .slab-jobs, .slab-db, .slab-disk, .elixir, .queues, .queue, .belt, .crew, .rise { transform-style: preserve-3d; }
+.slab-web, .slab-jobs, .slab-lite, .slab-db, .slab-disk, .elixir, .queues, .queue, .belt, .crew, .rise { transform-style: preserve-3d; }
 .slab-web, .slab-db { display: flex; align-items: flex-end; gap: 2.25rem; padding: 2rem; overflow: visible; }
 .rise { position: relative; flex: none; transform-origin: 50% 50% 0; }
 /* the slices are many layers, so they only paint while the window is open */
@@ -132,11 +135,14 @@
 .tables div:first-child::after { content: ""; position: absolute; left: 100%; bottom: 1.25rem; width: 2.5rem; border-top: 4px solid var(--postgres); }
 .plate u { position: absolute; border: 3px dashed var(--ink); border-radius: 0.5rem; opacity: 0; transition: opacity 350ms ease; }
 .plan .plate u { opacity: 0.45; }
-.slab-jobs { display: flex; align-items: flex-end; gap: 3.5rem; padding: 1.75rem 2rem; overflow: visible; }
+.slab-jobs, .slab-lite { display: flex; align-items: flex-end; gap: 3.5rem; padding: 1.75rem 2rem; overflow: visible; }
 .queues { flex: 1; min-width: 0; display: grid; gap: 1.75rem; }
 .redis { width: 11rem; height: 11rem; font-size: 3rem; font-weight: 600; letter-spacing: -0.02em; }
 .redis i { display: grid; place-items: center; border-radius: 1.25rem; font-style: normal; color: white; background: color-mix(in srgb, var(--redis) 50%, var(--ink)); }
 .redis .lid { background: var(--redis); }
+.db-file { width: 15rem; height: 12rem; font-size: 1.875rem; font-weight: 600; letter-spacing: -0.02em; }
+.db-file i { display: grid; place-items: center; font-style: normal; clip-path: polygon(0 0, 78% 0, 100% 27%, 100% 100%, 0 100%); background: color-mix(in srgb, var(--sqlite) 50%, var(--ink)); }
+.db-file i:last-child { background: var(--sqlite); color: white; }
 .queue { --box: 6.25rem; display: flex; align-items: center; gap: 1rem; height: 4.5rem; font-size: 1.625rem; font-weight: 600; }
 .queue > b { flex: none; width: 9.5rem; font-size: 1.875rem; font-weight: 600; }
 .belt { flex: 1; display: flex; align-items: center; justify-content: space-between; height: 100%; border-block: 3px solid var(--violet-2); background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--violet-2) 35%, transparent) 0 3px, transparent 3px 28px); }
@@ -234,6 +240,41 @@
 .dial .core b { font-weight: 500; font-variant-numeric: tabular-nums; }
 .dial .proc { position: absolute; left: var(--x); top: var(--y); translate: -50% -50%; padding: 0.5rem 0.875rem; border-radius: 0.5rem; background: var(--pill); border: 1px solid var(--line-2); font-size: 0.9375rem; font-weight: 500; }
 
+/* ---------- Editions: the containers of each one, on the floor of a server ---------- */
+
+.editions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: clamp(2.5rem, 5vw, 4rem); }
+.edition { display: flex; flex-direction: column; min-width: 0; padding: 1.5rem; overflow: hidden; }
+.edition h3 { font-weight: 600; font-size: 1.5rem; line-height: 1.2; letter-spacing: -0.02em; }
+.edition > p { margin-top: 0.25rem; color: var(--fg-2); }
+.edition dl { margin: 1.25rem 0 1.5rem; }
+.edition dl div { display: grid; grid-template-columns: 10rem minmax(0, 1fr); gap: 1rem; padding: 0.625rem 0; border-top: 1px solid var(--line); font-size: 0.9375rem; }
+.edition dt { color: var(--muted); }
+.edition .btn { margin-top: auto; }
+
+.edition-view { --s: 0.78; position: relative; height: calc(var(--s) * 26rem); }
+.floor { position: absolute; left: 50%; top: 53%; width: 600px; height: 360px; margin: -180px 0 0 -300px; transform: scale(var(--s)) rotateX(55deg) rotateZ(-36deg); transform-style: preserve-3d; }
+.floor svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.floor path { fill: none; stroke: var(--line-2); stroke-width: 4; }
+.floor .packet { stroke: var(--tone); stroke-width: 8; stroke-linecap: round; }
+.motion .floor .packet { visibility: hidden; }
+.motion .floor.live .packet { visibility: visible; }
+.box { position: absolute; border: 3px solid color-mix(in srgb, var(--tone) 80%, transparent); border-radius: 1rem; background: color-mix(in srgb, var(--tone) 12%, var(--bg)); transform-style: preserve-3d; }
+.box > b { position: absolute; left: 1rem; bottom: 0.625rem; font-size: 1.375rem; font-weight: 600; line-height: 1; white-space: nowrap; }
+.box .rise { position: absolute; }
+.box-app { --tone: var(--violet-2); }
+.box-postgres { --tone: var(--postgres); }
+.box-redis { --tone: var(--redis); }
+.app-block { left: 45px; top: 30px; width: 140px; height: 140px; }
+.app-block i { border-radius: 1.5rem; background: color-mix(in srgb, var(--violet-2) 50%, var(--ink)); }
+.app-block img { width: 100%; height: 100%; border-radius: inherit; }
+.box .cylinder { left: 62px; top: 12px; width: 105px; }
+.box .redis { left: 65px; top: 14px; width: 100px; height: 100px; font-size: 1.625rem; }
+.box .db-file { left: 320px; top: 42px; width: 190px; height: 150px; font-size: 1.5rem; }
+@media (max-width: 68rem) { .edition-view { --s: 0.6; } }
+@media (max-width: 60rem) { .edition-view { --s: 0.5; } }
+@media (max-width: 50rem) { .editions { grid-template-columns: minmax(0, 1fr); } .edition-view { --s: 0.78; } }
+@media (max-width: 38rem) { .edition-view { --s: 0.48; } .edition dl div { grid-template-columns: 9.5rem minmax(0, 1fr); gap: 0.5rem; } }
+
 /* ---------- Extra devices ---------- */
 
 .dev { border-radius: 1.75rem; border: 10px solid var(--term); outline: 1.5px solid var(--line-2); background: var(--bg-2); overflow: hidden; }
@@ -268,7 +309,8 @@
   .drop { width: 7rem; }
   .elixir p { font-size: 1.5rem; }
   .elixir b { font-size: 4.25rem; }
-  .slab-jobs { gap: 1.5rem; }
+  .slab-jobs, .slab-lite { gap: 1.5rem; }
+  .slab-lite .db-file { width: 8.5rem; height: 7rem; font-size: 1.0625rem; }
   .slab-disk { gap: 0.75rem; }
   .redis { width: 6rem; height: 6rem; font-size: 1.625rem; }
   .queue { --box: 4rem; gap: 0.625rem; font-size: 1.0625rem; }

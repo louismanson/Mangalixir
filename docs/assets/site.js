@@ -481,6 +481,8 @@ const initTerminal = () => {
       other.tabIndex = selected ? 0 : -1
       document.getElementById(other.dataset.tab).hidden = !selected
     })
+    // On a phone the tabs scroll sideways; this keeps the open one in sight.
+    tab.parentElement.scrollLeft = tab.offsetLeft - tab.parentElement.offsetLeft
   }
 
   tabs.forEach((tab, index) => {
@@ -495,6 +497,11 @@ const initTerminal = () => {
       target.focus()
     })
   })
+
+  // The buttons of the editions section open their compose file.
+  $$("[data-open-tab]").forEach(link =>
+    link.addEventListener("click", () => select(tabs.find(tab => tab.dataset.tab === link.dataset.openTab))),
+  )
 
   const button = $("[data-copy]", term)
   const label = $("[data-copy-label]", term)

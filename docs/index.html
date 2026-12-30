@@ -59,6 +59,7 @@
       <nav class="nav-links" aria-label="Sections">
         <a href="#top">Tour</a>
         <a href="#library">Library</a>
+        <a href="#editions">Editions</a>
         <a href="#deploy">Deploy</a>
         <a href="#roadmap">Roadmap</a>
       </nav>
@@ -122,11 +123,19 @@
           </div>
         </div>
 
+        <div class="cap cap-right" data-cap>
+          <span class="vjp" lang="ja" aria-hidden="true">軽量版</span>
+          <div>
+            <h2>Lite fits in one container</h2>
+            <p>No Postgres, no Redis. One SQLite file keeps the library and the worker queue.</p>
+          </div>
+        </div>
+
         <div class="cap" data-cap>
           <span class="vjp" lang="ja" aria-hidden="true">自動スキャン</span>
           <div>
             <h2>Folders in, library out</h2>
-            <p>Automatic content updates in background jobs.</p>
+            <p>Automatic content updates by background workers.</p>
           </div>
         </div>
 
@@ -248,6 +257,104 @@
       </div>
     </section>
 
+    <!-- ============ EDITIONS: assets/editions.js draws the containers ============ -->
+    <section class="section" id="editions">
+      <div class="wrap">
+        <div class="sec-head" data-rise>
+          <span class="vjp" lang="ja" aria-hidden="true">二つの版</span>
+          <div>
+            <h2>Two editions, one image</h2>
+            <p>The library and the reader are the same. Choose before you import, because the editions don't share
+              data.</p>
+          </div>
+        </div>
+
+        <div class="editions">
+          <article class="edition panel" data-rise>
+            <div class="edition-view" data-edition="normal" aria-hidden="true"></div>
+            <h3>Normal</h3>
+            <p>For big libraries, on a server with memory to spare.</p>
+            <dl>
+              <div>
+                <dt>Containers</dt>
+                <dd>3: app, Postgres and Redis</dd>
+              </div>
+              <div>
+                <dt>Download size</dt>
+                <dd>About 300 MB</dd>
+              </div>
+              <div>
+                <dt>RAM in use</dt>
+                <dd>About 300 MB</dd>
+              </div>
+              <div>
+                <dt>Database</dt>
+                <dd>PostgreSQL 17</dd>
+              </div>
+              <div>
+                <dt>Background workers</dt>
+                <dd>Exq on Redis</dd>
+              </div>
+              <div>
+                <dt>Parallel workers</dt>
+                <dd>4, with 2 for the library</dd>
+              </div>
+              <div>
+                <dt>Workers dashboard</dt>
+                <dd>ExqUI, in Admin</dd>
+              </div>
+              <div>
+                <dt>First import</dt>
+                <dd>Faster on a big library</dd>
+              </div>
+            </dl>
+            <a class="btn btn-secondary" href="#deploy" data-open-tab="code-compose">Deploy Normal</a>
+          </article>
+
+          <article class="edition panel" data-rise style="--d:100ms">
+            <div class="edition-view" data-edition="lite" aria-hidden="true"></div>
+            <h3>Lite</h3>
+            <p>For a NAS with little memory.</p>
+            <dl>
+              <div>
+                <dt>Containers</dt>
+                <dd>1: only the app</dd>
+              </div>
+              <div>
+                <dt>Download size</dt>
+                <dd>About 90 MB</dd>
+              </div>
+              <div>
+                <dt>RAM in use</dt>
+                <dd>About 100 MB</dd>
+              </div>
+              <div>
+                <dt>Database</dt>
+                <dd>One SQLite file</dd>
+              </div>
+              <div>
+                <dt>Background workers</dt>
+                <dd>Oban, in the same file</dd>
+              </div>
+              <div>
+                <dt>Parallel workers</dt>
+                <dd>3, one per queue</dd>
+              </div>
+              <div>
+                <dt>Workers dashboard</dt>
+                <dd>None, only scan progress</dd>
+              </div>
+              <div>
+                <dt>First import</dt>
+                <dd>Slower on a big library</dd>
+              </div>
+            </dl>
+            <a class="btn btn-secondary" href="#deploy" data-open-tab="code-lite">Deploy Lite</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
     <!-- ============ DEPLOY ============ -->
     <section class="section" id="deploy">
       <div class="wrap">
@@ -259,7 +366,7 @@
                 <path id="docker-path"
                   d="M13.983 11.078h2.119a.186.186 0 00.186-.185V9.006a.186.186 0 00-.186-.186h-2.119a.185.185 0 00-.185.185v1.888c0 .102.083.185.185.185m-2.954-5.43h2.118a.186.186 0 00.186-.186V3.574a.186.186 0 00-.186-.185h-2.118a.185.185 0 00-.185.185v1.888c0 .102.082.185.185.185m0 2.716h2.118a.187.187 0 00.186-.186V6.29a.186.186 0 00-.186-.185h-2.118a.185.185 0 00-.185.185v1.887c0 .102.082.185.185.186m-2.93 0h2.12a.186.186 0 00.184-.186V6.29a.185.185 0 00-.185-.185H8.1a.185.185 0 00-.185.185v1.887c0 .102.083.185.185.186m-2.964 0h2.119a.186.186 0 00.185-.186V6.29a.185.185 0 00-.185-.185H5.136a.186.186 0 00-.186.185v1.887c0 .102.084.185.186.186m5.893 2.715h2.118a.186.186 0 00.186-.185V9.006a.186.186 0 00-.186-.186h-2.118a.185.185 0 00-.185.185v1.888c0 .102.082.185.185.185m-2.93 0h2.12a.185.185 0 00.184-.185V9.006a.185.185 0 00-.184-.186h-2.12a.185.185 0 00-.184.185v1.888c0 .102.083.185.185.185m-2.964 0h2.119a.185.185 0 00.185-.185V9.006a.185.185 0 00-.184-.186h-2.12a.186.186 0 00-.186.186v1.887c0 .102.084.185.186.185m-2.92 0h2.12a.185.185 0 00.184-.185V9.006a.185.185 0 00-.184-.186h-2.12a.185.185 0 00-.184.185v1.888c0 .102.082.185.185.185M23.763 9.89c-.065-.051-.672-.51-1.954-.51-.338.001-.676.03-1.01.087-.248-1.7-1.653-2.53-1.716-2.566l-.344-.199-.226.327c-.284.438-.49.922-.612 1.43-.23.97-.09 1.882.403 2.661-.595.332-1.55.413-1.744.42H.751a.751.751 0 00-.75.748 11.376 11.376 0 00.692 4.062c.545 1.428 1.355 2.48 2.41 3.124 1.18.723 3.1 1.137 5.275 1.137.983.003 1.963-.086 2.93-.266a12.248 12.248 0 003.823-1.389c.98-.567 1.86-1.288 2.61-2.136 1.252-1.418 1.998-2.997 2.553-4.4h.221c1.372 0 2.215-.549 2.68-1.009.309-.293.55-.65.707-1.046l.098-.288Z" />
               </svg>One file to deploy</h2>
-            <p>Compose runs the app, Postgres and Redis together.</p>
+            <p>Normal runs the app, Postgres and Redis. Lite runs only the app.</p>
           </div>
         </div>
 
@@ -267,7 +374,7 @@
           <div data-rise>
             <ol class="steps">
               <li class="panel">
-                <p>Copy <code>docker-compose.yml</code> to your server.</p>
+                <p>Pick a file, Normal or Lite, and save it as <code>docker-compose.yml</code> on your server.</p>
               </li>
               <li class="panel">
                 <p>Set the admin login, <code>PUID</code> and <code>PGID</code>.</p>
@@ -288,7 +395,7 @@
                   </svg>/library</dd>
               </div>
               <div>
-                <dt>secret key</dt>
+                <dt>app data</dt>
                 <dd>./data<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"
                     aria-label="mounts at">
                     <path d="M2 8h12M9.5 3.5 14 8l-4.5 4.5" />
@@ -313,6 +420,11 @@
                     aria-hidden="true">
                     <use href="#docker-path" />
                   </svg>docker-compose.yml</button>
+                <button type="button" role="tab" aria-selected="false" aria-controls="code-lite"
+                  data-tab="code-lite"><svg class="tab-icon" viewBox="0 0 24 24" fill="currentColor"
+                    aria-hidden="true">
+                    <use href="#docker-path" />
+                  </svg>docker-compose.yml (lite)</button>
                 <button type="button" role="tab" aria-selected="false" aria-controls="code-run" data-tab="code-run"><svg
                     class="tab-icon tab-icon-term" viewBox="0 0 16 16" fill="none" stroke="currentColor"
                     stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -381,7 +493,29 @@
       timeout: 5s
       retries: 10</code></pre>
 
-            <pre id="code-run" role="tabpanel" tabindex="0" data-lang="shell" hidden><code># Starts the app only. It needs a Postgres and a Redis you already run.
+            <pre id="code-lite" role="tabpanel" tabindex="0" data-lang="yaml" hidden><code>services:
+  app:
+    image: louismanson/mangalixir:latest
+    restart: unless-stopped
+    container_name: Mangalixir
+    ports:
+      - "4000:4000"
+    environment:
+      MANGALIXIR_EDITION: lite
+
+      # The admin created on the first start. After that these two are not
+      # read again: change the password in the app.
+      MANGALIXIR_ADMIN_EMAIL: admin@example.com
+      MANGALIXIR_ADMIN_PASSWORD: change-me-please
+
+      PUID: "1000"
+      PGID: "1000"
+    volumes:
+      - ./mangas:/library
+      - ./data:/app/data</code></pre>
+
+            <pre id="code-run" role="tabpanel" tabindex="0" data-lang="shell" hidden><code># Normal edition, app only. It needs a Postgres and a Redis you already run.
+# For Lite, replace DATABASE_URL and REDIS_URL with -e MANGALIXIR_EDITION=lite
 docker run -d --name mangalixir \
   --restart unless-stopped \
   -p 4000:4000 \
@@ -411,8 +545,8 @@ docker run -d --name mangalixir \
         <div class="road">
           <div class="road-col panel" data-rise>
             <h3><b class="road-title"><img class="shipit" src="assets/shipit.png" width="75" height="75" alt=""
-                  loading="lazy">Shippit</b> <span>8 of 15</span></h3>
-            <div class="road-meter" role="img" aria-label="8 of 15 roadmap items shipped"><i></i></div>
+                  loading="lazy">Shippit</b> <span>10 of 16</span></h3>
+            <div class="road-meter" role="img" aria-label="10 of 16 roadmap items shipped"><i></i></div>
             <ol class="pipe pipe-done">
               <li><b>Manga and comics library</b><span>Browse and read in the browser</span></li>
               <li><b>Automatic folder imports</b><span>Scheduled library scans</span></li>
@@ -423,13 +557,14 @@ docker run -d --name mangalixir \
               <li><b>ExqUI dashboard</b><span>Visibility into background workers</span></li>
               <li><b>EPUB support</b><span>Read EPUB files from your library</span></li>
               <li><b>Image optimization</b><span>Processed, lighter pages</span></li>
+              <li><b>Lite edition</b><span>SQLite and Oban, no Postgres or Redis</span></li>
+              <li><b>Lighter library scans</b><span>Unchanged archives are not opened again</span></li>
             </ol>
           </div>
 
           <div class="road-col panel" data-rise style="--d:100ms">
-            <h3>Up next <span>7 planned</span></h3>
+            <h3>Up next <span>6 planned</span></h3>
             <ol class="pipe pipe-next">
-              <li><b>Lite edition</b><span>SQLite and Oban, no Postgres or Redis</span></li>
               <li><b>Manga scraping</b><span>Download from online sources</span></li>
               <li><b>User roles</b><span>Finer permissions per user</span></li>
               <li><b>Telemetry and AppSignal</b><span>Metrics and error monitoring</span></li>
@@ -461,6 +596,7 @@ docker run -d --name mangalixir \
   <script src="assets/anime.umd.min.js" defer></script>
   <script src="assets/site.js" defer></script>
   <script src="assets/film.js" defer></script>
+  <script src="assets/editions.js" defer></script>
 </body>
 
 </html>
