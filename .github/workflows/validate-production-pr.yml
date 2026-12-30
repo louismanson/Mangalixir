@@ -9,14 +9,14 @@ jobs:
   verify-source-branch:
     runs-on: ubuntu-latest
     steps:
-      - name: Verificar que el PR viene de main
+      - name: Verify that the PR comes from main
         env:
           HEAD_REF: ${{ github.event.pull_request.head.ref }}
           HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
           BASE_REPO: ${{ github.repository }}
         run: |
           if [ "$HEAD_REF" != "main" ] || [ "$HEAD_REPO" != "$BASE_REPO" ]; then
-            echo "Error: Solo se permiten Pull Requests desde 'main' hacia 'production'. Rama recibida: $HEAD_REF"
+            echo "Error: Only Pull Requests are allowed from 'main' to 'production'. Branch received: $HEAD_REF"
             exit 1
           fi
-          echo "Validación correcta: el PR proviene de 'main'."
+          echo "Successful validation: the PR originates from 'main'."
