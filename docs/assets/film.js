@@ -7,7 +7,7 @@ const slices = (count, slice) => Array.from({length: count}, (_unused, index) =>
 const boxHtml = (kind, count, label) => `<span class="${kind} rise">${slices(count, index => `<i style="--z:${index * 4}px">${index === count - 1 ? label : ""}</i>`)}</span>`
 const redisHtml = `<div class="redis rise">${slices(12, index => `<i class="${index % 4 === 3 ? "lid" : ""}" style="--z:${index * 2.5 + Math.floor(index / 4) * 5}px">${index === 11 ? "Redis" : ""}</i>`)}</div>`
 // Three platters of five slices each; the last slice of a platter is its lid.
-const cylinderHtml = `<div class="cylinder rise">${slices(15, index => `<i class="${index % 5 === 4 ? "lid" : ""}" style="--z:${index * 3 + Math.floor(index / 5) * 6}px"></i>`)}</div>`
+const cylinderHtml = `<div class="cylinder rise">${slices(15, index => `<i class="${index % 5 === 4 ? "lid" : ""}" style="--z:${index * 3 + Math.floor(index / 5) * 6}px">${index === 14 ? `<svg><use href="#postgres-elephant"/></svg>` : ""}</i>`)}</div>`
 const dbFileHtml = boxHtml("db-file", 9, "mangalixir.db")
 
 ;(() => {
