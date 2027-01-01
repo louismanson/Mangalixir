@@ -511,26 +511,43 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
 .maps dd { color: var(--fg); overflow-wrap: anywhere; }
 .maps svg { width: 0.9rem; height: 0.9rem; color: var(--pink-2); display: inline-block; vertical-align: -0.1em; margin-inline: 0.3rem; }
 
-.term { border-radius: 1rem; background: var(--term); border: 1px solid var(--line-2); overflow: hidden; min-width: 0; box-shadow: 0 30px 80px -40px rgba(124, 26, 232, 0.7); }
-.term-bar { display: flex; align-items: center; gap: 0.75rem; padding: 0.5rem 0.6rem 0.5rem 0.9rem; border-bottom: 1px solid var(--line); background: var(--bar); }
-.term-dots { display: flex; gap: 0.35rem; flex: none; }
-.term-dots i { width: 0.65rem; height: 0.65rem; border-radius: 50%; background: var(--pill); }
-.term-tabs { display: flex; gap: 0.2rem; min-width: 0; flex: 1; overflow-x: auto; scrollbar-width: none; }
+.term { container-type: inline-size; border-radius: 1rem; background: var(--term); border: 1px solid var(--line-2); overflow: hidden; min-width: 0; box-shadow: 0 30px 80px -40px rgba(124, 26, 232, 0.7); }
+.term-bar { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; padding-right: 0.3rem; box-shadow: inset 0 -1px var(--line); background: var(--bar); }
+.term-dots { display: flex; align-items: center; gap: 0.5rem; grid-column: 1 / -1; height: 1.75rem; padding: 0 0.85rem; }
+.term-dots i { width: 0.75rem; height: 0.75rem; border-radius: 50%; background: #ff5f57; }
+.term-dots i:nth-child(2) { background: #febc2e; }
+.term-dots i:nth-child(3) { background: #28c840; }
+.term-tabs { display: flex; height: 2.25rem; overflow-x: auto; scrollbar-width: none; }
 .term-tabs::-webkit-scrollbar { display: none; }
-.term-tabs button { min-height: 2.5rem; padding: 0 0.8rem; border-radius: 0.6rem; background: var(--bg-2); font-family: var(--font-mono); font-size: 0.8125rem; color: var(--muted); white-space: nowrap; transition: color 150ms ease, background-color 150ms ease; }
+.term-tabs button { flex: none; padding: 0 0.75rem; border-right: 1px solid var(--line); font-family: var(--font-mono); font-size: 0.75rem; color: var(--muted); white-space: nowrap; transition: color 150ms ease, background-color 150ms ease; }
+.term-tabs button:focus-visible { outline-offset: -2px; }
 .term-tabs button:hover { color: var(--fg); }
-.term-tabs button[aria-selected="true"] { background: var(--pill-2); color: var(--fg); }
-.copy { flex: none; display: inline-flex; align-items: center; gap: 0.45rem; min-height: 2.5rem; padding: 0 0.85rem; border-radius: 0.6rem; background: var(--pink-2); color: var(--ink); font-size: 0.8125rem; font-weight: 700; white-space: nowrap; transition: background-color 180ms ease, transform 140ms var(--ease), box-shadow 200ms ease; }
+.term-tabs button[aria-selected="true"] { background: var(--term); color: var(--fg); box-shadow: inset 0 2px var(--accent); }
+.copy { display: inline-flex; align-items: center; gap: 0.35rem; height: 1.625rem; margin-left: 0.4rem; padding: 0 0.55rem; background: var(--pink-2); color: var(--ink); font-size: 0.75rem; font-weight: 700; white-space: nowrap; transition: background-color 180ms ease, transform 140ms var(--ease), box-shadow 200ms ease; }
 .copy:hover { box-shadow: 0 0 22px -4px rgba(255, 30, 122, 0.95); }
 .copy:active { transform: scale(0.96); }
-.copy svg { width: 1rem; height: 1rem; }
+.copy svg { width: 0.875rem; height: 0.875rem; }
 .copy[data-state="done"] { background: var(--ok); }
 .copy[data-state="error"] { background: var(--warn); }
-.term pre { margin: 0; padding: 1.1rem 1.2rem 1.4rem; font-family: var(--font-mono); font-size: 0.8125rem; line-height: 1.75; overflow: auto; max-height: 31rem; color: #d7d2e0; tab-size: 2; scrollbar-width: thin; scrollbar-color: var(--pill) transparent; }
+.term pre { margin: 0; padding: 0.8rem 0 1.1rem; font-family: var(--font-mono); font-size: 0.8125rem; line-height: 1.75; overflow: auto; max-height: 31rem; color: #d7d2e0; tab-size: 2; scrollbar-width: thin; scrollbar-color: var(--pill) transparent; }
 .term pre[hidden] { display: none; }
+.term code { --num: 3.5rem; display: block; width: max-content; min-width: 100%; counter-reset: line; }
+.line { position: relative; display: block; padding-right: 1.2rem; }
+/* line numbers: generated, so they never end up in a selection, and they stay put on sideways scroll */
+.line::before { counter-increment: line; content: counter(line); content: counter(line) / ""; position: sticky; left: 0; z-index: 1; display: inline-block; width: var(--num); padding-right: 1.25rem; background: var(--term); color: #6b7280; text-align: right; }
+/* indent guides: one line for every two spaces */
+.guides { position: absolute; inset: 0 auto 0 var(--num); display: flex; pointer-events: none; }
+.guides i { width: 2ch; border-left: 1px solid var(--line-2); }
+/* docker run is a terminal: a prompt instead of line numbers, and a cursor after the command */
+.cmd { display: block; padding: 0 1.2rem; }
+.prompt::before { content: "$ "; content: "$ " / ""; color: var(--accent); }
+.cmd:last-child::after { content: ""; display: inline-block; width: 1ch; height: 1.2em; margin-left: 1ch; vertical-align: -0.25em; background: var(--fg-2); }
 .tk-c { color: #6b7280; } .tk-k { color: #ff6fb1; } .tk-s { color: #c9a4ff; } .tk-n { color: #ffb86c; } .tk-v { color: var(--ok); }
-@media (max-width: 30rem) { .copy span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .term-dots { display: none; } }
-@media (max-width: 58rem) { .deploy { grid-template-columns: minmax(0, 1fr); } }
+/* The tabs and the copy button share one row, so a narrow editor drops the label, then the icons. */
+@container (max-width: 38rem) { .copy span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+@container (max-width: 30rem) { .term code { --num: 2.5rem; } .line::before { padding-right: 0.75rem; } }
+@container (max-width: 36rem) { .tab-icon { display: none; } .term-tabs button { padding: 0 0.5rem; } }
+@media (max-width: 62rem) { .deploy { grid-template-columns: minmax(0, 1fr); } }
 
 /* ---------- Roadmap ---------- */
 
@@ -542,7 +559,7 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
 .road-title { display: inline-flex; align-items: center; gap: 0.5rem; font-weight: inherit; }
 .shipit { width: 2rem; height: 2rem; }
 .road-meter { margin-top: 1rem; height: 0.25rem; border-radius: 2px; background: var(--pill); overflow: hidden; }
-.road-meter i { display: block; height: 100%; width: 53.33%; background: var(--accent); transform-origin: left; transition: transform 1000ms var(--ease) 250ms; }
+.road-meter i { display: block; height: 100%; width: 62.5%; background: var(--accent); transform-origin: left; transition: transform 1000ms var(--ease) 250ms; }
 .js .road-col:not(.in) .road-meter i { transform: scaleX(0); }
 
 .pipe { position: relative; display: grid; gap: 1rem; margin-top: 1.25rem; }
@@ -552,7 +569,7 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
 .js .road-col:not(.in) .pipe::before { transform: scaleY(0); }
 
 .pipe li { --i: 0; position: relative; z-index: 1; display: grid; gap: 0.125rem; min-height: 1.5rem; padding-left: 2.5rem; align-content: center; transition: opacity 500ms var(--ease), transform 500ms var(--ease); transition-delay: calc(var(--i) * 80ms + 250ms); }
-.pipe li:nth-child(2) { --i: 1; } .pipe li:nth-child(3) { --i: 2; } .pipe li:nth-child(4) { --i: 3; } .pipe li:nth-child(5) { --i: 4; } .pipe li:nth-child(6) { --i: 5; } .pipe li:nth-child(7) { --i: 6; } .pipe li:nth-child(8) { --i: 7; } .pipe li:nth-child(9) { --i: 8; }
+.pipe li:nth-child(2) { --i: 1; } .pipe li:nth-child(3) { --i: 2; } .pipe li:nth-child(4) { --i: 3; } .pipe li:nth-child(5) { --i: 4; } .pipe li:nth-child(6) { --i: 5; } .pipe li:nth-child(7) { --i: 6; } .pipe li:nth-child(8) { --i: 7; } .pipe li:nth-child(9) { --i: 8; } .pipe li:nth-child(10) { --i: 9; }
 .js .road-col:not(.in) .pipe li { opacity: 0; transform: translateY(8px); }
 .pipe li::before { content: ""; position: absolute; left: 0; top: 0; width: 1.5rem; height: 1.5rem; border-radius: 50%; }
 .pipe-done li::before { background: var(--accent); }

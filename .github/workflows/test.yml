@@ -16,8 +16,13 @@ concurrency:
 
 jobs:
   test:
-    name: test
+    name: test (${{ matrix.edition }})
     runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        edition: [normal, lite]
 
     services:
       postgres:
@@ -36,6 +41,7 @@ jobs:
 
     env:
       MIX_ENV: test
+      MANGALIXIR_EDITION: ${{ matrix.edition }}
 
     steps:
       - name: Checkout

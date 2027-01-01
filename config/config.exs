@@ -15,10 +15,33 @@ config :mangalixir, :scopes,
 
 config :mangalixir,
   namespace: Mangalixir,
-  ecto_repos: [Mangalixir.Repo],
+  ecto_repos: [
+    case System.get_env("MANGALIXIR_EDITION") do
+      "lite" -> Mangalixir.LiteRepo
+      _normal -> Mangalixir.PostgresRepo
+    end
+  ],
   generators: [timestamp_type: :utc_datetime],
   upload_max_bytes: 2_000_000_000,
   library_path: "/library"
+
+config :mangalixir, Mangalixir.PostgresRepo,
+  priv: "priv/repo",
+  telemetry_prefix: [:mangalixir, :repo]
+
+config :mangalixir, Mangalixir.LiteRepo,
+  priv: "priv/lite_repo",
+  telemetry_prefix: [:mangalixir, :repo],
+  pool_size: 3,
+  cache_size: -8000,
+  busy_timeout: 15_000,
+  default_transaction_mode: :immediate
+
+config :mangalixir, Oban,
+  engine: Oban.Engines.Lite,
+  repo: Mangalixir.LiteRepo,
+  queues: [library: 1, metadata: 1, thumbnails: 1],
+  plugins: [Oban.Plugins.Pruner]
 
 config :gettext, :default_locale, "en"
 

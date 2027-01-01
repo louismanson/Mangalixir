@@ -43,7 +43,7 @@ defmodule Mangalixir.LibraryLayout do
       [manga],
       manga.source_path == fragment("'mangas/' || ?", manga.id) or
         manga.source_path == fragment("'mangas/' || ? || '.epub'", manga.id) or
-        (is_nil(manga.source_path) and fragment("cardinality(?) > 0", manga.files))
+        (is_nil(manga.source_path) and manga.files != ^[])
     )
     |> Repo.all()
   end

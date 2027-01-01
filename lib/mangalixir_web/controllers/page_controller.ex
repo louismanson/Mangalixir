@@ -1036,8 +1036,7 @@ defmodule MangalixirWeb.PageController do
       conn
       |> library_opts()
       |> Keyword.put(:include_parodies, conn.assigns.show_parodies)
-      |> Mangas.list_mangas()
-      |> Enum.flat_map(&manga_field_values(&1, kind))
+      |> then(&Mangas.list_field_values(kind, &1))
       |> Enum.frequencies()
 
     fields =
@@ -1094,16 +1093,6 @@ defmodule MangalixirWeb.PageController do
     do: Mangas.get_original_series_for_manga(manga)
 
   defp manga_original_series(_conn, _manga), do: []
-
-  defp manga_field_values(manga, "artist"), do: manga.artists
-  defp manga_field_values(manga, "tag"), do: manga.tags
-  defp manga_field_values(manga, "circle"), do: present_text_value(manga.circle)
-  defp manga_field_values(manga, "type"), do: present_text_value(manga.type)
-  defp manga_field_values(manga, "language"), do: present_text_value(manga.language)
-  defp manga_field_values(manga, "character"), do: manga.characters
-
-  defp present_text_value(value) when value in [nil, ""], do: []
-  defp present_text_value(value), do: [value]
 
   defp previous_page(1), do: nil
   defp previous_page(page_number), do: page_number - 1

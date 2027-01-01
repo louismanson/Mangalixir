@@ -1,12 +1,12 @@
 defmodule Mangalixir.Workers.LibraryScanWorker do
   @moduledoc """
-  Exq job that scans the library, see `Mangalixir.LibraryScan.run_scan/1`.
+  Job that scans the library, see `Mangalixir.LibraryScan.run_scan/1`.
   """
 
   alias Mangalixir.LibraryScan
 
   @doc """
-  The Exq queue of the job.
+  The queue of the job.
 
   ## Examples
 

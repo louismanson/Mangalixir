@@ -461,15 +461,28 @@ const highlightShell = line => {
     .replace(/^(docker run)/, '<span class="tk-v">$1</span>')
 }
 
+// A blank line takes the smaller indent of its neighbors, so the guides run through it like in VS Code.
+const indentOf = (lines, index) => {
+  if (lines[index].trim()) return lines[index].search(/\S/)
+  const near = [lines.slice(0, index).findLast(line => line.trim()), lines.slice(index).find(line => line.trim())]
+  return Math.min(...near.map(line => (line ? line.search(/\S/) : 0)))
+}
+
+const editorLine = (line, index, lines) =>
+  `<span class="line"><span class="guides">${"<i></i>".repeat(indentOf(lines, index) / 2)}</span>${highlightYaml(line)}\n</span>`
+
+const shellLine = (line, index, lines) =>
+  `<span class="cmd${line.startsWith("docker") ? " prompt" : ""}">${highlightShell(line)}${index < lines.length - 1 ? "\n" : ""}</span>`
+
 const initTerminal = () => {
   const term = $("[data-term]")
   if (!term) return
 
   $$("pre[data-lang]", term).forEach(pre => {
     const code = $("code", pre)
-    const paint = pre.dataset.lang === "yaml" ? highlightYaml : highlightShell
+    const paint = pre.dataset.lang === "yaml" ? editorLine : shellLine
     code.dataset.raw = code.textContent
-    code.innerHTML = code.textContent.split("\n").map(paint).join("\n")
+    code.innerHTML = code.textContent.split("\n").map(paint).join("")
   })
 
   const tabs = $$("[data-tab]", term)
@@ -481,6 +494,8 @@ const initTerminal = () => {
       other.tabIndex = selected ? 0 : -1
       document.getElementById(other.dataset.tab).hidden = !selected
     })
+    // On a phone the tabs scroll sideways; this keeps the open one in sight.
+    tab.parentElement.scrollLeft = tab.offsetLeft - tab.parentElement.offsetLeft
   }
 
   tabs.forEach((tab, index) => {
@@ -496,6 +511,11 @@ const initTerminal = () => {
     })
   })
 
+  // The buttons of the editions section open their compose file.
+  $$("[data-open-tab]").forEach(link =>
+    link.addEventListener("click", () => select(tabs.find(tab => tab.dataset.tab === link.dataset.openTab))),
+  )
+
   const button = $("[data-copy]", term)
   const label = $("[data-copy-label]", term)
   let timer
@@ -506,7 +526,7 @@ const initTerminal = () => {
     clearTimeout(timer)
     timer = setTimeout(() => {
       delete button.dataset.state
-      label.textContent = "Copy to clipboard"
+      label.textContent = "Copy"
     }, 1800)
   }
 

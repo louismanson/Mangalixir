@@ -1,12 +1,12 @@
 defmodule Mangalixir.Workers.ThumbnailsWorker do
   @moduledoc """
-  Exq job that runs `Mangalixir.Mangas.make_thumbnails/0`, one at a time.
+  Job that runs `Mangalixir.Mangas.make_thumbnails/0`, one at a time.
   """
 
   alias Mangalixir.Mangas
 
   @doc """
-  The Exq queue of the job.
+  The queue of the job.
 
   ## Examples
 

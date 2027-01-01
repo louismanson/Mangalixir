@@ -1,13 +1,13 @@
 defmodule Mangalixir.Workers.ImportFolderWorker do
   @moduledoc """
-  Exq job that imports one new library folder as a manga, see
+  Job that imports one new library folder as a manga, see
   `Mangalixir.LibraryScan.run_import/2`.
   """
 
   alias Mangalixir.LibraryScan
 
   @doc """
-  The Exq queue of the job.
+  The queue of the job.
 
   ## Examples
 

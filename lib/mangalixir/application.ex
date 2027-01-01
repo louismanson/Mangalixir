@@ -5,9 +5,9 @@ defmodule Mangalixir.Application do
 
   @impl true
   def start(_type, _args) do
+    Vix.Vips.cache_set_max(0)
+
     children = [
-      MangalixirWeb.Telemetry,
-      Mangalixir.Repo,
       {DNSCluster, query: Application.get_env(:mangalixir, :dns_cluster_query) || :ignore},
       {Phoenix.PubSub, name: Mangalixir.PubSub}
     ]
@@ -17,11 +17,13 @@ defmodule Mangalixir.Application do
     :mangalixir
     |> Application.get_env(:start_background_jobs, true)
     |> background_jobs()
-    |> then(&(children ++ &1 ++ [MangalixirWeb.Endpoint]))
+    |> then(&([MangalixirWeb.Telemetry | repos()] ++ children ++ &1 ++ [MangalixirWeb.Endpoint]))
     |> Supervisor.start_link(opts)
   end
 
-  defp background_jobs(true = _start?), do: [Exq, Mangalixir.LibraryScan.Scheduler]
+  defp repos, do: Application.fetch_env!(:mangalixir, :ecto_repos)
+
+  defp background_jobs(true = _start?), do: [Mangalixir.Jobs, Mangalixir.LibraryScan.Scheduler]
   defp background_jobs(false = _start?), do: []
 
   @impl true

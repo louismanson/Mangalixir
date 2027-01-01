@@ -422,6 +422,13 @@ defmodule Mangalixir.MangasTest do
       assert %Ecto.Changeset{} = Mangas.change_manga(manga)
     end
 
+    test "a manga can't take a series that is gone" do
+      manga = manga_fixture()
+
+      assert {:error, changeset} = Mangas.update_manga(manga, %{original_series_id: 999_999})
+      assert %{original_series_id: ["does not exist"]} = errors_on(changeset)
+    end
+
     test "create_manga/1 with chapter_number persists numeric chapter" do
       {:ok, series} = Mangas.create_original_series(%{name: "Bocchi the Rock"})
 
@@ -432,7 +439,7 @@ defmodule Mangalixir.MangasTest do
           chapter_number: Decimal.new("1.0")
         })
 
-      assert manga.chapter_number == Decimal.new("1.0")
+      assert Decimal.equal?(manga.chapter_number, "1.0")
       assert manga.original_series_id == series.id
     end
 
@@ -908,6 +915,25 @@ defmodule Mangalixir.MangasTest do
       assert series.display_title == "Spy x Family"
       assert series.author == "Tatsuya Endo"
       assert series.status == "ongoing"
+    end
+  end
+
+  describe "list_field_values/2" do
+    test "lists the values once per manga, without the empty ones" do
+      manga_fixture(artists: ["Ana Ray", "Mina Fox"], circle: "Moon Press")
+      manga_fixture(artists: ["Ana Ray"], circle: nil)
+
+      assert Enum.sort(Mangas.list_field_values("artist")) == ["Ana Ray", "Ana Ray", "Mina Fox"]
+      assert Mangas.list_field_values("circle") == ["Moon Press"]
+    end
+
+    test "leaves out the parodies and the excluded tags" do
+      manga_fixture(type: "manga", tags: ["action"])
+      manga_fixture(type: "doujinshi", series: ["naruto"])
+      manga_fixture(type: "artbook", tags: ["gore"])
+
+      assert Mangas.list_field_values("type", include_parodies: false, exclude_tags: ["gore"]) ==
+               ["manga"]
     end
   end
 

@@ -11,6 +11,8 @@ defmodule MangalixirWeb.Router do
   import MangalixirWeb.UserAuth
   import ExqUIWeb.Router
 
+  alias Mangalixir.Jobs
+
   pipeline :browser do
     plug :accepts, ["html"]
     plug :fetch_session
@@ -96,10 +98,14 @@ defmodule MangalixirWeb.Router do
       live "/original-series/:id/identify", MetadataIdentifyLive, :series
     end
 
-    live_exq_ui("/jobs",
-      live_session_name: :admin_jobs,
-      live_session_on_mount: {MangalixirWeb.UserAuth, :require_admin}
-    )
+    scope "/" do
+      pipe_through :require_jobs_dashboard
+
+      live_exq_ui("/jobs",
+        live_session_name: :admin_jobs,
+        live_session_on_mount: {MangalixirWeb.UserAuth, :require_admin}
+      )
+    end
   end
 
   if Application.compile_env(:mangalixir, :dev_routes) do
@@ -136,4 +142,11 @@ defmodule MangalixirWeb.Router do
     post "/users/log-in", UserSessionController, :create
     delete "/users/log-out", UserSessionController, :delete
   end
+
+  defp require_jobs_dashboard(conn, _opts), do: jobs_dashboard(Jobs.dashboard?(), conn)
+
+  defp jobs_dashboard(true = _dashboard?, conn), do: conn
+
+  defp jobs_dashboard(false = _dashboard?, conn),
+    do: raise(Phoenix.Router.NoRouteError, conn: conn, router: __MODULE__)
 end

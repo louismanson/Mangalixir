@@ -1,6 +1,6 @@
 defmodule Mangalixir.Workers.FetchMetadataWorker do
   @moduledoc """
-  Exq job that looks up the metadata of a manga or an original series on the
+  Job that looks up the metadata of a manga or an original series on the
   external providers, see `Mangalixir.MetadataProviders.run_fetch/2`. Its
   queue runs one job at a time, so the sites see few requests.
   """
@@ -8,7 +8,7 @@ defmodule Mangalixir.Workers.FetchMetadataWorker do
   alias Mangalixir.MetadataProviders
 
   @doc """
-  The Exq queue of the job.
+  The queue of the job.
 
   ## Examples
 

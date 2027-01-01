@@ -1,0 +1,29 @@
+# The lite edition: one container, for a NAS with little memory. It starts with
+# an empty library; the data of docker-compose.yml doesn't carry over.
+services:
+  app:
+    image: louismanson/mangalixir:latest
+    restart: unless-stopped
+    container_name: Mangalixir
+    ports:
+      - "4000:4000"
+    environment:
+      MANGALIXIR_EDITION: lite
+
+      # The admin created on the first start. After that these two are not
+      # read again: change the password in the app.
+      MANGALIXIR_ADMIN_EMAIL: admin@example.com
+      MANGALIXIR_ADMIN_PASSWORD: change-me-please
+
+      # The owner of the library folder on the host (run `id` on the NAS).
+      PUID: "1000"
+      PGID: "1000"
+
+      # With a domain behind a reverse proxy with HTTPS:
+      # PHX_HOST: mangas.example.com
+    volumes:
+      # The manga library: drop manga folders here and scan the library.
+      - ./mangas:/library
+      # The database and the secret key. Keep it on a disk of the NAS, not on
+      # a network share.
+      - ./data:/app/data

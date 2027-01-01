@@ -7,6 +7,55 @@ end
 config :mangalixir, MangalixirWeb.Endpoint,
   http: [port: String.to_integer(System.get_env("PORT", "4000"))]
 
+edition = System.get_env("MANGALIXIR_EDITION", "normal")
+
+case edition do
+  "normal" ->
+    :ok
+
+  "lite" ->
+    config :mangalixir,
+      repo: %{adapter: Mangalixir.LiteRepo, dialect: Mangalixir.Dialect.Lite},
+      jobs: %{adapter: Mangalixir.Jobs.Oban},
+      ecto_repos: [Mangalixir.LiteRepo]
+
+  unknown ->
+    raise "MANGALIXIR_EDITION is #{inspect(unknown)}, but it must be normal or lite"
+end
+
+case {edition, config_env()} do
+  {"lite", :dev} ->
+    config :mangalixir, library_path: Path.expand("../priv/lite_uploads", __DIR__)
+
+  {"lite", :prod} ->
+    config :mangalixir, Mangalixir.LiteRepo,
+      database:
+        System.get_env("DATABASE_PATH") ||
+          Path.join(System.get_env("DATA_DIR", "/app/data"), "mangalixir.db")
+
+  {"normal", :prod} ->
+    database_url =
+      System.get_env("DATABASE_URL") ||
+        raise """
+        environment variable DATABASE_URL is missing.
+        For example: ecto://USER:PASS@HOST/DATABASE
+        """
+
+    socket_options =
+      case System.get_env("ECTO_IPV6") do
+        enabled when enabled in ~w(true 1) -> [:inet6]
+        _disabled -> []
+      end
+
+    config :mangalixir, Mangalixir.PostgresRepo,
+      url: database_url,
+      pool_size: String.to_integer(System.get_env("POOL_SIZE", "10")),
+      socket_options: socket_options
+
+  _other ->
+    :ok
+end
+
 config :mangalixir, :library_path_override, System.get_env("LIBRARY_PATH")
 
 if redis_url = System.get_env("REDIS_URL") do
@@ -14,20 +63,6 @@ if redis_url = System.get_env("REDIS_URL") do
 end
 
 if config_env() == :prod do
-  database_url =
-    System.get_env("DATABASE_URL") ||
-      raise """
-      environment variable DATABASE_URL is missing.
-      For example: ecto://USER:PASS@HOST/DATABASE
-      """
-
-  maybe_ipv6 = if System.get_env("ECTO_IPV6") in ~w(true 1), do: [:inet6], else: []
-
-  config :mangalixir, Mangalixir.Repo,
-    url: database_url,
-    pool_size: String.to_integer(System.get_env("POOL_SIZE") || "10"),
-    socket_options: maybe_ipv6
-
   secret_key_base =
     System.get_env("SECRET_KEY_BASE") ||
       raise """

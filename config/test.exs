@@ -2,13 +2,20 @@ import Config
 
 config :bcrypt_elixir, :log_rounds, 1
 
-config :mangalixir, Mangalixir.Repo,
+config :mangalixir, Mangalixir.PostgresRepo,
   username: "postgres",
   password: "postgres",
   hostname: "localhost",
   database: "mangalixir_test#{System.get_env("MIX_TEST_PARTITION")}",
   pool: Ecto.Adapters.SQL.Sandbox,
   pool_size: System.schedulers_online() * 2
+
+config :mangalixir, Mangalixir.LiteRepo,
+  database:
+    Path.expand("../mangalixir_lite_test#{System.get_env("MIX_TEST_PARTITION")}.db", __DIR__),
+  pool: Ecto.Adapters.SQL.Sandbox
+
+config :mangalixir, Oban, testing: :inline
 
 config :mangalixir, MangalixirWeb.Endpoint,
   http: [ip: {127, 0, 0, 1}, port: 4002],

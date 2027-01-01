@@ -6,7 +6,8 @@ defmodule Mangalixir.Release do
   @app :mangalixir
 
   @doc """
-  Runs the pending migrations of every repo.
+  Runs the pending migrations of every repo. The lite edition gets its database
+  file first.
 
   ## Examples
 
@@ -17,9 +18,15 @@ defmodule Mangalixir.Release do
     load_app()
 
     for repo <- repos() do
+      create_database(repo)
       {:ok, _, _} = Ecto.Migrator.with_repo(repo, &Ecto.Migrator.run(&1, :up, all: true))
     end
   end
+
+  defp create_database(Mangalixir.LiteRepo = repo),
+    do: repo.__adapter__().storage_up(repo.config())
+
+  defp create_database(_repo), do: :ok
 
   @doc """
   Seeds a new install: the default manga fields and the admin from
@@ -66,7 +73,7 @@ defmodule Mangalixir.Release do
 
   ## Examples
 
-      $ bin/mangalixir eval "Mangalixir.Release.rollback(Mangalixir.Repo, 20261020110508)"
+      $ bin/mangalixir eval "Mangalixir.Release.rollback(Mangalixir.PostgresRepo, 20261020110508)"
 
   """
   def rollback(repo, version) do

@@ -25,6 +25,9 @@ defmodule Mangalixir.LibraryScanTest do
 
   defp manga_at!(path), do: Repo.get_by!(Manga, source_path: path)
 
+  defp start_scans_later!,
+    do: Repo.update_all(Scan, set: [started_at: DateTime.add(DateTime.utc_now(:second), 60)])
+
   describe "start_scan/0" do
     test "imports a new folder as a manga whose pages stay in place", %{library: library} do
       put_pages(library, "[Mina Fox] Neon Tide (123)", ["02.png", "01.png", "notes.txt"])
@@ -572,6 +575,29 @@ defmodule Mangalixir.LibraryScanTest do
 
       assert message =~ "could not read the archive"
       assert manga_at!("Neon Tide.cbz")
+    end
+
+    test "doesn't open again an archive that didn't change since the last scan", %{
+      library: library
+    } do
+      cbz = write_cbz!(Path.join(library, "Neon Tide.cbz"), [{"01.png", "page"}])
+      scan!()
+      files = manga_at!("Neon Tide.cbz").files
+      File.write!(cbz, "broken")
+      start_scans_later!()
+
+      assert %Scan{found: 1, updated: 0, removed: 0, errors: []} = scan!()
+      assert manga_at!("Neon Tide.cbz").files == files
+    end
+
+    test "opens again an archive the last scan couldn't read", %{library: library} do
+      cbz = write_cbz!(Path.join(library, "Neon Tide.cbz"), [{"01.png", "page"}])
+      scan!()
+      File.write!(cbz, "broken")
+      scan!()
+      start_scans_later!()
+
+      assert %Scan{errors: [%{"path" => "Neon Tide.cbz"}]} = scan!()
     end
 
     test "leaves out archives without pages", %{library: library} do

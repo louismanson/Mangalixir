@@ -38,7 +38,8 @@ defmodule Mangalixir.DataCase do
   Sets up the sandbox based on the test tags.
   """
   def setup_sandbox(tags) do
-    pid = Sandbox.start_owner!(Mangalixir.Repo, shared: not tags[:async])
+    [repo] = Application.fetch_env!(:mangalixir, :ecto_repos)
+    pid = Sandbox.start_owner!(repo, shared: not tags[:async])
     on_exit(fn -> Sandbox.stop_owner(pid) end)
     stub_metadata_providers(&unavailable/1)
   end
