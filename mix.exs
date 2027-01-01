@@ -4,7 +4,7 @@ defmodule Mangalixir.MixProject do
   def project do
     [
       app: :mangalixir,
-      version: "1.0.0",
+      version: "1.0.1",
       elixir: "~> 1.20",
       elixirc_paths: elixirc_paths(Mix.env()),
       start_permanent: Mix.env() == :prod,
